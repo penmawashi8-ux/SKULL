@@ -1,0 +1,70 @@
+# ボドゲ広場（hub/）を GitHub Pages へ配信する。
+#
+# 経緯: Vercel の CDNリクエスト無料枠（月100万）を超えてアカウントが停止され、
+# サイト全体が 402 を返すようになった。Google はそれを 4xx として扱い、
+# 応答には x-robots-tag: noindex も付くため、放置するとインデックスから
+# 落ちていく（11/07 時点で 23 ページが「他の 4xx でブロック」に入った）。
+#
+# 本体は静的サイトなので、リクエスト課金の無い GitHub Pages で配信すれば
+# 止まらずに済む。実測でボドゲ広場本体が Vercel への全リクエストの約9割
+# だったため、これは再発防止にもなる。
+#
+# ゲーム本体のうち別プロジェクトのもの（競馬・ぶたのしっぽ・ページワン・
+# 謀略・BOMB・ポコっとライト）は Vercel 側に残るため、ここには含まれない。
+name: deploy-pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'hub/**'
+      - '.github/workflows/deploy-pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# 同時に走らせない。走行中のものは終わらせてから最新を出す。
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: hub/package-lock.json
+
+      - name: 依存を入れる
+        working-directory: hub
+        run: npm ci
+
+      # build の最後で scripts/check-content.mjs が走る。
+      # ページ内の言い直しが見つかると、ここで失敗して配信されない。
+      - name: ビルド
+        working-directory: hub
+        run: npm run build
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: hub/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
