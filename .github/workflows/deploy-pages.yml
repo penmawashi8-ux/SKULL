@@ -53,7 +53,12 @@ jobs:
         working-directory: hub
         run: npm run build
 
+      # enablement: true はリポジトリで Pages が未設定のときに
+      # 「GitHub Actions から配信する」状態を自前で作りにいく。
+      # 設定画面を触らずに済むが、権限が足りなければここで失敗する。
       - uses: actions/configure-pages@v5
+        with:
+          enablement: true
 
       - uses: actions/upload-pages-artifact@v3
         with:
