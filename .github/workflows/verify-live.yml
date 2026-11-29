@@ -1,0 +1,97 @@
+# 本番が正しく配信されているかを確かめる。
+#
+# GitHub Pages へ移したあとの確認用。サイトマップに載っている全URLと、
+# 旧URLの転送、同梱したゲーム、別サブドメインのゲームまで見る。
+#
+# Vercel 停止中は 402 が返っていた。それが残っていないかも確認する。
+#
+# 手で回す（Actions タブ → Run workflow）か、このファイルを変更したときに動く。
+name: verify-live
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/verify-live.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: 全URLを引いてみる
+        run: |
+          set -u
+          SITE=https://boardgamecat.com
+          fail=0
+
+          code() { curl -sS -o /dev/null -w '%{http_code}' --max-time 25 -L "$1" 2>/dev/null || echo 000; }
+
+          echo "── サイトマップ ──"
+          if ! curl -sS --max-time 25 "$SITE/sitemap.xml" -o /tmp/sitemap.xml; then
+            echo "✗ サイトマップが取得できない（DNS未反映か証明書待ちの可能性）"
+            exit 1
+          fi
+          urls=$(grep -oE '<loc>[^<]+</loc>' /tmp/sitemap.xml | sed 's/<\/\?loc>//g')
+          total=$(echo "$urls" | wc -l)
+          echo "  $total 件"
+
+          echo
+          echo "── 各ページ ──"
+          bad=0
+          for u in $urls; do
+            c=$(code "$u")
+            if [ "$c" != "200" ]; then
+              echo "  ✗ $c  $u"
+              bad=$((bad+1))
+            fi
+          done
+          if [ "$bad" = 0 ]; then echo "  ✓ $total 件すべて 200"; else fail=1; fi
+
+          echo
+          echo "── 旧URLの転送（中身に行き先が入っているか） ──"
+          for pair in \
+            "/blog/poko-light-plus-5x6.html|/blog/poko-light-plus-5x5.html" \
+            "/games/g-board-app|url=/" \
+            "/games/racing-board|url=/"; do
+            path="${pair%%|*}"; want="${pair##*|}"
+            if curl -sS --max-time 25 "$SITE$path" | grep -q "$want"; then
+              echo "  ✓ $path"
+            else
+              echo "  ✗ $path （行き先 $want が見当たらない）"; fail=1
+            fi
+          done
+
+          echo
+          echo "── 同梱したゲーム ──"
+          c=$(code "$SITE/play/bomb/")
+          [ "$c" = 200 ] && echo "  ✓ /play/bomb/ ($c)" || { echo "  ✗ /play/bomb/ ($c)"; fail=1; }
+
+          echo
+          echo "── 別サブドメインのゲーム ──"
+          for h in gamekeiba poko; do
+            c=$(code "https://$h.boardgamecat.com/")
+            [ "$c" = 200 ] && echo "  ✓ $h ($c)" || { echo "  ✗ $h ($c)"; fail=1; }
+          done
+          echo "  （buta / pageone / bouryaku / bomb は Vercel 側。停止中なら 402 のままで正常）"
+          for h in buta pageone bouryaku bomb; do
+            echo "    $h: $(code "https://$h.boardgamecat.com/")"
+          done
+
+          echo
+          echo "── 停止中の 402 が残っていないか ──"
+          for u in "$SITE/" "$SITE/games/keiba" "https://gamekeiba.boardgamecat.com/" "https://poko.boardgamecat.com/"; do
+            c=$(code "$u")
+            [ "$c" = 402 ] && { echo "  ✗ まだ 402: $u"; fail=1; }
+          done
+          [ "$fail" = 0 ] && echo "  ✓ 402 なし"
+
+          echo
+          echo "── 配信元の確認（GitHub Pages から出ているか） ──"
+          curl -sSI --max-time 25 "$SITE/" | grep -iE '^(server|x-github-request-id|x-vercel-id)' || true
+
+          echo
+          [ "$fail" = 0 ] && echo "=== すべて正常 ===" || { echo "=== 問題あり ==="; exit 1; }
