@@ -77,8 +77,15 @@ if (!existsSync(gamesDir)) {
   process.exit(0)
 }
 
+// 転送用のスタブ（static-redirects.mjs が置くもの）は本文を持たないので数えない
+const isRedirectStub = html => /http-equiv="refresh"/.test(html)
+
+const gameFiles = readdirSync(gamesDir)
+  .filter(f => f.endsWith('.html'))
+  .filter(f => !isRedirectStub(readFileSync(resolve(gamesDir, f), 'utf8')))
+
 const problems = []
-for (const file of readdirSync(gamesDir).filter(f => f.endsWith('.html'))) {
+for (const file of gameFiles) {
   const pairs = findRepeats(readFileSync(resolve(gamesDir, file), 'utf8'))
   if (pairs.length) problems.push({ file, pairs })
 }
@@ -97,8 +104,7 @@ if (problems.length) {
   process.exit(1)
 }
 
-const total = readdirSync(gamesDir).filter(f => f.endsWith('.html')).length
-console.log(`check-content: ゲームページ${total}枚に言い直しなし`)
+console.log(`check-content: ゲームページ${gameFiles.length}枚に言い直しなし`)
 
 // 記事は参考値として出すだけ（止めない）
 const blogDir = resolve(root, 'public/blog')
