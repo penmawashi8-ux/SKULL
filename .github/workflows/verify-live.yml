@@ -30,9 +30,22 @@ jobs:
 
           code() { curl -sS -o /dev/null -w '%{http_code}' --max-time 25 -L "$1" 2>/dev/null || echo 000; }
 
+          # 証明書の発行待ちに当たることがある。DNS を向けた直後は
+          # 「no alternative certificate subject name matches」が返り、
+          # GitHub が Let's Encrypt の証明書を出すまで数分〜1時間かかる。
+          # すぐ諦めず、少し待って引き直す。
           echo "── サイトマップ ──"
-          if ! curl -sS --max-time 25 "$SITE/sitemap.xml" -o /tmp/sitemap.xml; then
-            echo "✗ サイトマップが取得できない（DNS未反映か証明書待ちの可能性）"
+          got=0
+          for i in $(seq 1 10); do
+            if curl -sS --max-time 25 "$SITE/sitemap.xml" -o /tmp/sitemap.xml 2>/tmp/err; then
+              got=1; break
+            fi
+            echo "  待機中 ($i/10): $(head -c 120 /tmp/err | tr -d '\n')"
+            sleep 30
+          done
+          if [ "$got" != 1 ]; then
+            echo "✗ サイトマップが取得できない"
+            echo "  証明書がまだなら Settings → Pages の表示を確認してください。"
             exit 1
           fi
           urls=$(grep -oE '<loc>[^<]+</loc>' /tmp/sitemap.xml | sed 's/<\/\?loc>//g')
