@@ -96,7 +96,9 @@ export const GAME_CONTENT: Record<string, GameContent> = {
   bomb: {
     name: 'BOMB',
     nameEn: 'BOMB',
-    url: 'https://bomb.boardgamecat.com',
+    // 本体に同梱している（/play/bomb/）。hub/scripts/bundle-bomb.mjs を参照。
+    // 別オリジンではなくなったので、別タブで開いたときの引き継ぎも不要。
+    url: '/play/bomb/',
     accent: '#f87171',
     tagline: '爆弾かりんごか——ブラフと心理戦が熱いパーティゲーム',
     intro: [
@@ -151,7 +153,7 @@ export const GAME_CONTENT: Record<string, GameContent> = {
       },
       {
         q: '離れた友達と遊ぶにはどうすればいいですか？',
-        a: '部屋を作ると招待URLが発行されるので、LINEやDiscordなどで送るだけです。受け取った側はURLを開くだけで参加でき、アカウント作成は不要です。',
+        a: '部屋を作ると6文字のルームコードが出ます。コピーボタンでコードを控えてLINEやDiscordで送り、相手はBOMBを開いて「ルームに参加」からそのコードを入れるだけです。アカウント作成は要りません。公開ルーム一覧から探して入ることもできます。',
       },
       {
         q: '途中で回線が切れたらどうなりますか？',

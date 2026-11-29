@@ -3,11 +3,22 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
+// BOMB_BASE を渡すと、そのパス配下に置く前提でビルドする。
+// ボドゲ広場本体に /play/bomb/ として同梱する用。
+// 同梱時は PWA を無効にする。本体にも Service Worker があり、
+// 同じオリジンに2つ登録すると取り合いになるため。
+// プラグイン自体は外さない。UpdatePrompt.tsx が virtual:pwa-register/react を
+// 参照しており、外すと解決できずビルドが落ちる。disable で中身だけ止める。
+const base = process.env.BOMB_BASE || '/'
+const bundled = base !== '/'
+
 export default defineConfig({
+  base,
   plugins: [
     tailwindcss(),
     react(),
     VitePWA({
+      disable: bundled,
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {

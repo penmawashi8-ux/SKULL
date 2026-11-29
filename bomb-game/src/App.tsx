@@ -1,4 +1,9 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
+// HashRouter を使う理由:
+// 静的ホスト（GitHub Pages）には SPA フォールバックが無いため、
+// /game/XXX のような深いURLを直接開くと 404 になる。
+// ハッシュなら常に index.html が返るので、どこに置いても壊れない。
+// 参加はルームコードの入力で行いURLを配らないので、見た目以外の影響は無い。
+import { HashRouter, Routes, Route } from 'react-router-dom'
 import { HomeScreen } from './screens/HomeScreen'
 import { ModeSelectScreen } from './screens/ModeSelectScreen'
 import { CpuSetupScreen } from './screens/CpuSetupScreen'
@@ -12,7 +17,7 @@ import { UpdatePrompt } from './components/UpdatePrompt'
 
 export default function App() {
   return (
-    <BrowserRouter>
+    <HashRouter>
       <ReconnectBanner />
       <UpdatePrompt />
       <Routes>
@@ -25,6 +30,6 @@ export default function App() {
         <Route path="/room/:roomCode" element={<LobbyScreen />} />
         <Route path="/game/:roomCode" element={<GameScreen />} />
       </Routes>
-    </BrowserRouter>
+    </HashRouter>
   )
 }
