@@ -10,6 +10,7 @@ import { canFold, getTotalDiscsInPlay, getWinner } from '../lib/gameEngine'
 import { playFlowerFlip, playBombFlip, playCardPlace, playSuccess, playFailure, playBid, playFold } from '../lib/sounds'
 import type { LogEntry } from './ActionLog'
 import type { Player, PlacedDisc } from '../types/game'
+import { asset } from '../lib/asset'
 
 const PHASE_LABEL: Record<string, string> = {
   place: '配置',
@@ -504,10 +505,10 @@ export function GameBoard({ onGameEnd, onReturnToHub }: Props) {
             <p className="text-white/40 text-xs mb-1">手札</p>
             <div className="flex gap-1 flex-wrap">
               {Array.from({ length: myPlayer.flower_count }).map((_, i) => (
-                <img key={`f-${i}`} src="/apple.svg" alt="りんご" className="w-6 h-6" />
+                <img key={`f-${i}`} src={asset('apple.svg')} alt="りんご" className="w-6 h-6" />
               ))}
               {Array.from({ length: myPlayer.bomb_count }).map((_, i) => (
-                <img key={`b-${i}`} src="/bomb.svg" alt="爆弾" className="w-6 h-6" />
+                <img key={`b-${i}`} src={asset('bomb.svg')} alt="爆弾" className="w-6 h-6" />
               ))}
             </div>
             <p className="text-white/30 text-xs mt-0.5">
@@ -528,7 +529,7 @@ export function GameBoard({ onGameEnd, onReturnToHub }: Props) {
             whileTap={!emoteCooldown ? { scale: 0.95 } : {}}
             style={{ touchAction: 'manipulation' }}
           >
-            <img src="/bomb.svg" alt="爆弾" className="w-5 h-5" />
+            <img src={asset('bomb.svg')} alt="爆弾" className="w-5 h-5" />
             <span className="text-red-300 text-xs" style={{ fontFamily: 'Crimson Text, serif' }}>爆弾だ！</span>
           </motion.button>
           <motion.button
@@ -538,7 +539,7 @@ export function GameBoard({ onGameEnd, onReturnToHub }: Props) {
             whileTap={!emoteCooldown ? { scale: 0.95 } : {}}
             style={{ touchAction: 'manipulation' }}
           >
-            <img src="/apple.svg" alt="りんご" className="w-5 h-5" />
+            <img src={asset('apple.svg')} alt="りんご" className="w-5 h-5" />
             <span className="text-emerald-300 text-xs" style={{ fontFamily: 'Crimson Text, serif' }}>りんごだ！</span>
           </motion.button>
         </div>
@@ -562,7 +563,7 @@ export function GameBoard({ onGameEnd, onReturnToHub }: Props) {
                     whileTap={!isActing && !hasPlacedThisTurn ? { scale: 0.96 } : {}}
                     style={{ fontFamily: 'Cinzel, serif', touchAction: 'manipulation', pointerEvents: (isLoading || isActing || hasPlacedThisTurn) ? 'none' : 'auto' }}
                   >
-                    <img src="/apple.svg" alt="" className="w-5 h-5" />を置く
+                    <img src={asset('apple.svg')} alt="" className="w-5 h-5" />を置く
                   </motion.button>
                   <motion.button
                     onClick={handlePlaceBomb}
@@ -571,7 +572,7 @@ export function GameBoard({ onGameEnd, onReturnToHub }: Props) {
                     whileTap={!isActing && !hasPlacedThisTurn ? { scale: 0.96 } : {}}
                     style={{ fontFamily: 'Cinzel, serif', touchAction: 'manipulation', pointerEvents: (isLoading || isActing || hasPlacedThisTurn) ? 'none' : 'auto' }}
                   >
-                    <img src="/bomb.svg" alt="" className="w-5 h-5" />爆弾
+                    <img src={asset('bomb.svg')} alt="" className="w-5 h-5" />爆弾
                   </motion.button>
                 </div>
               )}

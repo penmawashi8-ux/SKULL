@@ -1,6 +1,7 @@
 import { useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import type { PlacedDisc, Player } from '../types/game'
+import { asset } from '../lib/asset'
 
 interface Props {
   player: Player
@@ -96,7 +97,7 @@ export function DiscStack({ player, discs, isFlipPhase, isMyTurnToFlip, myOwnSta
                 : 'bg-emerald-950 border-emerald-400 shadow-emerald-500/50'
             }`}
           >
-            <img src={disc.disc_type === 'bomb' ? '/bomb.svg' : '/apple.svg'} alt={disc.disc_type} className="w-8 h-8" />
+            <img src={disc.disc_type === 'bomb' ? asset('bomb.svg') : asset('apple.svg')} alt={disc.disc_type} className="w-8 h-8" />
           </motion.div>
         ))}
       </AnimatePresence>

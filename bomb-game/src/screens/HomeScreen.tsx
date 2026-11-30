@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { playButtonPress } from '../lib/sounds'
+import { asset } from '../lib/asset'
 
 // Deterministic floating card data (no Math.random in render)
 const CARDS = [
@@ -42,7 +43,7 @@ export function HomeScreen() {
             ease: 'linear',
           }}
         >
-          <img src={card.type === 'bomb' ? '/bomb.svg' : '/apple.svg'} alt="" className="w-full h-full" />
+          <img src={card.type === 'bomb' ? asset('bomb.svg') : asset('apple.svg')} alt="" className="w-full h-full" />
         </motion.div>
       ))}
 
@@ -54,7 +55,7 @@ export function HomeScreen() {
           animate={{ rotate: [-3, 3, -3] }}
           transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
         >
-          <img src="/bomb.svg" alt="BOMB" className="w-full h-full" />
+          <img src={asset('bomb.svg')} alt="BOMB" className="w-full h-full" />
         </motion.div>
 
         {/* Title */}

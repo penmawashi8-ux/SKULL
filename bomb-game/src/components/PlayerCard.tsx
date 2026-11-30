@@ -1,6 +1,7 @@
 import { motion, AnimatePresence } from 'framer-motion'
 import type { Player, GameState, PlacedDisc, EmoteType } from '../types/game'
 import { DiscStack } from './DiscStack'
+import { asset } from '../lib/asset'
 
 interface Props {
   player: Player
@@ -47,7 +48,7 @@ function EmoteBubble({ emote }: { emote: { type: EmoteType; sentAt: string } }) 
       >
         <div className="relative bg-white rounded-2xl px-3 py-1.5 shadow-lg shadow-black/50 flex items-center justify-center">
           <img
-            src={emote.type === 'BOMB' ? '/bomb.svg' : '/apple.svg'}
+            src={emote.type === 'BOMB' ? asset('bomb.svg') : asset('apple.svg')}
             alt={emote.type}
             className="w-7 h-7"
           />
@@ -189,8 +190,8 @@ export function PlayerCard({
               </span>
             )}
             <div className="flex gap-1.5 text-xs text-white/50">
-              <span className="flex items-center gap-0.5"><img src="/apple.svg" alt="" className="w-4 h-4" />×{player.flower_count}</span>
-              <span className="flex items-center gap-0.5"><img src="/bomb.svg" alt="" className="w-4 h-4" />×{player.bomb_count}</span>
+              <span className="flex items-center gap-0.5"><img src={asset('apple.svg')} alt="" className="w-4 h-4" />×{player.flower_count}</span>
+              <span className="flex items-center gap-0.5"><img src={asset('bomb.svg')} alt="" className="w-4 h-4" />×{player.bomb_count}</span>
             </div>
           </div>
           {!player.is_eliminated && (
