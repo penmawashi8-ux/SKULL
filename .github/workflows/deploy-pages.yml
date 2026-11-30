@@ -18,6 +18,9 @@ on:
     branches: [main]
     paths:
       - 'hub/**'
+      # BOMB は hub のビルドが /play/bomb/ として取り込む（hub/scripts/bundle-bomb.mjs）。
+      # ここに入れておかないと、BOMB だけ直してもデプロイが走らない。
+      - 'bomb-game/**'
       - '.github/workflows/deploy-pages.yml'
   workflow_dispatch:
 
