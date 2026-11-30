@@ -84,6 +84,32 @@ jobs:
           [ "$c" = 200 ] && echo "  ✓ /play/bomb/ ($c)" || { echo "  ✗ /play/bomb/ ($c)"; fail=1; }
 
           echo
+          echo "── 同梱した BOMB の画像 ──"
+          # 以前ここが壊れていた。コード内の画像パスが "/bomb.svg" のように
+          # 絶対パスだったため、/play/bomb/ に置いたときルート直下を探しにいき
+          # 404 になって「?」のプレースホルダが並んだ。
+          # src/lib/asset.ts で base を付けるようにしたので、
+          #   ・画像の実体が /play/bomb/ 配下から引けること
+          #   ・バンドルに絶対パスが残っていないこと
+          # の両方を見る。
+          for f in bomb.svg apple.svg; do
+            c=$(code "$SITE/play/bomb/$f")
+            [ "$c" = 200 ] && echo "  ✓ /play/bomb/$f ($c)" || { echo "  ✗ /play/bomb/$f ($c)"; fail=1; }
+          done
+          js=$(curl -sS --max-time 25 "$SITE/play/bomb/" \
+               | grep -oE '/play/bomb/assets/[^"]+\.js' | head -1)
+          if [ -z "$js" ]; then
+            echo "  ✗ バンドルのURLが読み取れない"; fail=1
+          else
+            curl -sS --max-time 25 "$SITE$js" -o /tmp/bomb.js
+            if grep -qE '"/(bomb|apple)\.svg"' /tmp/bomb.js; then
+              echo "  ✗ バンドルに絶対パスが残っている（画像が壊れる）"; fail=1
+            else
+              echo "  ✓ バンドルに絶対パスは無い（$js）"
+            fi
+          fi
+
+          echo
           echo "── 別サブドメインのゲーム ──"
           for h in gamekeiba poko; do
             c=$(code "https://$h.boardgamecat.com/")
