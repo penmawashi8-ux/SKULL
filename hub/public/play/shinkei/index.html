@@ -285,6 +285,7 @@
 
 <script src="/play/lib/peerjs.min.js"></script>
 <script src="/play/lib/p2p.js"></script>
+<script src="/play/lib/resume.js"></script>
 <script>
 (() => {
   'use strict';
@@ -748,10 +749,65 @@
     joinRoom(roomParam);
   }
 
+  // ── 続きから（別タブ・再読み込み対策）──
+  // 詳しい経緯は /play/lib/resume.js のコメントを参照。
+  const resume = BodogeResume('shinkei', {
+    snapshot: () => {
+      const playing = !$('game').classList.contains('hidden');
+      // めくり途中・演出中・相手の手番では保存しない。
+      // 復元しても続きを指す人がいないまま止まってしまう。
+      if (!playing || isOnline() || busy || isCpuTurn()) return null;
+      if (flipped.length > 0) return null;
+      if (!$('overlay').classList.contains('hidden')) return null;
+      return {
+        mode: settings.mode, level: settings.level, thief: settings.thief,
+        deck: cards.map(c => ({ rank: c.rank, suit: c.suit })),
+        states: cards.map(c => c.state),
+        current: current,
+        pairs: pairs,
+        // CPU の記憶は Set なので配列にして持つ。無いと復元後に CPU が全部忘れる
+        memory: Object.fromEntries(Object.entries(cpuMemory).map(([r, set]) => [r, [...set]])),
+      };
+    },
+    restore: s => {
+      if (!Array.isArray(s.deck) || !Array.isArray(s.states)) return false;
+      if (s.deck.length !== s.states.length || s.deck.length === 0) return false;
+      if (s.mode === 'online') return false;
+      settings.mode = s.mode;
+      settings.level = s.level;
+      settings.thief = !!s.thief;
+      // startGame が札と画面を作り直すので、そのあと表裏と得点を戻す
+      startGame({ thief: s.thief, deck: s.deck });
+      cards.forEach((card, i) => {
+        card.state = s.states[i] === 'gone' ? 'gone' : 'down';
+        if (card.state === 'gone') card.el.classList.add('gone');
+      });
+      current = s.current === 1 ? 1 : 0;
+      pairs = [ (s.pairs && s.pairs[0]) || [], (s.pairs && s.pairs[1]) || [] ];
+      cpuMemory = {};
+      for (const [rank, list] of Object.entries(s.memory || {})) {
+        if (Array.isArray(list) && list.length) cpuMemory[rank] = new Set(list);
+      }
+      setBanner(turnText(), '');
+      updateHud();
+      return true;
+    },
+  });
+
+  // 状態を見張って保存する。どの関数が呼ばれたかに頼ると、
+  // 演出の待ちや手番の進み方の違いで取りこぼす（resume.js の watch のコメント参照）。
+  resume.watch();
+
+  // メニューに戻ったら続きは捨てる（やめたはずの対戦に引き戻さないため）
+  const backToMenuOnly = backToMenu;
+  backToMenu = function () { resume.clear(); backToMenuOnly.apply(null, arguments); };
+
   $('start-btn').addEventListener('click', () => startGame());
   $('retry-btn').addEventListener('click', () => startGame());
   $('menu-btn').addEventListener('click', backToMenu);
   $('quit-btn').addEventListener('click', backToMenu);
+
+  if (!roomParam) resume.restore();
 })();
 </script>
 </body>

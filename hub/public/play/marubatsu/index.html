@@ -269,6 +269,7 @@
 
 <script src="/play/lib/peerjs.min.js"></script>
 <script src="/play/lib/p2p.js"></script>
+<script src="/play/lib/resume.js"></script>
 <script>
 (() => {
   'use strict';
@@ -653,10 +654,49 @@
     joinRoom(roomParam);
   }
 
+  // ── 続きから（別タブ・再読み込み対策）──
+  // 詳しい経緯は /play/lib/resume.js のコメントを参照。
+  const resume = BodogeResume('marubatsu', {
+    snapshot: () => {
+      const playing = !$('game').classList.contains('hidden');
+      // 相手の手番や演出の待ち中に保存すると、復元したとき誰も指さないまま止まる
+      if (!playing || isOnline() || gameOver || busy || isCpuTurn()) return null;
+      return { mode: settings.mode, level: settings.level, vanish: settings.vanish,
+        board: board, marks: marks, current: current, moveCount: moveCount };
+    },
+    restore: s => {
+      if (!Array.isArray(s.board) || s.board.length !== N) return false;
+      if (!Array.isArray(s.marks) || s.marks.length !== 2) return false;
+      if (s.mode === 'online') return false;
+      settings.mode = s.mode;
+      settings.level = s.level;
+      settings.vanish = !!s.vanish;
+      // startGame が画面とマスを作り直してくれるので、そのあと盤面を差し替える
+      startGame();
+      board = s.board.slice();
+      marks = [s.marks[0].slice(), s.marks[1].slice()];
+      current = s.current;
+      moveCount = s.moveCount || 0;
+      setBanner(turnText(), '');
+      render();
+      return true;
+    },
+  });
+
+  // 状態を見張って保存する。どの関数が呼ばれたかに頼ると、
+  // 演出の待ちや手番の進み方の違いで取りこぼす（resume.js の watch のコメント参照）。
+  resume.watch();
+
+  // メニューに戻ったら続きは捨てる（やめたはずの対戦に引き戻さないため）
+  const backToMenuOnly = backToMenu;
+  backToMenu = function () { resume.clear(); backToMenuOnly.apply(null, arguments); };
+
   $('start-btn').addEventListener('click', () => startGame());
   $('retry-btn').addEventListener('click', () => startGame());
   $('menu-btn').addEventListener('click', backToMenu);
   $('quit-btn').addEventListener('click', backToMenu);
+
+  if (!roomParam) resume.restore();
 })();
 </script>
 </body>

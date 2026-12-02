@@ -3,6 +3,7 @@ import type { RealtimeChannel } from '@supabase/supabase-js'
 import { supabase, getSessionId } from '../lib/supabase'
 import { generateRoomCode, getInitialPlayerState, getWinner } from '../lib/gameEngine'
 import { cpuDecidePlace, cpuDecideBidOrFold, cpuDecideFlipTarget } from '../lib/cpuAI'
+import { clearCpuGame, saveCpuGame, type CpuSnapshot } from '../lib/cpuSave'
 import type { Room, Player, GameState, PlacedDisc, DiscType, PlayerColor, EmoteType } from '../types/game'
 
 const PLAYER_COLORS: PlayerColor[] = ['red', 'blue', 'green', 'yellow', 'purple', 'pink']
@@ -76,6 +77,8 @@ export interface StoreState {
   subscribeToRoom: (roomCode: string) => void
   unsubscribeFromRoom: () => void
   resetGame: () => void
+  /** 保存しておいた CPU対戦を画面に戻す（別タブ・再読み込みからの続き）。 */
+  restoreCpuGame: (snapshot: CpuSnapshot) => void
   resumeCpuTurns: () => Promise<void>
   sendEmote: (type: EmoteType) => Promise<void>
 }
@@ -1807,6 +1810,29 @@ export const useGameStore = create<StoreState>()((set, get) => {
     },
 
     // ── resumeCpuTurns ────────────────────────────────────────────────────────
+    restoreCpuGame: (snapshot) => {
+      // 別のタブで走らせていた CPU処理はこのタブには無いので、必ず解いておく。
+      _cpuRunning = false
+      set({
+        room: snapshot.room,
+        players: snapshot.players,
+        gameState: snapshot.gameState,
+        myDiscs: snapshot.myDiscs,
+        publicDiscs: snapshot.publicDiscs,
+        isCpuGame: true,
+        cpuDifficulty: snapshot.cpuDifficulty,
+        _myPlayerId: snapshot.myPlayerId,
+        _cpuDiscs: snapshot.cpuDiscs ?? [],
+        _foldedPlayerIds: snapshot.foldedPlayerIds ?? [],
+        _permCards: snapshot.permCards ?? {},
+        isLoading: false,
+        error: null,
+        isReconnecting: false,
+        _subscription: null,
+        _cpuLog: null,
+      })
+    },
+
     resumeCpuTurns: async () => {
       const s = get()
       if (!s.isCpuGame || !s.gameState) return
@@ -1816,6 +1842,7 @@ export const useGameStore = create<StoreState>()((set, get) => {
 
     // ── resetGame ─────────────────────────────────────────────────────────────
     resetGame: () => {
+      clearCpuGame()
       _cpuRunning = false
       const channel = get()._subscription
       if (channel) supabase.removeChannel(channel)
@@ -1839,4 +1866,23 @@ export const useGameStore = create<StoreState>()((set, get) => {
       })
     },
   }
+})
+
+// CPU対戦の進行を保存しておく。
+// 状態が変わるたびに書くので、どの時点で別タブを開いても続きから始められる。
+// 通信対戦はサーバー側に状態があるため対象にしない。
+useGameStore.subscribe(state => {
+  if (!state.isCpuGame || !state.room || !state.gameState) return
+  saveCpuGame({
+    room: state.room,
+    players: state.players,
+    gameState: state.gameState,
+    myDiscs: state.myDiscs,
+    publicDiscs: state.publicDiscs,
+    cpuDifficulty: state.cpuDifficulty,
+    myPlayerId: state._myPlayerId,
+    cpuDiscs: state._cpuDiscs,
+    foldedPlayerIds: state._foldedPlayerIds,
+    permCards: state._permCards,
+  })
 })

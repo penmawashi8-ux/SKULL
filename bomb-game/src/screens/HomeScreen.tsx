@@ -1,7 +1,10 @@
+import { useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { playButtonPress } from '../lib/sounds'
 import { asset } from '../lib/asset'
+import { loadCpuGame } from '../lib/cpuSave'
+import { useGameStore } from '../store/gameStore'
 
 // Deterministic floating card data (no Math.random in render)
 const CARDS = [
@@ -19,6 +22,26 @@ const CARDS = [
 
 export function HomeScreen() {
   const navigate = useNavigate()
+  const restoreCpuGame = useGameStore(st => st.restoreCpuGame)
+  const resumeCpuTurns = useGameStore(st => st.resumeCpuTurns)
+  // React の開発時は effect が2回走るので、復元を一度きりにする
+  const restoredRef = useRef(false)
+
+  // 途中の CPU対戦が保存してあれば、そのまま続きへ。
+  // 「別タブで大きく開く」を押すと新しいタブはここ（ハッシュ無し）に来るので、
+  // この入口で拾わないと対戦が最初からになる。
+  // やめたとき・終わったときは resetGame が保存を消すため、ここには来ない。
+  useEffect(() => {
+    if (restoredRef.current) return
+    const saved = loadCpuGame()
+    if (!saved) return
+    restoredRef.current = true
+    restoreCpuGame(saved)
+    navigate(`/game/${saved.room.room_code}`, { replace: true })
+    // 別タブで動いていた CPU の手番はこのタブには引き継がれないので、
+    // 相手の番で止まったままにならないよう促しておく。
+    void resumeCpuTurns()
+  }, [navigate, restoreCpuGame, resumeCpuTurns])
 
   return (
     <div
