@@ -3,7 +3,7 @@ import SiteFooter from '../components/SiteFooter'
 import { useCanonical } from '../useCanonical'
 import { recordRecentGame } from '../recentGames'
 import { COMMON_FAQ, GAME_CONTENT } from '../gameContent'
-import { askIframe, externalOrigin, handoffUrl, listenForHandoff, type Handoff } from '../gameHandoff'
+import { externalOrigin, handoffUrl, keepAsking, listenForHandoff, type Handoff } from '../gameHandoff'
 
 /** ベータ版で内容が薄いページは検索エンジンにインデックスさせない。 */
 const NOINDEX_GAMES = new Set<string>()
@@ -42,7 +42,11 @@ export default function GameEmbed({ gameId }: { gameId: string }) {
 
   useEffect(() => {
     if (!gameOrigin) return
-    return listenForHandoff(gameOrigin, setHandoff)
+    const stopListening = listenForHandoff(gameOrigin, setHandoff)
+    // 読み込み完了で1回聞くだけでは、ゲーム側の用意が整う前に消えてしまう。
+    // 詳しくは gameHandoff.ts の keepAsking のコメント。
+    const stopAsking = keepAsking(() => frameRef.current, gameOrigin)
+    return () => { stopAsking(); stopListening() }
   }, [gameOrigin])
 
   useEffect(() => {
@@ -163,7 +167,6 @@ export default function GameEmbed({ gameId }: { gameId: string }) {
             title={`${game.name}をプレイ`}
             style={{ display: 'block', width: '100%', height: '68dvh', minHeight: '440px', border: 'none' }}
             allow="fullscreen"
-            onLoad={() => { if (gameOrigin) askIframe(frameRef.current, gameOrigin) }}
           />
         </div>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 4px 0' }}>

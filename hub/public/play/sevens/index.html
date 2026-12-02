@@ -285,6 +285,7 @@
 
 <script src="/play/lib/peerjs.min.js"></script>
 <script src="/play/lib/p2p.js"></script>
+<script src="/play/lib/resume.js"></script>
 <script>
 (() => {
   'use strict';
@@ -1059,6 +1060,68 @@
     syncRuleToggles();
   }
 
+  // ── 続きから（別タブ・再読み込み対策）──
+  // 詳しい経緯は /play/lib/resume.js のコメントを参照。
+  const resume = BodogeResume('sevens', {
+    snapshot: () => {
+      const playing = !$('game').classList.contains('hidden');
+      // 相手の手番や演出の待ち中に保存すると、復元したとき誰も動かさないまま止まる
+      if (!playing || isOnline() || gameOver || busy || isCpu(current) || selJoker >= 0 || brkArmed) return null;
+      if (!$('overlay').classList.contains('hidden')) return null;
+      return {
+        mode: settings.mode, cpus: settings.cpus, rules: Object.assign({}, rules),
+        playerCount: playerCount, names: names, hands: hands,
+        placed: placed, dumped: dumped, jokerAt: jokerAt,
+        passes: passes, breaks: breaks, busted: busted, bustedOrder: bustedOrder,
+        finishedOrder: finishedOrder, current: current, lastPlacedCard: lastPlacedCard,
+      };
+    },
+    restore: s => {
+      if (!Array.isArray(s.hands) || s.hands.length < 2) return false;
+      if (!Array.isArray(s.placed) || s.placed.length !== 4) return false;
+      if (s.mode === 'online') return false;
+      settings.mode = s.mode;
+      settings.cpus = s.cpus;
+      for (const def of RULE_DEFS) rules[def.key] = !!(s.rules || {})[def.key];
+      syncRuleToggles();
+      // 乱数は配り直しに使うものなので、続きでは新しい種で構わない
+      rng = mulberry32(Math.floor(Math.random() * 2 ** 31));
+      playerCount = s.playerCount;
+      myIndex = 0;
+      names = s.names.slice();
+      hands = s.hands.map(h => h.slice());
+      placed = s.placed.map(r => r.slice());
+      dumped = (s.dumped || []).map(r => r.slice());
+      jokerAt = (s.jokerAt || []).map(r => r.slice());
+      passes = (s.passes || []).slice();
+      breaks = (s.breaks || []).slice();
+      busted = (s.busted || []).slice();
+      bustedOrder = (s.bustedOrder || []).slice();
+      finishedOrder = (s.finishedOrder || []).slice();
+      current = s.current;
+      lastPlacedCard = typeof s.lastPlacedCard === 'number' ? s.lastPlacedCard : -1;
+      selJoker = -1;
+      brkArmed = false;
+      gameOver = false;
+      busy = false;
+      remoteQueue = [];
+      buildHud();
+      $('menu').classList.add('hidden');
+      $('game').classList.remove('hidden');
+      $('overlay').classList.add('hidden');
+      startTurn();
+      return true;
+    },
+  });
+
+  // 状態を見張って保存する。どの関数が呼ばれたかに頼ると、
+  // 演出の待ちや手番の進み方の違いで取りこぼす（resume.js の watch のコメント参照）。
+  resume.watch();
+
+  // メニューに戻ったら続きは捨てる（やめたはずの対戦に引き戻さないため）
+  const backToMenuOnly = backToMenu;
+  backToMenu = function () { resume.clear(); backToMenuOnly.apply(null, arguments); };
+
   $('start-btn').addEventListener('click', () => startGame());
   $('retry-btn').addEventListener('click', () => {
     if (isOnline()) {
@@ -1080,6 +1143,8 @@
   });
   $('menu-btn').addEventListener('click', backToMenu);
   $('quit-btn').addEventListener('click', backToMenu);
+
+  if (!roomParam) resume.restore();
 })();
 </script>
 </body>

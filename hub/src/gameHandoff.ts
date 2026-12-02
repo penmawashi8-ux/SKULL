@@ -11,7 +11,11 @@
 // そこで保存領域の共有に頼らず、iframe から教えてもらった内容を
 // リンクのURLに載せて渡す。やりとりは次の2種類だけ。
 //   こちら → iframe : { type: 'bodoge:whoami' }   「今だれ？どこ？」
-//   iframe → こちら : { type: 'bodoge:session', sessionId, name, path }
+//   iframe → こちら : { type: 'bodoge:session', sessionId, name, path, state }
+//
+// state は、識別子だけでは足りないゲームのための持ち物。中身はゲーム側が
+// 決める文字列で、こちらは長さだけ見てURLに載せ替える（ポコっとライトは
+// クリアした面をこれで渡す。サーバーに持たず保存領域だけにあるため）。
 //
 // path は iframe が今開いているページ。オンライン対戦のあるゲームは
 // iframe の中でルームへ移動しているので、これが無いと別タブはトップページに
@@ -24,7 +28,10 @@ const ASK = 'bodoge:whoami'
 /** iframe が答えてくるときの合図。 */
 const TELL = 'bodoge:session'
 
-export type Handoff = { sessionId: string; name: string; path: string }
+export type Handoff = { sessionId: string; name: string; path: string; state: string }
+
+/** state に載せてよい長さの上限。URLが際限なく伸びないように。 */
+const MAX_STATE = 4000
 
 /**
  * ゲームのURLのオリジン。相対URL（同一オリジンの /play/ 配下）なら null。
@@ -41,7 +48,7 @@ export function externalOrigin(url: string): string | null {
   }
 }
 
-type Told = { type?: unknown; sessionId?: unknown; name?: unknown; path?: unknown }
+type Told = { type?: unknown; sessionId?: unknown; name?: unknown; path?: unknown; state?: unknown }
 
 function isTell(data: unknown): data is Told {
   return !!data && typeof data === 'object' && (data as Told).type === TELL
@@ -73,24 +80,50 @@ export function listenForHandoff(origin: string, onHandoff: (h: Handoff | null) 
     // 他のサイトを埋め込んだ広告などから偽の識別子を入れられないように。
     if (ev.origin !== origin) return
     if (!isTell(ev.data)) return
-    const { sessionId, name, path } = ev.data
+    const { sessionId, name, path, state } = ev.data
     // 識別子が無くても、どのページに居るかだけで引き継ぐ価値がある
     // （部屋の中の誰なのかをURLで持っているゲームがある）
     const id = typeof sessionId === 'string' ? sessionId : ''
     const p = safePath(path)
-    onHandoff(id || p ? { sessionId: id, name: typeof name === 'string' ? name : '', path: p } : null)
+    const st = typeof state === 'string' && state.length <= MAX_STATE ? state : ''
+    onHandoff(
+      id || p || st
+        ? { sessionId: id, name: typeof name === 'string' ? name : '', path: p, state: st }
+        : null,
+    )
   }
   window.addEventListener('message', onMessage)
   return () => window.removeEventListener('message', onMessage)
 }
 
-/** 読み込みが終わった iframe に「今だれ？」と聞く。 */
+/** iframe に「今だれ？」と聞く。 */
 export function askIframe(frame: HTMLIFrameElement | null, origin: string): void {
   try {
     frame?.contentWindow?.postMessage({ type: ASK }, origin)
   } catch {
     // 聞けなくても、ゲーム側から送られてくる経路が残っている
   }
+}
+
+/**
+ * iframe に繰り返し聞き続ける。戻り値は後片付けの関数。
+ *
+ * 1回だけでは間に合わない。iframe の読み込み完了（load）は
+ * HTML と素材が揃った時点で、ゲーム側が「聞かれたら答える」用意をするのは
+ * そのあと JavaScript が動き出してからになる。つまり読み込み完了で聞くと
+ * 早すぎて、質問は誰にも拾われずに消える。
+ * 実測でも、競馬はこの取りこぼしで識別子がリンクに載っていなかった。
+ * 逆向き（ゲーム側から送る）も、こちらが聞く用意を整える前に送られると
+ * 同じように消えるため、どちらか片方では塞がらない。
+ *
+ * 聞き続ければ、どちらの用意が先でも必ず噛み合う。
+ * 部屋に入るなど途中で状況が変わったときも追随できる。
+ * 送るのは合図だけなので、残していても負担にならない。
+ */
+export function keepAsking(getFrame: () => HTMLIFrameElement | null, origin: string): () => void {
+  const timer = setInterval(() => askIframe(getFrame(), origin), 1500)
+  askIframe(getFrame(), origin)
+  return () => clearInterval(timer)
 }
 
 /**
@@ -112,5 +145,6 @@ export function handoffUrl(url: string, handoff: Handoff | null): string {
   }
   if (handoff.sessionId) base.searchParams.set('sid', handoff.sessionId)
   if (handoff.name) base.searchParams.set('name', handoff.name)
+  if (handoff.state) base.searchParams.set('hs', handoff.state)
   return base.toString()
 }

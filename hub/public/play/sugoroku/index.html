@@ -278,6 +278,7 @@
 
 <script src="/play/lib/peerjs.min.js"></script>
 <script src="/play/lib/p2p.js"></script>
+<script src="/play/lib/resume.js"></script>
 <script>
 (() => {
   'use strict';
@@ -917,6 +918,63 @@
   }
 
   $('roll-btn').addEventListener('click', onRollTap);
+  // ── 続きから（別タブ・再読み込み対策）──
+  // 詳しい経緯は /play/lib/resume.js のコメントを参照。
+  const resume = BodogeResume('sugoroku', {
+    snapshot: () => {
+      const playing = !$('game').classList.contains('hidden');
+      // 相手の手番や演出の待ち中に保存すると、復元したとき誰も動かさないまま止まる
+      if (!playing || isOnline() || gameOver || busy || types[current] !== 'human') return null;
+      if (!$('overlay').classList.contains('hidden')) return null;
+      return {
+        mode: settings.mode, cpus: settings.cpus, pvpPlayers: settings.pvpPlayers,
+        dossun: settings.dossun, playerCount: playerCount, names: names, types: types,
+        boardEvents: boardEvents, positions: positions, rests: rests, current: current,
+      };
+    },
+    restore: s => {
+      if (!Array.isArray(s.positions) || !Array.isArray(s.boardEvents)) return false;
+      if (s.positions.length < 2 || s.boardEvents.length !== N) return false;
+      if (s.mode === 'online') return false;
+      settings.mode = s.mode;
+      settings.cpus = s.cpus;
+      settings.pvpPlayers = s.pvpPlayers;
+      settings.dossun = !!s.dossun;
+      $('dossun-toggle').classList.toggle('on', settings.dossun);
+      // 乱数はサイコロに使う。一人用なので続きでは新しい種で構わない
+      rng = mulberry32(Math.floor(Math.random() * 2 ** 31));
+      diceQueue = [];
+      playerCount = s.playerCount;
+      myIndex = 0;
+      names = s.names.slice();
+      types = s.types.slice();
+      // マスのイベントは作り直すと中身が変わってしまうので保存したものを使う
+      boardEvents = s.boardEvents.slice();
+      positions = s.positions.slice();
+      rests = (s.rests || []).slice();
+      disconnected = new Array(playerCount).fill(false);
+      extraPending = false;
+      gameOver = false;
+      busy = false;
+      remoteQueue = [];
+      buildBoard();
+      buildHud();
+      $('menu').classList.add('hidden');
+      $('game').classList.remove('hidden');
+      $('overlay').classList.add('hidden');
+      startTurn(s.current);
+      return true;
+    },
+  });
+
+  // 状態を見張って保存する。どの関数が呼ばれたかに頼ると、
+  // 演出の待ちや手番の進み方の違いで取りこぼす（resume.js の watch のコメント参照）。
+  resume.watch();
+
+  // メニューに戻ったら続きは捨てる（やめたはずの対戦に引き戻さないため）
+  const backToMenuOnly = backToMenu;
+  backToMenu = function () { resume.clear(); backToMenuOnly.apply(null, arguments); };
+
   $('start-btn').addEventListener('click', () => startGame());
   $('retry-btn').addEventListener('click', () => {
     if (isOnline()) {
@@ -939,6 +997,8 @@
   });
   $('menu-btn').addEventListener('click', backToMenu);
   $('quit-btn').addEventListener('click', backToMenu);
+
+  if (!roomParam) resume.restore();
 })();
 </script>
 </body>
