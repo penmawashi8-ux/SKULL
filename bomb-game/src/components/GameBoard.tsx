@@ -93,13 +93,17 @@ export function GameBoard({ onGameEnd, onReturnToHub }: Props) {
   const [isActing, setIsActing] = useState(false)
   const [hasPlacedThisTurn, setHasPlacedThisTurn] = useState(false)
   const [log, setLog] = useState<LogEntry[]>([])
+  // nonce は「何回目の表示か」。ResultModal の二重発火よけが
+  // これを見て判断するので、開くたびに必ず増やすこと。
+  const modalNonceRef = useRef(0)
   const [modal, setModal] = useState<{
     show: boolean
     type: 'success' | 'bomb' | 'win' | 'lose' | null
+    nonce: number
     challenger?: Player
     bombOwner?: Player
     lostDisc?: PlacedDisc
-  }>({ show: false, type: null })
+  }>({ show: false, type: null, nonce: 0 })
   const [showExitConfirm, setShowExitConfirm] = useState(false)
   const [timeLeft, setTimeLeft] = useState(TURN_TIME_LIMIT_SEC)
   const [showTimeoutToast, setShowTimeoutToast] = useState(false)
@@ -172,9 +176,9 @@ export function GameBoard({ onGameEnd, onReturnToHub }: Props) {
     const winner = getWinner(players)
     if (!winner) return
     if (winner.session_id === sessionId) {
-      setModal({ show: true, type: 'win', challenger: winner })
+      setModal({ show: true, type: 'win', nonce: ++modalNonceRef.current, challenger: winner })
     } else {
-      setModal({ show: true, type: 'lose', challenger: winner })
+      setModal({ show: true, type: 'lose', nonce: ++modalNonceRef.current, challenger: winner })
     }
   }, [players, modal.show])
 
@@ -317,7 +321,7 @@ export function GameBoard({ onGameEnd, onReturnToHub }: Props) {
       addLog(`💣 ${myPlayer.player_name} が ${owner?.player_name} の爆弾を踏んだ！`, 'result')
       const freshDisc = [...freshState.myDiscs, ...freshState.publicDiscs].find(d => d.id === discId)
       await new Promise(r => setTimeout(r, 500))
-      setModal({ show: true, type: 'bomb', challenger: myPlayer, bombOwner: owner, lostDisc: freshDisc })
+      setModal({ show: true, type: 'bomb', nonce: ++modalNonceRef.current, challenger: myPlayer, bombOwner: owner, lostDisc: freshDisc })
     } else {
       playFlowerFlip()
       addLog(`🍎 ${myPlayer.player_name} が🍎をめくった`, 'flip')
@@ -327,9 +331,9 @@ export function GameBoard({ onGameEnd, onReturnToHub }: Props) {
         await new Promise(r => setTimeout(r, 700))
         const freshPlayer = freshState.players.find(p => p.id === myPlayer.id)
         if (freshPlayer && freshPlayer.win_count + 1 >= 2) {
-          setModal({ show: true, type: 'win', challenger: myPlayer })
+          setModal({ show: true, type: 'win', nonce: ++modalNonceRef.current, challenger: myPlayer })
         } else {
-          setModal({ show: true, type: 'success', challenger: myPlayer })
+          setModal({ show: true, type: 'success', nonce: ++modalNonceRef.current, challenger: myPlayer })
         }
       } else {
         actionLockRef.current = false
@@ -646,6 +650,7 @@ export function GameBoard({ onGameEnd, onReturnToHub }: Props) {
       <ResultModal
         show={modal.show}
         type={modal.type}
+        nonce={modal.nonce}
         challenger={modal.challenger}
         bombOwner={modal.bombOwner}
         lostDisc={modal.lostDisc}
@@ -658,7 +663,7 @@ export function GameBoard({ onGameEnd, onReturnToHub }: Props) {
           const bombOwnerId = modal.bombOwner?.id
           actionLockRef.current = false
           setIsActing(false)
-          setModal({ show: false, type: null })
+          setModal({ show: false, type: null, nonce: modalNonceRef.current })
           if (type === 'win' || type === 'lose') {
             resetGame()
             onGameEnd?.()

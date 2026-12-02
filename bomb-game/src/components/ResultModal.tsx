@@ -5,6 +5,8 @@ import type { Player, PlacedDisc } from '../types/game'
 interface Props {
   show: boolean
   type: 'success' | 'bomb' | 'win' | 'lose' | null
+  /** 表示するたびに変わる番号。GameBoard 側が開くたびに増やす。 */
+  nonce?: number
   challenger?: Player
   bombOwner?: Player
   lostDisc?: PlacedDisc
@@ -40,29 +42,36 @@ function Confetti() {
   )
 }
 
-export function ResultModal({ show, type, challenger, bombOwner, lostDisc, onClose, onReturnToHub }: Props) {
+export function ResultModal({ show, type, nonce = 0, challenger, bombOwner, lostDisc, onClose, onReturnToHub }: Props) {
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const firedRef = useRef(false)
 
-  // One-shot wrapper prevents double-call when timer and tap race each other
-  const fireOnce = useRef(() => {
-    if (firedRef.current) return
-    firedRef.current = true
-    onClose()
-  })
+  // 二重発火よけ。タイマーとタップが競っても onClose は1回だけ呼ぶ。
+  //
+  // 以前は真偽値で持ち、「閉じたとき」にしか false に戻していなかった。
+  // それだと、同じ種類のモーダルが閉じる描画を挟まずに続けて開いた場合
+  // （React が close と open をまとめて1回の更新にした場合）、
+  // show も type も変わらないためリセットする効果が動かない。
+  // フラグが立ったままになり、タップは握りつぶされ、
+  // 自動クローズも仕掛け直されないので二度と閉じなくなる。
+  // 表示ごとに変わる nonce に対して覚えておけば、この状態にはならない。
+  const firedForRef = useRef<number | null>(null)
+
+  const fireOnce = useRef(() => {})
   fireOnce.current = () => {
-    if (firedRef.current) return
-    firedRef.current = true
+    if (firedForRef.current === nonce) return
+    firedForRef.current = nonce
     onClose()
   }
 
   useEffect(() => {
-    if (!show) { firedRef.current = false; return }
+    if (!show) return
     if (type === 'success' || type === 'bomb') {
       timerRef.current = setTimeout(() => fireOnce.current(), 3200)
     }
-    return () => { if (timerRef.current) clearTimeout(timerRef.current) }
-  }, [show, type])
+    return () => {
+      if (timerRef.current) { clearTimeout(timerRef.current); timerRef.current = null }
+    }
+  }, [show, type, nonce])
 
   return (
     <AnimatePresence>
@@ -71,7 +80,8 @@ export function ResultModal({ show, type, challenger, bombOwner, lostDisc, onClo
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm px-6"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
+          // 閉じるのは速く。押してから消えるまでが長いと「効いていない」と感じる。
+          exit={{ opacity: 0, transition: { duration: 0.12 } }}
           onClick={type !== 'win' && type !== 'lose' ? () => fireOnce.current() : undefined}
         >
           {(type === 'success' || type === 'win') && <Confetti />}
@@ -89,7 +99,7 @@ export function ResultModal({ show, type, challenger, bombOwner, lostDisc, onClo
             className="relative bg-gray-900 border border-white/10 rounded-2xl p-8 max-w-sm w-full text-center shadow-2xl"
             initial={{ scale: 0.8, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            exit={{ scale: 0.8, opacity: 0 }}
+            exit={{ scale: 0.96, opacity: 0, transition: { duration: 0.12 } }}
             transition={{ type: 'spring', stiffness: 280, damping: 20 }}
             onClick={e => e.stopPropagation()}
           >
@@ -123,7 +133,8 @@ export function ResultModal({ show, type, challenger, bombOwner, lostDisc, onClo
                 )}
                 <button
                   onClick={() => fireOnce.current()}
-                  className="w-full py-3 border border-red-500/40 rounded-xl text-red-300 text-sm mt-2"
+                  className="w-full py-3 border border-red-500/40 rounded-xl text-red-300 text-sm mt-2
+                    transition-colors active:bg-red-500/25 active:text-red-100"
                   style={{ fontFamily: 'Cinzel, serif', touchAction: 'manipulation' }}
                 >
                   続ける
