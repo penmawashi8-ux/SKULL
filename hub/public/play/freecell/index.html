@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<!-- ゲーム本体（iframe埋め込み用）。SEO上の正規ページは /games/freecell 側。 -->
+<meta name="robots" content="noindex" />
+<title>フリーセル｜ボドゲ広場</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    font-family: 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif;
+    background: radial-gradient(ellipse at top, #22234d 0%, #1b1c38 55%, #161728 100%);
+    color: #fff;
+    min-height: 100dvh;
+    display: flex; flex-direction: column; align-items: center;
+    user-select: none; -webkit-user-select: none;
+  }
+  .screen { width: 100%; max-width: 520px; padding: 20px 12px 32px; }
+  .hidden { display: none !important; }
+
+  .menu-title-en { font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase; color: #818cf8; font-weight: 700; text-align: center; margin-bottom: 6px; }
+  .menu-title { font-size: 28px; font-weight: 900; text-align: center; letter-spacing: 0.1em; margin-bottom: 4px; }
+  .menu-sub { font-size: 12px; color: rgba(255,255,255,0.5); text-align: center; margin-bottom: 24px; line-height: 1.7; }
+  .section-label { font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.45); letter-spacing: 0.15em; margin: 18px 0 10px; }
+  .opt-row { display: flex; gap: 8px; }
+  .opt-btn {
+    flex: 1; padding: 13px 6px; border-radius: 14px; border: 2px solid rgba(255,255,255,0.14);
+    background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.75);
+    font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.15s; font-family: inherit;
+  }
+  .opt-btn.sel { background: rgba(129,140,248,0.18); border-color: #818cf8; color: #a5b4fc; box-shadow: 0 0 14px rgba(129,140,248,0.22); }
+  .opt-btn:active { transform: scale(0.96); }
+
+  .rule-card { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 14px 16px; }
+  .rule-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .rule-name { font-size: 14px; font-weight: 700; }
+  .rule-tag { font-size: 9px; font-weight: 700; color: #1b1c38; background: #818cf8; border-radius: 999px; padding: 3px 7px; margin-left: 7px; vertical-align: 2px; }
+  .rule-desc { font-size: 12px; line-height: 1.75; color: rgba(255,255,255,0.6); margin-top: 9px; }
+  .toggle { width: 46px; height: 27px; border-radius: 999px; border: none; background: rgba(255,255,255,0.18); position: relative; cursor: pointer; flex-shrink: 0; transition: background 0.18s; }
+  .toggle::after { content: ''; position: absolute; top: 3px; left: 3px; width: 21px; height: 21px; border-radius: 50%; background: #fff; transition: transform 0.18s; }
+  .toggle.on { background: #818cf8; }
+  .toggle.on::after { transform: translateX(19px); }
+
+  .start-btn {
+    width: 100%; margin-top: 26px; padding: 17px; border-radius: 16px; border: none;
+    background: linear-gradient(135deg, #a5b4fc, #818cf8); color: #1b1c38;
+    font-size: 17px; font-weight: 900; letter-spacing: 0.08em; cursor: pointer; font-family: inherit;
+    box-shadow: 0 8px 24px rgba(129,140,248,0.3);
+  }
+  .start-btn:active { transform: scale(0.98); }
+
+  .hud { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .hud-item { font-size: 11px; color: rgba(255,255,255,0.55); }
+  .hud-item b { color: #fff; font-size: 13px; font-variant-numeric: tabular-nums; }
+  .hud-spacer { flex: 1; }
+  .icon-btn {
+    width: 34px; height: 34px; border-radius: 11px; border: 1px solid rgba(255,255,255,0.14);
+    background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.7);
+    font-size: 15px; cursor: pointer; font-family: inherit;
+  }
+  .icon-btn:disabled { opacity: 0.3; cursor: default; }
+  .icon-btn:active:not(:disabled) { transform: scale(0.94); }
+
+  .banner { font-size: 12px; line-height: 1.6; text-align: center; padding: 9px 10px; border-radius: 12px; background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.7); margin-bottom: 12px; min-height: 36px; }
+  .banner.good { background: rgba(129,140,248,0.16); color: #a5b4fc; }
+  .banner.warn { background: rgba(251,191,36,0.14); color: #fbbf24; }
+
+  .top-row { display: grid; grid-template-columns: repeat(9, 1fr); gap: 4px; margin-bottom: 14px; }
+  .slot {
+    width: 100%; aspect-ratio: 5 / 7; border-radius: 6px;
+    border: 1.5px dashed rgba(255,255,255,0.16); background: rgba(255,255,255,0.03);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; color: rgba(255,255,255,0.22);
+  }
+  .slot.extra { border-color: rgba(129,140,248,0.6); color: rgba(165,180,252,0.8); }
+  .gap { }
+  .tableau { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; }
+  .col { position: relative; min-height: 86px; }
+
+  .card {
+    position: relative; width: 100%; aspect-ratio: 5 / 7; border-radius: 6px;
+    background: #fdfdf8; color: #1e293b; border: 1px solid rgba(0,0,0,0.25);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+    /* 重なったとき上の数ピクセルしか見えないので、数字とマークは上端に寄せる。
+       中央に置くと、下に札が重なった瞬間に何の札か読めなくなる。 */
+    display: flex; flex-direction: row; align-items: baseline; justify-content: center; gap: 2px;
+    padding-top: 2px;
+    font-weight: 800; line-height: 1.1; cursor: pointer; overflow: hidden;
+  }
+  .card .r { font-size: 12px; }
+  .card .s { font-size: 10px; }
+  .card.red { color: #c92a2a; }
+  .card.sel { outline: 2.5px solid #fbbf24; outline-offset: -1px; box-shadow: 0 0 14px rgba(251,191,36,0.6); }
+  .col .card { position: absolute; left: 0; right: 0; }
+
+  .overlay { position: fixed; inset: 0; background: rgba(12,13,26,0.88); display: flex; align-items: center; justify-content: center; padding: 22px; z-index: 50; }
+  .result { width: 100%; max-width: 330px; background: #222343; border: 1px solid rgba(255,255,255,0.12); border-radius: 20px; padding: 28px 22px; text-align: center; }
+  .result h2 { font-size: 22px; font-weight: 900; margin-bottom: 8px; }
+  .result p { font-size: 13px; color: rgba(255,255,255,0.65); line-height: 1.8; margin-bottom: 18px; }
+  .result-row { display: flex; gap: 10px; }
+  .result-row button { flex: 1; padding: 13px; border-radius: 13px; border: none; font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  #retry-btn { background: linear-gradient(135deg, #a5b4fc, #818cf8); color: #1b1c38; }
+  #menu-btn { background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.8); }
+</style>
+</head>
+<body>
+
+<div class="screen" id="menu">
+  <p class="menu-title-en">✦ FreeCell ✦</p>
+  <h1 class="menu-title">フリーセル</h1>
+  <p class="menu-sub">52枚ぜんぶ表。運ではなく読みで解く<br />1人用のカードパズルです。</p>
+
+  <p class="section-label">🎯 むずかしさ（空きセルの数）</p>
+  <div class="opt-row" id="cells-row">
+    <button class="opt-btn" data-cells="5">5つ<br /><span style="font-size:10px;font-weight:400;">やさしい</span></button>
+    <button class="opt-btn sel" data-cells="4">4つ<br /><span style="font-size:10px;font-weight:400;">標準</span></button>
+    <button class="opt-btn" data-cells="3">3つ<br /><span style="font-size:10px;font-weight:400;">むずかしい</span></button>
+  </div>
+
+  <p class="section-label">⭐ ローカルルール</p>
+  <div class="rule-card">
+    <div class="rule-head">
+      <div>
+        <span class="rule-name">🆘 お助けセル</span>
+        <span class="rule-tag">当サイトオリジナル</span>
+      </div>
+      <button class="toggle on" id="extra-toggle" aria-label="お助けセルの有効・無効"></button>
+    </div>
+    <p class="rule-desc">
+      1ゲームに1回だけ使える、臨時の空きセルがひとつ増えます。
+      入れた札を出した時点で閉じるので、どこで使うかが読みどころ。切ると昔ながらのルールになります。
+    </p>
+  </div>
+
+  <button class="start-btn" id="start-btn">ゲームスタート ▶</button>
+</div>
+
+<div class="screen hidden" id="game">
+  <div class="hud">
+    <span class="hud-item">手数 <b id="hud-moves">0</b></span>
+    <span class="hud-item">時間 <b id="hud-time">0:00</b></span>
+    <span class="hud-item">動かせる <b id="hud-max">1</b>枚</span>
+    <span class="hud-spacer"></span>
+    <button class="icon-btn" id="undo-btn" title="1手もどす">↩</button>
+    <button class="icon-btn" id="quit-btn" title="メニューへ">✕</button>
+  </div>
+
+  <div class="banner" id="banner">カードをタップして動かそう</div>
+
+  <div class="top-row" id="top-row"></div>
+  <div class="tableau" id="tableau"></div>
+</div>
+
+<div class="overlay hidden" id="overlay">
+  <div class="result">
+    <h2 id="result-title">クリア！</h2>
+    <p id="result-text"></p>
+    <div class="result-row">
+      <button id="retry-btn">もう一度</button>
+      <button id="menu-btn">メニューへ</button>
+    </div>
+  </div>
+</div>
+
+<script src="/play/lib/resume.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+
+  const SUITS = ['♠', '♥', '♦', '♣'];
+  const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+  const suitOf = n => Math.floor(n / 13);
+  const rankOf = n => n % 13;
+  const isRed = n => suitOf(n) === 1 || suitOf(n) === 2;
+
+  const settings = { cells: 4, extraRule: true };
+
+  document.querySelectorAll('#cells-row .opt-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#cells-row .opt-btn').forEach(b => b.classList.remove('sel'));
+      btn.classList.add('sel');
+      settings.cells = Number(btn.dataset.cells);
+    });
+  });
+  $('extra-toggle').addEventListener('click', () => {
+    settings.extraRule = !settings.extraRule;
+    $('extra-toggle').classList.toggle('on', settings.extraRule);
+  });
+
+  // ── ゲーム状態 ──
+  let cells = [];        // 空きセル。null か カード番号
+  let extra = null;      // お助けセル { card: number|null, open: boolean }
+  let founds = [[], [], [], []];
+  let cols = [];         // 場札8列。すべて表
+  let moves = 0;
+  let startedAt = 0;
+  let sel = null;        // { kind:'cell'|'extra'|'col'|'found', col:number, idx:number }
+  let history = [];
+  let won = false;
+  let timer = null;
+
+  function shuffleArray(a) {
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function startGame() {
+    const deck = shuffleArray(Array.from({ length: 52 }, (_, i) => i));
+    cols = Array.from({ length: 8 }, () => []);
+    deck.forEach((c, i) => cols[i % 8].push(c));
+    cells = new Array(settings.cells).fill(null);
+    extra = settings.extraRule ? { card: null, open: true } : null;
+    founds = [[], [], [], []];
+    moves = 0;
+    startedAt = Date.now();
+    sel = null;
+    history = [];
+    won = false;
+
+    $('menu').classList.add('hidden');
+    $('game').classList.remove('hidden');
+    $('overlay').classList.add('hidden');
+    setBanner('カードをタップして動かそう', '');
+    startTimer();
+    render();
+  }
+
+  function startTimer() {
+    if (timer) clearInterval(timer);
+    timer = setInterval(() => {
+      if (won || $('game').classList.contains('hidden')) return;
+      $('hud-time').textContent = clock();
+    }, 1000);
+  }
+  function clock() {
+    const s = Math.floor((Date.now() - startedAt) / 1000);
+    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  }
+  function setBanner(text, tone) {
+    const b = $('banner');
+    b.textContent = text;
+    b.className = 'banner' + (tone ? ' ' + tone : '');
+  }
+
+  // ── 判定 ──
+  function canToFound(card, fi) {
+    const f = founds[fi];
+    if (!f.length) return rankOf(card) === 0;
+    const top = f[f.length - 1];
+    return suitOf(top) === suitOf(card) && rankOf(card) === rankOf(top) + 1;
+  }
+  function canToCol(card, ci) {
+    const col = cols[ci];
+    if (!col.length) return true;
+    const top = col[col.length - 1];
+    return isRed(top) !== isRed(card) && rankOf(card) === rankOf(top) - 1;
+  }
+  function isRun(ci, idx) {
+    const col = cols[ci];
+    for (let i = idx + 1; i < col.length; i++) {
+      if (isRed(col[i - 1]) === isRed(col[i]) || rankOf(col[i]) !== rankOf(col[i - 1]) - 1) return false;
+    }
+    return true;
+  }
+  /** 一度にまとめて動かせる枚数。空きセル＋1 に、空き列ぶんの倍率がかかる。 */
+  function maxMove(toEmptyCol) {
+    const freeCells = cells.filter(c => c === null).length + (extra && extra.open && extra.card === null ? 1 : 0);
+    let emptyCols = cols.filter(c => c.length === 0).length;
+    if (toEmptyCol && emptyCols > 0) emptyCols--;
+    return (freeCells + 1) * Math.pow(2, emptyCols);
+  }
+
+  function snapshot() {
+    return JSON.stringify({ cells, extra, founds, cols, moves });
+  }
+  function pushHistory() {
+    history.push(snapshot());
+    if (history.length > 80) history.shift();
+  }
+  function undo() {
+    if (!history.length || won) return;
+    const s = JSON.parse(history.pop());
+    cells = s.cells; extra = s.extra; founds = s.founds; cols = s.cols; moves = s.moves;
+    sel = null;
+    setBanner('1手もどした', '');
+    render();
+  }
+
+  // ── 操作 ──
+  function pick(kind, col, idx) {
+    if (won) return;
+    if (sel && sel.kind === kind && sel.col === col && sel.idx === idx) { sel = null; render(); return; }
+    if (sel && tryDrop(kind, col)) return;
+
+    if (kind === 'cell') {
+      if (cells[col] === null) return;
+      sel = { kind, col, idx: 0 };
+    } else if (kind === 'extra') {
+      if (!extra || extra.card === null) return;
+      sel = { kind, col: 0, idx: 0 };
+    } else if (kind === 'found') {
+      if (!founds[col].length) return;
+      sel = { kind, col, idx: 0 };
+    } else {
+      const c = cols[col];
+      if (!c.length) { sel = null; render(); return; }
+      if (!isRun(col, idx)) { setBanner('そのまとまりは動かせない（色違いの降順だけ）', 'warn'); return; }
+      sel = { kind, col, idx };
+    }
+    render();
+  }
+
+  function selectedCards() {
+    if (!sel) return [];
+    if (sel.kind === 'cell') return cells[sel.col] === null ? [] : [cells[sel.col]];
+    if (sel.kind === 'extra') return extra && extra.card !== null ? [extra.card] : [];
+    if (sel.kind === 'found') return founds[sel.col].length ? [founds[sel.col][founds[sel.col].length - 1]] : [];
+    return cols[sel.col].slice(sel.idx);
+  }
+  function removeSelected() {
+    if (sel.kind === 'cell') cells[sel.col] = null;
+    else if (sel.kind === 'extra') {
+      extra.card = null;
+      // 札を出した時点で閉じる。1回きりの救済なので再利用させない
+      extra.open = false;
+    }
+    else if (sel.kind === 'found') founds[sel.col].pop();
+    else cols[sel.col].splice(sel.idx);
+  }
+
+  function tryDrop(kind, col) {
+    const cards = selectedCards();
+    if (!cards.length) return false;
+
+    if (kind === 'cell') {
+      if (cards.length !== 1 || cells[col] !== null) return false;
+      pushHistory(); removeSelected(); cells[col] = cards[0];
+    } else if (kind === 'extra') {
+      if (!extra || !extra.open || extra.card !== null || cards.length !== 1) return false;
+      pushHistory(); removeSelected(); extra.card = cards[0];
+    } else if (kind === 'found') {
+      if (cards.length !== 1 || !canToFound(cards[0], col)) return false;
+      pushHistory(); removeSelected(); founds[col].push(cards[0]);
+    } else if (kind === 'col') {
+      if (!canToCol(cards[0], col)) return false;
+      const limit = maxMove(cols[col].length === 0);
+      if (cards.length > limit) {
+        setBanner(`いま一度に動かせるのは${limit}枚まで`, 'warn');
+        return false;
+      }
+      pushHistory(); removeSelected();
+      for (const c of cards) cols[col].push(c);
+    } else {
+      return false;
+    }
+    moves++;
+    sel = null;
+    setBanner('', '');
+    render();
+    checkWin();
+    return true;
+  }
+
+  /** 組札へ送れるなら送る。 */
+  function autoToFoundation(from) {
+    const cards = (() => {
+      if (from.kind === 'cell') return cells[from.col] === null ? [] : [cells[from.col]];
+      if (from.kind === 'extra') return extra && extra.card !== null ? [extra.card] : [];
+      const c = cols[from.col];
+      return c.length ? [c[c.length - 1]] : [];
+    })();
+    if (!cards.length) return false;
+    for (let fi = 0; fi < 4; fi++) {
+      if (canToFound(cards[0], fi)) {
+        pushHistory();
+        if (from.kind === 'cell') cells[from.col] = null;
+        else if (from.kind === 'extra') { extra.card = null; extra.open = false; }
+        else cols[from.col].pop();
+        founds[fi].push(cards[0]);
+        moves++; sel = null;
+        render(); checkWin();
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function checkWin() {
+    if (founds.reduce((n, f) => n + f.length, 0) !== 52) return;
+    won = true;
+    if (timer) { clearInterval(timer); timer = null; }
+    resume.clear();
+    $('result-title').textContent = '🎉 クリア！';
+    $('result-text').textContent = `${clock()} / ${moves}手で解きました。`;
+    $('overlay').classList.remove('hidden');
+  }
+
+  // ── 表示 ──
+  function cardEl(n, selected) {
+    const el = document.createElement('div');
+    el.className = 'card' + (isRed(n) ? ' red' : '') + (selected ? ' sel' : '');
+    const r = document.createElement('span'); r.className = 'r'; r.textContent = RANKS[rankOf(n)];
+    const s = document.createElement('span'); s.className = 's'; s.textContent = SUITS[suitOf(n)];
+    el.append(r, s);
+    return el;
+  }
+  function slotEl(mark, cls) {
+    const el = document.createElement('div');
+    el.className = 'slot' + (cls ? ' ' + cls : '');
+    el.textContent = mark || '';
+    return el;
+  }
+
+  function render() {
+    const top = $('top-row');
+    top.innerHTML = '';
+    // 空きセル
+    cells.forEach((c, i) => {
+      const node = c === null ? slotEl('') : cardEl(c, sel && sel.kind === 'cell' && sel.col === i);
+      node.addEventListener('click', () => pick('cell', i, 0));
+      if (c !== null) node.addEventListener('dblclick', () => autoToFoundation({ kind: 'cell', col: i }));
+      top.appendChild(node);
+    });
+    // お助けセル
+    if (extra && extra.open) {
+      const node = extra.card === null ? slotEl('🆘', 'extra') : cardEl(extra.card, sel && sel.kind === 'extra');
+      node.addEventListener('click', () => pick('extra', 0, 0));
+      if (extra.card !== null) node.addEventListener('dblclick', () => autoToFoundation({ kind: 'extra', col: 0 }));
+      top.appendChild(node);
+    }
+    // 空きセルと組札のあいだを空ける
+    const used = cells.length + (extra && extra.open ? 1 : 0);
+    for (let i = used; i < 5; i++) top.appendChild(document.createElement('div'));
+    // 組札
+    for (let fi = 0; fi < 4; fi++) {
+      const f = founds[fi];
+      const node = f.length ? cardEl(f[f.length - 1], sel && sel.kind === 'found' && sel.col === fi) : slotEl('A');
+      node.addEventListener('click', () => pick('found', fi, 0));
+      top.appendChild(node);
+    }
+
+    const tab = $('tableau');
+    tab.innerHTML = '';
+    for (let ci = 0; ci < 8; ci++) {
+      const colEl = document.createElement('div');
+      colEl.className = 'col';
+      const col = cols[ci];
+      const step = col.length > 13 ? 12 : col.length > 9 ? 15 : 18;
+      if (!col.length) {
+        const s = slotEl('');
+        s.addEventListener('click', () => pick('col', ci, 0));
+        colEl.appendChild(s);
+      }
+      col.forEach((c, i) => {
+        const el = cardEl(c, sel && sel.kind === 'col' && sel.col === ci && i >= sel.idx);
+        el.style.top = (i * step) + 'px';
+        el.style.zIndex = String(i + 1);
+        el.addEventListener('click', () => pick('col', ci, i));
+        el.addEventListener('dblclick', () => { if (i === col.length - 1) autoToFoundation({ kind: 'col', col: ci }); });
+        colEl.appendChild(el);
+      });
+      colEl.style.minHeight = Math.max(86, (col.length ? (col.length - 1) * step : 0) + 66) + 'px';
+      tab.appendChild(colEl);
+    }
+
+    $('hud-moves').textContent = String(moves);
+    $('hud-time').textContent = clock();
+    $('hud-max').textContent = String(maxMove(false));
+    $('undo-btn').disabled = !history.length || won;
+  }
+
+  function backToMenu() {
+    if (timer) { clearInterval(timer); timer = null; }
+    resume.clear();
+    $('game').classList.add('hidden');
+    $('overlay').classList.add('hidden');
+    $('menu').classList.remove('hidden');
+  }
+
+  // ── 続きから（別タブ・再読み込み対策）──
+  const resume = BodogeResume('freecell', {
+    snapshot: () => {
+      const playing = !$('game').classList.contains('hidden');
+      if (!playing || won) return null;
+      if (!$('overlay').classList.contains('hidden')) return null;
+      return {
+        cellCount: cells.length, extraRule: settings.extraRule,
+        cells, extra, founds, cols, moves,
+        elapsed: Math.floor((Date.now() - startedAt) / 1000),
+      };
+    },
+    restore: s => {
+      if (!Array.isArray(s.cols) || s.cols.length !== 8) return false;
+      if (!Array.isArray(s.founds) || s.founds.length !== 4) return false;
+      if (!Array.isArray(s.cells) || !s.cells.length) return false;
+      settings.cells = s.cellCount || s.cells.length;
+      settings.extraRule = !!s.extraRule;
+      document.querySelectorAll('#cells-row .opt-btn').forEach(b => {
+        b.classList.toggle('sel', Number(b.dataset.cells) === settings.cells);
+      });
+      $('extra-toggle').classList.toggle('on', settings.extraRule);
+      cells = s.cells.slice();
+      extra = s.extra ? { card: s.extra.card, open: !!s.extra.open } : null;
+      founds = s.founds.map(f => f.slice());
+      cols = s.cols.map(c => c.slice());
+      moves = s.moves || 0;
+      sel = null; history = []; won = false;
+      startedAt = Date.now() - (s.elapsed || 0) * 1000;
+      $('menu').classList.add('hidden');
+      $('game').classList.remove('hidden');
+      $('overlay').classList.add('hidden');
+      setBanner('前回の続きから', 'good');
+      startTimer();
+      render();
+      return true;
+    },
+  });
+  resume.watch();
+
+  $('start-btn').addEventListener('click', () => startGame());
+  $('retry-btn').addEventListener('click', () => startGame());
+  $('menu-btn').addEventListener('click', backToMenu);
+  $('quit-btn').addEventListener('click', backToMenu);
+  $('undo-btn').addEventListener('click', undo);
+
+  resume.restore();
+})();
+</script>
+</body>
+</html>

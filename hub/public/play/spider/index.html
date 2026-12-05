@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<!-- ゲーム本体（iframe埋め込み用）。SEO上の正規ページは /games/spider 側。 -->
+<meta name="robots" content="noindex" />
+<title>スパイダーソリティア｜ボドゲ広場</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    font-family: 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif;
+    background: radial-gradient(ellipse at top, #3a1f45 0%, #281730 55%, #1d1224 100%);
+    color: #fff;
+    min-height: 100dvh;
+    display: flex; flex-direction: column; align-items: center;
+    user-select: none; -webkit-user-select: none;
+  }
+  .screen { width: 100%; max-width: 560px; padding: 20px 10px 32px; }
+  .hidden { display: none !important; }
+
+  .menu-title-en { font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase; color: #e879f9; font-weight: 700; text-align: center; margin-bottom: 6px; }
+  .menu-title { font-size: 26px; font-weight: 900; text-align: center; letter-spacing: 0.08em; margin-bottom: 4px; }
+  .menu-sub { font-size: 12px; color: rgba(255,255,255,0.5); text-align: center; margin-bottom: 24px; line-height: 1.7; }
+  .section-label { font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.45); letter-spacing: 0.15em; margin: 18px 0 10px; }
+  .opt-row { display: flex; gap: 8px; }
+  .opt-btn {
+    flex: 1; padding: 13px 6px; border-radius: 14px; border: 2px solid rgba(255,255,255,0.14);
+    background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.75);
+    font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.15s; font-family: inherit;
+  }
+  .opt-btn.sel { background: rgba(232,121,249,0.16); border-color: #e879f9; color: #f0abfc; box-shadow: 0 0 14px rgba(232,121,249,0.22); }
+  .opt-btn:active { transform: scale(0.96); }
+
+  .rule-card { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 14px 16px; }
+  .rule-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .rule-name { font-size: 14px; font-weight: 700; }
+  .rule-tag { font-size: 9px; font-weight: 700; color: #281730; background: #e879f9; border-radius: 999px; padding: 3px 7px; margin-left: 7px; vertical-align: 2px; }
+  .rule-desc { font-size: 12px; line-height: 1.75; color: rgba(255,255,255,0.6); margin-top: 9px; }
+  .toggle { width: 46px; height: 27px; border-radius: 999px; border: none; background: rgba(255,255,255,0.18); position: relative; cursor: pointer; flex-shrink: 0; transition: background 0.18s; }
+  .toggle::after { content: ''; position: absolute; top: 3px; left: 3px; width: 21px; height: 21px; border-radius: 50%; background: #fff; transition: transform 0.18s; }
+  .toggle.on { background: #e879f9; }
+  .toggle.on::after { transform: translateX(19px); }
+
+  .start-btn {
+    width: 100%; margin-top: 26px; padding: 17px; border-radius: 16px; border: none;
+    background: linear-gradient(135deg, #f0abfc, #e879f9); color: #281730;
+    font-size: 17px; font-weight: 900; letter-spacing: 0.08em; cursor: pointer; font-family: inherit;
+    box-shadow: 0 8px 24px rgba(232,121,249,0.3);
+  }
+  .start-btn:active { transform: scale(0.98); }
+
+  .hud { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .hud-item { font-size: 11px; color: rgba(255,255,255,0.55); }
+  .hud-item b { color: #fff; font-size: 13px; font-variant-numeric: tabular-nums; }
+  .hud-spacer { flex: 1; }
+  .icon-btn {
+    min-width: 34px; height: 34px; padding: 0 7px; border-radius: 11px; border: 1px solid rgba(255,255,255,0.14);
+    background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.7);
+    font-size: 14px; cursor: pointer; font-family: inherit;
+  }
+  .icon-btn:disabled { opacity: 0.3; cursor: default; }
+  .icon-btn:active:not(:disabled) { transform: scale(0.94); }
+
+  .banner { font-size: 12px; line-height: 1.6; text-align: center; padding: 9px 10px; border-radius: 12px; background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.7); margin-bottom: 12px; min-height: 36px; }
+  .banner.good { background: rgba(232,121,249,0.16); color: #f0abfc; }
+  .banner.warn { background: rgba(251,191,36,0.14); color: #fbbf24; }
+
+  .tableau { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; }
+  .col { position: relative; min-height: 80px; }
+
+  .card {
+    position: relative; width: 100%; aspect-ratio: 5 / 7; border-radius: 5px;
+    background: #fdfdf8; color: #1e293b; border: 1px solid rgba(0,0,0,0.25);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.4);
+    /* 重なったとき上の数ピクセルしか見えないので、数字とマークは上端に寄せる。
+       中央に置くと、下に札が重なった瞬間に何の札か読めなくなる。 */
+    display: flex; flex-direction: row; align-items: baseline; justify-content: center; gap: 2px;
+    padding-top: 2px;
+    font-weight: 800; line-height: 1.1; cursor: pointer; overflow: hidden;
+  }
+  .card .r { font-size: 11px; }
+  .card .s { font-size: 9px; }
+  .card.red { color: #c92a2a; }
+  .card.back {
+    background: repeating-linear-gradient(45deg, #5b2a63 0 4px, #46204d 4px 8px);
+    border-color: rgba(255,255,255,0.16); color: transparent;
+  }
+  .card.sel { outline: 2.5px solid #fbbf24; outline-offset: -1px; box-shadow: 0 0 12px rgba(251,191,36,0.6); }
+  .col .card { position: absolute; left: 0; right: 0; }
+
+  .slot {
+    width: 100%; aspect-ratio: 5 / 7; border-radius: 5px;
+    border: 1.5px dashed rgba(255,255,255,0.16); background: rgba(255,255,255,0.03);
+  }
+
+  .overlay { position: fixed; inset: 0; background: rgba(16,10,20,0.88); display: flex; align-items: center; justify-content: center; padding: 22px; z-index: 50; }
+  .result { width: 100%; max-width: 330px; background: #2e1b37; border: 1px solid rgba(255,255,255,0.12); border-radius: 20px; padding: 28px 22px; text-align: center; }
+  .result h2 { font-size: 22px; font-weight: 900; margin-bottom: 8px; }
+  .result p { font-size: 13px; color: rgba(255,255,255,0.65); line-height: 1.8; margin-bottom: 18px; }
+  .result-row { display: flex; gap: 10px; }
+  .result-row button { flex: 1; padding: 13px; border-radius: 13px; border: none; font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  #retry-btn { background: linear-gradient(135deg, #f0abfc, #e879f9); color: #281730; }
+  #menu-btn { background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.8); }
+</style>
+</head>
+<body>
+
+<div class="screen" id="menu">
+  <p class="menu-title-en">✦ Spider Solitaire ✦</p>
+  <h1 class="menu-title">スパイダーソリティア</h1>
+  <p class="menu-sub">カード2組104枚。KからAまでの並びを8組つくれば<br />クリアです。</p>
+
+  <p class="section-label">🎯 むずかしさ（使うマークの数）</p>
+  <div class="opt-row" id="suits-row">
+    <button class="opt-btn sel" data-suits="1">1種類<br /><span style="font-size:10px;font-weight:400;">やさしい</span></button>
+    <button class="opt-btn" data-suits="2">2種類<br /><span style="font-size:10px;font-weight:400;">ふつう</span></button>
+    <button class="opt-btn" data-suits="4">4種類<br /><span style="font-size:10px;font-weight:400;">むずかしい</span></button>
+  </div>
+
+  <p class="section-label">⭐ ローカルルール</p>
+  <div class="rule-card">
+    <div class="rule-head">
+      <div>
+        <span class="rule-name">👀 のぞき見</span>
+        <span class="rule-tag">当サイトオリジナル</span>
+      </div>
+      <button class="toggle on" id="peek-toggle" aria-label="のぞき見の有効・無効"></button>
+    </div>
+    <p class="rule-desc">
+      列をタップすると、その列のいちばん上の伏せ札を1枚めくれます。3回まで。
+      掘る価値のある列かどうかを先に確かめられます。めくった札は並びがつながれば動かせます。
+      切ると昔ながらのルールになります。
+    </p>
+  </div>
+
+  <button class="start-btn" id="start-btn">ゲームスタート ▶</button>
+</div>
+
+<div class="screen hidden" id="game">
+  <div class="hud">
+    <span class="hud-item">完成 <b id="hud-done">0</b>/8</span>
+    <span class="hud-item">手数 <b id="hud-moves">0</b></span>
+    <span class="hud-item">時間 <b id="hud-time">0:00</b></span>
+    <span class="hud-spacer"></span>
+    <button class="icon-btn" id="peek-btn" title="のぞき見">👀3</button>
+    <button class="icon-btn" id="deal-btn" title="山札を配る">🂠5</button>
+    <button class="icon-btn" id="undo-btn" title="1手もどす">↩</button>
+    <button class="icon-btn" id="quit-btn" title="メニューへ">✕</button>
+  </div>
+
+  <div class="banner" id="banner">同じマークでKからAまで並べよう</div>
+  <div class="tableau" id="tableau"></div>
+</div>
+
+<div class="overlay hidden" id="overlay">
+  <div class="result">
+    <h2 id="result-title">クリア！</h2>
+    <p id="result-text"></p>
+    <div class="result-row">
+      <button id="retry-btn">もう一度</button>
+      <button id="menu-btn">メニューへ</button>
+    </div>
+  </div>
+</div>
+
+<script src="/play/lib/resume.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+
+  const SUITS = ['♠', '♥', '♦', '♣'];
+  const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+  // 2組（104枚）使うので同じ札が複数ある。番号は スート*13+ランク で、
+  // 重複してよい（動かすときは中身ではなく位置で扱う）。
+  const suitOf = n => Math.floor(n / 13);
+  const rankOf = n => n % 13;
+  const isRed = n => suitOf(n) === 1 || suitOf(n) === 2;
+
+  const settings = { suits: 1, peekRule: true };
+
+  document.querySelectorAll('#suits-row .opt-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#suits-row .opt-btn').forEach(b => b.classList.remove('sel'));
+      btn.classList.add('sel');
+      settings.suits = Number(btn.dataset.suits);
+    });
+  });
+  $('peek-toggle').addEventListener('click', () => {
+    settings.peekRule = !settings.peekRule;
+    $('peek-toggle').classList.toggle('on', settings.peekRule);
+  });
+
+  // ── ゲーム状態 ──
+  let cols = [];       // 10列。{ c, up }
+  let stock = [];      // 配り待ちの札（10枚ずつ配る）
+  let done = 0;        // 完成した組の数（8でクリア）
+  let moves = 0;
+  let startedAt = 0;
+  let peekLeft = 3;
+  let sel = null;      // { col, idx }
+  let history = [];
+  let won = false;
+  let timer = null;
+
+  function shuffleArray(a) {
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function buildDeck() {
+    // マークの種類ぶんを均等に、合計104枚そろえる
+    const kinds = settings.suits;
+    const copies = 8 / kinds;         // 1種類なら8組、2種類なら各4組、4種類なら各2組
+    const deck = [];
+    for (let s = 0; s < kinds; s++) {
+      for (let k = 0; k < copies; k++) {
+        for (let r = 0; r < 13; r++) deck.push(s * 13 + r);
+      }
+    }
+    return shuffleArray(deck);
+  }
+
+  function startGame() {
+    const deck = buildDeck();
+    cols = Array.from({ length: 10 }, () => []);
+    // 最初の4列は6枚、残り6列は5枚。合計54枚。最後の1枚だけ表
+    for (let i = 0; i < 10; i++) {
+      const n = i < 4 ? 6 : 5;
+      for (let j = 0; j < n; j++) cols[i].push({ c: deck.pop(), up: j === n - 1 });
+    }
+    stock = deck;             // のこり50枚。10枚ずつ5回配る
+    done = 0;
+    moves = 0;
+    startedAt = Date.now();
+    peekLeft = settings.peekRule ? 3 : 0;
+    sel = null;
+    history = [];
+    won = false;
+
+    $('menu').classList.add('hidden');
+    $('game').classList.remove('hidden');
+    $('overlay').classList.add('hidden');
+    setBanner('同じマークでKからAまで並べよう', '');
+    startTimer();
+    render();
+  }
+
+  function startTimer() {
+    if (timer) clearInterval(timer);
+    timer = setInterval(() => {
+      if (won || $('game').classList.contains('hidden')) return;
+      $('hud-time').textContent = clock();
+    }, 1000);
+  }
+  function clock() {
+    const s = Math.floor((Date.now() - startedAt) / 1000);
+    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  }
+  function setBanner(text, tone) {
+    const b = $('banner');
+    b.textContent = text;
+    b.className = 'banner' + (tone ? ' ' + tone : '');
+  }
+
+  /** idx から下が「同じマークの降順」でひとつながりか。 */
+  function isRun(ci, idx) {
+    const col = cols[ci];
+    for (let i = idx; i < col.length; i++) {
+      if (!col[i].up) return false;
+      if (i > idx) {
+        const a = col[i - 1].c, b = col[i].c;
+        if (suitOf(a) !== suitOf(b) || rankOf(b) !== rankOf(a) - 1) return false;
+      }
+    }
+    return true;
+  }
+  /** 置けるか。空列は何でも可、それ以外はマーク不問で1つ下。 */
+  function canToCol(card, ci) {
+    const col = cols[ci];
+    if (!col.length) return true;
+    const top = col[col.length - 1];
+    return top.up && rankOf(card) === rankOf(top.c) - 1;
+  }
+
+  function snapshot() {
+    return JSON.stringify({ cols: cols.map(c => c.map(x => ({ c: x.c, up: x.up }))), stock, done, moves, peekLeft });
+  }
+  function pushHistory() { history.push(snapshot()); if (history.length > 80) history.shift(); }
+  function undo() {
+    if (!history.length || won) return;
+    const s = JSON.parse(history.pop());
+    cols = s.cols; stock = s.stock; done = s.done; moves = s.moves; peekLeft = s.peekLeft;
+    sel = null;
+    setBanner('1手もどした', '');
+    render();
+  }
+
+  function pick(ci, idx) {
+    if (won) return;
+    if (sel && sel.col === ci && sel.idx === idx) { sel = null; render(); return; }
+    if (sel) {
+      const cards = cols[sel.col].slice(sel.idx).map(x => x.c);
+      if (canToCol(cards[0], ci)) {
+        pushHistory();
+        cols[sel.col].splice(sel.idx);
+        for (const c of cards) cols[ci].push({ c, up: true });
+        moves++;
+        sel = null;
+        flipExposed();
+        collect();
+        setBanner('', '');
+        render();
+        checkWin();
+        return;
+      }
+    }
+    const col = cols[ci];
+    if (!col.length) { sel = null; render(); return; }
+    if (idx >= col.length) { sel = null; render(); return; }
+    if (!col[idx].up) {
+      if (idx === col.length - 1) { pushHistory(); col[idx].up = true; moves++; sel = null; render(); }
+      return;
+    }
+    if (!isRun(ci, idx)) { setBanner('そのまとまりは動かせない（同じマークの降順だけ）', 'warn'); return; }
+    sel = { col: ci, idx };
+    render();
+  }
+
+  function flipExposed() {
+    for (const col of cols) if (col.length && !col[col.length - 1].up) col[col.length - 1].up = true;
+  }
+
+  /** K から A まで同じマークで13枚そろっていたら取り除く。 */
+  function collect() {
+    for (let ci = 0; ci < 10; ci++) {
+      const col = cols[ci];
+      if (col.length < 13) continue;
+      const start = col.length - 13;
+      if (!col[start].up || rankOf(col[start].c) !== 12) continue;
+      if (!isRun(ci, start)) continue;
+      col.splice(start);
+      done++;
+      flipExposed();
+      setBanner(`1組そろった！（${done}/8）`, 'good');
+    }
+  }
+
+  function dealRow() {
+    if (won || !stock.length) return;
+    if (cols.some(c => c.length === 0)) {
+      setBanner('空いている列があると配れない', 'warn');
+      return;
+    }
+    pushHistory();
+    for (let i = 0; i < 10 && stock.length; i++) cols[i].push({ c: stock.pop(), up: true });
+    moves++;
+    sel = null;
+    collect();
+    render();
+    checkWin();
+  }
+
+  // ── のぞき見（当サイトオリジナル） ──
+  let peeking = false;
+  function startPeek() {
+    if (won || peekLeft <= 0) return;
+    peeking = !peeking;
+    sel = null;
+    setBanner(peeking ? 'めくりたい列をタップ（のこり' + peekLeft + '回）' : '', peeking ? 'good' : '');
+    render();
+  }
+  /** その列のいちばん上の伏せ札を表にする。
+   *  伏せ札は上の札に隠れて数ピクセルしか見えないため、1枚ずつ狙わせると
+   *  指では押せない。列のどこを押しても同じ1枚がめくれるようにする。 */
+  function doPeek(ci) {
+    const col = cols[ci];
+    let idx = -1;
+    for (let i = col.length - 1; i >= 0; i--) if (!col[i].up) { idx = i; break; }
+    if (idx < 0) { setBanner('その列に伏せ札が無い', 'warn'); return false; }
+    pushHistory();
+    col[idx].up = true;
+    peekLeft--;
+    peeking = false;
+    moves++;
+    setBanner(`のぞき見した（のこり${peekLeft}回）`, 'good');
+    render();
+    return true;
+  }
+
+  function checkWin() {
+    if (done < 8) return;
+    won = true;
+    if (timer) { clearInterval(timer); timer = null; }
+    resume.clear();
+    $('result-title').textContent = '🎉 クリア！';
+    $('result-text').textContent = `${clock()} / ${moves}手で8組そろえました。`;
+    $('overlay').classList.remove('hidden');
+  }
+
+  function cardEl(n, selected) {
+    const el = document.createElement('div');
+    el.className = 'card' + (isRed(n) ? ' red' : '') + (selected ? ' sel' : '');
+    const r = document.createElement('span'); r.className = 'r'; r.textContent = RANKS[rankOf(n)];
+    const s = document.createElement('span'); s.className = 's'; s.textContent = SUITS[suitOf(n)];
+    el.append(r, s);
+    return el;
+  }
+  function backEl() { const el = document.createElement('div'); el.className = 'card back'; return el; }
+
+  function render() {
+    const tab = $('tableau');
+    tab.innerHTML = '';
+    for (let ci = 0; ci < 10; ci++) {
+      const colEl = document.createElement('div');
+      colEl.className = 'col';
+      const col = cols[ci];
+      const step = col.length > 16 ? 9 : col.length > 11 ? 12 : 15;
+      if (!col.length) {
+        const s = document.createElement('div');
+        s.className = 'slot';
+        s.addEventListener('click', () => { if (peeking) { doPeek(ci); return; } pick(ci, 0); });
+        colEl.appendChild(s);
+      }
+      col.forEach((x, i) => {
+        const el = x.up ? cardEl(x.c, sel && sel.col === ci && i >= sel.idx) : backEl();
+        el.style.top = (i * step) + 'px';
+        el.style.zIndex = String(i + 1);
+        el.addEventListener('click', () => {
+          if (peeking) { doPeek(ci); return; }
+          pick(ci, i);
+        });
+        colEl.appendChild(el);
+      });
+      colEl.style.minHeight = Math.max(80, (col.length ? (col.length - 1) * step : 0) + 58) + 'px';
+      tab.appendChild(colEl);
+    }
+    $('hud-done').textContent = String(done);
+    $('hud-moves').textContent = String(moves);
+    $('hud-time').textContent = clock();
+    $('undo-btn').disabled = !history.length || won;
+    $('deal-btn').disabled = !stock.length || won;
+    $('deal-btn').textContent = '🂠' + Math.ceil(stock.length / 10);
+    $('peek-btn').disabled = peekLeft <= 0 || won;
+    $('peek-btn').textContent = '👀' + peekLeft;
+  }
+
+  function backToMenu() {
+    if (timer) { clearInterval(timer); timer = null; }
+    resume.clear();
+    peeking = false;
+    $('game').classList.add('hidden');
+    $('overlay').classList.add('hidden');
+    $('menu').classList.remove('hidden');
+  }
+
+  // ── 続きから（別タブ・再読み込み対策）──
+  const resume = BodogeResume('spider', {
+    snapshot: () => {
+      const playing = !$('game').classList.contains('hidden');
+      if (!playing || won) return null;
+      if (!$('overlay').classList.contains('hidden')) return null;
+      return {
+        suits: settings.suits, peekRule: settings.peekRule,
+        cols: cols.map(c => c.map(x => ({ c: x.c, up: x.up }))),
+        stock, done, moves, peekLeft,
+        elapsed: Math.floor((Date.now() - startedAt) / 1000),
+      };
+    },
+    restore: s => {
+      if (!Array.isArray(s.cols) || s.cols.length !== 10) return false;
+      settings.suits = [1, 2, 4].includes(s.suits) ? s.suits : 1;
+      settings.peekRule = !!s.peekRule;
+      document.querySelectorAll('#suits-row .opt-btn').forEach(b => {
+        b.classList.toggle('sel', Number(b.dataset.suits) === settings.suits);
+      });
+      $('peek-toggle').classList.toggle('on', settings.peekRule);
+      cols = s.cols.map(c => c.map(x => ({ c: x.c, up: !!x.up })));
+      stock = (s.stock || []).slice();
+      done = s.done || 0;
+      moves = s.moves || 0;
+      peekLeft = s.peekLeft || 0;
+      sel = null; history = []; won = false; peeking = false;
+      startedAt = Date.now() - (s.elapsed || 0) * 1000;
+      $('menu').classList.add('hidden');
+      $('game').classList.remove('hidden');
+      $('overlay').classList.add('hidden');
+      setBanner('前回の続きから', 'good');
+      startTimer();
+      render();
+      return true;
+    },
+  });
+  resume.watch();
+
+  $('start-btn').addEventListener('click', () => startGame());
+  $('retry-btn').addEventListener('click', () => startGame());
+  $('menu-btn').addEventListener('click', backToMenu);
+  $('quit-btn').addEventListener('click', backToMenu);
+  $('undo-btn').addEventListener('click', undo);
+  $('deal-btn').addEventListener('click', dealRow);
+  $('peek-btn').addEventListener('click', startPeek);
+
+  resume.restore();
+})();
+</script>
+</body>
+</html>

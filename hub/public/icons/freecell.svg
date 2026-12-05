@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <radialGradient id="fc-bg" cx="40%" cy="35%" r="70%">
+      <stop offset="0%" stop-color="#2d2f63"/>
+      <stop offset="100%" stop-color="#14152a"/>
+    </radialGradient>
+    <filter id="fc-shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#000" flood-opacity="0.5"/>
+    </filter>
+    <clipPath id="fc-clip"><circle cx="60" cy="60" r="50"/></clipPath>
+  </defs>
+
+  <circle cx="60" cy="60" r="50" fill="url(#fc-bg)"/>
+  <g clip-path="url(#fc-clip)">
+    <!-- 上段: 空きセル2つ＋組札2つ -->
+    <g filter="url(#fc-shadow)">
+      <rect x="18" y="26" width="20" height="27" rx="4" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="2" stroke-dasharray="3 2"/>
+      <rect x="41" y="26" width="20" height="27" rx="4" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="2" stroke-dasharray="3 2"/>
+      <rect x="64" y="26" width="20" height="27" rx="4" fill="#fdfdf8" stroke="rgba(0,0,0,0.3)"/>
+      <text x="74" y="46" font-family="Arial, sans-serif" font-size="15" font-weight="900" fill="#16324a" text-anchor="middle">A</text>
+      <rect x="87" y="26" width="20" height="27" rx="4" fill="#fdfdf8" stroke="rgba(0,0,0,0.3)"/>
+      <text x="97" y="46" font-family="Arial, sans-serif" font-size="15" font-weight="900" fill="#c92a2a" text-anchor="middle">A</text>
+    </g>
+    <!-- 下段: 場札の列 -->
+    <g filter="url(#fc-shadow)">
+      <rect x="22" y="64" width="22" height="30" rx="4" fill="#fdfdf8" stroke="rgba(0,0,0,0.3)"/>
+      <text x="27" y="77" font-family="Arial, sans-serif" font-size="11" font-weight="900" fill="#c92a2a">9</text>
+      <rect x="22" y="76" width="22" height="30" rx="4" fill="#fdfdf8" stroke="rgba(0,0,0,0.3)"/>
+      <text x="27" y="89" font-family="Arial, sans-serif" font-size="11" font-weight="900" fill="#16324a">8</text>
+
+      <rect x="50" y="64" width="22" height="30" rx="4" fill="#fdfdf8" stroke="rgba(0,0,0,0.3)"/>
+      <text x="55" y="77" font-family="Arial, sans-serif" font-size="11" font-weight="900" fill="#16324a">5</text>
+      <rect x="78" y="64" width="22" height="30" rx="4" fill="#fdfdf8" stroke="rgba(0,0,0,0.3)"/>
+      <text x="83" y="77" font-family="Arial, sans-serif" font-size="11" font-weight="900" fill="#c92a2a">2</text>
+    </g>
+  </g>
+  <circle cx="60" cy="60" r="49" fill="none" stroke="#818cf8" stroke-width="2" opacity="0.6"/>
+</svg>
