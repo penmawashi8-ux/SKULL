@@ -129,6 +129,66 @@ jobs:
           [ "$fail" = 0 ] && echo "  ✓ 402 なし"
 
           echo
+          echo "── AdSense の不合格理由（有用性の低いコンテンツ）に対する条件 ──"
+          # 2回続けて同じ理由で落ちたときに一次ソースから洗い出した基準。
+          #   ・本文は見出しだけでなく、文と段落で構成されていること
+          #   ・画像や動画が大半のサイトは承認されないことがある
+          #   ・審査は申込URLだけでなくサイトの全ページが対象
+          #   ・本文の無い画面、価値の低い画面に広告を出してはいけない
+          # JS を実行しないクローラーから見える本文で測る（curl のまま数える）。
+          # 本文の文字数。sed でタグを外すだけだと、スクリプトの中の
+          # 構造化データなどが本文として数えられて実際より多く出る。
+          # script / style を中身ごと落としてから数える。
+          cat > /tmp/textlen.py <<'EOF'
+          import re, sys, urllib.request
+          req = urllib.request.Request(sys.argv[1], headers={'User-Agent': 'adsense-precheck/1.0'})
+          html = urllib.request.urlopen(req, timeout=25).read().decode('utf-8', 'ignore')
+          body = re.search(r'<body[^>]*>(.*)</body>', html, re.S)
+          t = body.group(1) if body else html
+          t = re.sub(r'<(script|style|noscript)\b.*?</\1>', ' ', t, flags=re.S | re.I)
+          t = re.sub(r'<[^>]*>', ' ', t)
+          print(len(re.sub(r'\s+', ' ', t).strip()))
+          EOF
+          sed -i 's/^          //' /tmp/textlen.py
+          text_len() { python3 /tmp/textlen.py "$1" 2>/dev/null || echo 0; }
+          has() { curl -sS --max-time 25 -L "$1" | grep -qi "$2"; }
+
+          echo "  [本文量] 広告を出すページ（JSなしで見える文字数）"
+          for u in / /games/daifugo /games/bomb /blog/daifugo-rules.html /about /list/hitori; do
+            n=$(text_len "$SITE$u")
+            if [ "$n" -ge 800 ]; then echo "    ✓ $u  ${n}字"
+            else echo "    ✗ $u  ${n}字（薄い）"; fail=1; fi
+          done
+
+          echo "  [薄いページ] 広告を出さず noindex であること"
+          for u in /play/bomb/ /play/reversi/ /contact; do
+            ad=no; ni=no
+            has "$SITE$u" "googlesyndication" && ad=yes
+            has "$SITE$u" "noindex" && ni=yes
+            if [ "$ad" = no ] && [ "$ni" = yes ]; then echo "    ✓ $u  広告なし・noindex"
+            else echo "    ✗ $u  広告=$ad noindex=$ni"; fail=1; fi
+          done
+
+          echo "  [サブドメイン] 本文を持たないゲーム本体は noindex であること"
+          for h in gamekeiba poko buta pageone bouryaku; do
+            if has "https://$h.boardgamecat.com/" "noindex"; then echo "    ✓ $h"
+            else echo "    ✗ $h（noindex が見当たらない）"; fail=1; fi
+          done
+
+          echo "  [ソフト404] 存在しないURLが 200 を返さないこと"
+          # キャッチオールで何でも200を返すと、中身のないURLが無限に存在することになる
+          c=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 25 "$SITE/no-such-page-$(date +%s)")
+          [ "$c" = 404 ] && echo "    ✓ 404 を返す" || { echo "    ✗ $c を返す"; fail=1; }
+
+          echo "  [広告の設定]"
+          curl -sS --max-time 25 "$SITE/ads.txt" | grep -q "pub-5436923510883200" \
+            && echo "    ✓ ads.txt にパブリッシャーIDがある" || { echo "    ✗ ads.txt が合わない"; fail=1; }
+          has "$SITE/" "googlesyndication" \
+            && echo "    ✓ トップに広告コードがある" || { echo "    ✗ トップに広告コードが無い"; fail=1; }
+          curl -sS --max-time 25 "$SITE/robots.txt" | grep -q "Sitemap:" \
+            && echo "    ✓ robots.txt がサイトマップを示している" || { echo "    ✗ robots.txt にサイトマップが無い"; fail=1; }
+
+          echo
           echo "── 配信元の確認（GitHub Pages から出ているか） ──"
           curl -sSI --max-time 25 "$SITE/" | grep -iE '^(server|x-github-request-id|x-vercel-id)' || true
 
