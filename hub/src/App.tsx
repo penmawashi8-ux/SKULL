@@ -8,6 +8,8 @@ import NotFound from './pages/NotFound'
 import RecentGames from './components/RecentGames'
 import SiteFooter from './components/SiteFooter'
 import { useCanonical } from './useCanonical'
+import { NOTICES } from './notices'
+import Updates from './pages/Updates'
 import { GAME_ICONS } from './gameIcons'
 import { useState } from 'react'
 
@@ -203,104 +205,6 @@ function GameRow({ game }: { game: Game }) {
   return <div className="card-enter">{inner}</div>
 }
 
-const NOTICES = [
-  {
-    id: 15,
-    date: '2026.08.12',
-    title: '定番8ゲームのルール・攻略記事を公開',
-    body: '大富豪（ローカルルール21種の一覧）・7並べ・ババ抜き・神経衰弱・リバーシ・五目並べ・まるばつ・すごろくのルール解説と攻略記事をブログに追加しました。地域差のあるルールの違いもまとめています。',
-  },
-  {
-    id: 14,
-    date: '2026.07.18',
-    title: '大富豪に「連戦モード」「都落ち」「貢ぎ」などローカルルールを追加（全21種）',
-    body: '大富豪に3ラウンド戦って総合優勝を決める「連戦モード」、前回の大富豪が1位を逃すと即転落する「都落ち」、大貧民⇔大富豪でカードを交換する「貢ぎ」、6リバース・13バックを追加し全21種に拡張しました。',
-  },
-  {
-    id: 13,
-    date: '2026.07.18',
-    title: '大富豪のルールを16種に拡張＋「自作ルール」機能を追加',
-    body: '大富豪に4止め・9リバース・2/8/ジョーカー/革命中3の各上がり禁止などマニアックなルールを追加し全16種に。さらに「どの数字で何が起きるか」を選んでオリジナルルールを何個でも作れる自作ルール機能を搭載しました。',
-  },
-  {
-    id: 12,
-    date: '2026.07.17',
-    title: '大富豪・7並べにローカルルール選択機能を追加',
-    body: '大富豪に革命・8切り・11バック・9リバース・スペ3返し・階段・しばりなど定番ローカルルールを選択制で追加。7並べもA-K連結・ジョーカー（取り返しあり）に対応し、オリジナルルールを「ブレイクスルー」に刷新しました。',
-  },
-  {
-    id: 11,
-    date: '2026.07.17',
-    title: 'ババ抜き・7並べ 公開',
-    body: '定番トランプ「ババ抜き」「7並べ」を公開しました。ババ抜きは本物がわからない「にせジョーカー」、7並べは連続出しの「おかわりエイト」搭載。最大4人でオンライン対戦できます。',
-  },
-  {
-    id: 10,
-    date: '2026.07.17',
-    title: '大富豪 公開（最大4人のオンライン対戦対応）',
-    body: '定番中の定番「大富豪」を公開しました。革命・8切りあり。オリジナルルール「スチールセブン」で相手の手札を奪って逆転を狙え！',
-  },
-  {
-    id: 9,
-    date: '2026.07.17',
-    title: 'すごろく 公開（最大4人のオンライン対戦対応）',
-    body: '定番の「すごろく」を公開しました。部屋を作れば最大4人でオンライン対戦できます。オリジナルルール「ドッスン」で相手をふっとばそう！',
-  },
-  {
-    id: 8,
-    date: '2026.07.16',
-    title: '五目並べ・まるばつ 公開＆野良マッチ対応',
-    body: '「五目並べ」「まるばつ」をオリジナルルール付きで公開。さらにオンライン対戦が数字4ケタの部屋コードと野良マッチ（あいことば対応）に対応しました。',
-  },
-  {
-    id: 7,
-    date: '2026.07.16',
-    title: '神経衰弱・リバーシがオンライン対戦に対応',
-    body: '部屋を作って招待URLを送るだけで、離れた友達と神経衰弱・リバーシで対戦できるようになりました。登録不要・無料のままです。',
-  },
-  {
-    id: 6,
-    date: '2026.07.16',
-    title: 'リバーシ 公開',
-    body: '定番ボードゲーム「リバーシ」を公開しました。オリジナルのローカルルール「おかわりマス」を搭載。星マスに置いてもう1手打とう！',
-  },
-  {
-    id: 5,
-    date: '2026.07.15',
-    title: '神経衰弱 公開',
-    body: '定番トランプゲーム「神経衰弱」を公開しました。オリジナルのローカルルール「泥棒セブン」を搭載。7のペアを揃えて相手のペアを奪え！',
-  },
-  {
-    id: 0,
-    date: '2026.05.28',
-    title: 'ポコっとライト 公開',
-    body: '完全1人用パズルゲーム「ポコっとライト」を公開しました。全部のライトを点けてクリアを目指せ！',
-  },
-  {
-    id: 1,
-    date: '2026.05.22',
-    title: 'ジャンルフィルター追加',
-    body: 'ゲーム一覧にジャンル別フィルター（ブラフ・トランプ・その他）を追加しました。',
-  },
-  {
-    id: 2,
-    date: '2026.05.20',
-    title: 'バーチャル競馬 公開',
-    body: '馬を選んで予想して観戦！バーチャル競馬を新たに追加しました。',
-  },
-  {
-    id: 3,
-    date: '2026.05.15',
-    title: '謀略 公開',
-    body: 'ブラフ系の新ゲーム「謀略」を公開しました。嘘をついて生き残れ！',
-  },
-  {
-    id: 4,
-    date: '2026.05.10',
-    title: 'ぶたのしっぽ 公開',
-    body: 'トランプゲーム「ぶたのしっぽ」を公開しました。',
-  },
-]
 
 const BLOG_POSTS = [
   {
@@ -698,6 +602,7 @@ function Drawer({ open, onClose }: { open: boolean; onClose: () => void }) {
           <div className="flex flex-col gap-1">
             {[
               { label: 'ブログ', path: '/blog/' },
+              { label: '更新履歴', path: '/updates' },
               { label: '企業情報', path: '/about' },
               { label: 'プライバシーポリシー', path: '/privacy-policy' },
               { label: '利用規約', path: '/terms' },
@@ -733,6 +638,7 @@ export default function App({ path: pathProp }: { path?: string } = {}) {
   if (path === '/terms') return <Terms />
   if (path === '/contact') return <Contact />
   if (path === '/about') return <About />
+  if (path === '/updates') return <Updates />
 
   const gamesMatch = path.match(/^\/games\/(.+)$/)
   if (gamesMatch) return <GameEmbed gameId={gamesMatch[1]} />

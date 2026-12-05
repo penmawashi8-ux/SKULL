@@ -44,8 +44,15 @@ for (const f of readdirSync(resolve(dist, 'list'))) {
   if (f.endsWith('.html') && f !== 'index.html') targets.push(`list/${f.slice(0, -5)}`)
 }
 
-// 固定ページ
-targets.push('about', 'privacy-policy', 'terms', 'contact')
+// 固定ページ。名前を書き並べると、ページを足したときに必ず忘れる
+// （実際 /updates を追加したときに漏れた）。dist 直下の .html から拾う。
+//   index.html … トップそのもの。/ で引けるので複製しない
+//   404.html  … GitHub Pages が特別扱いする。複製すると /404/ が増えるだけ
+for (const f of readdirSync(dist)) {
+  if (!f.endsWith('.html')) continue
+  if (f === 'index.html' || f === '404.html') continue
+  targets.push(f.slice(0, -5))
+}
 
 let n = 0
 for (const t of targets) if (mirror(t)) n++
