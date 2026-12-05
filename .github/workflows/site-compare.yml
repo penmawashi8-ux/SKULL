@@ -169,3 +169,69 @@ jobs:
                     f'{med([r["links"] for r in rs]):>10}{med([r["ads"] for r in rs]):>6}'
                     f'{med([r["ext_iframe"] for r in rs]):>11}')
           PY
+
+      - name: ゲームの品揃えを比べる
+        run: |
+          python3 - <<'PY'
+          import re, html, urllib.request, urllib.parse, time
+          UA = 'Mozilla/5.0 (compatible; site-structure-compare/1.0)'
+
+          def get(url):
+              req = urllib.request.Request(url, headers={'User-Agent': UA, 'Accept-Language': 'ja'})
+              try:
+                  with urllib.request.urlopen(req, timeout=30) as r:
+                      raw = r.read()
+                      enc = 'utf-8'
+                      m = re.search(r'charset=([\w-]+)', r.headers.get('Content-Type',''), re.I)
+                      if m: enc = m.group(1)
+                      t = raw.decode(enc, 'replace')
+                      m2 = re.search(r'charset=["\']?([\w-]+)', t[:2000], re.I)
+                      if m2 and m2.group(1).lower() not in (enc.lower(), 'utf-8'):
+                          t = raw.decode(m2.group(1), 'replace')
+                      return r.status, t
+              except Exception as e:
+                  return 0, f'ERROR: {e}'
+
+          print('=' * 72)
+          print('トランプスタジアム: sitemap から収録ゲームを数える')
+          print('=' * 72)
+          st, body = get('https://playingcards.jp/sitemap.xml')
+          if st == 200:
+              locs = re.findall(r'<loc>([^<]+)</loc>', body)
+              def slugs(prefix):
+                  out = []
+                  for l in locs:
+                      p = urllib.parse.urlparse(l).path
+                      if p.startswith(prefix):
+                          s = p[len(prefix):].strip('/')
+                          if s and '/' not in s: out.append(s)
+                  return sorted(set(out))
+              for pre in ('/game/', '/solitaire/', '/gamble/', '/others/'):
+                  g = slugs(pre)
+                  print(f'  {pre:<14}{len(g):>3}種  {", ".join(g)}')
+              rules = [urllib.parse.urlparse(l).path for l in locs if '/game_rules/' in l]
+              print(f'  ルール解説      {len(rules):>3}枚')
+          else:
+              print(f'  取得できず HTTP {st}')
+
+          time.sleep(1.5)
+          print()
+          print('=' * 72)
+          print('SDIN無料ゲーム: トップから遊べるゲームの名前を拾う')
+          print('=' * 72)
+          st, body = get('https://sdin.jp/')
+          if st == 200:
+              names = re.findall(r'<a[^>]+href="(/[a-z]+/[a-z0-9_-]+/)"[^>]*>(.*?)</a>', body, re.S | re.I)
+              seen = {}
+              for href, label in names:
+                  label = re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', '', label))).strip()
+                  if label and href not in seen: seen[href] = label
+              cat = {}
+              for href, label in seen.items():
+                  c = href.strip('/').split('/')[0]
+                  cat.setdefault(c, []).append(label)
+              for c, ls in sorted(cat.items(), key=lambda kv: -len(kv[1]))[:8]:
+                  print(f'  /{c}/  {len(ls):>3}種  {", ".join(ls[:18])}')
+          else:
+              print(f'  取得できず HTTP {st}')
+          PY
