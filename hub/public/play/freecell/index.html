@@ -20,7 +20,8 @@
   .screen { width: 100%; max-width: 520px; padding: 20px 12px 32px; }
   .hidden { display: none !important; }
 
-  .menu-title-en { font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase; color: #818cf8; font-weight: 700; text-align: center; margin-bottom: 6px; }
+  .menu-title-en { font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase; color: #818cf8; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 6px; }
+  .menu-title-en::before, .menu-title-en::after { content: ''; width: 22px; height: 1px; background: currentColor; opacity: 0.5; }
   .menu-title { font-size: 28px; font-weight: 900; text-align: center; letter-spacing: 0.1em; margin-bottom: 4px; }
   .menu-sub { font-size: 12px; color: rgba(255,255,255,0.5); text-align: center; margin-bottom: 24px; line-height: 1.7; }
   .section-label { font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.45); letter-spacing: 0.15em; margin: 18px 0 10px; }
@@ -49,6 +50,7 @@
     font-size: 17px; font-weight: 900; letter-spacing: 0.08em; cursor: pointer; font-family: inherit;
     box-shadow: 0 8px 24px rgba(129,140,248,0.3);
   }
+  .start-btn { display: flex; align-items: center; justify-content: center; gap: 7px; }
   .start-btn:active { transform: scale(0.98); }
 
   .hud { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
@@ -103,27 +105,35 @@
   .result-row button { flex: 1; padding: 13px; border-radius: 13px; border: none; font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; }
   #retry-btn { background: linear-gradient(135deg, #a5b4fc, #818cf8); color: #1b1c38; }
   #menu-btn { background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.8); }
+
+  /* アイコン（/play/lib/icons.js）。絵文字は端末ごとに別の絵になるため使わない。 */
+  .section-label { display: flex; align-items: center; gap: 6px; }
+  .rule-name { display: inline-flex; align-items: center; gap: 5px; }
+  .icon-btn { display: inline-flex; align-items: center; justify-content: center; gap: 3px; }
+  .ic-n { font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .slot svg { opacity: 0.55; }
+  .result h2 { display: flex; align-items: center; justify-content: center; gap: 8px; }
 </style>
 </head>
 <body>
 
 <div class="screen" id="menu">
-  <p class="menu-title-en">✦ FreeCell ✦</p>
+  <p class="menu-title-en"><span>FreeCell</span></p>
   <h1 class="menu-title">フリーセル</h1>
   <p class="menu-sub">52枚ぜんぶ表。運ではなく読みで解く<br />1人用のカードパズルです。</p>
 
-  <p class="section-label">🎯 むずかしさ（空きセルの数）</p>
+  <p class="section-label" data-icon="target">むずかしさ（空きセルの数）</p>
   <div class="opt-row" id="cells-row">
     <button class="opt-btn" data-cells="5">5つ<br /><span style="font-size:10px;font-weight:400;">やさしい</span></button>
     <button class="opt-btn sel" data-cells="4">4つ<br /><span style="font-size:10px;font-weight:400;">標準</span></button>
     <button class="opt-btn" data-cells="3">3つ<br /><span style="font-size:10px;font-weight:400;">むずかしい</span></button>
   </div>
 
-  <p class="section-label">⭐ ローカルルール</p>
+  <p class="section-label" data-icon="star">ローカルルール</p>
   <div class="rule-card">
     <div class="rule-head">
       <div>
-        <span class="rule-name">🆘 お助けセル</span>
+        <span class="rule-name" data-icon="addcell">お助けセル</span>
         <span class="rule-tag">当サイトオリジナル</span>
       </div>
       <button class="toggle on" id="extra-toggle" aria-label="お助けセルの有効・無効"></button>
@@ -134,7 +144,7 @@
     </p>
   </div>
 
-  <button class="start-btn" id="start-btn">ゲームスタート ▶</button>
+  <button class="start-btn" id="start-btn" data-icon="play:17"><span>ゲームスタート</span></button>
 </div>
 
 <div class="screen hidden" id="game">
@@ -143,8 +153,8 @@
     <span class="hud-item">時間 <b id="hud-time">0:00</b></span>
     <span class="hud-item">動かせる <b id="hud-max">1</b>枚</span>
     <span class="hud-spacer"></span>
-    <button class="icon-btn" id="undo-btn" title="1手もどす">↩</button>
-    <button class="icon-btn" id="quit-btn" title="メニューへ">✕</button>
+    <button class="icon-btn" id="undo-btn" title="1手もどす" data-icon="undo"></button>
+    <button class="icon-btn" id="quit-btn" title="メニューへ" data-icon="close"></button>
   </div>
 
   <div class="banner" id="banner">カードをタップして動かそう</div>
@@ -164,11 +174,19 @@
   </div>
 </div>
 
+<script src="/play/lib/icons.js"></script>
 <script src="/play/lib/resume.js"></script>
 <script>
 (function () {
   'use strict';
   const $ = id => document.getElementById(id);
+  // data-icon のある要素の先頭にアイコンを差す
+  document.querySelectorAll('[data-icon]').forEach(el => {
+    // data-icon="名前" または data-icon="名前:大きさ"
+    const [name, size] = el.dataset.icon.split(':');
+    const px = size ? +size : (el.classList.contains('icon-btn') ? 17 : 14);
+    el.insertAdjacentHTML('afterbegin', bgIcon(name, px));
+  });
 
   const SUITS = ['♠', '♥', '♦', '♣'];
   const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
@@ -229,6 +247,7 @@
     setBanner('カードをタップして動かそう', '');
     startTimer();
     render();
+    showHint();
   }
 
   function startTimer() {
@@ -246,6 +265,20 @@
     const b = $('banner');
     b.textContent = text;
     b.className = 'banner' + (tone ? ' ' + tone : '');
+  }
+
+  /** 何も起きていないときに出す案内。 */
+  function showHint() {
+    if (won) return;
+    const freeCells = cells.filter(c => c === null).length;
+    const emptyCols = cols.filter(c => c.length === 0).length;
+    const sent = founds.reduce((n, f) => n + f.length, 0);
+    let msg;
+    if (!freeCells && !emptyCols) msg = 'セルも列も空きなし。1枚ずつしか動かせない';
+    else if (emptyCols) msg = `空き列が${emptyCols}つ。長い並びを動かすなら今`;
+    else if (!sent) msg = '組札は A から。札をダブルタップで送れる';
+    else msg = `空きセル${freeCells}つ。埋めすぎると動かせなくなる`;
+    setBanner(msg, '');
   }
 
   // ── 判定 ──
@@ -361,7 +394,7 @@
     }
     moves++;
     sel = null;
-    setBanner('', '');
+    showHint();
     render();
     checkWin();
     return true;
@@ -396,7 +429,7 @@
     won = true;
     if (timer) { clearInterval(timer); timer = null; }
     resume.clear();
-    $('result-title').textContent = '🎉 クリア！';
+    $('result-title').innerHTML = bgIcon('trophy', 22) + '<span>クリア！</span>';
     $('result-text').textContent = `${clock()} / ${moves}手で解きました。`;
     $('overlay').classList.remove('hidden');
   }
@@ -410,10 +443,10 @@
     el.append(r, s);
     return el;
   }
-  function slotEl(mark, cls) {
+  function slotEl(mark, cls, isHtml) {
     const el = document.createElement('div');
     el.className = 'slot' + (cls ? ' ' + cls : '');
-    el.textContent = mark || '';
+    if (isHtml) el.innerHTML = mark || ''; else el.textContent = mark || '';
     return el;
   }
 
@@ -429,7 +462,7 @@
     });
     // お助けセル
     if (extra && extra.open) {
-      const node = extra.card === null ? slotEl('🆘', 'extra') : cardEl(extra.card, sel && sel.kind === 'extra');
+      const node = extra.card === null ? slotEl(bgIcon('addcell', 16), 'extra', true) : cardEl(extra.card, sel && sel.kind === 'extra');
       node.addEventListener('click', () => pick('extra', 0, 0));
       if (extra.card !== null) node.addEventListener('dblclick', () => autoToFoundation({ kind: 'extra', col: 0 }));
       top.appendChild(node);

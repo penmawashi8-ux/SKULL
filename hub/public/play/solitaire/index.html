@@ -24,7 +24,8 @@
   .hidden { display: none !important; }
 
   /* ── メニュー ── */
-  .menu-title-en { font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase; color: #5eead4; font-weight: 700; text-align: center; margin-bottom: 6px; }
+  .menu-title-en { font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase; color: #5eead4; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 6px; }
+  .menu-title-en::before, .menu-title-en::after { content: ''; width: 22px; height: 1px; background: currentColor; opacity: 0.5; }
   .menu-title { font-size: 28px; font-weight: 900; text-align: center; letter-spacing: 0.1em; margin-bottom: 4px; }
   .menu-sub { font-size: 12px; color: rgba(255,255,255,0.5); text-align: center; margin-bottom: 24px; line-height: 1.7; }
   .section-label { font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.45); letter-spacing: 0.15em; margin: 18px 0 10px; }
@@ -53,6 +54,7 @@
     font-size: 17px; font-weight: 900; letter-spacing: 0.08em; cursor: pointer; font-family: inherit;
     box-shadow: 0 8px 24px rgba(45,212,191,0.28);
   }
+  .start-btn { display: flex; align-items: center; justify-content: center; gap: 7px; }
   .start-btn:active { transform: scale(0.98); }
 
   /* ── ゲーム画面 ── */
@@ -115,27 +117,35 @@
   .result-row button { flex: 1; padding: 13px; border-radius: 13px; border: none; font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; }
   #retry-btn { background: linear-gradient(135deg, #5eead4, #2dd4bf); color: #10231e; }
   #menu-btn { background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.8); }
+
+  /* アイコン（/play/lib/icons.js）。絵文字は端末ごとに別の絵になるため使わない。 */
+  .section-label { display: flex; align-items: center; gap: 6px; }
+  .rule-name { display: inline-flex; align-items: center; gap: 5px; }
+  .icon-btn { display: inline-flex; align-items: center; justify-content: center; gap: 3px; }
+  .ic-n { font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .slot svg { opacity: 0.55; }
+  .result h2 { display: flex; align-items: center; justify-content: center; gap: 8px; }
 </style>
 </head>
 <body>
 
 <!-- ── メニュー画面 ── -->
 <div class="screen" id="menu">
-  <p class="menu-title-en">✦ Klondike Solitaire ✦</p>
+  <p class="menu-title-en"><span>Klondike Solitaire</span></p>
   <h1 class="menu-title">ソリティア</h1>
   <p class="menu-sub">52枚を4つの組札にぜんぶ積み上げたらクリア。<br />1人でじっくり遊べる定番です。</p>
 
-  <p class="section-label">🃏 山札のめくり方</p>
+  <p class="section-label" data-icon="cards">山札のめくり方</p>
   <div class="opt-row" id="draw-row">
     <button class="opt-btn sel" data-draw="1">1枚ずつ<br /><span style="font-size:10px;font-weight:400;">やさしい</span></button>
     <button class="opt-btn" data-draw="3">3枚ずつ<br /><span style="font-size:10px;font-weight:400;">むずかしい</span></button>
   </div>
 
-  <p class="section-label">⭐ ローカルルール</p>
+  <p class="section-label" data-icon="star">ローカルルール</p>
   <div class="rule-card">
     <div class="rule-head">
       <div>
-        <span class="rule-name">🔄 おかわりシャッフル</span>
+        <span class="rule-name" data-icon="shuffle">おかわりシャッフル</span>
         <span class="rule-tag">当サイトオリジナル</span>
       </div>
       <button class="toggle on" id="shuffle-toggle" aria-label="おかわりシャッフルの有効・無効"></button>
@@ -146,7 +156,7 @@
     </p>
   </div>
 
-  <button class="start-btn" id="start-btn">ゲームスタート ▶</button>
+  <button class="start-btn" id="start-btn" data-icon="play:17"><span>ゲームスタート</span></button>
 </div>
 
 <!-- ── ゲーム画面 ── -->
@@ -155,9 +165,9 @@
     <span class="hud-item">手数 <b id="hud-moves">0</b></span>
     <span class="hud-item">時間 <b id="hud-time">0:00</b></span>
     <span class="hud-spacer"></span>
-    <button class="icon-btn" id="shuffle-btn" title="おかわりシャッフル">🔄</button>
-    <button class="icon-btn" id="undo-btn" title="1手もどす">↩</button>
-    <button class="icon-btn" id="quit-btn" title="メニューへ">✕</button>
+    <button class="icon-btn" id="shuffle-btn" title="おかわりシャッフル"></button>
+    <button class="icon-btn" id="undo-btn" title="1手もどす" data-icon="undo"></button>
+    <button class="icon-btn" id="quit-btn" title="メニューへ" data-icon="close"></button>
   </div>
 
   <div class="banner" id="banner">カードをタップして動かそう</div>
@@ -187,11 +197,19 @@
   </div>
 </div>
 
+<script src="/play/lib/icons.js"></script>
 <script src="/play/lib/resume.js"></script>
 <script>
 (function () {
   'use strict';
   const $ = id => document.getElementById(id);
+  // data-icon のある要素の先頭にアイコンを差す
+  document.querySelectorAll('[data-icon]').forEach(el => {
+    // data-icon="名前" または data-icon="名前:大きさ"
+    const [name, size] = el.dataset.icon.split(':');
+    const px = size ? +size : (el.classList.contains('icon-btn') ? 17 : 14);
+    el.insertAdjacentHTML('afterbegin', bgIcon(name, px));
+  });
 
   // カードは 0〜51 の番号。スート = n/13（0♠ 1♥ 2♦ 3♣）、ランク = n%13（0=A …… 12=K）。
   const SUITS = ['♠', '♥', '♦', '♣'];
@@ -259,6 +277,7 @@
     setBanner('カードをタップして動かそう', '');
     startTimer();
     render();
+    showHint();
   }
 
   function startTimer() {
@@ -277,6 +296,21 @@
     const b = $('banner');
     b.textContent = text;
     b.className = 'banner' + (tone ? ' ' + tone : '');
+  }
+
+  /** 何も起きていないときに出す案内。空の帯が残ると作りかけに見える。 */
+  function showHint() {
+    if (won) return;
+    const emptyCol = cols.some(c => c.length === 0);
+    const faceDown = cols.reduce((n, c) => n + c.filter(x => !x.up).length, 0);
+    const sent = founds.reduce((n, f) => n + f.length, 0);
+    let msg;
+    if (emptyCol) msg = '空いた列に置けるのは K だけ';
+    else if (!sent) msg = '組札は A から。札をダブルタップで送れる';
+    else if (faceDown > 10) msg = `伏せ札はあと${faceDown}枚。多い列から開けよう`;
+    else if (faceDown) msg = `伏せ札はあと${faceDown}枚`;
+    else msg = '伏せ札は全部開いた。あとは組札へ';
+    setBanner(msg, '');
   }
 
   // ── 判定 ──
@@ -335,7 +369,7 @@
     pushHistory();
     if (stock.length) {
       for (let i = 0; i < settings.draw && stock.length; i++) waste.push(stock.pop());
-      setBanner('', '');
+      showHint();
     } else if (waste.length) {
       // 山札が尽きたら、めくった札を伏せて戻す（順番はそのまま）
       stock = waste.slice().reverse();
@@ -399,7 +433,7 @@
     moves++;
     sel = null;
     flipExposed();
-    setBanner('', '');
+    showHint();
     render();
     checkWin();
     return true;
@@ -464,7 +498,7 @@
     // 勝った時点で保存を捨てる。見張りに任せると次の巡回まで最大1秒残り、
     // その間に閉じられると「クリア済みの盤面」から再開してしまう。
     resume.clear();
-    $('result-title').textContent = '🎉 クリア！';
+    $('result-title').innerHTML = bgIcon('trophy', 22) + '<span>クリア！</span>';
     $('result-text').textContent = `${clock()} / ${moves}手でぜんぶ積み上げました。`;
     $('overlay').classList.remove('hidden');
   }
@@ -485,10 +519,10 @@
     el.className = 'card back';
     return el;
   }
-  function slotEl(mark) {
+  function slotEl(mark, isHtml) {
     const el = document.createElement('div');
     el.className = 'slot';
-    el.textContent = mark || '';
+    if (isHtml) el.innerHTML = mark || ''; else el.textContent = mark || '';
     return el;
   }
 
@@ -496,7 +530,7 @@
     // 山札
     const st = $('stock');
     st.innerHTML = '';
-    const stockNode = stock.length ? backEl() : slotEl('↻');
+    const stockNode = stock.length ? backEl() : slotEl(bgIcon('recycle', 18), true);
     stockNode.addEventListener('click', onStock);
     st.appendChild(stockNode);
 
@@ -556,7 +590,7 @@
     $('hud-time').textContent = clock();
     $('undo-btn').disabled = !history.length || won;
     $('shuffle-btn').disabled = shuffleLeft <= 0 || won;
-    $('shuffle-btn').textContent = shuffleLeft > 0 ? `🔄${shuffleLeft}` : '🔄';
+    bgSetIcon($('shuffle-btn'), 'shuffle', 17, shuffleLeft > 0 ? String(shuffleLeft) : '');
   }
 
   function backToMenu() {
