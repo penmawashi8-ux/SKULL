@@ -12,7 +12,7 @@
   html, body { height: 100%; }
   body {
     font-family: 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
-    background: radial-gradient(ellipse at top, #22252a 0%, #1d1e1f 55%, #191919 100%);
+    background: #1d1e1f;
     color: #fff;
     min-height: 100dvh;
     display: flex;
@@ -36,7 +36,7 @@
     background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.75);
     font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.15s; font-family: inherit;
   }
-  .opt-btn.sel { background: rgba(202, 142, 147,0.16); border-color: #ca8e93; color: #ca8e93; box-shadow: 0 0 14px rgba(202, 142, 147,0.25); }
+  .opt-btn.sel { background: rgba(202, 142, 147,0.16); border-color: #ca8e93; color: #ca8e93; box-shadow: none; }
   .opt-btn:active { transform: scale(0.96); }
 
   .rules-list {
@@ -86,8 +86,8 @@
 
   .start-btn {
     display: block; width: 100%; margin-top: 26px; padding: 16px; border: none; border-radius: 999px;
-    background: linear-gradient(135deg, #fb7185cc, #ca8e93); color: #292121; font-size: 16px; font-weight: 900;
-    letter-spacing: 0.1em; cursor: pointer; box-shadow: 0 6px 20px rgba(202, 142, 147,0.4); font-family: inherit;
+    background: rgba(202, 142, 147, 0.9); color: #292121; font-size: 16px; font-weight: 900;
+    letter-spacing: 0.1em; cursor: pointer; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.32); font-family: inherit;
     transition: transform 0.15s;
   }
   .start-btn:active { transform: scale(0.97); }
@@ -127,8 +127,8 @@
     flex: 1; min-width: 0; border-radius: 12px; padding: 7px 8px; border: 2px solid rgba(255,255,255,0.1);
     background: rgba(255,255,255,0.04); transition: all 0.25s; text-align: center; cursor: pointer;
   }
-  .p-chip.active { border-color: #ca8e93; background: rgba(202, 142, 147,0.12); box-shadow: 0 0 14px rgba(202, 142, 147,0.28); }
-  .p-chip.stealable { border-color: #e9d7ac; box-shadow: 0 0 14px rgba(233, 215, 172,0.5); animation: stealpulse 0.9s ease-in-out infinite; }
+  .p-chip.active { border-color: #ca8e93; background: rgba(202, 142, 147,0.12); box-shadow: none; }
+  .p-chip.stealable { border-color: #e9d7ac; box-shadow: none; animation: stealpulse 0.9s ease-in-out infinite; }
   @keyframes stealpulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.05); } }
   .p-chip .p-name { font-size: 9px; font-weight: 700; color: rgba(255,255,255,0.6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .p-chip.active .p-name { color: #ca8e93; }
@@ -141,12 +141,12 @@
     padding: 6px 12px; text-align: center; line-height: 1.5; transition: all 0.2s;
   }
   .banner.good { color: #ca8e93; background: rgba(202, 142, 147,0.1); }
-  .banner.steal { color: #1d1e1f; background: linear-gradient(135deg, #e9d7ac, #d3ac56); box-shadow: 0 4px 18px rgba(233, 215, 172,0.45); }
-  .banner.rev { color: #fff; background: linear-gradient(135deg, #735d8f, #8a79a1); box-shadow: 0 4px 18px rgba(138, 121, 161,0.5); }
+  .banner.steal { color: #1d1e1f; background: #dec281; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.36); }
+  .banner.rev { color: #fff; background: #7e6b98; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.40); }
 
   .field {
     min-height: 110px; border-radius: 16px; padding: 22px 10px 10px;
-    background: linear-gradient(135deg, #414b44 0%, #4b5c52 100%);
+    background: #46544b;
     border: 2px solid rgba(255,255,255,0.12); box-shadow: inset 0 0 24px rgba(0,0,0,0.3);
     display: flex; align-items: center; justify-content: center; gap: 6px; position: relative;
     flex-wrap: wrap;
@@ -160,7 +160,7 @@
 
   .pcard {
     width: 52px; height: 72px; border-radius: 8px; flex-shrink: 0;
-    background: linear-gradient(160deg, #ffffff 0%, #e8edef 100%);
+    background: #f4f6f7;
     border: 1.5px solid rgba(0,0,0,0.2); box-shadow: 0 3px 8px rgba(0,0,0,0.35);
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     font-weight: 900; position: relative;
@@ -184,7 +184,7 @@
   .hand .pcard .s { font-size: 13px; }
   .hand .pcard.joker .r { font-size: 8.5px; letter-spacing: -0.5px; }
   .hand .pcard.joker .s { font-size: 12px; }
-  .hand .pcard.sel { transform: translateY(-8px); border-color: #ca8e93; box-shadow: 0 0 0 2px #ca8e93, 0 6px 12px rgba(0,0,0,0.4); }
+  .hand .pcard.sel { transform: translateY(-8px); border-color: #ca8e93; box-shadow: 0 6px 12px rgba(0,0,0,0.4); }
 
   .act-row { display: flex; gap: 10px; margin-top: 10px; }
   .act-btn {
@@ -193,7 +193,7 @@
   }
   .act-btn:active { transform: scale(0.97); }
   .act-btn:disabled { opacity: 0.35; cursor: default; }
-  .act-btn.play { background: linear-gradient(135deg, #fb7185cc, #ca8e93); color: #292121; box-shadow: 0 5px 18px rgba(202, 142, 147,0.4); }
+  .act-btn.play { background: rgba(202, 142, 147, 0.9); color: #292121; box-shadow: 0 5px 18px rgba(0, 0, 0, 0.32); }
   .act-btn.pass { background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.7); border: 1.5px solid rgba(255,255,255,0.18); }
 
   .quit-row { text-align: center; margin-top: 14px; }
@@ -210,7 +210,7 @@
   }
   .result-box {
     width: 100%; max-width: 340px; border-radius: 22px; padding: 30px 24px; text-align: center;
-    background: linear-gradient(135deg, #22262b 0%, #1d1e20 100%); border: 2px solid rgba(202, 142, 147,0.35);
+    background: #202226; border: 2px solid rgba(202, 142, 147,0.35);
     box-shadow: 0 12px 40px rgba(0,0,0,0.5);
   }
   .result-emoji { font-size: 44px; margin-bottom: 10px; }
@@ -218,7 +218,7 @@
   .result-detail { font-size: 13px; color: rgba(255,255,255,0.55); margin-bottom: 22px; line-height: 2; text-align: left; white-space: pre-line; }
   .result-btns { display: flex; flex-direction: column; gap: 10px; }
   .r-btn { padding: 13px; border-radius: 999px; border: none; font-size: 14px; font-weight: 800; cursor: pointer; font-family: inherit; }
-  .r-btn.primary { background: linear-gradient(135deg, #fb7185cc, #ca8e93); color: #292121; box-shadow: 0 4px 16px rgba(202, 142, 147,0.35); }
+  .r-btn.primary { background: rgba(202, 142, 147, 0.9); color: #292121; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28); }
   .r-btn.ghost { background: rgba(255,255,255,0.07); color: rgba(255,255,255,0.6); border: 1px solid rgba(255,255,255,0.14); }
 </style>
 </head>

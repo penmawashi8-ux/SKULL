@@ -28,9 +28,9 @@ export function UpdatePrompt() {
     <div
       className="fixed bottom-6 left-4 right-4 z-[100] flex items-center justify-between gap-3 rounded-2xl px-4 py-3 shadow-2xl"
       style={{
-        background: 'linear-gradient(135deg, #22262b, #1d1e20)',
+        background: '#202226',
         border: '1.5px solid rgba(233, 215, 172,0.35)',
-        boxShadow: '0 0 24px rgba(233, 215, 172,0.15)',
+        boxShadow: 'none',
         animation: 'slideUp 0.3s ease-out',
       }}
     >
@@ -38,7 +38,7 @@ export function UpdatePrompt() {
       <button
         onClick={() => updateServiceWorker(true)}
         className="flex-shrink-0 px-4 py-1.5 rounded-full text-white text-sm font-bold font-sans-jp"
-        style={{ background: 'linear-gradient(135deg, #d3ac56, #e9d7ac)', color: '#1d1e1f' }}
+        style={{ background: '#dec281', color: '#1d1e1f' }}
       >
         更新
       </button>

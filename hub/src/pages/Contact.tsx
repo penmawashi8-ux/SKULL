@@ -51,8 +51,8 @@ export default function Contact() {
           rel="noopener noreferrer"
           className="font-serif-jp block w-full py-4 rounded-2xl text-[15px] font-bold text-white text-center transition-all hover:opacity-90 hover:-translate-y-0.5 active:opacity-75 mb-6"
           style={{
-            background: 'linear-gradient(135deg, #d3ac56, #e2c586)',
-            boxShadow: '0 0 28px rgba(226, 197, 134,0.35)',
+            background: '#dab86e',
+            boxShadow: 'none',
           }}
         >
           お問い合わせフォームを開く →

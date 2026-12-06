@@ -12,7 +12,7 @@
   html, body { height: 100%; }
   body {
     font-family: 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
-    background: radial-gradient(ellipse at top, #22252a 0%, #1d1e1f 55%, #191919 100%);
+    background: #1d1e1f;
     color: #fff;
     min-height: 100dvh;
     display: flex;
@@ -36,7 +36,7 @@
     background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.75);
     font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.15s; font-family: inherit;
   }
-  .opt-btn.sel { background: rgba(153, 180, 207,0.16); border-color: #99b4cf; color: #99b4cf; box-shadow: 0 0 14px rgba(153, 180, 207,0.25); }
+  .opt-btn.sel { background: rgba(153, 180, 207,0.16); border-color: #99b4cf; color: #99b4cf; box-shadow: none; }
   .opt-btn:active { transform: scale(0.96); }
 
   .rules-list {
@@ -65,8 +65,8 @@
 
   .start-btn {
     display: block; width: 100%; margin-top: 26px; padding: 16px; border: none; border-radius: 999px;
-    background: linear-gradient(135deg, #38bdf8cc, #99b4cf); color: #2b2c2d; font-size: 16px; font-weight: 900;
-    letter-spacing: 0.1em; cursor: pointer; box-shadow: 0 6px 20px rgba(153, 180, 207,0.4); font-family: inherit;
+    background: rgba(153, 180, 207, 0.9); color: #2b2c2d; font-size: 16px; font-weight: 900;
+    letter-spacing: 0.1em; cursor: pointer; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.32); font-family: inherit;
     transition: transform 0.15s;
   }
   .start-btn:active { transform: scale(0.97); }
@@ -106,7 +106,7 @@
     flex: 1; min-width: 0; border-radius: 12px; padding: 7px 8px; border: 2px solid rgba(255,255,255,0.1);
     background: rgba(255,255,255,0.04); transition: all 0.25s; text-align: center;
   }
-  .p-chip.active { border-color: #99b4cf; background: rgba(153, 180, 207,0.12); box-shadow: 0 0 14px rgba(153, 180, 207,0.28); }
+  .p-chip.active { border-color: #99b4cf; background: rgba(153, 180, 207,0.12); box-shadow: none; }
   .p-chip .p-name { font-size: 9px; font-weight: 700; color: rgba(255,255,255,0.6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .p-chip.active .p-name { color: #99b4cf; }
   .p-chip .p-cards { font-size: 11px; font-weight: 900; }
@@ -118,11 +118,11 @@
     padding: 6px 12px; text-align: center; line-height: 1.5; transition: all 0.2s;
   }
   .banner.good { color: #99b4cf; background: rgba(153, 180, 207,0.1); }
-  .banner.brk { color: #1d1e1f; background: linear-gradient(135deg, #e9d7ac, #d3ac56); box-shadow: 0 4px 18px rgba(233, 215, 172,0.45); }
+  .banner.brk { color: #1d1e1f; background: #dec281; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.36); }
 
   .board {
     border-radius: 14px; padding: 8px 6px;
-    background: linear-gradient(135deg, #414b44 0%, #4b5c52 100%);
+    background: #46544b;
     border: 2px solid rgba(255,255,255,0.12); box-shadow: inset 0 0 24px rgba(0,0,0,0.3);
     display: flex; flex-direction: column; gap: 4px;
   }
@@ -136,11 +136,11 @@
     font-size: clamp(8px, 2.6vw, 12px); font-weight: 900;
     background: rgba(0,0,0,0.25); color: rgba(255,255,255,0.15);
   }
-  .bcell.placed { background: linear-gradient(160deg, #ffffff 0%, #e8edef 100%); box-shadow: 0 1px 3px rgba(0,0,0,0.4); }
+  .bcell.placed { background: #f4f6f7; box-shadow: 0 1px 3px rgba(0,0,0,0.4); }
   .bcell.placed.red { color: #c14858; }
   .bcell.placed.black { color: #27292d; }
   .bcell.placed.jk { color: #735d8f; }
-  .bcell.dumped { background: linear-gradient(160deg, #74716c 0%, #4c5562 100%); color: rgba(255,255,255,0.55); }
+  .bcell.dumped { background: #606367; color: rgba(255,255,255,0.55); }
   .bcell.fresh { outline: 2px solid #e9d7ac; }
   .bcell.jtarget { outline: 2px dashed #8a79a1; background: rgba(138, 121, 161,0.25); color: rgba(255,255,255,0.5); cursor: pointer; }
 
@@ -152,14 +152,14 @@
   }
   .pcard {
     width: 48px; height: 68px; border-radius: 8px; flex-shrink: 0;
-    background: linear-gradient(160deg, #ffffff 0%, #e8edef 100%);
+    background: #f4f6f7;
     border: 1.5px solid rgba(0,0,0,0.2); box-shadow: 0 3px 8px rgba(0,0,0,0.35);
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     font-weight: 900; transition: transform 0.12s; opacity: 0.45;
   }
   .pcard.playable { opacity: 1; cursor: pointer; }
   .pcard.playable:active { transform: translateY(-6px); }
-  .pcard.sel { transform: translateY(-8px); border-color: #735d8f; box-shadow: 0 0 0 2px #735d8f, 0 6px 12px rgba(0,0,0,0.4); opacity: 1; }
+  .pcard.sel { transform: translateY(-8px); border-color: #735d8f; box-shadow: 0 6px 12px rgba(0,0,0,0.4); opacity: 1; }
   .pcard .r { font-size: 17px; line-height: 1; }
   .pcard .s { font-size: 13px; line-height: 1.2; }
   .pcard.red { color: #c14858; }
@@ -175,7 +175,7 @@
   .act-btn:active { transform: scale(0.97); }
   .act-btn:disabled { opacity: 0.35; cursor: default; }
   .act-btn.brk { background: rgba(233, 215, 172,0.16); color: #e9d7ac; border-color: rgba(233, 215, 172,0.5); }
-  .act-btn.brk.armed { background: linear-gradient(135deg, #e9d7ac, #d3ac56); color: #1d1e1f; }
+  .act-btn.brk.armed { background: #dec281; color: #1d1e1f; }
 
   .quit-row { text-align: center; margin-top: 12px; }
   .quit-btn {
@@ -191,7 +191,7 @@
   }
   .result-box {
     width: 100%; max-width: 340px; border-radius: 22px; padding: 30px 24px; text-align: center;
-    background: linear-gradient(135deg, #22262b 0%, #1d1e20 100%); border: 2px solid rgba(153, 180, 207,0.35);
+    background: #202226; border: 2px solid rgba(153, 180, 207,0.35);
     box-shadow: 0 12px 40px rgba(0,0,0,0.5);
   }
   .result-emoji { font-size: 44px; margin-bottom: 10px; }
@@ -199,7 +199,7 @@
   .result-detail { font-size: 13px; color: rgba(255,255,255,0.55); margin-bottom: 22px; line-height: 2; text-align: left; white-space: pre-line; }
   .result-btns { display: flex; flex-direction: column; gap: 10px; }
   .r-btn { padding: 13px; border-radius: 999px; border: none; font-size: 14px; font-weight: 800; cursor: pointer; font-family: inherit; }
-  .r-btn.primary { background: linear-gradient(135deg, #38bdf8cc, #99b4cf); color: #2b2c2d; box-shadow: 0 4px 16px rgba(153, 180, 207,0.35); }
+  .r-btn.primary { background: rgba(153, 180, 207, 0.9); color: #2b2c2d; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28); }
   .r-btn.ghost { background: rgba(255,255,255,0.07); color: rgba(255,255,255,0.6); border: 1px solid rgba(255,255,255,0.14); }
 </style>
 </head>

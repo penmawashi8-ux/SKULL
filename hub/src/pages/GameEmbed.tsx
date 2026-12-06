@@ -101,7 +101,7 @@ export default function GameEmbed({ gameId }: { gameId: string }) {
   const accent = game.accent
 
   return (
-    <div style={{ background: 'radial-gradient(ellipse at top, #22252a 0%, #1d1e1f 55%, #191919 100%)', minHeight: '100dvh', color: '#fff' }}>
+    <div style={{ background: '#1d1e1f', minHeight: '100dvh', color: '#fff' }}>
       {/* ── Header ── */}
       <header
         style={{

@@ -84,7 +84,7 @@ export default function GameList({ slug }: { slug?: string }) {
   return (
     <div
       style={{
-        background: 'radial-gradient(ellipse at top, #22252a 0%, #1d1e1f 55%, #191919 100%)',
+        background: '#1d1e1f',
         minHeight: '100dvh',
         color: '#fff',
       }}

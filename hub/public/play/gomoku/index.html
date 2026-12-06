@@ -12,7 +12,7 @@
   html, body { height: 100%; }
   body {
     font-family: 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
-    background: radial-gradient(ellipse at top, #22252a 0%, #1d1e1f 55%, #191919 100%);
+    background: #1d1e1f;
     color: #fff;
     min-height: 100dvh;
     display: flex;
@@ -36,12 +36,12 @@
     background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.75);
     font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.15s; font-family: inherit;
   }
-  .opt-btn.sel { background: rgba(226, 197, 134,0.16); border-color: #e2c586; color: #e2c586; box-shadow: 0 0 14px rgba(226, 197, 134,0.25); }
+  .opt-btn.sel { background: rgba(226, 197, 134,0.16); border-color: #e2c586; color: #e2c586; box-shadow: none; }
   .opt-btn:active { transform: scale(0.96); }
 
   .rule-card {
     margin-top: 6px; border-radius: 16px; padding: 14px 16px;
-    background: linear-gradient(135deg, rgba(233, 215, 172,0.10) 0%, rgba(233, 215, 172,0.04) 100%);
+    background: rgba(233, 215, 172, 0.07);
     border: 1.5px solid rgba(233, 215, 172,0.35);
   }
   .rule-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
@@ -61,8 +61,8 @@
 
   .start-btn {
     display: block; width: 100%; margin-top: 26px; padding: 16px; border: none; border-radius: 999px;
-    background: linear-gradient(135deg, #fbbf24cc, #e2c586); color: #2f2d29; font-size: 16px; font-weight: 900;
-    letter-spacing: 0.1em; cursor: pointer; box-shadow: 0 6px 20px rgba(226, 197, 134,0.4); font-family: inherit;
+    background: rgba(226, 197, 134, 0.9); color: #2f2d29; font-size: 16px; font-weight: 900;
+    letter-spacing: 0.1em; cursor: pointer; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.32); font-family: inherit;
     transition: transform 0.15s;
   }
   .start-btn:active { transform: scale(0.97); }
@@ -100,10 +100,10 @@
     flex: 1; border-radius: 14px; padding: 8px 12px; border: 2px solid rgba(255,255,255,0.1);
     background: rgba(255,255,255,0.04); transition: all 0.25s; display: flex; align-items: center; gap: 10px;
   }
-  .p-chip.active { border-color: #e2c586; background: rgba(226, 197, 134,0.12); box-shadow: 0 0 16px rgba(226, 197, 134,0.28); }
+  .p-chip.active { border-color: #e2c586; background: rgba(226, 197, 134,0.12); box-shadow: none; }
   .p-chip .mini-disc { width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0; }
-  .mini-disc.black { background: radial-gradient(circle at 35% 30%, #555 0%, #0e0e0f 70%); border: 1.5px solid rgba(255,255,255,0.25); }
-  .mini-disc.white { background: radial-gradient(circle at 35% 30%, #ffffff 0%, #ccd7df 70%); border: 1.5px solid rgba(0,0,0,0.25); }
+  .mini-disc.black { background: #0e0e0f; border: 1.5px solid rgba(255,255,255,0.25); }
+  .mini-disc.white { background: #ccd7df; border: 1.5px solid rgba(0,0,0,0.25); }
   .p-chip .p-name { font-size: 10px; font-weight: 700; color: rgba(255,255,255,0.6); }
   .p-chip.active .p-name { color: #e2c586; }
   .hud-mid { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 56px; }
@@ -117,7 +117,7 @@
     padding: 6px 12px; text-align: center; line-height: 1.5; transition: all 0.2s;
   }
   .banner.good { color: #e2c586; background: rgba(226, 197, 134,0.1); }
-  .banner.crush { color: #1d1e1f; background: linear-gradient(135deg, #e9d7ac, #d3ac56); box-shadow: 0 4px 18px rgba(233, 215, 172,0.45); }
+  .banner.crush { color: #1d1e1f; background: #dec281; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.36); }
 
   .board {
     display: grid; grid-template-columns: repeat(11, 1fr); gap: 1px;
@@ -126,7 +126,7 @@
   }
   .cell {
     aspect-ratio: 1; position: relative; border-radius: 2px; cursor: pointer;
-    background: linear-gradient(135deg, #c09e53 0%, #ad8e49 100%);
+    background: #b6964e;
     display: flex; align-items: center; justify-content: center;
   }
   .cell .star {
@@ -140,8 +140,8 @@
     animation: put 0.18s ease;
   }
   @keyframes put { 0% { transform: scale(0.4); } 100% { transform: scale(1); } }
-  .stone.black { background: radial-gradient(circle at 35% 30%, #555 0%, #0e0e0f 70%); box-shadow: 0 2px 4px rgba(0,0,0,0.5); }
-  .stone.white { background: radial-gradient(circle at 35% 30%, #ffffff 0%, #ccd7df 70%); box-shadow: 0 2px 4px rgba(0,0,0,0.4); }
+  .stone.black { background: #0e0e0f; box-shadow: 0 2px 4px rgba(0,0,0,0.5); }
+  .stone.white { background: #ccd7df; box-shadow: 0 2px 4px rgba(0,0,0,0.4); }
   .stone.last { outline: 2px solid #e2c586; outline-offset: 1px; }
   .cell.removable { box-shadow: inset 0 0 0 2px #c86670; }
   .cell.removable .stone { animation: shake 0.5s ease-in-out infinite; }
@@ -162,7 +162,7 @@
   }
   .result-box {
     width: 100%; max-width: 340px; border-radius: 22px; padding: 30px 24px; text-align: center;
-    background: linear-gradient(135deg, #22262b 0%, #1d1e20 100%); border: 2px solid rgba(226, 197, 134,0.35);
+    background: #202226; border: 2px solid rgba(226, 197, 134,0.35);
     box-shadow: 0 12px 40px rgba(0,0,0,0.5);
   }
   .result-emoji { font-size: 44px; margin-bottom: 10px; }
@@ -170,7 +170,7 @@
   .result-detail { font-size: 13px; color: rgba(255,255,255,0.55); margin-bottom: 22px; line-height: 1.7; }
   .result-btns { display: flex; flex-direction: column; gap: 10px; }
   .r-btn { padding: 13px; border-radius: 999px; border: none; font-size: 14px; font-weight: 800; cursor: pointer; font-family: inherit; }
-  .r-btn.primary { background: linear-gradient(135deg, #fbbf24cc, #e2c586); color: #2f2d29; box-shadow: 0 4px 16px rgba(226, 197, 134,0.35); }
+  .r-btn.primary { background: rgba(226, 197, 134, 0.9); color: #2f2d29; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28); }
   .r-btn.ghost { background: rgba(255,255,255,0.07); color: rgba(255,255,255,0.6); border: 1px solid rgba(255,255,255,0.14); }
 </style>
 </head>

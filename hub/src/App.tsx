@@ -53,7 +53,7 @@ function GenreFilter({ selected, onChange }: { selected: Genre; onChange: (g: Ge
               background: active ? color : `${color}22`,
               color: active ? '#1d1e1f' : color,
               border: `2px solid ${color}55`,
-              boxShadow: active ? `0 4px 14px ${color}55` : 'none',
+              boxShadow: 'none',
               transform: active ? 'translateY(-1px)' : 'translateY(0)',
             }}
           >
@@ -76,11 +76,11 @@ function GameIcon({ game, available }: { game: Game; available: boolean }) {
     <div
       className="w-[64px] h-[64px] rounded-full flex items-center justify-center flex-shrink-0 select-none relative overflow-hidden"
       style={{
-        background: `radial-gradient(circle at 38% 32%, ${available ? game.accentColor + '30' : 'rgba(255,255,255,0.05)'} 0%, rgba(0,0,0,0.35) 100%)`,
+        // 斜めから光が当たったような放射グラデはやめ、単色の下地にする。
+        // 三重の輪と色の光彩も外す。縁は線1本で足りる。
+        background: available ? `${game.accentColor}24` : 'rgba(255,255,255,0.05)',
         border: `2px solid ${color}66`,
-        boxShadow: available
-          ? `0 0 0 3px rgba(0,0,0,0.3), 0 0 0 5px ${game.accentColor}22, 0 4px 16px ${game.accentColor}33`
-          : `0 0 0 3px rgba(0,0,0,0.2)`,
+        boxShadow: 'none',
         filter: available ? 'none' : 'brightness(0.45)',
       }}
     >
@@ -95,13 +95,6 @@ function GameIcon({ game, available }: { game: Game; available: boolean }) {
           if (fallback) fallback.style.display = 'flex'
         }}
       />
-      <span
-        aria-hidden="true"
-        className="font-cinzel absolute inset-0 items-center justify-center text-[13px] font-black tracking-wider"
-        style={{ display: 'none', color, textShadow: available ? `0 0 18px ${game.accentColor}90` : 'none' }}
-      >
-        {game.symbol}
-      </span>
     </div>
   )
 }
@@ -116,9 +109,7 @@ function GameRow({ game }: { game: Game }) {
         borderRadius: '22px',
         background: game.cardBg,
         border: '1.5px solid rgba(255,255,255,0.12)',
-        boxShadow: isAvailable
-          ? '0 4px 24px rgba(0,0,0,0.30), 0 1px 0 rgba(255,255,255,0.06) inset'
-          : 'none',
+        boxShadow: isAvailable ? '0 4px 24px rgba(0,0,0,0.30)' : 'none',
       }}
     >
       {/* left accent stripe */}
@@ -337,7 +328,7 @@ function BlogSection() {
             href={post.href}
             className="block no-underline"
             style={{
-              background: 'linear-gradient(135deg, #22262b 0%, #1d1e20 100%)',
+              background: '#202226',
               border: '1px solid rgba(255,255,255,0.08)',
               borderRadius: '18px',
               padding: '16px 18px',
@@ -444,7 +435,7 @@ function FaqSection() {
             key={item.q}
             className="rounded-2xl px-5 py-4"
             style={{
-              background: 'linear-gradient(135deg, #22262b 0%, #1d1e20 100%)',
+              background: '#202226',
               border: '1px solid rgba(255,255,255,0.08)',
             }}
           >
@@ -480,7 +471,7 @@ function NoticeDrawer({ open, onClose }: { open: boolean; onClose: () => void })
         style={{
           width: '82vw',
           maxWidth: '320px',
-          background: 'linear-gradient(180deg, #22262b 0%, #1d1e20 100%)',
+          background: '#202226',
           borderLeft: '2px solid rgba(255,255,255,0.08)',
           transform: open ? 'translateX(0)' : 'translateX(100%)',
           transition: 'transform 0.28s cubic-bezier(0.4,0,0.2,1)',
@@ -543,7 +534,7 @@ function Drawer({ open, onClose }: { open: boolean; onClose: () => void }) {
         style={{
           width: '72vw',
           maxWidth: '300px',
-          background: 'linear-gradient(180deg, #22262b 0%, #1d1e20 100%)',
+          background: '#202226',
           borderRight: '2px solid rgba(255,255,255,0.08)',
           transform: open ? 'translateX(0)' : 'translateX(-100%)',
           transition: 'transform 0.28s cubic-bezier(0.4,0,0.2,1)',
@@ -662,7 +653,7 @@ export default function App({ path: pathProp }: { path?: string } = {}) {
   return (
     <div
       className="min-h-screen"
-      style={{ background: 'radial-gradient(ellipse at top, #22252a 0%, #1d1e1f 55%, #191919 100%)' }}
+      style={{ background: '#1d1e1f' }}
     >
       <Drawer open={drawerOpen} onClose={() => setDrawerOpen(false)} />
       <NoticeDrawer open={noticeOpen} onClose={() => setNoticeOpen(false)} />
