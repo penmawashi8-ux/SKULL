@@ -84,7 +84,7 @@ export default function GameList({ slug }: { slug?: string }) {
   return (
     <div
       style={{
-        background: 'radial-gradient(ellipse at top, #1e2244 0%, #1a1c30 55%, #161824 100%)',
+        background: 'radial-gradient(ellipse at top, #22252a 0%, #1d1e1f 55%, #191919 100%)',
         minHeight: '100dvh',
         color: '#fff',
       }}
@@ -98,7 +98,7 @@ export default function GameList({ slug }: { slug?: string }) {
           alignItems: 'center',
           gap: '10px',
           padding: '10px 16px',
-          background: 'rgba(26,28,48,0.95)',
+          background: 'rgba(29, 30, 31,0.95)',
           borderBottom: '1px solid rgba(255,255,255,0.08)',
           backdropFilter: 'blur(20px)',
           WebkitBackdropFilter: 'blur(20px)',
@@ -149,7 +149,7 @@ export default function GameList({ slug }: { slug?: string }) {
             color: 'rgba(255,255,255,0.75)',
             lineHeight: 1.9,
             background: 'rgba(255,255,255,0.04)',
-            borderLeft: '3px solid #ffd43b',
+            borderLeft: '3px solid #e9d7ac',
             borderRadius: '0 8px 8px 0',
             padding: '14px 16px',
             marginBottom: '20px',

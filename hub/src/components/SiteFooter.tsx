@@ -117,7 +117,7 @@ export default function SiteFooter() {
       <div style={{ textAlign: 'center', marginTop: '32px' }}>
         <a
           href="/"
-          style={{ fontSize: '14px', fontWeight: 700, color: '#ffd43b', textDecoration: 'none' }}
+          style={{ fontSize: '14px', fontWeight: 700, color: '#e9d7ac', textDecoration: 'none' }}
         >
           ボドゲ広場
         </a>
@@ -130,7 +130,7 @@ export default function SiteFooter() {
             margin: '4px 0 10px',
           }}
         >
-          ✦ Board Game Collection ✦
+          Board Game Collection
         </p>
         <p style={{ fontSize: '10px', color: 'rgba(255,255,255,0.22)' }}>© 2026 ボドゲ広場</p>
       </div>

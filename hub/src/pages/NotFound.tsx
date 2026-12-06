@@ -16,11 +16,11 @@ const LINKS = [
 export default function NotFound() {
   useCanonical('/404')
   return (
-    <div className="min-h-screen" style={{ background: '#1a1c30' }}>
+    <div className="min-h-screen" style={{ background: '#1d1e1f' }}>
       <header
         className="sticky top-0 z-20 flex items-center px-4 py-3 gap-3"
         style={{
-          background: 'rgba(26, 28, 48, 0.95)',
+          background: 'rgba(29, 30, 31, 0.95)',
           backdropFilter: 'blur(24px)',
           WebkitBackdropFilter: 'blur(24px)',
           borderBottom: '2px solid rgba(255,255,255,0.07)',
@@ -36,7 +36,7 @@ export default function NotFound() {
         </a>
         <div>
           <p className="font-cinzel text-[8px] font-bold tracking-[0.25em] uppercase" style={{ color: 'rgba(255,255,255,0.38)' }}>
-            ✦ ボドゲ広場
+            ボドゲ広場
           </p>
           <h1 className="font-serif-jp font-bold text-[13px] text-white">ページが見つかりません</h1>
         </div>

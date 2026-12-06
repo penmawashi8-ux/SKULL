@@ -15,7 +15,7 @@ function PageHeader({ title }: { title: string }) {
     <header
       className="sticky top-0 z-20 flex items-center px-4 py-3 gap-3"
       style={{
-        background: 'rgba(26, 28, 48, 0.95)',
+        background: 'rgba(29, 30, 31, 0.95)',
         backdropFilter: 'blur(24px)',
         WebkitBackdropFilter: 'blur(24px)',
         borderBottom: '2px solid rgba(255,255,255,0.07)',
@@ -32,7 +32,7 @@ function PageHeader({ title }: { title: string }) {
       </a>
       <div>
         <p className="font-cinzel text-[8px] font-bold tracking-[0.25em] uppercase" style={{ color: 'rgba(255,255,255,0.38)' }}>
-          ✦ ボドゲ広場
+          ボドゲ広場
         </p>
         <h1 className="font-serif-jp font-bold text-[13px] text-white">{title}</h1>
       </div>
@@ -51,7 +51,7 @@ export default function Updates() {
   const years = [...new Set(NOTICES.map(n => yearOf(n.date)))]
 
   return (
-    <div className="min-h-screen" style={{ background: '#1a1c30', color: 'rgba(255,255,255,0.82)' }}>
+    <div className="min-h-screen" style={{ background: '#1d1e1f', color: 'rgba(255,255,255,0.82)' }}>
       <PageHeader title="更新履歴" />
 
       <main className="px-5 pt-8 pb-16 max-w-2xl mx-auto">
@@ -77,7 +77,7 @@ export default function Updates() {
                 <li key={n.id}>
                   <p
                     className="font-sans-jp text-[11px] font-bold mb-1"
-                    style={{ color: '#ffd43b' }}
+                    style={{ color: '#e9d7ac' }}
                   >
                     <time dateTime={n.date.replace(/\./g, '-')}>{n.date}</time>
                   </p>
@@ -99,7 +99,7 @@ export default function Updates() {
             href="/contact"
             onClick={e => { e.preventDefault(); window.location.assign('/contact') }}
             className="underline mx-1"
-            style={{ color: '#ffd43b' }}
+            style={{ color: '#e9d7ac' }}
           >
             お問い合わせ
           </a>

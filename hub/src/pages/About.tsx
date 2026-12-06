@@ -18,7 +18,7 @@ function PageHeader({ title }: { title: string }) {
     <header
       className="sticky top-0 z-20 flex items-center px-4 py-3 gap-3"
       style={{
-        background: 'rgba(26, 28, 48, 0.95)',
+        background: 'rgba(29, 30, 31, 0.95)',
         backdropFilter: 'blur(24px)',
         WebkitBackdropFilter: 'blur(24px)',
         borderBottom: '2px solid rgba(255,255,255,0.07)',
@@ -35,7 +35,7 @@ function PageHeader({ title }: { title: string }) {
       </a>
       <div>
         <p className="font-cinzel text-[8px] font-bold tracking-[0.25em] uppercase" style={{ color: 'rgba(255,255,255,0.38)' }}>
-          ✦ ボドゲ広場
+          ボドゲ広場
         </p>
         <h1 className="font-serif-jp font-bold text-[13px] text-white">{title}</h1>
       </div>
@@ -46,7 +46,7 @@ function PageHeader({ title }: { title: string }) {
 export default function About() {
   useCanonical('/about')
   return (
-    <div className="min-h-screen" style={{ background: '#1a1c30', color: 'rgba(255,255,255,0.82)' }}>
+    <div className="min-h-screen" style={{ background: '#1d1e1f', color: 'rgba(255,255,255,0.82)' }}>
       <PageHeader title="企業情報・運営者情報" />
 
       <main className="px-5 pt-8 pb-16 max-w-2xl mx-auto">
@@ -102,11 +102,11 @@ export default function About() {
                   </td>
                   <td className="font-sans-jp py-3" style={{ color: 'rgba(255,255,255,0.75)' }}>
                     {label === '連絡先' ? (
-                      <a href={`mailto:${value}`} className="underline" style={{ color: '#ffd43b' }}>
+                      <a href={`mailto:${value}`} className="underline" style={{ color: '#e9d7ac' }}>
                         {value}
                       </a>
                     ) : label === 'プロフィール' ? (
-                      <a href={value} target="_blank" rel="me noopener noreferrer" className="underline" style={{ color: '#ffd43b' }}>
+                      <a href={value} target="_blank" rel="me noopener noreferrer" className="underline" style={{ color: '#e9d7ac' }}>
                         {value}
                       </a>
                     ) : value}
@@ -193,7 +193,7 @@ export default function About() {
             <a
               href="/blog/"
               className="underline mx-1"
-              style={{ color: '#ffd43b' }}
+              style={{ color: '#e9d7ac' }}
             >
               ブログ
             </a>
@@ -209,7 +209,7 @@ export default function About() {
               href="/privacy-policy"
               onClick={e => { e.preventDefault(); window.location.assign('/privacy-policy') }}
               className="underline hover:opacity-80 transition-opacity"
-              style={{ color: '#ffd43b' }}
+              style={{ color: '#e9d7ac' }}
             >
               プライバシーポリシー
             </a>
@@ -224,12 +224,12 @@ export default function About() {
               href="/contact"
               onClick={e => { e.preventDefault(); window.location.assign('/contact') }}
               className="underline hover:opacity-80 transition-opacity"
-              style={{ color: '#ffd43b' }}
+              style={{ color: '#e9d7ac' }}
             >
               お問い合わせページ
             </a>
             または
-            <a href={`mailto:${CONTACT_EMAIL}`} className="underline ml-1" style={{ color: '#ffd43b' }}>
+            <a href={`mailto:${CONTACT_EMAIL}`} className="underline ml-1" style={{ color: '#e9d7ac' }}>
               {CONTACT_EMAIL}
             </a>
             までお気軽にご連絡ください。
@@ -247,7 +247,7 @@ function Section({ title, children, last }: { title: string; children: React.Rea
     <section className={last ? 'mb-0' : 'mb-8'}>
       <h2
         className="font-serif-jp font-bold text-[15px] mb-3 pb-2"
-        style={{ color: '#fde68a', borderBottom: '1px solid rgba(255,212,59,0.2)' }}
+        style={{ color: '#eee6d0', borderBottom: '1px solid rgba(233, 215, 172,0.2)' }}
       >
         {title}
       </h2>

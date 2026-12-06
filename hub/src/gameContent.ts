@@ -99,7 +99,7 @@ export const GAME_CONTENT: Record<string, GameContent> = {
     // 本体に同梱している（/play/bomb/）。hub/scripts/bundle-bomb.mjs を参照。
     // 別オリジンではなくなったので、別タブで開いたときの引き継ぎも不要。
     url: '/play/bomb/',
-    accent: '#f87171',
+    accent: '#c88c90',
     tagline: '爆弾かりんごか——ブラフと心理戦が熱いパーティゲーム',
     intro: [
       'BOMB（ボム）は、自分の前にカードを伏せて積み上げ、「この場の何枚をめくれる」と宣言し合うブラフ心理戦ゲームです。積んだカードの中に爆弾が潜んでいるかどうかは本人しか知りません。嘘で押し通すか、正直に勝ちにいくか——読み合いがすべてを決めます。',
@@ -180,7 +180,7 @@ export const GAME_CONTENT: Record<string, GameContent> = {
     name: 'ぶたのしっぽ',
     nameEn: "PIG'S TAIL",
     url: 'https://buta.boardgamecat.com',
-    accent: '#f9a8d4',
+    accent: '#d3bac5',
     tagline: 'マークが揃ったら山を取る！シンプルで盛り上がるトランプゲーム',
     intro: [
       'ぶたのしっぽは、円形に並べた裏向きのカードを順番に1枚ずつめくって中央に積んでいくトランプゲームです。めくったカードのスート（マーク）が直前のカードと同じなら、その山をまるごと引き取らなければなりません。',
@@ -261,7 +261,7 @@ export const GAME_CONTENT: Record<string, GameContent> = {
     name: 'バーチャル競馬',
     nameEn: 'VIRTUAL KEIBA',
     url: 'https://gamekeiba.boardgamecat.com',
-    accent: '#6ee7b7',
+    accent: '#bad8c6',
     tagline: '馬を選んで予想して観戦！白熱のゴール勝負を楽しもう',
     intro: [
       'バーチャル競馬は、出走馬の中から1着になりそうな馬を予想して観戦するオンラインゲームです。レースが始まれば、選んだ馬が先頭を走るのを応援しながらゴールの瞬間まで楽しめます。',
@@ -343,7 +343,7 @@ export const GAME_CONTENT: Record<string, GameContent> = {
     seoDescription: 'ページワンを登録不要・インストール不要で無料プレイ。手札1枚で「ページワン！」を宣言し、忘れると5枚ペナルティ。宣言の自動/手動、ジョーカー上がり禁止も設定できます。CPU対戦で1人からすぐ遊べます。',
     nameEn: 'PAGE ONE',
     url: 'https://pageone.boardgamecat.com',
-    accent: '#93c5fd',
+    accent: '#b2c3d1',
     tagline: '「ページワン！」と宣言して手札をなくせ。定番のトランプゲーム',
     intro: [
       'ページワンは、リードされたカードと同じマークを出し合い、手札をいち早くなくすことを目指すトランプゲームです。最初に出されたカードのマークが「場のマーク」になり、その中でいちばん強いカードを出した人が次のリードを取ります。',
@@ -426,7 +426,7 @@ export const GAME_CONTENT: Record<string, GameContent> = {
     name: '謀略',
     nameEn: 'BORYAKU',
     url: 'https://bouryaku.boardgamecat.com',
-    accent: '#86efac',
+    accent: '#c9dfd1',
     tagline: '嘘をついても、バレなければ勝ち。生き残りを賭けたブラフ推理',
     intro: [
       '謀略は、キャラクターの能力を使って相手の影響力を削り取る心理戦ゲームです。最大の特徴は「持っていないキャラクターの能力も使える」という点。持っていないふりで強気に宣言し、相手を出し抜きます。',
@@ -508,7 +508,7 @@ export const GAME_CONTENT: Record<string, GameContent> = {
     name: '神経衰弱',
     nameEn: 'CONCENTRATION',
     url: '/play/shinkei/',
-    accent: '#67e8f9',
+    accent: '#bbddde',
     tagline: '同じ数字のペアを集める定番記憶ゲーム。ローカルルール「泥棒セブン」で大逆転！',
     intro: [
       '神経衰弱は、裏向きに並べたカードを2枚ずつめくり、同じ数字のペアを集めていく定番のトランプゲームです。めくったカードの場所を覚えておき、ペアをより多く集めた人が勝ちになります。ルールを知らない人がいないほどの定番なので、誰とでもすぐに遊べます。',
@@ -588,7 +588,7 @@ export const GAME_CONTENT: Record<string, GameContent> = {
     name: 'リバーシ',
     nameEn: 'REVERSI',
     url: '/play/reversi/',
-    accent: '#a3e635',
+    accent: '#cad8a9',
     tagline: '相手の石をはさんでひっくり返す定番ボードゲーム。ローカルルール「おかわりマス」で新しい駆け引きを！',
     intro: [
       'リバーシは、8×8の盤面に黒と白の石を交互に置き、相手の石を自分の石ではさんでひっくり返していく定番のボードゲームです。最後に盤面の石が多いほうが勝ち。ルールは1分で覚えられるのに、角の取り合いや終盤の大逆転など奥深い戦略が楽しめます。',
@@ -668,7 +668,7 @@ export const GAME_CONTENT: Record<string, GameContent> = {
     name: '五目並べ',
     nameEn: 'GOMOKU',
     url: '/play/gomoku/',
-    accent: '#fbbf24',
+    accent: '#e2c586',
     tagline: '先に5つ並べたら勝ち！ローカルルール「クラッシュマス」で大逆転の定番ボードゲーム',
     intro: [
       '五目並べは、盤面に交互に石を置いて、先にタテ・ヨコ・ナナメのいずれかに自分の石を5つ並べたほうが勝ちという定番のボードゲームです。ルールは10秒で覚えられるのに、三を作って四をねらう攻めと、相手のリーチを止める守りの読み合いが奥深く、世界中で遊ばれています。',
@@ -747,7 +747,7 @@ export const GAME_CONTENT: Record<string, GameContent> = {
     name: 'まるばつ',
     nameEn: 'TIC-TAC-TOE',
     url: '/play/marubatsu/',
-    accent: '#f472b6',
+    accent: '#c291a8',
     tagline: '3つ並べたら勝ちの超定番。「消えるまるばつ」で引き分け無しの熱い勝負に！',
     intro: [
       'まるばつ（三目並べ・Tic-Tac-Toe）は、3×3のマスに○と×を交互に書いて、先にタテ・ヨコ・ナナメに3つ並べたほうが勝ちという、世界でいちばん有名なゲームのひとつです。紙とペンさえあれば誰でも遊べる手軽さが魅力です。',
@@ -829,7 +829,7 @@ export const GAME_CONTENT: Record<string, GameContent> = {
     seoDescription: '大富豪を登録不要・インストール不要で無料プレイ。8切り・革命・スペ3返し・都落ちなどローカルルール21種を1つずつオン/オフでき、自作ルールも作れます。CPU対戦で1人でもすぐ始められ、スマホでも遊べます。',
     nameEn: 'DAIFUGO',
     url: '/play/daifugo/',
-    accent: '#fb7185',
+    accent: '#ca8e93',
     tagline: '手札をいちばん早く出し切れ！21種のローカルルール＋自作ルールで自分好みの大富豪に',
     intro: [
       '大富豪（大貧民）は、配られた手札を場に出していき、いちばん早く出し切った人が「大富豪」になる、日本でもっとも人気のあるトランプゲームのひとつです。3<4<…<K<A<2の強さ順で、直前に出された役より強い役しか出せません。出せない（出したくない）ときはパス。全員がパスすると場が流れ、最後に出した人がまた好きな役を出せます。',
@@ -924,7 +924,7 @@ export const GAME_CONTENT: Record<string, GameContent> = {
     name: 'ババ抜き',
     nameEn: 'OLD MAID',
     url: '/play/babanuki/',
-    accent: '#c084fc',
+    accent: '#a59bb5',
     tagline: 'となりから1枚引いてペアを捨てる超定番。「にせジョーカー」でドキドキ倍増！',
     intro: [
       'ババ抜きは、となりの人の手札から1枚引いてペアを捨てていき、最後にジョーカー（ババ）を持っていた人が負けという、誰でも知っている超定番のトランプゲームです。ルール説明がいらないので、家族でも友達同士でもすぐに遊べます。',
@@ -1005,7 +1005,7 @@ export const GAME_CONTENT: Record<string, GameContent> = {
     name: '7並べ',
     nameEn: 'SEVENS',
     url: '/play/sevens/',
-    accent: '#38bdf8',
+    accent: '#99b4cf',
     tagline: '7から順にカードをつなげる定番トランプ。A-K連結・ジョーカー・ブレイクスルーを選択制で',
     intro: [
       '7並べは、4枚の7を起点に、6→5→4…、8→9→10…と隣り合う数字のカードを順につなげて置いていく定番のトランプゲームです。手札をいちばん早く出し切った人が勝ち。出せるカードがあっても、あえて出さずに他の人の道をふさぐ「止める」駆け引きがこのゲームの醍醐味です。',
@@ -1085,7 +1085,7 @@ export const GAME_CONTENT: Record<string, GameContent> = {
     name: 'すごろく',
     nameEn: 'SUGOROKU',
     url: '/play/sugoroku/',
-    accent: '#34d399',
+    accent: '#94c6a9',
     tagline: 'サイコロを振ってゴールを目指せ！最大4人で遊べる定番すごろくレース',
     intro: [
       'すごろくは、サイコロを振って出た目の数だけコマを進め、先にゴールへたどり着いた人が勝ちという、日本で最もなじみ深い定番ボードゲームです。「3マスすすむ」「1回休み」「ふりだしに戻る」などのイベントマスが、単純なレースを波乱だらけのドラマに変えてくれます。',
@@ -1165,7 +1165,7 @@ export const GAME_CONTENT: Record<string, GameContent> = {
     name: 'ポコっとライト',
     nameEn: 'POKO LIGHT',
     url: 'https://poko.boardgamecat.com',
-    accent: '#fde68a',
+    accent: '#eee6d0',
     tagline: '全部のライトを点けたらクリア！完全1人用パズルゲーム',
     intro: [
       'ポコっとライトは、マスをタップすると自分と周囲のライトが切り替わる1人用パズルゲームです。すべてのライトを点灯させればクリア。シンプルなのに奥深い、定番の「ライツアウト」系パズルです。',
@@ -1245,7 +1245,7 @@ export const GAME_CONTENT: Record<string, GameContent> = {
     name: 'ソリティア',
     nameEn: 'KLONDIKE',
     url: '/play/solitaire/',
-    accent: '#5eead4',
+    accent: '#b6dbdd',
     tagline: '52枚を4つの組札に積み上げる定番の1人遊び。手づまりを救う「おかわりシャッフル」つき',
     intro: [
       'ソリティア（クロンダイク）は、よく混ぜた52枚のトランプを、A・2・3……とマークごとに4つの組札へ積み上げていく1人用のカードゲームです。場には7つの列があり、置けるのは「色違いで1つ下の数字」だけ。伏せた札をどう掘り起こすかを考えながら、山札をめくって手を進めます。',
@@ -1312,7 +1312,7 @@ export const GAME_CONTENT: Record<string, GameContent> = {
     name: 'フリーセル',
     nameEn: 'FREECELL',
     url: '/play/freecell/',
-    accent: '#818cf8',
+    accent: '#8698a6',
     tagline: '52枚すべて表。運ではなく読みで解く1人用カードパズル。1回だけの「お助けセル」つき',
     intro: [
       'フリーセルは、52枚すべてを表にして並べた状態から始まる1人用のカードパズルです。伏せ札が1枚も無いので、めくり運に左右されません。配られた瞬間から最後まで、すべての情報が見えている——つまり、解けるかどうかは手順だけで決まります。',
@@ -1379,7 +1379,7 @@ export const GAME_CONTENT: Record<string, GameContent> = {
     name: 'スパイダーソリティア',
     nameEn: 'SPIDER',
     url: '/play/spider/',
-    accent: '#e879f9',
+    accent: '#ada0c0',
     tagline: 'カード2組104枚でKからAまでを8組つくる。伏せ札を見通せる「のぞき見」つき',
     intro: [
       'スパイダーソリティアは、トランプ2組104枚を使う1人用のカードゲームです。10列に配られた札を並べ替えて、同じマークでKからAまでつながった13枚をつくると、その組は場から取り除かれます。これを8組そろえればクリアです。',

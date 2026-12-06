@@ -5,13 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
 <!-- ゲーム本体（iframe埋め込み用）。SEO上の正規ページは /games/solitaire 側。 -->
 <meta name="robots" content="noindex" />
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
 <title>ソリティア（クロンダイク）｜ボドゲ広場</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { height: 100%; }
   body {
-    font-family: 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif;
-    background: radial-gradient(ellipse at top, #16322b 0%, #15251f 55%, #141b19 100%);
+    font-family: 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
+    background: radial-gradient(ellipse at top, #2b2e2b 0%, #212220 55%, #191a18 100%);
     color: #fff;
     min-height: 100dvh;
     display: flex;
@@ -24,7 +25,7 @@
   .hidden { display: none !important; }
 
   /* ── メニュー ── */
-  .menu-title-en { font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase; color: #5eead4; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 6px; }
+  .menu-title-en { font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase; color: #b6dbdd; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 6px; }
   .menu-title-en::before, .menu-title-en::after { content: ''; width: 22px; height: 1px; background: currentColor; opacity: 0.5; }
   .menu-title { font-size: 28px; font-weight: 900; text-align: center; letter-spacing: 0.1em; margin-bottom: 4px; }
   .menu-sub { font-size: 12px; color: rgba(255,255,255,0.5); text-align: center; margin-bottom: 24px; line-height: 1.7; }
@@ -35,24 +36,24 @@
     background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.75);
     font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.15s; font-family: inherit;
   }
-  .opt-btn.sel { background: rgba(94,234,212,0.16); border-color: #5eead4; color: #5eead4; box-shadow: 0 0 14px rgba(94,234,212,0.22); }
+  .opt-btn.sel { background: rgba(182, 219, 221,0.16); border-color: #b6dbdd; color: #b6dbdd; box-shadow: 0 0 14px rgba(182, 219, 221,0.22); }
   .opt-btn:active { transform: scale(0.96); }
 
   .rule-card { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 14px 16px; }
   .rule-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
   .rule-name { font-size: 14px; font-weight: 700; }
-  .rule-tag { font-size: 9px; font-weight: 700; color: #15251f; background: #5eead4; border-radius: 999px; padding: 3px 7px; margin-left: 7px; vertical-align: 2px; }
+  .rule-tag { font-size: 9px; font-weight: 700; color: #212220; background: #b6dbdd; border-radius: 999px; padding: 3px 7px; margin-left: 7px; vertical-align: 2px; }
   .rule-desc { font-size: 12px; line-height: 1.75; color: rgba(255,255,255,0.6); margin-top: 9px; }
   .toggle { width: 46px; height: 27px; border-radius: 999px; border: none; background: rgba(255,255,255,0.18); position: relative; cursor: pointer; flex-shrink: 0; transition: background 0.18s; }
   .toggle::after { content: ''; position: absolute; top: 3px; left: 3px; width: 21px; height: 21px; border-radius: 50%; background: #fff; transition: transform 0.18s; }
-  .toggle.on { background: #5eead4; }
+  .toggle.on { background: #b6dbdd; }
   .toggle.on::after { transform: translateX(19px); }
 
   .start-btn {
     width: 100%; margin-top: 26px; padding: 17px; border-radius: 16px; border: none;
-    background: linear-gradient(135deg, #5eead4, #2dd4bf); color: #10231e;
+    background: linear-gradient(135deg, #b6dbdd, #8ec8cc); color: #1f201e;
     font-size: 17px; font-weight: 900; letter-spacing: 0.08em; cursor: pointer; font-family: inherit;
-    box-shadow: 0 8px 24px rgba(45,212,191,0.28);
+    box-shadow: 0 8px 24px rgba(142, 200, 204,0.28);
   }
   .start-btn { display: flex; align-items: center; justify-content: center; gap: 7px; }
   .start-btn:active { transform: scale(0.98); }
@@ -74,8 +75,8 @@
     font-size: 12px; line-height: 1.6; text-align: center; padding: 9px 10px; border-radius: 12px;
     background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.7); margin-bottom: 12px; min-height: 36px;
   }
-  .banner.good { background: rgba(94,234,212,0.14); color: #5eead4; }
-  .banner.warn { background: rgba(251,191,36,0.14); color: #fbbf24; }
+  .banner.good { background: rgba(182, 219, 221,0.14); color: #b6dbdd; }
+  .banner.warn { background: rgba(226, 197, 134,0.14); color: #e2c586; }
 
   .top-row { display: flex; gap: 6px; margin-bottom: 14px; }
   .pile { flex: 1; min-width: 0; }
@@ -90,7 +91,7 @@
 
   .card {
     position: relative; width: 100%; aspect-ratio: 5 / 7; border-radius: 7px;
-    background: #fdfdf8; color: #16324a; border: 1px solid rgba(0,0,0,0.25);
+    background: #ffffff; color: #2d3036; border: 1px solid rgba(0,0,0,0.25);
     box-shadow: 0 1px 3px rgba(0,0,0,0.4);
     /* 重なったとき上の数ピクセルしか見えないので、数字とマークは上端に寄せる。
        中央に置くと、下に札が重なった瞬間に何の札か読めなくなる。 */
@@ -100,22 +101,22 @@
   }
   .card .r { font-size: 13px; }
   .card .s { font-size: 11px; }
-  .card.red { color: #c92a2a; }
+  .card.red { color: #b54252; }
   .card.back {
-    background: repeating-linear-gradient(45deg, #1f5f52 0 5px, #18453c 5px 10px);
+    background: repeating-linear-gradient(45deg, #44595b 0 5px, #373f3f 5px 10px);
     border-color: rgba(255,255,255,0.18); color: transparent; cursor: pointer;
   }
-  .card.sel { outline: 2.5px solid #fbbf24; outline-offset: -1px; box-shadow: 0 0 14px rgba(251,191,36,0.6); }
-  .card.hintable { outline: 2px solid rgba(94,234,212,0.8); outline-offset: -1px; }
+  .card.sel { outline: 2.5px solid #e2c586; outline-offset: -1px; box-shadow: 0 0 14px rgba(226, 197, 134,0.6); }
+  .card.hintable { outline: 2px solid rgba(182, 219, 221,0.8); outline-offset: -1px; }
   .col .card { position: absolute; left: 0; right: 0; }
 
-  .overlay { position: fixed; inset: 0; background: rgba(10,18,16,0.88); display: flex; align-items: center; justify-content: center; padding: 22px; z-index: 50; }
-  .result { width: 100%; max-width: 330px; background: #1a2b26; border: 1px solid rgba(255,255,255,0.12); border-radius: 20px; padding: 28px 22px; text-align: center; }
+  .overlay { position: fixed; inset: 0; background: rgba(16, 17, 16,0.88); display: flex; align-items: center; justify-content: center; padding: 22px; z-index: 50; }
+  .result { width: 100%; max-width: 330px; background: #262825; border: 1px solid rgba(255,255,255,0.12); border-radius: 20px; padding: 28px 22px; text-align: center; }
   .result h2 { font-size: 22px; font-weight: 900; margin-bottom: 8px; }
   .result p { font-size: 13px; color: rgba(255,255,255,0.65); line-height: 1.8; margin-bottom: 18px; }
   .result-row { display: flex; gap: 10px; }
   .result-row button { flex: 1; padding: 13px; border-radius: 13px; border: none; font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; }
-  #retry-btn { background: linear-gradient(135deg, #5eead4, #2dd4bf); color: #10231e; }
+  #retry-btn { background: linear-gradient(135deg, #b6dbdd, #8ec8cc); color: #1f201e; }
   #menu-btn { background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.8); }
 
   /* アイコン（/play/lib/icons.js）。絵文字は端末ごとに別の絵になるため使わない。 */

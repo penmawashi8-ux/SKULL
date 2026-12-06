@@ -101,7 +101,7 @@ export default function GameEmbed({ gameId }: { gameId: string }) {
   const accent = game.accent
 
   return (
-    <div style={{ background: 'radial-gradient(ellipse at top, #1e2244 0%, #1a1c30 55%, #161824 100%)', minHeight: '100dvh', color: '#fff' }}>
+    <div style={{ background: 'radial-gradient(ellipse at top, #22252a 0%, #1d1e1f 55%, #191919 100%)', minHeight: '100dvh', color: '#fff' }}>
       {/* ── Header ── */}
       <header
         style={{
@@ -112,7 +112,7 @@ export default function GameEmbed({ gameId }: { gameId: string }) {
           alignItems: 'center',
           gap: '10px',
           padding: '10px 16px',
-          background: 'rgba(26,28,48,0.95)',
+          background: 'rgba(29, 30, 31,0.95)',
           borderBottom: '1px solid rgba(255,255,255,0.08)',
           backdropFilter: 'blur(20px)',
           WebkitBackdropFilter: 'blur(20px)',
@@ -158,7 +158,7 @@ export default function GameEmbed({ gameId }: { gameId: string }) {
             overflow: 'hidden',
             border: `1.5px solid ${accent}44`,
             boxShadow: `0 8px 32px rgba(0,0,0,0.4)`,
-            background: '#0e0f1a',
+            background: '#101010',
           }}
         >
           <iframe
@@ -215,7 +215,7 @@ export default function GameEmbed({ gameId }: { gameId: string }) {
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
             {game.howTo.map((step, i) => (
               <div key={i} style={{ display: 'flex', gap: '14px', alignItems: 'flex-start', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '14px', padding: '16px 18px' }}>
-                <span style={{ background: accent, color: '#1a1c30', fontSize: '13px', fontWeight: 700, width: '26px', height: '26px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, marginTop: '2px' }}>
+                <span style={{ background: accent, color: '#1d1e1f', fontSize: '13px', fontWeight: 700, width: '26px', height: '26px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, marginTop: '2px' }}>
                   {i + 1}
                 </span>
                 <div>
@@ -273,8 +273,8 @@ export default function GameEmbed({ gameId }: { gameId: string }) {
           </p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
             {game.pitfalls.map((p, i) => (
-              <div key={i} style={{ background: 'rgba(234,179,8,0.06)', border: '1px solid rgba(234,179,8,0.2)', borderRadius: '14px', padding: '16px 18px' }}>
-                <h3 style={{ fontSize: '14px', fontWeight: 700, color: '#fde68a', marginBottom: '6px' }}>
+              <div key={i} style={{ background: 'rgba(213, 184, 123,0.06)', border: '1px solid rgba(213, 184, 123,0.2)', borderRadius: '14px', padding: '16px 18px' }}>
+                <h3 style={{ fontSize: '14px', fontWeight: 700, color: '#eee6d0', marginBottom: '6px' }}>
                   <span style={{ marginRight: '8px' }}>⚠</span>
                   {p.title}
                 </h3>
