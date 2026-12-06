@@ -153,6 +153,7 @@
     <span class="hud-item">時間 <b id="hud-time">0:00</b></span>
     <span class="hud-item">動かせる <b id="hud-max">1</b>枚</span>
     <span class="hud-spacer"></span>
+    <button class="icon-btn" id="sfx-btn" title="音"></button>
     <button class="icon-btn" id="undo-btn" title="1手もどす" data-icon="undo"></button>
     <button class="icon-btn" id="quit-btn" title="メニューへ" data-icon="close"></button>
   </div>
@@ -175,6 +176,8 @@
 </div>
 
 <script src="/play/lib/icons.js"></script>
+<script src="/play/lib/sfx.js"></script>
+<script src="/play/lib/cascade.js"></script>
 <script src="/play/lib/resume.js"></script>
 <script>
 (function () {
@@ -261,10 +264,24 @@
     const s = Math.floor((Date.now() - startedAt) / 1000);
     return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
   }
+  const sfx = (n, a) => { try { bgSfx.play(n, a); } catch (e) { /* 音が出ないだけ */ } };
+
   function setBanner(text, tone) {
     const b = $('banner');
     b.textContent = text;
     b.className = 'banner' + (tone ? ' ' + tone : '');
+    // 帯の色と音をそろえる。赤く出たら「置けない」音、緑なら「やった」音。
+    if (tone === 'warn') sfx('bad');
+    else if (tone === 'good') sfx('special');
+  }
+
+  /** 音の入り切り。見た目のアイコンも合わせて差し替える。 */
+  function renderSfxBtn() {
+    const off = bgSfx.muted();
+    const b = $('sfx-btn');
+    bgSetIcon(b, off ? 'mute' : 'sound', 17);
+    b.title = off ? '音を出す' : '音を消す';
+    b.classList.toggle('off', off);
   }
 
   /** 何も起きていないときに出す案内。 */
@@ -321,6 +338,7 @@
     const s = JSON.parse(history.pop());
     cells = s.cells; extra = s.extra; founds = s.founds; cols = s.cols; moves = s.moves;
     sel = null;
+    sfx('undo');
     setBanner('1手もどした', '');
     render();
   }
@@ -346,6 +364,7 @@
       if (!isRun(col, idx)) { setBanner('そのまとまりは動かせない（色違いの降順だけ）', 'warn'); return; }
       sel = { kind, col, idx };
     }
+    if (sel) sfx('pick');
     render();
   }
 
@@ -373,13 +392,13 @@
 
     if (kind === 'cell') {
       if (cards.length !== 1 || cells[col] !== null) return false;
-      pushHistory(); removeSelected(); cells[col] = cards[0];
+      pushHistory(); removeSelected(); cells[col] = cards[0]; sfx('place');
     } else if (kind === 'extra') {
       if (!extra || !extra.open || extra.card !== null || cards.length !== 1) return false;
-      pushHistory(); removeSelected(); extra.card = cards[0];
+      pushHistory(); removeSelected(); extra.card = cards[0]; sfx('special');
     } else if (kind === 'found') {
       if (cards.length !== 1 || !canToFound(cards[0], col)) return false;
-      pushHistory(); removeSelected(); founds[col].push(cards[0]);
+      pushHistory(); removeSelected(); founds[col].push(cards[0]); sfx('found');
     } else if (kind === 'col') {
       if (!canToCol(cards[0], col)) return false;
       const limit = maxMove(cols[col].length === 0);
@@ -389,6 +408,7 @@
       }
       pushHistory(); removeSelected();
       for (const c of cards) cols[col].push(c);
+      sfx('place');
     } else {
       return false;
     }
@@ -424,6 +444,21 @@
     return false;
   }
 
+
+  /** クリア演出。組札から札があふれて、画面の下で跳ねながら散っていく。
+   *  画面をさわれば途中で止まる。見たくない人を待たせない。 */
+  function celebrate(sources) {
+    sfx('win');
+    const show = () => $('overlay').classList.remove('hidden');
+    if (!window.bgCascade || !sources.length) { show(); return; }
+    bgCascade.run({ sources, onBounce: i => sfx('bounce', i), onDone: show });
+  }
+
+  /** 要素の位置と大きさを演出用の形にする。 */
+  function spot(el, cards) {
+    const r = el.getBoundingClientRect();
+    return { x: r.left, y: r.top, w: r.width || 44, h: r.height || 62, cards };
+  }
   function checkWin() {
     if (founds.reduce((n, f) => n + f.length, 0) !== 52) return;
     won = true;
@@ -431,7 +466,9 @@
     resume.clear();
     $('result-title').innerHTML = bgIcon('trophy', 22) + '<span>クリア！</span>';
     $('result-text').textContent = `${clock()} / ${moves}手で解きました。`;
-    $('overlay').classList.remove('hidden');
+    const piles = [...$('top-row').children].slice(-4);
+    celebrate(founds.map((f, i) => spot(piles[i] || $('top-row'),
+      f.map(n => ({ r: RANKS[rankOf(n)], s: SUITS[suitOf(n)], red: isRed(n) })))));
   }
 
   // ── 表示 ──
@@ -560,6 +597,10 @@
   $('retry-btn').addEventListener('click', () => startGame());
   $('menu-btn').addEventListener('click', backToMenu);
   $('quit-btn').addEventListener('click', backToMenu);
+  $('sfx-btn').addEventListener('click', () => { bgSfx.toggle(); renderSfxBtn(); });
+  renderSfxBtn();
+  // ブラウザは一度さわるまで音を鳴らさない。最初のタップで起こしておく。
+  document.addEventListener('pointerdown', () => bgSfx.arm(), { once: true });
   $('undo-btn').addEventListener('click', undo);
 
   resume.restore();
