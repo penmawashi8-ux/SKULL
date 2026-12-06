@@ -45,18 +45,20 @@ export function JoinRoomScreen() {
   return (
     <div
       className="flex-1 min-h-0 flex flex-col"
-      style={{ background: 'radial-gradient(ellipse at 50% 0%, #261545 0%, #0e1023 70%)' }}
+      style={{ backgroundColor: '#fff3d6',
+            backgroundImage: 'radial-gradient(#f1ddae 2.5px, transparent 2.6px)',
+            backgroundSize: '18px 18px' }}
     >
       {/* Header */}
       <div className="flex-shrink-0 flex items-center gap-3 px-4 pt-6 pb-4">
         <button
           onClick={() => navigate('/menu')}
-          className="text-white/50 hover:text-white transition-colors text-sm"
-          style={{ fontFamily: 'Crimson Text, serif' }}
+          className="text-[#5c4733] hover:text-[#4a3524] transition-colors text-sm"
+          style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}
         >
           ← 戻る
         </button>
-        <h1 className="text-xl font-bold text-white/90" style={{ fontFamily: 'Cinzel, serif' }}>
+        <h1 className="text-xl font-bold text-[#4a3524]" style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}>
           ルームに参加
         </h1>
       </div>
@@ -66,8 +68,8 @@ export function JoinRoomScreen() {
         {/* Name */}
         <div>
           <label
-            className="block text-white/60 text-sm mb-2"
-            style={{ fontFamily: 'Crimson Text, serif' }}
+            className="block text-[#5c4733] text-sm mb-2"
+            style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}
           >
             あなたの名前
           </label>
@@ -77,16 +79,16 @@ export function JoinRoomScreen() {
             onChange={e => setName(e.target.value)}
             maxLength={12}
             placeholder={defaultName}
-            className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white placeholder-white/20 focus:outline-none focus:border-purple-500/60 text-lg"
-            style={{ fontFamily: 'Crimson Text, serif' }}
+            className="w-full px-4 py-3 rounded-xl bg-[rgba(74,53,36,0.03)] border border-[rgba(74,53,36,0.16)] text-[#4a3524] placeholder-white/20 focus:outline-none focus:border-[rgba(213,52,57,0.60)] text-lg"
+            style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}
           />
         </div>
 
         {/* Room code */}
         <div>
           <label
-            className="block text-white/60 text-sm mb-2"
-            style={{ fontFamily: 'Crimson Text, serif' }}
+            className="block text-[#5c4733] text-sm mb-2"
+            style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}
           >
             ルームコード（英字6文字 または 数字6桁）
           </label>
@@ -100,15 +102,15 @@ export function JoinRoomScreen() {
             autoCorrect="off"
             autoCapitalize="off"
             spellCheck={false}
-            className="w-full px-4 py-4 rounded-xl bg-white/5 border border-white/10 text-white placeholder-white/20 focus:outline-none focus:border-purple-500/60 text-center text-3xl tracking-[0.3em] font-bold"
-            style={{ fontFamily: 'Cinzel, serif', textTransform: 'uppercase' }}
+            className="w-full px-4 py-4 rounded-xl bg-[rgba(74,53,36,0.03)] border border-[rgba(74,53,36,0.16)] text-[#4a3524] placeholder-white/20 focus:outline-none focus:border-[rgba(213,52,57,0.60)] text-center text-3xl tracking-[0.3em] font-bold"
+            style={{ fontFamily: "'Zen Maru Gothic', sans-serif", textTransform: 'uppercase' }}
           />
           <div className="flex justify-center gap-2 mt-3">
             {Array.from({ length: 6 }, (_, i) => (
               <div
                 key={i}
                 className={`w-2 h-2 rounded-full transition-all duration-200 ${
-                  i < code.length ? 'bg-purple-400 scale-125' : 'bg-white/10'
+                  i < code.length ? 'bg-[#d53439] scale-125' : 'bg-[rgba(74,53,36,0.07)]'
                 }`}
               />
             ))}
@@ -117,8 +119,8 @@ export function JoinRoomScreen() {
 
         {error && (
           <p
-            className="text-red-400 text-sm text-center bg-red-950/30 border border-red-500/20 rounded-xl py-3 px-4"
-            style={{ fontFamily: 'Crimson Text, serif' }}
+            className="text-[#d53439] text-sm text-center bg-[rgba(213,52,57,0.30)] border border-[rgba(213,52,57,0.20)] rounded-xl py-3 px-4"
+            style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}
           >
             {error}
           </p>
@@ -133,11 +135,10 @@ export function JoinRoomScreen() {
         <button
           onClick={handleJoin}
           disabled={isLoading || isSubmitting || !isReady}
-          className="w-full py-4 rounded-2xl text-white text-xl font-bold disabled:opacity-40 active:scale-[0.97] transition-transform"
+          className="w-full py-4 rounded-2xl text-[#4a3524] text-xl font-bold disabled:opacity-40 active:scale-[0.97] transition-transform"
           style={{
-            fontFamily: 'Cinzel, serif',
-            background: 'linear-gradient(135deg, #6d28d9, #4c1d95)',
-            boxShadow: isReady ? '0 0 24px rgba(109,40,217,0.4)' : 'none',
+            background: '#d53439',
+            boxShadow: isReady ? '3px 3px 0 #4a3524' : 'none',
             touchAction: 'manipulation',
             pointerEvents: (isLoading || isSubmitting) ? 'none' : 'auto',
           }}

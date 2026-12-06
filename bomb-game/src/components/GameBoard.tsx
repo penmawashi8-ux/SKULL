@@ -49,8 +49,8 @@ function TurnTimer({ timeLeft }: { timeLeft: number }) {
         />
       </svg>
       <span
-        className={`text-sm font-bold z-10 ${isUrgent ? 'text-red-400' : 'text-white/70'}`}
-        style={{ fontFamily: 'Cinzel, serif' }}
+        className={`text-sm font-bold z-10 ${isUrgent ? 'text-[#d53439]' : 'text-[#4a3524]'}`}
+        style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}
       >
         {timeLeft}
       </span>
@@ -64,8 +64,8 @@ function TimeoutToast({ show }: { show: boolean }) {
     <AnimatePresence>
       {show && (
         <motion.div
-          className="fixed left-1/2 -translate-x-1/2 z-50 bg-red-900/90 border border-red-500/50 backdrop-blur-sm px-4 py-2 rounded-xl text-sm text-red-200 shadow-xl"
-          style={{ top: 'calc(env(safe-area-inset-top) + 56px)', fontFamily: 'Crimson Text, serif' }}
+          className="fixed left-1/2 -translate-x-1/2 z-50 bg-[rgba(213,52,57,0.90)] border border-[rgba(213,52,57,0.50)] backdrop-blur-sm px-4 py-2 rounded-xl text-sm text-[#d53439] shadow-xl"
+          style={{ top: 'calc(env(safe-area-inset-top) + 56px)', fontFamily: "'Zen Maru Gothic', sans-serif" }}
           initial={{ opacity: 0, y: -12 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -8 }}
@@ -420,33 +420,33 @@ export function GameBoard({ onGameEnd, onReturnToHub }: Props) {
 
   return (
     <div
-      className="flex-1 min-h-0 flex flex-col overflow-hidden bg-gray-950 text-white"
-      style={{ fontFamily: 'Crimson Text, serif' }}
+      className="flex-1 min-h-0 flex flex-col overflow-hidden bg-[#fff3d6] text-[#4a3524]"
+      style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}
     >
       <ActionLog entries={log} />
       <TimeoutToast show={showTimeoutToast} />
 
       {/* ── Header ── */}
-      <header className="flex-shrink-0 bg-gray-900/90 backdrop-blur border-b border-white/10 px-3 py-2 flex items-center justify-between">
+      <header className="flex-shrink-0 bg-[#fff3d6] backdrop-blur border-b border-[rgba(74,53,36,0.16)] px-3 py-2 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <button
             onClick={() => setShowExitConfirm(true)}
-            className="text-white/40 hover:text-white/70 transition-colors text-xs px-1.5 py-1 rounded"
-            style={{ fontFamily: 'Crimson Text, serif' }}
+            className="text-[#5c4733] hover:text-[#4a3524] transition-colors text-xs px-1.5 py-1 rounded"
+            style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}
           >
             ✕
           </button>
-          <span className="text-white/40 text-xs">R{round}</span>
-          <span className="text-amber-400 text-sm font-semibold" style={{ fontFamily: 'Cinzel, serif' }}>
+          <span className="text-[#5c4733] text-xs">R{round}</span>
+          <span className="text-[#8a6410] text-sm font-semibold" style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}>
             {PHASE_LABEL[phase]}
           </span>
         </div>
-        <div className="text-xs text-white/30 tracking-widest" style={{ fontFamily: 'Cinzel, serif' }}>
+        <div className="text-xs text-[#5c4733] tracking-widest" style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}>
           {room?.room_code}
         </div>
         <div>
           {highestBid > 0 && (
-            <span className="text-amber-400 font-bold text-sm" style={{ fontFamily: 'Cinzel, serif' }}>
+            <span className="text-[#8a6410] font-bold text-sm" style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}>
               最高 {highestBid}枚
             </span>
           )}
@@ -458,7 +458,7 @@ export function GameBoard({ onGameEnd, onReturnToHub }: Props) {
         <AnimatePresence mode="wait">
           <motion.p
             key={getGuideText()}
-            className="text-white/50 text-center text-sm italic"
+            className="text-[#5c4733] text-center text-sm italic"
             initial={{ opacity: 0, y: 3 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -3 }}
@@ -490,7 +490,7 @@ export function GameBoard({ onGameEnd, onReturnToHub }: Props) {
 
       {/* ── My area ── */}
       <div
-        className="flex-shrink-0 bg-gray-900/70 backdrop-blur border-t border-white/10 px-3 pt-2 space-y-2"
+        className="flex-shrink-0 bg-[#fff3d6] backdrop-blur border-t border-[rgba(74,53,36,0.16)] px-3 pt-2 space-y-2"
         style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}
       >
         {/* My card + hand */}
@@ -506,7 +506,7 @@ export function GameBoard({ onGameEnd, onReturnToHub }: Props) {
             emote={displayedEmote?.playerId === myPlayer.id ? { type: displayedEmote.type as import('../types/game').EmoteType, sentAt: displayedEmote.sentAt } : null}
           />
           <div className="flex-1">
-            <p className="text-white/40 text-xs mb-1">手札</p>
+            <p className="text-[#5c4733] text-xs mb-1">手札</p>
             <div className="flex gap-1 flex-wrap">
               {Array.from({ length: myPlayer.flower_count }).map((_, i) => (
                 <img key={`f-${i}`} src={asset('apple.svg')} alt="りんご" className="w-6 h-6" />
@@ -515,7 +515,7 @@ export function GameBoard({ onGameEnd, onReturnToHub }: Props) {
                 <img key={`b-${i}`} src={asset('bomb.svg')} alt="爆弾" className="w-6 h-6" />
               ))}
             </div>
-            <p className="text-white/30 text-xs mt-0.5">
+            <p className="text-[#5c4733] text-xs mt-0.5">
               {myPlayer.flower_count + myPlayer.bomb_count}枚残り
             </p>
           </div>
@@ -529,22 +529,22 @@ export function GameBoard({ onGameEnd, onReturnToHub }: Props) {
           <motion.button
             onClick={() => handleSendEmote('BOMB')}
             disabled={emoteCooldown}
-            className="flex-1 py-1.5 rounded-xl bg-red-900/50 border border-red-500/30 flex items-center justify-center gap-1.5 disabled:opacity-40 transition-opacity"
+            className="flex-1 py-1.5 rounded-xl bg-[rgba(213,52,57,0.50)] border border-[rgba(213,52,57,0.30)] flex items-center justify-center gap-1.5 disabled:opacity-40 transition-opacity"
             whileTap={!emoteCooldown ? { scale: 0.95 } : {}}
             style={{ touchAction: 'manipulation' }}
           >
             <img src={asset('bomb.svg')} alt="爆弾" className="w-5 h-5" />
-            <span className="text-red-300 text-xs" style={{ fontFamily: 'Crimson Text, serif' }}>爆弾だ！</span>
+            <span className="text-[#4a3524] text-xs" style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}>爆弾だ！</span>
           </motion.button>
           <motion.button
             onClick={() => handleSendEmote('FLOWER')}
             disabled={emoteCooldown}
-            className="flex-1 py-1.5 rounded-xl bg-emerald-900/50 border border-emerald-500/30 flex items-center justify-center gap-1.5 disabled:opacity-40 transition-opacity"
+            className="flex-1 py-1.5 rounded-xl bg-[rgba(46,158,98,0.50)] border border-[rgba(46,158,98,0.30)] flex items-center justify-center gap-1.5 disabled:opacity-40 transition-opacity"
             whileTap={!emoteCooldown ? { scale: 0.95 } : {}}
             style={{ touchAction: 'manipulation' }}
           >
             <img src={asset('apple.svg')} alt="りんご" className="w-5 h-5" />
-            <span className="text-emerald-300 text-xs" style={{ fontFamily: 'Crimson Text, serif' }}>りんごだ！</span>
+            <span className="text-[#4a3524] text-xs" style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}>りんごだ！</span>
           </motion.button>
         </div>
 
@@ -563,18 +563,18 @@ export function GameBoard({ onGameEnd, onReturnToHub }: Props) {
                   <motion.button
                     onClick={handlePlaceFlower}
                     disabled={isLoading || isActing || hasPlacedThisTurn || myPlayer.flower_count === 0}
-                    className="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-emerald-800 to-emerald-600 text-white font-bold disabled:opacity-40 text-sm flex items-center justify-center gap-1.5"
+                    className="flex-1 py-2.5 rounded-xl bg-[#2e9e62] text-[#4a3524] font-bold disabled:opacity-40 text-sm flex items-center justify-center gap-1.5"
                     whileTap={!isActing && !hasPlacedThisTurn ? { scale: 0.96 } : {}}
-                    style={{ fontFamily: 'Cinzel, serif', touchAction: 'manipulation', pointerEvents: (isLoading || isActing || hasPlacedThisTurn) ? 'none' : 'auto' }}
+                    style={{ fontFamily: "'Zen Maru Gothic', sans-serif", touchAction: 'manipulation', pointerEvents: (isLoading || isActing || hasPlacedThisTurn) ? 'none' : 'auto' }}
                   >
                     <img src={asset('apple.svg')} alt="" className="w-5 h-5" />を置く
                   </motion.button>
                   <motion.button
                     onClick={handlePlaceBomb}
                     disabled={isLoading || isActing || hasPlacedThisTurn || myPlayer.bomb_count === 0}
-                    className="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-gray-700 to-gray-600 text-white font-bold disabled:opacity-40 text-sm flex items-center justify-center gap-1.5"
+                    className="flex-1 py-2.5 rounded-xl bg-[#fffaf0] text-[#4a3524] font-bold disabled:opacity-40 text-sm flex items-center justify-center gap-1.5"
                     whileTap={!isActing && !hasPlacedThisTurn ? { scale: 0.96 } : {}}
-                    style={{ fontFamily: 'Cinzel, serif', touchAction: 'manipulation', pointerEvents: (isLoading || isActing || hasPlacedThisTurn) ? 'none' : 'auto' }}
+                    style={{ fontFamily: "'Zen Maru Gothic', sans-serif", touchAction: 'manipulation', pointerEvents: (isLoading || isActing || hasPlacedThisTurn) ? 'none' : 'auto' }}
                   >
                     <img src={asset('bomb.svg')} alt="" className="w-5 h-5" />爆弾
                   </motion.button>
@@ -594,7 +594,7 @@ export function GameBoard({ onGameEnd, onReturnToHub }: Props) {
               )}
 
               {phase === 'flip' && myUnflipped.length > 0 && (
-                <div className="text-center text-amber-400/80 text-xs py-1.5 border border-amber-500/20 rounded-xl bg-amber-950/30">
+                <div className="text-center text-[rgba(232,168,31,0.80)] text-xs py-1.5 border border-[rgba(232,168,31,0.20)] rounded-xl bg-[rgba(232,168,31,0.30)]">
                   ⬆ 自分のスタックをタップしてめくる
                 </div>
               )}
@@ -607,37 +607,37 @@ export function GameBoard({ onGameEnd, onReturnToHub }: Props) {
       <AnimatePresence>
         {showExitConfirm && (
           <motion.div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm px-6"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(74,53,36,0.35)] backdrop-blur-sm px-6"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
           >
             <motion.div
-              className="bg-gray-900 border border-white/10 rounded-2xl p-6 w-full max-w-xs text-center shadow-2xl"
+              className="bg-[#fff3d6] border border-[rgba(74,53,36,0.16)] rounded-2xl p-6 w-full max-w-xs text-center shadow-2xl"
               initial={{ scale: 0.85, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.85, opacity: 0 }}
               transition={{ type: 'spring', stiffness: 300, damping: 24 }}
             >
               <div className="text-4xl mb-3">🚪</div>
-              <h2 className="text-lg font-bold text-white mb-2" style={{ fontFamily: 'Cinzel, serif' }}>
+              <h2 className="text-lg font-bold text-[#4a3524] mb-2" style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}>
                 ゲームを終了しますか？
               </h2>
-              <p className="text-white/50 text-sm mb-5" style={{ fontFamily: 'Crimson Text, serif' }}>
+              <p className="text-[#5c4733] text-sm mb-5" style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}>
                 進行中のゲームが終了します
               </p>
               <div className="flex gap-3">
                 <button
                   onClick={() => setShowExitConfirm(false)}
-                  className="flex-1 py-3 rounded-xl border border-white/20 text-white/70 text-sm"
-                  style={{ fontFamily: 'Crimson Text, serif' }}
+                  className="flex-1 py-3 rounded-xl border border-[rgba(74,53,36,0.32)] text-[#4a3524] text-sm"
+                  style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}
                 >
                   キャンセル
                 </button>
                 <button
                   onClick={() => { resetGame(); onGameEnd?.() }}
-                  className="flex-1 py-3 rounded-xl bg-red-900/60 border border-red-500/40 text-red-300 text-sm font-bold"
-                  style={{ fontFamily: 'Cinzel, serif' }}
+                  className="flex-1 py-3 rounded-xl bg-[rgba(213,52,57,0.60)] border border-[rgba(213,52,57,0.40)] text-[#d53439] text-sm font-bold"
+                  style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}
                 >
                   終了する
                 </button>

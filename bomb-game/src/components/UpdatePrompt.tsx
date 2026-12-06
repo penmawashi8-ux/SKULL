@@ -25,23 +25,22 @@ export function UpdatePrompt() {
         <motion.div
           className="fixed bottom-20 left-4 right-4 z-[100] flex items-center justify-between gap-3 rounded-2xl px-4 py-3 shadow-2xl"
           style={{
-            background: 'linear-gradient(135deg, #1e1040, #0f0720)',
-            border: '1px solid rgba(139,92,246,0.5)',
-            boxShadow: '0 0 24px rgba(109,40,217,0.3)',
+            background: '#fffaf0',
+            border: '2.5px solid #4a3524',
+            boxShadow: '3px 3px 0 #4a3524',
           }}
           initial={{ y: 20 }}
           animate={{ y: 0 }}
           exit={{ y: 20 }}
         >
-          <p className="text-white/80 text-sm" style={{ fontFamily: 'Crimson Text, serif' }}>
+          <p className="text-[#4a3524] text-sm" style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}>
             新しいバージョンが利用可能です
           </p>
           <button
             onClick={() => updateServiceWorker(true)}
-            className="flex-shrink-0 px-3 py-1.5 rounded-xl text-white text-sm font-bold"
+            className="flex-shrink-0 px-3 py-1.5 rounded-xl text-[#4a3524] text-sm font-bold"
             style={{
-              fontFamily: 'Cinzel, serif',
-              background: 'linear-gradient(135deg, #6d28d9, #4c1d95)',
+              background: '#d53439',
             }}
           >
             更新

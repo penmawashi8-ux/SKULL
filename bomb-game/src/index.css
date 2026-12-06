@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -33,4 +33,23 @@ html, body {
 button, [role="button"] {
   user-select: none;
   -webkit-user-select: none;
+}
+
+/* ── 駄菓子屋レトロ ──
+ * サイト全体を紙の地にそろえた。BOMB だけ暗い画面だと、
+ * ハブから入った瞬間に別のサイトに見える。
+ * 決めごとは hub/DESIGN.md を見ること。 */
+html, body {
+  background-color: #fff3d6;
+  /* 水玉。光沢ではなく柄なので使ってよい */
+  background-image: radial-gradient(#f1ddae 2.5px, transparent 2.6px);
+  background-size: 18px 18px;
+  color: #4a3524;
+  font-family: 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
+}
+
+/* 見出しは丸ゴシック。本文と役割を分ける */
+h1, h2, h3, .font-serif {
+  font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif;
+  font-weight: 900;
 }

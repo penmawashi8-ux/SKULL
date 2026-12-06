@@ -5,12 +5,12 @@ import { useGameStore } from '../store/gameStore'
 import { playButtonPress } from '../lib/sounds'
 
 const COLOR_DOT: Record<string, string> = {
-  red:    'bg-red-500',
-  blue:   'bg-blue-500',
-  green:  'bg-emerald-500',
-  yellow: 'bg-yellow-500',
-  purple: 'bg-purple-500',
-  pink:   'bg-pink-500',
+  red:    'bg-[#d53439]',
+  blue:   'bg-[#3069ac]',
+  green:  'bg-[#2e9e62]',
+  yellow: 'bg-[#e8c020]',
+  purple: 'bg-[#d53439]',
+  pink:   'bg-[#d1689a]',
 }
 
 export function LobbyScreen() {
@@ -83,18 +83,20 @@ export function LobbyScreen() {
   return (
     <div
       className="flex-1 min-h-0 flex flex-col"
-      style={{ background: 'radial-gradient(ellipse at 50% 0%, #261545 0%, #0e1023 70%)' }}
+      style={{ backgroundColor: '#fff3d6',
+            backgroundImage: 'radial-gradient(#f1ddae 2.5px, transparent 2.6px)',
+            backgroundSize: '18px 18px' }}
     >
       {/* Header */}
       <div className="px-4 pt-6 pb-3">
         <button
           onClick={() => { unsubscribeFromRoom(); navigate('/menu') }}
-          className="text-white/50 hover:text-white transition-colors text-sm mb-3"
-          style={{ fontFamily: 'Crimson Text, serif' }}
+          className="text-[#5c4733] hover:text-[#4a3524] transition-colors text-sm mb-3"
+          style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}
         >
           ← 退出
         </button>
-        <h1 className="text-xl font-bold text-white/90" style={{ fontFamily: 'Cinzel, serif' }}>
+        <h1 className="text-xl font-bold text-[#4a3524]" style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}>
           待機ロビー
         </h1>
       </div>
@@ -104,26 +106,24 @@ export function LobbyScreen() {
         <div
           className="rounded-2xl px-6 py-3 text-center"
           style={{
-            background: 'linear-gradient(135deg, rgba(109,40,217,0.2), rgba(76,29,149,0.15))',
-            border: '1px solid rgba(139,92,246,0.3)',
+            background: '#f3d8d9',
+            border: '2.5px solid #4a3524',
           }}
         >
-          <p className="text-white/40 text-xs tracking-widest mb-0.5" style={{ fontFamily: 'Crimson Text, serif' }}>
+          <p className="text-[#5c4733] text-xs tracking-widest mb-0.5" style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}>
             ROOM CODE
           </p>
           <p
-            className="text-4xl font-bold text-white tracking-[0.25em] mb-2"
+            className="text-4xl font-bold text-[#4a3524] tracking-[0.25em] mb-2"
             style={{
-              fontFamily: 'Cinzel, serif',
-              textShadow: '0 0 24px rgba(139,92,246,0.7)',
             }}
           >
             {roomCode}
           </p>
           <button
             onClick={handleCopy}
-            className="text-purple-300/70 text-sm flex items-center gap-1.5 mx-auto active:scale-95 transition-transform"
-            style={{ fontFamily: 'Crimson Text, serif' }}
+            className="text-[rgba(213,52,57,0.70)] text-sm flex items-center gap-1.5 mx-auto active:scale-95 transition-transform"
+            style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}
           >
             {copied ? '✓ コピーしました' : '📋 コードをコピー'}
           </button>
@@ -133,10 +133,10 @@ export function LobbyScreen() {
       {/* Players list */}
       <div className="flex-1 overflow-y-auto px-6 min-h-0">
         <div className="flex items-center justify-between mb-3">
-          <p className="text-white/50 text-sm" style={{ fontFamily: 'Crimson Text, serif' }}>
+          <p className="text-[#5c4733] text-sm" style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}>
             参加者
           </p>
-          <p className="text-white/40 text-xs" style={{ fontFamily: 'Cinzel, serif' }}>
+          <p className="text-[#5c4733] text-xs" style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}>
             {players.length} / {room.max_players}
           </p>
         </div>
@@ -145,24 +145,24 @@ export function LobbyScreen() {
           {players.map((player) => (
             <div
               key={player.id}
-              className="flex items-center gap-3 bg-white/5 border border-white/10 rounded-xl px-4 py-3"
+              className="flex items-center gap-3 bg-[rgba(74,53,36,0.03)] border border-[rgba(74,53,36,0.16)] rounded-xl px-4 py-3"
             >
               <span
-                className={`w-3 h-3 rounded-full flex-shrink-0 ${COLOR_DOT[player.player_color] ?? 'bg-gray-500'}`}
+                className={`w-3 h-3 rounded-full flex-shrink-0 ${COLOR_DOT[player.player_color] ?? 'bg-[#fffaf0]'}`}
               />
               <span
-                className="text-white font-medium flex-1"
-                style={{ fontFamily: 'Crimson Text, serif' }}
+                className="text-[#4a3524] font-medium flex-1"
+                style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}
               >
                 {player.player_name}
               </span>
               {player.session_id === sessionId && (
-                <span className="text-purple-400/60 text-xs" style={{ fontFamily: 'Crimson Text, serif' }}>
+                <span className="text-[rgba(213,52,57,0.60)] text-xs" style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}>
                   あなた
                 </span>
               )}
               {room.host_id === sessionId && player.session_id === sessionId && (
-                <span className="text-amber-400/70 text-xs ml-1" style={{ fontFamily: 'Cinzel, serif' }}>
+                <span className="text-[rgba(232,168,31,0.70)] text-xs ml-1" style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}>
                   HOST
                 </span>
               )}
@@ -173,10 +173,10 @@ export function LobbyScreen() {
           {Array.from({ length: emptySlots }, (_, i) => (
             <div
               key={`empty-${i}`}
-              className="flex items-center gap-3 border border-dashed border-white/10 rounded-xl px-4 py-3"
+              className="flex items-center gap-3 border border-dashed border-[rgba(74,53,36,0.16)] rounded-xl px-4 py-3"
             >
-              <span className="w-3 h-3 rounded-full border border-white/20" />
-              <span className="text-white/20 text-sm flex-1" style={{ fontFamily: 'Crimson Text, serif' }}>
+              <span className="w-3 h-3 rounded-full border border-[rgba(74,53,36,0.32)]" />
+              <span className="text-[#5c4733] text-sm flex-1" style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}>
                 {isStarting ? `CPU ${players.length + i + 1} を追加中...` : '参加待ち / CPU'}
               </span>
             </div>
@@ -185,8 +185,8 @@ export function LobbyScreen() {
 
         {/* Status text */}
         <p
-          className="text-center text-white/30 text-sm mt-6"
-          style={{ fontFamily: 'Crimson Text, serif' }}
+          className="text-center text-[#5c4733] text-sm mt-6"
+          style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}
         >
           {isHost
             ? emptySlots > 0
@@ -202,7 +202,7 @@ export function LobbyScreen() {
         style={{ paddingBottom: 'max(1.5rem, env(safe-area-inset-bottom))' }}
       >
         {error && (
-          <p className="text-red-400 text-sm text-center mb-3" style={{ fontFamily: 'Crimson Text, serif' }}>
+          <p className="text-[#d53439] text-sm text-center mb-3" style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}>
             {error}
           </p>
         )}
@@ -211,19 +211,18 @@ export function LobbyScreen() {
           <button
             onClick={handleStart}
             disabled={isStarting || isLoading}
-            className="w-full py-4 rounded-2xl text-white text-xl font-bold disabled:opacity-60 active:scale-[0.97] transition-transform"
+            className="w-full py-4 rounded-2xl text-[#4a3524] text-xl font-bold disabled:opacity-60 active:scale-[0.97] transition-transform"
             style={{
-              fontFamily: 'Cinzel, serif',
-              background: 'linear-gradient(135deg, #6d28d9, #4c1d95)',
-              boxShadow: '0 0 28px rgba(109,40,217,0.45)',
+              background: '#d53439',
+              boxShadow: '3px 3px 0 #4a3524',
             }}
           >
             {isStarting ? '準備中...' : 'ゲーム開始'}
           </button>
         ) : (
           <div
-            className="w-full py-4 rounded-2xl text-center text-white/30 text-sm border border-white/5"
-            style={{ fontFamily: 'Crimson Text, serif' }}
+            className="w-full py-4 rounded-2xl text-center text-[#5c4733] text-sm border border-[rgba(74,53,36,0.14)]"
+            style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}
           >
             ホストによる開始を待機中...
           </div>

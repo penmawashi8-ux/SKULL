@@ -36,7 +36,7 @@ export function GameScreen() {
         className="flex-1 flex items-center justify-center"
         style={{ background: '#0e1023' }}
       >
-        <p className="text-white/40" style={{ fontFamily: 'Crimson Text, serif' }}>
+        <p className="text-[#5c4733]" style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}>
           読み込み中...
         </p>
       </div>

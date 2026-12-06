@@ -43,25 +43,22 @@ const MODES = [
     label: 'CPU対戦',
     sub: '1人でCPUと対戦',
     path: '/cpu',
-    gradient: 'from-blue-900 to-blue-700',
-    border: 'border-blue-500/40',
-    glow: 'shadow-blue-500/20',
+    fill: 'bg-[#3069ac]',
+    on: 'text-[#fffaf0]',
   },
   {
     label: 'オンライン対戦',
     sub: 'ルームコードで友達と',
     path: null,
-    gradient: 'from-purple-900 to-purple-700',
-    border: 'border-purple-500/40',
-    glow: 'shadow-purple-500/20',
+    fill: 'bg-[#d53439]',
+    on: 'text-[#fffaf0]',
   },
   {
     label: 'ルール確認',
     sub: 'BOMBの遊び方',
     path: null,
-    gradient: 'from-amber-900 to-amber-700',
-    border: 'border-amber-500/40',
-    glow: 'shadow-amber-500/20',
+    fill: 'bg-[#e8a81f]',
+    on: 'text-[#4a3524]',
   },
 ]
 
@@ -80,20 +77,22 @@ export function ModeSelectScreen() {
   return (
     <div
       className="flex-1 min-h-0 flex flex-col"
-      style={{ background: 'radial-gradient(ellipse at 50% 0%, #261545 0%, #0e1023 70%)' }}
+      style={{ backgroundColor: '#fff3d6',
+            backgroundImage: 'radial-gradient(#f1ddae 2.5px, transparent 2.6px)',
+            backgroundSize: '18px 18px' }}
     >
       {/* Header */}
       <div className="flex items-center gap-3 px-4 pt-safe pt-6 pb-4">
         <button
           onClick={() => { playButtonPress(); navigate('/') }}
-          className="text-white/50 hover:text-white transition-colors text-sm"
-          style={{ fontFamily: 'Crimson Text, serif' }}
+          className="text-[#5c4733] hover:text-[#4a3524] transition-colors text-sm"
+          style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}
         >
           ← 戻る
         </button>
         <h1
-          className="text-xl font-bold text-white/90"
-          style={{ fontFamily: 'Cinzel, serif' }}
+          className="text-xl font-bold text-[#4a3524]"
+          style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}
         >
           モード選択
         </h1>
@@ -105,24 +104,25 @@ export function ModeSelectScreen() {
           <button
             key={mode.label}
             onClick={() => handleMode(idx)}
-            className={`w-full p-5 rounded-2xl border ${mode.border} bg-gradient-to-br ${mode.gradient} shadow-xl ${mode.glow} text-left relative overflow-hidden active:scale-[0.98] transition-transform`}
+            className={`w-full p-5 rounded-2xl border-[2.5px] border-[#4a3524] ${mode.fill} ${mode.on} text-left relative overflow-hidden active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-transform`}
+            style={{ boxShadow: '4px 4px 0 #4a3524' }}
           >
             <div className="flex items-center gap-4">
               <div>
                 <p
-                  className="text-white text-xl font-bold"
-                  style={{ fontFamily: 'Cinzel, serif' }}
+                  className="text-xl font-bold"
+                  style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}
                 >
                   {mode.label}
                 </p>
                 <p
-                  className="text-white/60 text-sm"
-                  style={{ fontFamily: 'Crimson Text, serif' }}
+                  className="text-sm"
+                  style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}
                 >
                   {mode.sub}
                 </p>
               </div>
-              <span className="ml-auto text-white/30 text-xl">›</span>
+              <span className="ml-auto text-xl">›</span>
             </div>
           </button>
         ))}
@@ -132,15 +132,15 @@ export function ModeSelectScreen() {
           <div className="flex gap-3 pt-1">
             <button
               onClick={() => { playButtonPress(); navigate('/online/create') }}
-              className="flex-1 py-3 rounded-xl bg-purple-800/60 border border-purple-500/30 text-white text-sm font-semibold active:scale-[0.97] transition-transform"
-              style={{ fontFamily: 'Cinzel, serif' }}
+              className="flex-1 py-3 rounded-xl bg-[rgba(213,52,57,0.60)] border border-[rgba(213,52,57,0.30)] text-[#4a3524] text-sm font-semibold active:scale-[0.97] transition-transform"
+              style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}
             >
               ＋ ルームを作る
             </button>
             <button
               onClick={() => { playButtonPress(); navigate('/online/rooms') }}
-              className="flex-1 py-3 rounded-xl bg-purple-800/60 border border-purple-500/30 text-white text-sm font-semibold active:scale-[0.97] transition-transform"
-              style={{ fontFamily: 'Cinzel, serif' }}
+              className="flex-1 py-3 rounded-xl bg-[rgba(213,52,57,0.60)] border border-[rgba(213,52,57,0.30)] text-[#4a3524] text-sm font-semibold active:scale-[0.97] transition-transform"
+              style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}
             >
               → ルームを探す
             </button>
@@ -152,39 +152,39 @@ export function ModeSelectScreen() {
       <AnimatePresence>
         {showRules && (
           <motion.div
-            className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 backdrop-blur-sm"
+            className="fixed inset-0 z-50 flex items-end justify-center bg-[rgba(74,53,36,0.35)] backdrop-blur-sm"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setShowRules(false)}
           >
             <motion.div
-              className="w-full max-w-lg bg-gray-900 border-t border-white/10 rounded-t-3xl p-6 pb-10 max-h-[80vh] overflow-y-auto"
+              className="w-full max-w-lg bg-[#fff3d6] border-t border-[rgba(74,53,36,0.16)] rounded-t-3xl p-6 pb-10 max-h-[80vh] overflow-y-auto"
               initial={{ y: '100%' }}
               animate={{ y: 0 }}
               exit={{ y: '100%' }}
               transition={{ type: 'spring', stiffness: 280, damping: 28 }}
               onClick={e => e.stopPropagation()}
             >
-              <div className="w-10 h-1 bg-white/20 rounded-full mx-auto mb-6" />
+              <div className="w-10 h-1 bg-[rgba(74,53,36,0.14)] rounded-full mx-auto mb-6" />
               <h2
-                className="text-2xl font-bold text-white mb-6 text-center"
-                style={{ fontFamily: 'Cinzel, serif' }}
+                className="text-2xl font-bold text-[#4a3524] mb-6 text-center"
+                style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}
               >
                 ゲームルール
               </h2>
               <div className="space-y-4">
                 {RULES.map(rule => (
-                  <div key={rule.title} className="bg-white/5 rounded-xl p-4">
+                  <div key={rule.title} className="bg-[rgba(74,53,36,0.03)] rounded-xl p-4">
                     <p
-                      className="text-amber-400 font-semibold mb-1"
-                      style={{ fontFamily: 'Cinzel, serif', fontSize: '0.95rem' }}
+                      className="text-[#8a6410] font-semibold mb-1"
+                      style={{ fontFamily: "'Zen Maru Gothic', sans-serif", fontSize: '0.95rem' }}
                     >
                       {rule.title}
                     </p>
                     <p
-                      className="text-white/80 text-sm leading-relaxed"
-                      style={{ fontFamily: 'Crimson Text, serif', fontSize: '1rem' }}
+                      className="text-[#4a3524] text-sm leading-relaxed"
+                      style={{ fontFamily: "'Zen Maru Gothic', sans-serif", fontSize: '1rem' }}
                     >
                       {rule.body}
                     </p>
@@ -193,7 +193,7 @@ export function ModeSelectScreen() {
               </div>
               <button
                 onClick={() => { playButtonPress(); setShowRules(false) }}
-                className="mt-6 w-full py-3 rounded-xl border border-white/20 text-white/70 text-sm active:scale-[0.97] transition-transform"
+                className="mt-6 w-full py-3 rounded-xl border border-[rgba(74,53,36,0.32)] text-[#4a3524] text-sm active:scale-[0.97] transition-transform"
               >
                 閉じる
               </button>

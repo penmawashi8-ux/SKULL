@@ -77,7 +77,7 @@ export function ResultModal({ show, type, nonce = 0, challenger, bombOwner, lost
     <AnimatePresence>
       {show && (
         <motion.div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm px-6"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(74,53,36,0.35)] backdrop-blur-sm px-6"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           // 閉じるのは速く。押してから消えるまでが長いと「効いていない」と感じる。
@@ -89,14 +89,14 @@ export function ResultModal({ show, type, nonce = 0, challenger, bombOwner, lost
           {/* Bomb hit – screen shake */}
           {type === 'bomb' && (
             <motion.div
-              className="absolute inset-0 bg-red-600/20"
+              className="absolute inset-0 bg-[rgba(213,52,57,0.20)]"
               animate={{ x: [0, -8, 8, -8, 8, 0] }}
               transition={{ duration: 0.4 }}
             />
           )}
 
           <motion.div
-            className="relative bg-gray-900 border border-white/10 rounded-2xl p-8 max-w-sm w-full text-center shadow-2xl"
+            className="relative bg-[#fff3d6] border border-[rgba(74,53,36,0.16)] rounded-2xl p-8 max-w-sm w-full text-center shadow-2xl"
             initial={{ scale: 0.8, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0.96, opacity: 0, transition: { duration: 0.12 } }}
@@ -107,10 +107,10 @@ export function ResultModal({ show, type, nonce = 0, challenger, bombOwner, lost
             {type === 'success' && (
               <>
                 <div className="text-6xl mb-3">🍎</div>
-                <h2 className="text-2xl font-bold text-emerald-400 mb-2" style={{ fontFamily: 'Cinzel, serif' }}>
+                <h2 className="text-2xl font-bold text-[#1f6e44] mb-2" style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}>
                   チャレンジ成功！
                 </h2>
-                <p className="text-white/70" style={{ fontFamily: 'Crimson Text, serif' }}>
+                <p className="text-[#4a3524]" style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}>
                   {challenger?.player_name} が勝利点を獲得
                 </p>
               </>
@@ -120,22 +120,22 @@ export function ResultModal({ show, type, nonce = 0, challenger, bombOwner, lost
             {type === 'bomb' && (
               <>
                 <div className="text-6xl mb-3 animate-bounce">💣</div>
-                <h2 className="text-2xl font-bold text-red-400 mb-2" style={{ fontFamily: 'Cinzel, serif' }}>
+                <h2 className="text-2xl font-bold text-[#d53439] mb-2" style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}>
                   爆弾を踏んだ！
                 </h2>
-                <p className="text-white/70 mb-3" style={{ fontFamily: 'Crimson Text, serif' }}>
+                <p className="text-[#4a3524] mb-3" style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}>
                   {bombOwner?.player_name} の爆弾に触れてしまった
                 </p>
                 {lostDisc && (
-                  <p className="text-xs text-red-400/70 mb-4" style={{ fontFamily: 'Crimson Text, serif' }}>
+                  <p className="text-xs text-[rgba(213,52,57,0.70)] mb-4" style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}>
                     {challenger?.player_name} はランダムにカードを1枚失う
                   </p>
                 )}
                 <button
                   onClick={() => fireOnce.current()}
-                  className="w-full py-3 border border-red-500/40 rounded-xl text-red-300 text-sm mt-2
-                    transition-colors active:bg-red-500/25 active:text-red-100"
-                  style={{ fontFamily: 'Cinzel, serif', touchAction: 'manipulation' }}
+                  className="w-full py-3 border border-[rgba(213,52,57,0.40)] rounded-xl text-[#d53439] text-sm mt-2
+                    transition-colors active:bg-[rgba(213,52,57,0.25)] active:text-[#d53439]"
+                  style={{ fontFamily: "'Zen Maru Gothic', sans-serif", touchAction: 'manipulation' }}
                 >
                   続ける
                 </button>
@@ -146,24 +146,24 @@ export function ResultModal({ show, type, nonce = 0, challenger, bombOwner, lost
             {type === 'win' && (
               <>
                 <div className="text-6xl mb-3">👑</div>
-                <h2 className="text-2xl font-bold text-amber-400 mb-2" style={{ fontFamily: 'Cinzel, serif' }}>
+                <h2 className="text-2xl font-bold text-[#8a6410] mb-2" style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}>
                   ゲーム勝利！
                 </h2>
-                <p className="text-white/70 mb-4" style={{ fontFamily: 'Crimson Text, serif' }}>
+                <p className="text-[#4a3524] mb-4" style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}>
                   {challenger?.player_name} が2回のチャレンジに成功した！
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <button
                     onClick={onClose}
-                    className="py-3 bg-gradient-to-r from-amber-600 to-amber-400 rounded-xl text-black font-bold"
-                    style={{ fontFamily: 'Cinzel, serif' }}
+                    className="py-3 bg-[#e8a81f] rounded-xl text-[#4a3524] font-bold"
+                    style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}
                   >
                     BOMBへ戻る
                   </button>
                   <button
                     onClick={onReturnToHub}
-                    className="py-3 border border-white/20 rounded-xl text-white/80"
-                    style={{ fontFamily: 'Cinzel, serif' }}
+                    className="py-3 border border-[rgba(74,53,36,0.32)] rounded-xl text-[#4a3524]"
+                    style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}
                   >
                     ボドゲ広場へ
                   </button>
@@ -177,20 +177,20 @@ export function ResultModal({ show, type, nonce = 0, challenger, bombOwner, lost
                 {(challenger?.win_count ?? 0) >= 2 ? (
                   <>
                     <div className="text-6xl mb-3">💔</div>
-                    <h2 className="text-2xl font-bold text-gray-400 mb-2" style={{ fontFamily: 'Cinzel, serif' }}>
+                    <h2 className="text-2xl font-bold text-[#5c4733] mb-2" style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}>
                       敗北
                     </h2>
-                    <p className="text-white/70 mb-4" style={{ fontFamily: 'Crimson Text, serif' }}>
+                    <p className="text-[#4a3524] mb-4" style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}>
                       {challenger?.player_name} が2回のチャレンジに成功した
                     </p>
                   </>
                 ) : (
                   <>
                     <div className="text-6xl mb-3">🪦</div>
-                    <h2 className="text-2xl font-bold text-gray-400 mb-2" style={{ fontFamily: 'Cinzel, serif' }}>
+                    <h2 className="text-2xl font-bold text-[#5c4733] mb-2" style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}>
                       ゲームオーバー
                     </h2>
-                    <p className="text-white/70 mb-4" style={{ fontFamily: 'Crimson Text, serif' }}>
+                    <p className="text-[#4a3524] mb-4" style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}>
                       全てのカードを失ってしまった
                     </p>
                   </>
@@ -198,13 +198,13 @@ export function ResultModal({ show, type, nonce = 0, challenger, bombOwner, lost
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <button
                     onClick={onClose}
-                    className="py-3 border border-white/20 rounded-xl text-white/70"
+                    className="py-3 border border-[rgba(74,53,36,0.32)] rounded-xl text-[#4a3524]"
                   >
                     BOMBへ戻る
                   </button>
                   <button
                     onClick={onReturnToHub}
-                    className="py-3 border border-white/20 rounded-xl text-white/80"
+                    className="py-3 border border-[rgba(74,53,36,0.32)] rounded-xl text-[#4a3524]"
                   >
                     ボドゲ広場へ
                   </button>

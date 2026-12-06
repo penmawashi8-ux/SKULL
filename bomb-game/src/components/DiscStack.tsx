@@ -13,12 +13,12 @@ interface Props {
 }
 
 const COLOR_MAP: Record<string, string> = {
-  red:    'from-red-900 to-red-700 border-red-500',
-  blue:   'from-blue-900 to-blue-700 border-blue-500',
-  green:  'from-emerald-900 to-emerald-700 border-emerald-500',
-  yellow: 'from-yellow-900 to-yellow-700 border-yellow-500',
-  purple: 'from-purple-900 to-purple-700 border-purple-500',
-  pink:   'from-pink-900 to-pink-700 border-pink-500',
+  red:    'from-[#d53439] to-[#d53439] border-[#d53439]',
+  blue:   'from-[#3069ac] to-[#3069ac] border-[#3069ac]',
+  green:  'from-[#2e9e62] to-[#2e9e62] border-[#2e9e62]',
+  yellow: 'from-[#e8c020] to-[#e8c020] border-[#e8c020]',
+  purple: 'from-[#d53439] to-[#d53439] border-[#d53439]',
+  pink:   'from-[#d1689a] to-[#d1689a] border-[#d1689a]',
 }
 
 export function DiscStack({ player, discs, isFlipPhase, isMyTurnToFlip, myOwnStack, onFlip }: Props) {
@@ -51,34 +51,34 @@ export function DiscStack({ player, discs, isFlipPhase, isMyTurnToFlip, myOwnSta
       >
         {/* Shadow layers for depth */}
         {unflippedCount >= 3 && (
-          <div className={`absolute top-2 left-2 w-12 h-16 rounded-lg bg-gradient-to-br ${colorClass} border opacity-40`} />
+          <div className={`absolute top-2 left-2 w-12 h-16 rounded-lg ${colorClass} border opacity-40`} />
         )}
         {unflippedCount >= 2 && (
-          <div className={`absolute top-1 left-1 w-12 h-16 rounded-lg bg-gradient-to-br ${colorClass} border opacity-60`} />
+          <div className={`absolute top-1 left-1 w-12 h-16 rounded-lg ${colorClass} border opacity-60`} />
         )}
 
         {unflippedCount > 0 && (
           <motion.div
-            className={`relative w-12 h-16 rounded-lg bg-gradient-to-br ${colorClass} border-2 flex items-center justify-center shadow-lg
-              ${canTap && !myOwnStack ? 'border-amber-400 shadow-amber-400/60' : ''}
+            className={`relative w-12 h-16 rounded-lg ${colorClass} border-2 flex items-center justify-center shadow-lg
+              ${canTap && !myOwnStack ? 'border-[#e8a81f] shadow-amber-400/60' : ''}
             `}
             whileTap={canTap ? { scale: 0.95 } : {}}
             animate={canTap && myOwnStack ? { y: [0, -3, 0] } : canTap && !myOwnStack ? { scale: [1, 1.06, 1] } : {}}
             transition={{ repeat: canTap ? Infinity : 0, duration: 1.0 }}
           >
             {/* Card back pattern */}
-            <div className="w-8 h-12 rounded border border-white/20 flex items-center justify-center">
-              <span className={`text-lg ${canTap && !myOwnStack ? 'text-amber-300' : 'text-white/40'}`}>✦</span>
+            <div className="w-8 h-12 rounded border border-[rgba(74,53,36,0.32)] flex items-center justify-center">
+              <span className={`text-lg ${canTap && !myOwnStack ? 'text-[#8a6410]' : 'text-[#5c4733]'}`}>✦</span>
             </div>
             {canTap && (
-              <div className={`absolute inset-0 rounded-lg animate-pulse ${canTap && !myOwnStack ? 'bg-amber-400/25' : 'bg-white/10'}`} />
+              <div className={`absolute inset-0 rounded-lg animate-pulse ${canTap && !myOwnStack ? 'bg-[rgba(232,168,31,0.25)]' : 'bg-[rgba(74,53,36,0.07)]'}`} />
             )}
           </motion.div>
         )}
 
         {/* Unflipped count badge */}
         {unflippedCount > 0 && (
-          <div className="absolute -top-2 -right-2 w-5 h-5 bg-amber-500 rounded-full flex items-center justify-center text-xs font-bold text-black">
+          <div className="absolute -top-2 -right-2 w-5 h-5 bg-[#e8a81f] rounded-full flex items-center justify-center text-xs font-bold text-[#4a3524]">
             {unflippedCount}
           </div>
         )}
@@ -93,8 +93,8 @@ export function DiscStack({ player, discs, isFlipPhase, isMyTurnToFlip, myOwnSta
             animate={{ rotateY: 0, opacity: 1 }}
             className={`w-12 h-16 rounded-lg border-2 flex flex-col items-center justify-center text-2xl shadow-lg ${
               disc.disc_type === 'bomb'
-                ? 'bg-red-950 border-red-400 shadow-red-500/50'
-                : 'bg-emerald-950 border-emerald-400 shadow-emerald-500/50'
+                ? 'bg-[#d53439] border-[#d53439] shadow-red-500/50'
+                : 'bg-[#2e9e62] border-[#2e9e62] shadow-emerald-500/50'
             }`}
           >
             <img src={disc.disc_type === 'bomb' ? asset('bomb.svg') : asset('apple.svg')} alt={disc.disc_type} className="w-8 h-8" />

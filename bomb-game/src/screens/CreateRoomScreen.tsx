@@ -40,18 +40,20 @@ export function CreateRoomScreen() {
   return (
     <div
       className="flex-1 min-h-0 flex flex-col"
-      style={{ background: 'radial-gradient(ellipse at 50% 0%, #261545 0%, #0e1023 70%)' }}
+      style={{ backgroundColor: '#fff3d6',
+            backgroundImage: 'radial-gradient(#f1ddae 2.5px, transparent 2.6px)',
+            backgroundSize: '18px 18px' }}
     >
       {/* Header */}
       <div className="flex-shrink-0 flex items-center gap-3 px-4 pt-6 pb-4">
         <button
           onClick={() => navigate('/menu')}
-          className="text-white/50 hover:text-white transition-colors text-sm"
-          style={{ fontFamily: 'Crimson Text, serif' }}
+          className="text-[#5c4733] hover:text-[#4a3524] transition-colors text-sm"
+          style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}
         >
           ← 戻る
         </button>
-        <h1 className="text-xl font-bold text-white/90" style={{ fontFamily: 'Cinzel, serif' }}>
+        <h1 className="text-xl font-bold text-[#4a3524]" style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}>
           ルームを作成
         </h1>
       </div>
@@ -63,8 +65,8 @@ export function CreateRoomScreen() {
             {/* Name */}
             <div>
               <label
-                className="block text-white/60 text-sm mb-2"
-                style={{ fontFamily: 'Crimson Text, serif' }}
+                className="block text-[#5c4733] text-sm mb-2"
+                style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}
               >
                 あなたの名前
               </label>
@@ -74,18 +76,18 @@ export function CreateRoomScreen() {
                 onChange={e => setName(e.target.value)}
                 maxLength={12}
                 placeholder={defaultName}
-                className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white placeholder-white/20 focus:outline-none focus:border-purple-500/60 text-lg"
-                style={{ fontFamily: 'Crimson Text, serif' }}
+                className="w-full px-4 py-3 rounded-xl bg-[rgba(74,53,36,0.03)] border border-[rgba(74,53,36,0.16)] text-[#4a3524] placeholder-white/20 focus:outline-none focus:border-[rgba(213,52,57,0.60)] text-lg"
+                style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}
               />
             </div>
 
             {/* Max players */}
             <div>
               <label
-                className="block text-white/60 text-sm mb-3"
-                style={{ fontFamily: 'Crimson Text, serif' }}
+                className="block text-[#5c4733] text-sm mb-3"
+                style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}
               >
-                最大人数　<span className="text-white font-bold text-base">{maxPlayers} 人</span>
+                最大人数　<span className="text-[#4a3524] font-bold text-base">{maxPlayers} 人</span>
               </label>
               <div className="flex gap-2">
                 {[3, 4, 5, 6].map(n => (
@@ -94,10 +96,10 @@ export function CreateRoomScreen() {
                     onClick={() => setMaxPlayers(n)}
                     className={`flex-1 py-3 rounded-xl border-2 font-bold transition-all active:scale-95 ${
                       maxPlayers === n
-                        ? 'border-purple-500 text-purple-300 bg-purple-900/40'
-                        : 'border-white/10 text-white/40 bg-transparent'
+                        ? 'border-[#d53439] text-[#d53439] bg-[rgba(213,52,57,0.40)]'
+                        : 'border-[rgba(74,53,36,0.16)] text-[#5c4733] bg-transparent'
                     }`}
-                    style={{ fontFamily: 'Cinzel, serif' }}
+                    style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}
                   >
                     {n}
                   </button>
@@ -109,15 +111,15 @@ export function CreateRoomScreen() {
             <div>
               <button
                 onClick={() => { setUsePassword(v => !v); setPassword('') }}
-                className="flex items-center gap-2 text-white/60 text-sm"
-                style={{ fontFamily: 'Crimson Text, serif', touchAction: 'manipulation' }}
+                className="flex items-center gap-2 text-[#5c4733] text-sm"
+                style={{ fontFamily: "'Zen Maru Gothic', sans-serif", touchAction: 'manipulation' }}
               >
                 <span
                   className={`w-5 h-5 rounded border-2 flex items-center justify-center transition-colors ${
-                    usePassword ? 'border-purple-400 bg-purple-900/60' : 'border-white/20 bg-transparent'
+                    usePassword ? 'border-[#d53439] bg-[rgba(213,52,57,0.60)]' : 'border-[rgba(74,53,36,0.32)] bg-transparent'
                   }`}
                 >
-                  {usePassword && <span className="text-purple-300 text-xs">✓</span>}
+                  {usePassword && <span className="text-[#d53439] text-xs">✓</span>}
                 </span>
                 パスワードを設定する
               </button>
@@ -129,14 +131,14 @@ export function CreateRoomScreen() {
                   maxLength={20}
                   placeholder="パスワードを入力"
                   autoComplete="off"
-                  className="mt-3 w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white placeholder-white/20 focus:outline-none focus:border-purple-500/60 text-lg"
-                  style={{ fontFamily: 'Crimson Text, serif' }}
+                  className="mt-3 w-full px-4 py-3 rounded-xl bg-[rgba(74,53,36,0.03)] border border-[rgba(74,53,36,0.16)] text-[#4a3524] placeholder-white/20 focus:outline-none focus:border-[rgba(213,52,57,0.60)] text-lg"
+                  style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}
                 />
               )}
             </div>
 
             {error && (
-              <p className="text-red-400 text-sm text-center" style={{ fontFamily: 'Crimson Text, serif' }}>
+              <p className="text-[#d53439] text-sm text-center" style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}>
                 {error}
               </p>
             )}
@@ -144,11 +146,10 @@ export function CreateRoomScreen() {
             <button
               onClick={handleCreate}
               disabled={isLoading || isSubmitting}
-              className="w-full py-4 rounded-2xl text-white text-xl font-bold disabled:opacity-40 mt-4 active:scale-[0.97] transition-transform"
+              className="w-full py-4 rounded-2xl text-[#4a3524] text-xl font-bold disabled:opacity-40 mt-4 active:scale-[0.97] transition-transform"
               style={{
-                fontFamily: 'Cinzel, serif',
-                background: 'linear-gradient(135deg, #6d28d9, #4c1d95)',
-                boxShadow: '0 0 24px rgba(109,40,217,0.4)',
+                background: '#d53439',
+                boxShadow: '3px 3px 0 #4a3524',
               }}
             >
               {isLoading || isSubmitting ? '作成中...' : 'ルームを作成'}
@@ -157,49 +158,46 @@ export function CreateRoomScreen() {
         ) : (
           /* Room created */
           <div className="flex flex-col items-center gap-6 pt-8">
-            <p className="text-white/60 text-sm" style={{ fontFamily: 'Crimson Text, serif' }}>
+            <p className="text-[#5c4733] text-sm" style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}>
               ルームが作成されました
             </p>
 
             <div
               className="relative w-full py-8 rounded-2xl flex flex-col items-center gap-2"
               style={{
-                background: 'linear-gradient(135deg, rgba(109,40,217,0.2), rgba(76,29,149,0.2))',
-                border: '1px solid rgba(139,92,246,0.4)',
+                background: '#f3d8d9',
+                border: '2.5px solid #4a3524',
               }}
             >
-              <p className="text-white/40 text-xs tracking-widest" style={{ fontFamily: 'Crimson Text, serif' }}>
+              <p className="text-[#5c4733] text-xs tracking-widest" style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}>
                 ROOM CODE
               </p>
               <p
-                className="text-5xl font-bold text-white tracking-[0.2em]"
+                className="text-5xl font-bold text-[#4a3524] tracking-[0.2em]"
                 style={{
-                  fontFamily: 'Cinzel, serif',
-                  textShadow: '0 0 30px rgba(139,92,246,0.8)',
                 }}
               >
                 {roomCode}
               </p>
-              <p className="text-white/30 text-xs" style={{ fontFamily: 'Crimson Text, serif' }}>
+              <p className="text-[#5c4733] text-xs" style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}>
                 友達にこのコードを教えてください
               </p>
             </div>
 
             <button
               onClick={handleCopy}
-              className="w-full py-3 rounded-xl border border-white/20 text-white/70 text-sm flex items-center justify-center gap-2 active:scale-[0.97] transition-transform"
-              style={{ fontFamily: 'Crimson Text, serif' }}
+              className="w-full py-3 rounded-xl border border-[rgba(74,53,36,0.32)] text-[#4a3524] text-sm flex items-center justify-center gap-2 active:scale-[0.97] transition-transform"
+              style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}
             >
               {copied ? '✓ コピーしました' : '📋 コードをコピー'}
             </button>
 
             <button
               onClick={() => navigate(`/room/${roomCode}`)}
-              className="w-full py-4 rounded-2xl text-white text-xl font-bold active:scale-[0.97] transition-transform"
+              className="w-full py-4 rounded-2xl text-[#4a3524] text-xl font-bold active:scale-[0.97] transition-transform"
               style={{
-                fontFamily: 'Cinzel, serif',
-                background: 'linear-gradient(135deg, #6d28d9, #4c1d95)',
-                boxShadow: '0 0 24px rgba(109,40,217,0.4)',
+                background: '#d53439',
+                boxShadow: '3px 3px 0 #4a3524',
               }}
             >
               ロビーへ進む →

@@ -18,21 +18,21 @@ interface Props {
 }
 
 const COLOR_RING: Record<string, string> = {
-  red:    'ring-red-500 shadow-red-500/30',
-  blue:   'ring-blue-500 shadow-blue-500/30',
-  green:  'ring-emerald-500 shadow-emerald-500/30',
-  yellow: 'ring-yellow-500 shadow-yellow-500/30',
-  purple: 'ring-purple-500 shadow-purple-500/30',
-  pink:   'ring-pink-500 shadow-pink-500/30',
+  red:    'ring-[#d53439] shadow-red-500/30',
+  blue:   'ring-[#3069ac] shadow-blue-500/30',
+  green:  'ring-[#2e9e62] shadow-emerald-500/30',
+  yellow: 'ring-[#e8c020] shadow-yellow-500/30',
+  purple: 'ring-[#d53439] shadow-purple-500/30',
+  pink:   'ring-[#d1689a] shadow-pink-500/30',
 }
 
 const COLOR_DOT: Record<string, string> = {
-  red:    'bg-red-500',
-  blue:   'bg-blue-500',
-  green:  'bg-emerald-500',
-  yellow: 'bg-yellow-500',
-  purple: 'bg-purple-500',
-  pink:   'bg-pink-500',
+  red:    'bg-[#d53439]',
+  blue:   'bg-[#3069ac]',
+  green:  'bg-[#2e9e62]',
+  yellow: 'bg-[#e8c020]',
+  purple: 'bg-[#d53439]',
+  pink:   'bg-[#d1689a]',
 }
 
 function EmoteBubble({ emote }: { emote: { type: EmoteType; sentAt: string } }) {
@@ -46,7 +46,7 @@ function EmoteBubble({ emote }: { emote: { type: EmoteType; sentAt: string } }) 
         exit={{ opacity: 0, y: -4, scale: 0.8 }}
         transition={{ type: 'spring', stiffness: 400, damping: 20 }}
       >
-        <div className="relative bg-white rounded-2xl px-3 py-1.5 shadow-lg shadow-black/50 flex items-center justify-center">
+        <div className="relative bg-[rgba(74,53,36,0.14)] rounded-2xl px-3 py-1.5 shadow-lg shadow-black/50 flex items-center justify-center">
           <img
             src={emote.type === 'BOMB' ? asset('bomb.svg') : asset('apple.svg')}
             alt={emote.type}
@@ -87,7 +87,7 @@ export function PlayerCard({
       <div className="relative">
         {emote && <EmoteBubble emote={emote} />}
         <motion.div
-          className={`relative bg-gray-900/80 backdrop-blur rounded-xl border border-white/10 overflow-hidden
+          className={`relative bg-[#fff3d6] backdrop-blur rounded-xl border border-[rgba(74,53,36,0.16)] overflow-hidden
             ${isCurrentTurn ? `ring-2 ${ringClass} shadow-lg` : ''}
             ${player.is_eliminated || hasFolded ? 'opacity-50' : ''}
           `}
@@ -95,7 +95,7 @@ export function PlayerCard({
           transition={{ duration: 1.5, repeat: isCurrentTurn ? Infinity : 0 }}
         >
           {isCurrentTurn && (
-            <div className="bg-amber-400 text-black text-xs text-center py-0.5 font-bold">
+            <div className="bg-[#e8a81f] text-[#4a3524] text-xs text-center py-0.5 font-bold">
               ▼ 手番
             </div>
           )}
@@ -104,7 +104,7 @@ export function PlayerCard({
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-1 mb-0.5">
                 <span className={`w-2 h-2 rounded-full flex-shrink-0 ${dotClass}`} />
-                <span className="text-white text-xs font-medium truncate" style={{ fontFamily: 'Crimson Text, serif' }}>
+                <span className="text-[#4a3524] text-xs font-medium truncate" style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}>
                   {player.player_name}
                 </span>
               </div>
@@ -115,19 +115,19 @@ export function PlayerCard({
                     <span key={i} className={`text-xs ${i < player.win_count ? 'opacity-100' : 'opacity-20'}`}>⭐</span>
                   ))}
                 </div>
-                <span className="text-white/60 text-xs bg-white/10 px-1.5 py-0.5 rounded-full">
+                <span className="text-[#5c4733] text-xs bg-[rgba(74,53,36,0.07)] px-1.5 py-0.5 rounded-full">
                   のこり{totalCards}枚
                 </span>
               </div>
 
               {hasFolded ? (
-                <span className="text-xs bg-gray-700 text-white/60 px-1.5 py-0.5 rounded-full">パス</span>
+                <span className="text-xs bg-[#fff3d6] text-[#5c4733] px-1.5 py-0.5 rounded-full">パス</span>
               ) : isHighestBidder && (phase === 'bid' || phase === 'flip') ? (
-                <span className="text-xs bg-amber-800 text-amber-200 px-1.5 py-0.5 rounded-full font-bold">
+                <span className="text-xs bg-[#e8a81f] text-[#8a6410] px-1.5 py-0.5 rounded-full font-bold">
                   {highestBid}枚宣言
                 </span>
               ) : isChallenger && phase === 'flip' ? (
-                <span className="text-xs bg-purple-800 text-purple-200 px-1.5 py-0.5 rounded-full">挑戦中</span>
+                <span className="text-xs bg-[#d53439] text-[#d53439] px-1.5 py-0.5 rounded-full">挑戦中</span>
               ) : null}
             </div>
 
@@ -144,8 +144,8 @@ export function PlayerCard({
           </div>
 
           {player.is_eliminated && (
-            <div className="absolute inset-0 flex items-center justify-center rounded-xl bg-black/60">
-              <span className="text-white/60 text-xs">脱落</span>
+            <div className="absolute inset-0 flex items-center justify-center rounded-xl bg-[rgba(74,53,36,0.30)]">
+              <span className="text-[#5c4733] text-xs">脱落</span>
             </div>
           )}
         </motion.div>
@@ -157,7 +157,7 @@ export function PlayerCard({
     <div className="relative">
       {emote && <EmoteBubble emote={emote} />}
       <motion.div
-        className={`relative bg-gray-900/80 backdrop-blur rounded-xl border border-white/10 overflow-hidden
+        className={`relative bg-[#fff3d6] backdrop-blur rounded-xl border border-[rgba(74,53,36,0.16)] overflow-hidden
           ${isCurrentTurn ? `ring-2 ${ringClass} shadow-lg` : ''}
           ${player.is_eliminated ? 'opacity-40' : ''}
         `}
@@ -165,7 +165,7 @@ export function PlayerCard({
         transition={{ duration: 1.5, repeat: isCurrentTurn ? Infinity : 0 }}
       >
         {isCurrentTurn && (
-          <div className="bg-amber-400 text-black text-xs text-center py-0.5 font-bold">
+          <div className="bg-[#e8a81f] text-[#4a3524] text-xs text-center py-0.5 font-bold">
             ▼ 手番
           </div>
         )}
@@ -174,9 +174,9 @@ export function PlayerCard({
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-1.5 mb-1">
               <span className={`w-2.5 h-2.5 rounded-full flex-shrink-0 ${dotClass}`} />
-              <span className="text-white text-sm font-medium truncate" style={{ fontFamily: 'Crimson Text, serif' }}>
+              <span className="text-[#4a3524] text-sm font-medium truncate" style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}>
                 {player.player_name}
-                {player.is_cpu && <span className="ml-1 text-white/40 text-xs">CPU</span>}
+                {player.is_cpu && <span className="ml-1 text-[#5c4733] text-xs">CPU</span>}
               </span>
             </div>
             <div className="flex gap-0.5 mb-1">
@@ -185,11 +185,11 @@ export function PlayerCard({
               ))}
             </div>
             {isHighestBidder && (phase === 'bid' || phase === 'flip') && (
-              <span className="text-xs bg-amber-800 text-amber-200 px-1.5 py-0.5 rounded-full font-bold inline-block mb-1">
+              <span className="text-xs bg-[#e8a81f] text-[#8a6410] px-1.5 py-0.5 rounded-full font-bold inline-block mb-1">
                 {highestBid}枚宣言
               </span>
             )}
-            <div className="flex gap-1.5 text-xs text-white/50">
+            <div className="flex gap-1.5 text-xs text-[#5c4733]">
               <span className="flex items-center gap-0.5"><img src={asset('apple.svg')} alt="" className="w-4 h-4" />×{player.flower_count}</span>
               <span className="flex items-center gap-0.5"><img src={asset('bomb.svg')} alt="" className="w-4 h-4" />×{player.bomb_count}</span>
             </div>
@@ -207,8 +207,8 @@ export function PlayerCard({
         </div>
 
         {player.is_eliminated && (
-          <div className="absolute inset-0 flex items-center justify-center rounded-xl bg-black/60">
-            <span className="text-white/60 text-sm">脱落</span>
+          <div className="absolute inset-0 flex items-center justify-center rounded-xl bg-[rgba(74,53,36,0.30)]">
+            <span className="text-[#5c4733] text-sm">脱落</span>
           </div>
         )}
       </motion.div>
