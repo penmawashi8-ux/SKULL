@@ -50,8 +50,8 @@
   }
   .rule-row:last-child { border-bottom: none; }
   .rule-row .rr-name { font-size: 13px; font-weight: 800; }
-  .rule-row .rr-name .orig { font-size: 8px; font-weight: 700; color: #5c4733; background: #ca9e35; border-radius: 999px; padding: 1px 7px; margin-left: 6px; vertical-align: middle; }
-  .rule-row .rr-name .cpu-only { font-size: 8px; font-weight: 700; color: #5c4733; background: rgba(74, 53, 36, 0.43); border-radius: 999px; padding: 1px 7px; margin-left: 6px; vertical-align: middle; }
+  .rule-row .rr-name .orig { font-size: 8px; font-weight: 700; color: #fffaf0; background: #8a6205; border-radius: 999px; padding: 2px 7px; margin-left: 6px; vertical-align: middle; white-space: nowrap; }
+  .rule-row .rr-name .cpu-only { font-size: 8px; font-weight: 700; color: #fffaf0; background: #6b5540; border-radius: 999px; padding: 2px 7px; margin-left: 6px; vertical-align: middle; }
   .rule-row .rr-desc { font-size: 10.5px; color: #5c4733; line-height: 1.6; margin-top: 2px; }
   .rule-row.rule-off { opacity: 0.45; }
   .toggle[disabled] { cursor: not-allowed; opacity: 0.6; }
@@ -69,13 +69,14 @@
   .custom-box { border-radius: 16px; padding: 14px; background: rgba(74, 53, 36, 0.10); border: 1.5px solid rgba(74, 53, 36, 0.29); }
   .custom-note { font-size: 10.5px; color: #5c4733; line-height: 1.65; margin-bottom: 12px; }
   .custom-form { display: flex; align-items: center; gap: 6px; }
+  .cr-row2 { margin-top: 6px; }
+  .cr-when { font-weight: 700; opacity: 0.85; }
   .cr-sel {
     flex: 1; min-width: 0; padding: 10px 8px; border-radius: 10px; font-family: inherit; font-size: 12px; font-weight: 700;
     background: rgba(74, 53, 36, 0.19); color: #5c4733; border: 1.5px solid rgba(74, 53, 36, 0.43); outline: none;
   }
   .cr-sel option { color: #5c4733; }
-  .cr-arrow { color: #5c4733; font-weight: 900; flex-shrink: 0; }
-  .cr-add { padding: 10px 14px; border-radius: 10px; border: none; background: #ae5159; color: #5c4733; font-size: 12px; font-weight: 900; cursor: pointer; font-family: inherit; flex-shrink: 0; }
+  .cr-add { display: block; width: 100%; margin-top: 8px; padding: 11px 14px; border-radius: 10px; border: none; background: #ae5159; color: #5c4733; font-size: 12px; font-weight: 900; cursor: pointer; font-family: inherit; }
   .custom-list { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
   .cr-item {
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -271,13 +272,18 @@
 
   <p class="section-label" data-icon="tools">自分だけのルールを作る</p>
   <div class="custom-box">
-    <p class="custom-note">「どの数字を出したら」「何が起きる」かを選んで追加。組み込みルールより優先されます。作ったルールは端末に保存され、オンラインでは部屋を作った人のルールが全員に適用されます。</p>
+    <p class="custom-note">「どの数字を」「どう出したとき」「何が起きる」かを選んで追加。効果は2つまで重ねられ、同じ数字に条件違いのルールをいくつも載せられます。組み込みルールより優先。作ったルールは端末に保存され、オンラインでは部屋を作った人のルールが全員に適用されます。</p>
     <div class="custom-form">
-      <select id="cr-rank" class="cr-sel"></select>
-      <span class="cr-arrow">→</span>
-      <select id="cr-effect" class="cr-sel"></select>
-      <button id="cr-add" class="cr-add">追加</button>
+      <select id="cr-rank" class="cr-sel" aria-label="対象の数字"></select>
+      <select id="cr-when" class="cr-sel" aria-label="発動する条件"></select>
     </div>
+    <div class="custom-form cr-row2">
+      <select id="cr-effect" class="cr-sel" aria-label="起きること"></select>
+    </div>
+    <div class="custom-form cr-row2">
+      <select id="cr-effect2" class="cr-sel" aria-label="重ねる効果"></select>
+    </div>
+    <button id="cr-add" class="cr-add">このルールを追加</button>
     <div class="custom-list" id="custom-list"></div>
   </div>
 
@@ -360,6 +366,8 @@
     { key: 'rev6', name: '6リバース', desc: '6を出すと手番の回り順が逆になる（9リバースの地方版）', def: false },
     { key: 'back13', name: '13バック（Kバック）', desc: 'K（13）を出すと、場が流れるまで強さが逆転する（Jバックのマニアック版）', def: false },
     { key: 'steal', name: 'スチールセブン', desc: '7を出すと好きな相手の手札から1枚奪える（残り1枚の相手からは不可）', def: true, orig: true, excl: 'give7' },
+    { key: 'bindstairs', name: '階段しばり', desc: '階段にもしばりがかかる。同じマークの階段が続いたら、場が流れるまでそのマークしか出せない', def: false, need: 'bind' },
+    { key: 'joker2', name: 'ジョーカー2枚出し', desc: 'ジョーカー2枚を最強の2枚組として出せる。♠3返しは単騎にしか効かないので、これを返す手はない', def: false },
     { key: 'rensen', name: '連戦モード（3ラウンド・CPU戦）', desc: '3ラウンド戦い、順位ポイントの合計で総合優勝を決める（CPU対戦のみ）', def: false, cpuOnly: true },
     { key: 'miyako', name: '都落ち', desc: '前回の大富豪が今回1位を逃した瞬間、即・大貧民に転落（連戦モード時）', def: false, cpuOnly: true, need: 'rensen' },
     { key: 'tribute', name: 'カード交換（貢ぎ）', desc: '2戦目以降、大貧民は最強札を大富豪へ、大富豪は不要札を大貧民へ渡す（連戦モード時）', def: false, cpuOnly: true, need: 'rensen' },
@@ -369,38 +377,109 @@
   RULE_DEFS.forEach(r => { settings.rules[r.key] = r.def; });
   const rules = settings.rules;
 
-  // ── 数字の効果（データ駆動）。組み込みルールと自作ルールをまとめて rankEffects に集約 ──
+  // ── 数字の効果（データ駆動）。組み込みルールと自作ルールをまとめて rankRules に集約 ──
   // 効果の種類: cut=場を流す / skip=次を飛ばす / reverse=手番逆回り /
   //             back=場が流れるまで逆転 / give=次の人へ渡す / drop=捨てる / steal=1枚奪う
   const EFFECTS = [
-    { key: 'cut', label: '場を流してもう1回（8切りタイプ）', icon: '' },
-    { key: 'skip', label: '出した枚数だけ次を飛ばす（5飛びタイプ）', icon: '' },
-    { key: 'reverse', label: '手番の回り順を逆にする（9リバースタイプ）', icon: '' },
-    { key: 'back', label: '場が流れるまで強さ逆転（11バックタイプ）', icon: '' },
-    { key: 'give', label: '出した枚数だけ次の人にカードを渡す（7渡しタイプ）', icon: '' },
-    { key: 'drop', label: '出した枚数だけカードを捨てる（10捨てタイプ）', icon: '' },
-    { key: 'steal', label: '相手から1枚奪う（スチールタイプ）', icon: '' },
+    { key: 'cut', label: '場を流してもう1回', icon: '' },
+    { key: 'skip', label: '出した枚数だけ次を飛ばす', icon: '' },
+    { key: 'reverse', label: '回り順を逆にする', icon: '' },
+    { key: 'back', label: '場が流れるまで強さ逆転', icon: '' },
+    { key: 'give', label: '次の人にカードを渡す', icon: '' },
+    { key: 'drop', label: 'カードを捨てる', icon: '' },
+    { key: 'steal', label: '相手から1枚奪う', icon: '' },
+    { key: 'bind', label: '出したマークにしばる', icon: '' },
+    { key: 'revolt', label: '革命が起きる', icon: '' },
+    { key: 'swap', label: '次の人と手札を交換', icon: '' },
+    { key: 'foul', label: '上がると反則負けになる', icon: '' },
   ];
+
+  // 効果が出る条件。「いつ発動するか」を数字とは別に選べる。
+  // これがあると「2枚以上の7でだけ奪える」「ピンチのときだけ革命」のような
+  // 組み込みルールには無い作り方ができる。
+  const WHENS = [
+    { key: 'always', label: 'いつでも' },
+    { key: 'single', label: '1枚で出したときだけ' },
+    { key: 'multi', label: '2枚以上で出したときだけ' },
+    { key: 'rev', label: '強さが逆転しているときだけ' },
+    { key: 'norev', label: '逆転していないときだけ' },
+    { key: 'pinch', label: '自分の手札が残り3枚以下のときだけ' },
+    { key: 'lead', label: '場が流れたあと最初に出したときだけ' },
+  ];
+  const WHEN_LABEL = k => (WHENS.find(w => w.key === k) || {}).label || k;
+  // 相手を待たせる効果。順番に1つずつ処理する
+  const INTERACTIVE = ['steal', 'give', 'drop'];
   const EFFECT_LABEL = k => (EFFECTS.find(e => e.key === k) || {}).label || k;
   // 組み込みトグル → ランク→効果
   const BUILTIN_EFFECT = { cut8: [R8, 'cut'], skip5: [R5, 'skip'], rev9: [R9, 'reverse'], rev6: [R6, 'reverse'], back11: [RJ, 'back'], back13: [RK, 'back'], give7: [R7, 'give'], drop10: [R10, 'drop'], steal: [R7, 'steal'] };
 
-  // 自作ルール（localStorageに保存）: [{ rank: 0-12, effect: 'cut'... }]
+  // 自作ルール（localStorageに保存）
+  //   { rank: 0-12, effects: ['cut','skip'], when: 'always' }
+  // 以前は1つの数字に1つの効果しか持てなかった（{ rank, effect }）。
+  // 古い形も読めるように、読み込み時に新しい形へ直す。
   const CUSTOM_KEY = 'daifugo_custom_rules';
+  const MAX_EFFECTS = 2;
+  function normalizeCustom(c) {
+    if (!c || typeof c.rank !== 'number' || c.rank < 0 || c.rank > 12) return null;
+    const raw = Array.isArray(c.effects) ? c.effects : (c.effect ? [c.effect] : []);
+    const effects = [];
+    for (const e of raw) if (EFFECTS.some(x => x.key === e) && !effects.includes(e)) effects.push(e);
+    if (!effects.length) return null;
+    const when = WHENS.some(w => w.key === c.when) ? c.when : 'always';
+    return { rank: c.rank, effects: effects.slice(0, MAX_EFFECTS), when };
+  }
   function loadCustom() {
-    try { const a = JSON.parse(localStorage.getItem(CUSTOM_KEY)); return Array.isArray(a) ? a.filter(c => c && typeof c.rank === 'number' && EFFECTS.some(e => e.key === c.effect)) : []; }
-    catch { return []; }
+    try {
+      const a = JSON.parse(localStorage.getItem(CUSTOM_KEY));
+      return Array.isArray(a) ? a.map(normalizeCustom).filter(Boolean) : [];
+    } catch { return []; }
   }
   function saveCustom() { try { localStorage.setItem(CUSTOM_KEY, JSON.stringify(customRules)); } catch { /* noop */ } }
   let customRules = loadCustom();
 
-  let rankEffects = {}; // rank(0-12) -> 効果キー
+  // rank(0-12) -> [{ effects: [...], when }]。1つの数字に複数のルールを載せられる
+  let rankRules = {};
   function computeRankEffects() {
-    rankEffects = {};
-    for (const k in BUILTIN_EFFECT) if (rules[k]) { const [rk, ef] = BUILTIN_EFFECT[k]; rankEffects[rk] = ef; }
-    for (const c of customRules) rankEffects[c.rank] = c.effect; // 自作ルールが優先
+    rankRules = {};
+    const add = (rank, effects, when) => { (rankRules[rank] = rankRules[rank] || []).push({ effects, when }); };
+    const taken = new Set(customRules.map(c => c.rank)); // 自作ルールのある数字
+    for (const k in BUILTIN_EFFECT) {
+      if (!rules[k]) continue;
+      const [rk, ef] = BUILTIN_EFFECT[k];
+      if (taken.has(rk)) continue; // 自作ルールが優先
+      add(rk, [ef], 'always');
+    }
+    for (const c of customRules) add(c.rank, c.effects, c.when);
   }
-  const effectOf = rank => rankEffects[rank];
+
+  /**
+   * 条件を満たしているか。
+   * @param when WHENS のキー
+   * @param info { count: 出した枚数, flipped: 強さが逆転中, left: 出したあとの手札枚数, lead: 場が流れた直後 }
+   */
+  function whenOk(when, info) {
+    switch (when) {
+      case 'single': return info.count === 1;
+      case 'multi': return info.count >= 2;
+      case 'rev': return info.flipped;
+      case 'norev': return !info.flipped;
+      case 'pinch': return info.left <= 3;
+      case 'lead': return info.lead;
+      default: return true;
+    }
+  }
+
+  /** その数字で発動する効果を、重複を除いて並べて返す。 */
+  function effectsFor(rank, info) {
+    const list = rankRules[rank];
+    if (!list) return [];
+    const out = [];
+    for (const r of list) {
+      if (!whenOk(r.when, info)) continue;
+      for (const e of r.effects) if (!out.includes(e)) out.push(e);
+    }
+    return out;
+  }
 
   // cpuOnly ルールはオンライン時は使えない／need 依存は親ルールがオフだと使えない
   function ruleDisabled(def) {
@@ -415,7 +494,7 @@
       const dis = ruleDisabled(def);
       if (dis) rules[def.key] = false; // 使えないルールは強制オフ
       const note = def.cpuOnly && settings.mode === 'online' ? '<span class="cpu-only">CPU戦のみ</span>'
-        : def.need && !rules[def.need] ? '<span class="cpu-only">「' + RULE_DEFS.find(d => d.key === def.need).name.replace(/（.*）/, '') + '」をONにすると使えます</span>' : '';
+        : def.need && !rules[def.need] ? '<span class="cpu-only">要「' + RULE_DEFS.find(d => d.key === def.need).name.replace(/（.*）/, '') + '」</span>' : '';
       const row = document.createElement('div');
       row.className = 'rule-row' + (dis ? ' rule-off' : '');
       row.innerHTML =
@@ -441,34 +520,44 @@
   buildRulesList();
 
   // ── 自作ルールビルダー ──
+  const shortLabel = k => EFFECT_LABEL(k).replace(/（.*）/, '');
   function buildCustomUI() {
-    const rankSel = $('cr-rank'), effSel = $('cr-effect');
-    rankSel.innerHTML = RANKS.map((r, i) => '<option value="' + i + '">' + r + ' を出したら</option>').join('');
-    effSel.innerHTML = EFFECTS.map(e => '<option value="' + e.key + '">' + e.icon + ' ' + e.label + '</option>').join('');
+    $('cr-rank').innerHTML = RANKS.map((r, i) => '<option value="' + i + '">' + r + ' を</option>').join('');
+    $('cr-when').innerHTML = WHENS.map(w => '<option value="' + w.key + '">' + w.label + '</option>').join('');
+    const effOpts = EFFECTS.map(e => '<option value="' + e.key + '">' + e.label + '</option>').join('');
+    $('cr-effect').innerHTML = effOpts;
+    $('cr-effect2').innerHTML = '<option value="">（効果を重ねない）</option>' + effOpts;
     renderCustomList();
   }
   function renderCustomList() {
     const list = $('custom-list');
     list.innerHTML = '';
     customRules.forEach((c, idx) => {
-      const ef = EFFECTS.find(e => e.key === c.effect);
       const row = document.createElement('div');
       row.className = 'cr-item';
-      row.innerHTML = '<span>' + (ef ? ef.icon : '') + ' 「' + RANKS[c.rank] + '」を出すと ' + EFFECT_LABEL(c.effect).replace(/（.*）/, '') + '</span>' +
+      const cond = c.when === 'always' ? '' : '<span class="cr-when">（' + WHEN_LABEL(c.when) + '）</span>';
+      row.innerHTML = '<span>「' + RANKS[c.rank] + '」を出すと ' +
+        c.effects.map(shortLabel).join(' ＋ ') + cond + '</span>' +
         '<button class="cr-del" aria-label="削除" data-icon="close:13"></button>';
       row.querySelector('.cr-del').addEventListener('click', () => {
-        customRules.splice(idx, 1); saveCustom(); renderCustomList();
+        customRules.splice(idx, 1); saveCustom(); computeRankEffects(); renderCustomList();
       });
       list.appendChild(row);
     });
+    if (window.bgFillIcons) window.bgFillIcons(); // あとから作った行にもアイコンを入れる
   }
   $('cr-add').addEventListener('click', () => {
     const rank = parseInt($('cr-rank').value, 10);
-    const effect = $('cr-effect').value;
-    if (!(rank >= 0 && rank <= 12) || !EFFECTS.some(e => e.key === effect)) return;
-    customRules = customRules.filter(c => c.rank !== rank); // 同じ数字は1つの効果に
-    customRules.push({ rank, effect });
+    const when = $('cr-when').value;
+    const effects = [$('cr-effect').value, $('cr-effect2').value]
+      .filter((e, i, a) => e && a.indexOf(e) === i);
+    const rule = normalizeCustom({ rank, effects, when });
+    if (!rule) return;
+    // 同じ数字・同じ条件のルールは上書き。条件が違えば並べて持てる
+    customRules = customRules.filter(c => !(c.rank === rule.rank && c.when === rule.when));
+    customRules.push(rule);
     saveCustom();
+    computeRankEffects();
     renderCustomList();
   });
   buildCustomUI();
@@ -563,6 +652,8 @@
     if (cards.length <= 4) {
       if (normal.length === 0) {
         if (cards.length === 1) return { type: 'set', rank: 13, count: 1, jokerOnly: true };
+        // ジョーカー2枚出し: 最強の2枚組。♠3返しは単騎にしか効かないので返せない
+        if (cards.length === 2 && rules.joker2) return { type: 'set', rank: 13, count: 2, jokerOnly: true };
       } else {
         const r = normal[0] % 13;
         if (normal.every(c => c % 13 === r)) return { type: 'set', rank: r, count: cards.length, jokerOnly: false };
@@ -598,7 +689,8 @@
     if (!field) return true;
     // スペ3返し
     if (field.jokerOnly) {
-      return rules.spade3 && cards.length === 1 && cards[0] === SPADE3;
+      // ♠3返しが効くのはジョーカー単騎だけ。2枚出しは返せない
+      return rules.spade3 && field.count === 1 && cards.length === 1 && cards[0] === SPADE3;
     }
     if (p.type !== field.type || p.count !== field.count) return false;
     if (p.type === 'set') {
@@ -865,7 +957,9 @@
     const spade3Used = !!(prevField && prevField.jokerOnly && cards.length === 1 && cards[0] === SPADE3);
 
     // しばり判定（役を置き換える前に直前の役と比較）
-    if (rules.bind && prevField && !stopping && !bindSuits && pr.type === 'set' && prevField.type === 'set'
+    const bindablePair = (pr.type === 'set' && prevField && prevField.type === 'set')
+      || (rules.bindstairs && pr.type === 'stairs' && prevField && prevField.type === 'stairs');
+    if (rules.bind && prevField && !stopping && !bindSuits && bindablePair
       && !pr.jokerOnly && !prevField.jokerOnly
       && cards.every(c => !isJoker(c)) && prevField.cards.every(c => !isJoker(c))) {
       const a = suitsOf(cards), b = suitsOf(prevField.cards);
@@ -886,17 +980,44 @@
       notice = '革命！ 強さが逆転した！';
       tone = 'rev';
     }
-    const rankEff = (!stopping && pr.type === 'set' && !pr.jokerOnly) ? effectOf(pr.rank) : undefined;
+    // 効果は「どの数字か」だけでなく「どう出したか」でも変わる。
+    // 自作ルールの条件（1枚のときだけ・逆転中だけ…）をここで判定する。
+    const effInfo = { count: pr.count, flipped: flipped(), left: hands[p].length, lead: !prevField };
+    const effs = (!stopping && pr.type === 'set' && !pr.jokerOnly) ? effectsFor(pr.rank, effInfo) : [];
     // 場が流れるまで逆転（11バックタイプ）
-    if (rankEff === 'back') {
+    if (effs.includes('back')) {
       elevenBack = true;
       notice += '　' + RANKS[pr.rank] + 'バック！場が流れるまで強さ逆転！';
       tone = tone || 'rev';
     }
+    // 革命（自作ルール）
+    if (effs.includes('revolt')) {
+      revolution = !revolution;
+      notice += '　' + RANKS[pr.rank] + 'で革命！強さが逆転した！';
+      tone = 'rev';
+    }
     // 手番の回り順を逆に（9リバースタイプ）
-    if (rankEff === 'reverse') {
+    if (effs.includes('reverse')) {
       direction = -direction;
       notice += '　' + RANKS[pr.rank] + 'リバース！回り順が逆になった！';
+    }
+    // 出したマークにしばる（自作ルール）
+    if (effs.includes('bind') && !bindSuits) {
+      const bs = suitsOf(cards);
+      if (bs.length) {
+        bindSuits = bs;
+        notice += '　' + bs.map(x => SUITS[x]).join('') + 'しばり！';
+      }
+    }
+    // 次の人と手札をそっくり交換（自作ルール）。出し切った人は交換しない
+    if (effs.includes('swap') && hands[p].length > 0) {
+      const to = nextActive(p);
+      if (to >= 0 && to !== p) {
+        const tmp = hands[p]; hands[p] = hands[to]; hands[to] = tmp;
+        if (isMe(p) || isMe(to)) selected = new Set();
+        notice += '　' + names[p] + 'と' + names[to] + 'が手札をそっくり交換！';
+        tone = tone || 'steal';
+      }
     }
     if (bindSuits && rules.bind && !tone) notice += '　しばり発生！';
 
@@ -910,6 +1031,7 @@
         if (rules.foul8 && !pr.jokerOnly && pr.rank === R8) foul = true;
         // 革命/Jバックで逆転中の最強＝3 での上がり禁止
         if (rules.foul3rev && flipped() && !pr.jokerOnly && pr.rank === 0) foul = true;
+        if (effs.includes('foul')) foul = true; // 自作ルールの「この数字で上がると反則」
       }
       if (foul) {
         foulOrder.push(p);
@@ -936,50 +1058,52 @@
       for (let i = 0; i < playerCount; i++) if (active(i)) remain.push(i);
       if (remain.length <= 1) { endGame(remain[0]); return; }
 
-      const ctx = { pr, out, p, spade3Used, stopping };
-
-      // インタラクティブなルール（同ランクの組のみ・あがった人は発動しない）
-      if (rankEff && !out) {
-        if (rankEff === 'steal') {
-          const targets = [];
-          for (let i = 0; i < playerCount; i++) if (i !== p && canStealFrom(i)) targets.push(i);
-          if (targets.length) {
-            pending = { kind: 'steal', n: 1, ctx };
-            setBanner(isMe(p) ? 'スチール！奪う相手をタップしよう'
-              : 'スチール！' + names[p] + 'が奪う相手を選んでいます…', 'steal');
-            busy = false;
-            renderAll();
-            if (isBot(p)) scheduleBot(() => botSteal(p), AUTOPLAY ? 250 : 950);
-            return;
-          }
-        }
-        if (rankEff === 'give' && hands[p].length > 0) {
-          pending = { kind: 'give', n: Math.min(pr.count, hands[p].length), ctx };
-          setBanner(isMe(p) ? '' + RANKS[pr.rank] + '渡し！次の人に渡すカードを' + pending.n + '枚選ぼう'
-            : '' + RANKS[pr.rank] + '渡し！' + names[p] + 'が渡すカードを選んでいます…', 'steal');
-          busy = false;
-          renderAll();
-          if (isBot(p)) scheduleBot(() => botGiveDrop(p), AUTOPLAY ? 250 : 950);
-          return;
-        }
-        if (rankEff === 'drop' && hands[p].length > 0) {
-          pending = { kind: 'drop', n: Math.min(pr.count, hands[p].length), ctx };
-          setBanner(isMe(p) ? '' + RANKS[pr.rank] + '捨て！捨てるカードを' + pending.n + '枚選ぼう'
-            : '' + RANKS[pr.rank] + '捨て！' + names[p] + 'が捨てるカードを選んでいます…', 'steal');
-          busy = false;
-          renderAll();
-          if (isBot(p)) scheduleBot(() => botGiveDrop(p), AUTOPLAY ? 250 : 950);
-          return;
-        }
-      }
-
-      afterEffects(ctx);
+      // 効果は複数つくことがあるので、相手を待たせるものは順番待ちの列にして1つずつ処理する
+      const ctx = { pr, out, p, spade3Used, stopping, effs, queue: effs.filter(e => INTERACTIVE.includes(e)) };
+      runQueue(ctx);
     }, D(900));
+  }
+
+  /**
+   * 相手を待たせる効果（奪う・渡す・捨てる）を1つずつ片づける。
+   * 列が空になったら afterEffects へ進む。
+   * 選択が終わるたび resolveSteal / resolveGiveDrop からここへ戻ってくる。
+   */
+  function runQueue(ctx) {
+    const { pr, p } = ctx;
+    while (ctx.queue.length) {
+      if (ctx.out) break; // あがった人には発動しない
+      const e = ctx.queue.shift();
+      if (e === 'steal') {
+        const targets = [];
+        for (let i = 0; i < playerCount; i++) if (i !== p && canStealFrom(i)) targets.push(i);
+        if (!targets.length) continue;
+        pending = { kind: 'steal', n: 1, ctx };
+        setBanner(isMe(p) ? 'スチール！奪う相手をタップしよう'
+          : 'スチール！' + names[p] + 'が奪う相手を選んでいます…', 'steal');
+        busy = false;
+        renderAll();
+        if (isBot(p)) scheduleBot(() => botSteal(p), AUTOPLAY ? 250 : 950);
+        return;
+      }
+      if ((e === 'give' || e === 'drop') && hands[p].length > 0) {
+        const word = e === 'give' ? '渡し' : '捨て';
+        pending = { kind: e, n: Math.min(pr.count, hands[p].length), ctx };
+        setBanner(isMe(p)
+          ? '' + RANKS[pr.rank] + word + '！' + (e === 'give' ? '次の人に渡す' : '捨てる') + 'カードを' + pending.n + '枚選ぼう'
+          : '' + RANKS[pr.rank] + word + '！' + names[p] + 'が選んでいます…', 'steal');
+        busy = false;
+        renderAll();
+        if (isBot(p)) scheduleBot(() => botGiveDrop(p), AUTOPLAY ? 250 : 950);
+        return;
+      }
+    }
+    afterEffects(ctx);
   }
 
   function afterEffects(ctx) {
     const { pr, out, p, spade3Used, stopping } = ctx;
-    const rankEff = (!stopping && pr.type === 'set' && !pr.jokerOnly) ? effectOf(pr.rank) : undefined;
+    const effs = ctx.effs || [];
     // 4止め成立: 8切りを止めた人が場を流して親になる
     if (stopping) {
       clearField();
@@ -991,7 +1115,7 @@
       return;
     }
     // 8の1枚切り + 4止めあり: すぐには流さず、4の2枚出しで止められる機会を順番に回す
-    if (rankEff === 'cut' && pr.rank === R8 && pr.count === 1 && rules.stop4 && !spade3Used) {
+    if (effs.includes('cut') && pr.rank === R8 && pr.count === 1 && rules.stop4 && !spade3Used) {
       stopWindow = { by: p, asked: [] };
       const s = nextStopper(p);
       if (s >= 0) {
@@ -1005,7 +1129,7 @@
       stopWindow = null;
     }
     // 場を流す（8切りタイプ）/ スペ3返し: 場が流れて本人がリード
-    const cut = spade3Used || rankEff === 'cut';
+    const cut = spade3Used || effs.includes('cut');
     if (cut) {
       clearField();
       current = out ? nextActive(p) : p;
@@ -1017,7 +1141,7 @@
     }
     // 飛ばし（5飛びタイプ）
     let skips = 0;
-    if (rankEff === 'skip') skips = pr.count;
+    if (effs.includes('skip')) skips = pr.count;
     let nxt = nextActive(p);
     const skipped = [];
     for (let i = 0; i < skips; i++) { skipped.push(names[nxt]); nxt = nextActive(nxt); }
@@ -1037,7 +1161,7 @@
     hands[p].sort((a, b) => a - b);
     setBanner('' + names[p] + 'が' + names[target] + 'から1枚奪った！', 'steal');
     renderAll();
-    setTimeout(() => afterEffects(ctx), D(1000));
+    setTimeout(() => runQueue(ctx), D(1000));
   }
 
   function resolveGiveDrop(p, cards) {
@@ -1067,7 +1191,7 @@
       const remain = [];
       for (let i = 0; i < playerCount; i++) if (active(i)) remain.push(i);
       if (remain.length <= 1) { endGame(remain[0]); return; }
-      afterEffects(ctx);
+      runQueue(ctx);
     }, D(1000));
   }
 
@@ -1143,6 +1267,8 @@
         if (groups[r].length >= field.count) cands.push(groups[r].slice(0, field.count));
       }
       if (jokers.length && field.count === 1 && hand.length <= 3) cands.push([jokers[0]]);
+      // ジョーカー2枚出し: 2枚場で手詰まりのときの最後の手
+      if (rules.joker2 && jokers.length >= 2 && field.count === 2 && hand.length <= 4) cands.push(jokers.slice(0, 2));
     }
     return cands.filter(canPlay);
   }
@@ -1250,7 +1376,8 @@
     const winner = order[0];
     const meWon = isMe(winner);
     const onRules = RULE_DEFS.filter(d => rules[d.key]).map(d => d.name.replace(/（.*）/, ''));
-    const customTxt = customRules.map(c => RANKS[c.rank] + '＝' + EFFECT_LABEL(c.effect).replace(/（.*）/, ''));
+    const customTxt = customRules.map(c => RANKS[c.rank] + '＝' + c.effects.map(shortLabel).join('＋')
+      + (c.when === 'always' ? '' : '(' + WHEN_LABEL(c.when) + ')'));
     const ruleTxt = onRules.concat(customTxt.length ? ['自作:' + customTxt.join('/')] : []).join('・');
 
     // ── 連戦モード: 順位ポイントを加算してラウンド結果 or 総合結果を表示 ──
@@ -1523,13 +1650,16 @@
     for (const def of RULE_DEFS) rules[def.key] = on.has(def.key);
     syncRuleToggles();
   }
-  // テスト用: ?custom=0:cut,4:steal のように「ランク:効果」で自作ルールを注入
+  // テスト用: 自作ルールを注入する。
+  //   ?custom=0:cut,4:steal                 … ランク:効果
+  //   ?custom=4:cut+skip:multi              … 効果を + で重ね、: のうしろに条件
   const customParam = urlParams.get('custom');
   if (customParam !== null) {
-    customRules = customParam.split(',').filter(Boolean).map(s => {
-      const [r, e] = s.split(':');
-      return { rank: parseInt(r, 10), effect: e };
-    }).filter(c => c.rank >= 0 && c.rank <= 12 && EFFECTS.some(e => e.key === c.effect));
+    customRules = customParam.split(',').filter(Boolean).map(t => {
+      const [r, e, w] = t.split(':');
+      return normalizeCustom({ rank: parseInt(r, 10), effects: (e || '').split('+'), when: w });
+    }).filter(Boolean);
+    computeRankEffects();
     renderCustomList();
   }
 

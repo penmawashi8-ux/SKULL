@@ -11,7 +11,9 @@
  */
 :root {
   --ink: #4a3524;
-  --ink-mid: #7a6148;
+  /* 添え書きの色。ハブや DESIGN.md と同じ #5c4733 にそろえる。
+     #7a6148 だと、水玉の点（#f1ddae）に重なったところで基準（4.5）に届かない */
+  --ink-mid: #5c4733;
   --paper: #fff3d6;
   --dot: #f1ddae;
   --card: #fffaf0;
@@ -33,7 +35,8 @@ body {
   font-weight: 900;
   text-shadow: 3px 3px 0 var(--pop);
 }
-.menu-title-en { color: rgba(74, 53, 36, 0.55); }
+/* 見出しの上の小さな英字。0.55 だと紙に沈んで基準（4.5）に届かなかった */
+.menu-title-en { color: rgba(74, 53, 36, 0.78); }
 .menu-title-en::before, .menu-title-en::after { background: rgba(74, 53, 36, 0.4); }
 .menu-sub { color: var(--ink-mid); }
 
