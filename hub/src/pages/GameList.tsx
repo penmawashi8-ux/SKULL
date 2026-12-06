@@ -33,8 +33,8 @@ function GameRow({ game }: { game: Game }) {
       href={`/games/${game.id}`}
       style={{
         display: 'block',
-        background: 'rgba(255,255,255,0.04)',
-        border: '1px solid rgba(255,255,255,0.1)',
+        background: 'rgba(74, 53, 36, 0.09)',
+        border: '1px solid rgba(74, 53, 36, 0.22)',
         borderRadius: '14px',
         padding: '16px 18px',
         textDecoration: 'none',
@@ -44,14 +44,14 @@ function GameRow({ game }: { game: Game }) {
         <span style={{ fontSize: '15px', fontWeight: 700, color: game.accentColor }}>
           {game.name}
         </span>
-        <span style={{ fontSize: '10px', letterSpacing: '0.1em', color: 'rgba(255,255,255,0.3)' }}>
+        <span style={{ fontSize: '10px', letterSpacing: '0.1em', color: '#5c4733' }}>
           {game.nameEn}
         </span>
       </div>
-      <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.68)', lineHeight: 1.8 }}>
+      <p style={{ fontSize: '13px', color: '#5c4733', lineHeight: 1.8 }}>
         {game.description}
       </p>
-      <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.38)', marginTop: '8px' }}>
+      <p style={{ fontSize: '11px', color: '#5c4733', marginTop: '8px' }}>
         プレイ人数 {game.players} ／ 目安 {game.duration}
       </p>
     </a>
@@ -84,9 +84,9 @@ export default function GameList({ slug }: { slug?: string }) {
   return (
     <div
       style={{
-        background: '#1d1e1f',
+        background: '#eaddc1',
         minHeight: '100dvh',
-        color: '#fff',
+        color: '#4a3524',
       }}
     >
       <header
@@ -98,8 +98,8 @@ export default function GameList({ slug }: { slug?: string }) {
           alignItems: 'center',
           gap: '10px',
           padding: '10px 16px',
-          background: 'rgba(29, 30, 31,0.95)',
-          borderBottom: '1px solid rgba(255,255,255,0.08)',
+          background: 'rgba(233, 220, 192, 0.95)',
+          borderBottom: '1px solid rgba(74, 53, 36, 0.18)',
           backdropFilter: 'blur(20px)',
           WebkitBackdropFilter: 'blur(20px)',
         }}
@@ -107,8 +107,8 @@ export default function GameList({ slug }: { slug?: string }) {
         <a
           href="/"
           style={{
-            color: 'rgba(255,255,255,0.6)',
-            background: 'rgba(255,255,255,0.08)',
+            color: '#5c4733',
+            background: 'rgba(74, 53, 36, 0.18)',
             borderRadius: '8px',
             padding: '5px 12px',
             fontSize: '12px',
@@ -123,14 +123,14 @@ export default function GameList({ slug }: { slug?: string }) {
       </header>
 
       <div style={{ maxWidth: '720px', margin: '0 auto', padding: '24px 16px 48px' }}>
-        <nav style={{ fontSize: '11px', color: 'rgba(255,255,255,0.4)', marginBottom: '12px' }}>
-          <a href="/" style={{ color: 'rgba(255,255,255,0.4)', textDecoration: 'none' }}>
+        <nav style={{ fontSize: '11px', color: '#5c4733', marginBottom: '12px' }}>
+          <a href="/" style={{ color: '#5c4733', textDecoration: 'none' }}>
             ボドゲ広場
           </a>
           {' ＞ '}
           {list ? (
             <>
-              <a href="/list/" style={{ color: 'rgba(255,255,255,0.4)', textDecoration: 'none' }}>
+              <a href="/list/" style={{ color: '#5c4733', textDecoration: 'none' }}>
                 収録ゲーム一覧
               </a>
               {' ＞ ' + list.label}
@@ -146,10 +146,10 @@ export default function GameList({ slug }: { slug?: string }) {
         <p
           style={{
             fontSize: '14px',
-            color: 'rgba(255,255,255,0.75)',
+            color: '#5c4733',
             lineHeight: 1.9,
-            background: 'rgba(255,255,255,0.04)',
-            borderLeft: '3px solid #e9d7ac',
+            background: 'rgba(74, 53, 36, 0.09)',
+            borderLeft: '3px solid #ca9e35',
             borderRadius: '0 8px 8px 0',
             padding: '14px 16px',
             marginBottom: '20px',
@@ -158,7 +158,7 @@ export default function GameList({ slug }: { slug?: string }) {
           {lead}
         </p>
 
-        <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.45)', marginBottom: '14px' }}>
+        <p style={{ fontSize: '12px', color: '#5c4733', marginBottom: '14px' }}>
           このページのゲーム：{shown.length}種
         </p>
 
@@ -168,7 +168,7 @@ export default function GameList({ slug }: { slug?: string }) {
           ))}
         </div>
 
-        <section style={{ marginTop: '40px', paddingTop: '26px', borderTop: '1px solid rgba(255,255,255,0.08)' }}>
+        <section style={{ marginTop: '40px', paddingTop: '26px', borderTop: '1px solid rgba(74, 53, 36, 0.18)' }}>
           <h2 style={{ fontSize: '16px', fontWeight: 700, marginBottom: '12px' }}>別の探し方</h2>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
             {!list && null}
@@ -179,12 +179,12 @@ export default function GameList({ slug }: { slug?: string }) {
                   key={l.slug || 'all'}
                   href={`/list/${l.slug}`}
                   style={{
-                    background: 'rgba(255,255,255,0.06)',
-                    border: '1px solid rgba(255,255,255,0.12)',
+                    background: 'rgba(74, 53, 36, 0.13)',
+                    border: '1px solid rgba(74, 53, 36, 0.26)',
                     borderRadius: '999px',
                     padding: '8px 16px',
                     fontSize: '12px',
-                    color: 'rgba(255,255,255,0.75)',
+                    color: '#5c4733',
                     textDecoration: 'none',
                   }}
                 >

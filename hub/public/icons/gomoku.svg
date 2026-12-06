@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
   <defs>
     <radialGradient id="gm-bg" cx="40%" cy="35%" r="70%">
-      <stop offset="0%" stop-color="#8a6430"/>
-      <stop offset="100%" stop-color="#3d2b12"/>
+      <stop offset="0%" stop-color="#563f25"/>
+      <stop offset="100%" stop-color="#563f25"/>
     </radialGradient>
     <radialGradient id="gm-black" cx="35%" cy="30%" r="70%">
       <stop offset="0%" stop-color="#555"/>

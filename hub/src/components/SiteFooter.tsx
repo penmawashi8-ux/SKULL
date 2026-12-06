@@ -33,7 +33,7 @@ const INFO_LINKS = [
 
 const linkStyle: React.CSSProperties = {
   fontSize: '12px',
-  color: 'rgba(255,255,255,0.5)',
+  color: '#5c4733',
   textDecoration: 'none',
   lineHeight: 1.9,
   whiteSpace: 'nowrap',
@@ -42,7 +42,7 @@ const linkStyle: React.CSSProperties = {
 const headingStyle: React.CSSProperties = {
   fontSize: '11px',
   letterSpacing: '0.12em',
-  color: 'rgba(255,255,255,0.32)',
+  color: '#5c4733',
   fontWeight: 700,
   marginBottom: '8px',
 }
@@ -64,7 +64,7 @@ export default function SiteFooter() {
   return (
     <footer
       style={{
-        borderTop: '2px solid rgba(255,255,255,0.06)',
+        borderTop: '2px solid rgba(74, 53, 36, 0.13)',
         padding: '36px 20px 28px',
         background: 'rgba(0,0,0,0.15)',
       }}
@@ -117,7 +117,7 @@ export default function SiteFooter() {
       <div style={{ textAlign: 'center', marginTop: '32px' }}>
         <a
           href="/"
-          style={{ fontSize: '14px', fontWeight: 700, color: '#e9d7ac', textDecoration: 'none' }}
+          style={{ fontSize: '14px', fontWeight: 700, color: '#5c4733', textDecoration: 'none' }}
         >
           ボドゲ広場
         </a>
@@ -126,13 +126,13 @@ export default function SiteFooter() {
             fontSize: '8px',
             letterSpacing: '0.2em',
             textTransform: 'uppercase',
-            color: 'rgba(255,255,255,0.25)',
+            color: '#5c4733',
             margin: '4px 0 10px',
           }}
         >
           Board Game Collection
         </p>
-        <p style={{ fontSize: '10px', color: 'rgba(255,255,255,0.22)' }}>© 2026 ボドゲ広場</p>
+        <p style={{ fontSize: '10px', color: '#5c4733' }}>© 2026 ボドゲ広場</p>
       </div>
     </footer>
   )

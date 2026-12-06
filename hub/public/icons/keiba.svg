@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
   <defs>
     <radialGradient id="bg" cx="40%" cy="35%" r="70%">
-      <stop offset="0%" stop-color="#1e1400"/><stop offset="100%" stop-color="#060400"/>
+      <stop offset="0%" stop-color="#4a5625"/><stop offset="100%" stop-color="#4a5625"/>
     </radialGradient>
     <!-- gradient anchored to userSpace so it hits the actual shapes -->
     <radialGradient id="g" gradientUnits="userSpaceOnUse" cx="52" cy="42" r="38">

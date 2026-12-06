@@ -101,7 +101,7 @@ export default function GameEmbed({ gameId }: { gameId: string }) {
   const accent = game.accent
 
   return (
-    <div style={{ background: '#1d1e1f', minHeight: '100dvh', color: '#fff' }}>
+    <div style={{ background: '#eaddc1', minHeight: '100dvh', color: '#4a3524' }}>
       {/* ── Header ── */}
       <header
         style={{
@@ -112,8 +112,8 @@ export default function GameEmbed({ gameId }: { gameId: string }) {
           alignItems: 'center',
           gap: '10px',
           padding: '10px 16px',
-          background: 'rgba(29, 30, 31,0.95)',
-          borderBottom: '1px solid rgba(255,255,255,0.08)',
+          background: 'rgba(233, 220, 192, 0.95)',
+          borderBottom: '1px solid rgba(74, 53, 36, 0.18)',
           backdropFilter: 'blur(20px)',
           WebkitBackdropFilter: 'blur(20px)',
         }}
@@ -121,14 +121,14 @@ export default function GameEmbed({ gameId }: { gameId: string }) {
         <a
           href="/"
           onClick={e => { e.preventDefault(); window.location.assign('/') }}
-          style={{ color: 'rgba(255,255,255,0.6)', background: 'rgba(255,255,255,0.08)', borderRadius: '8px', padding: '5px 12px', fontSize: '12px', textDecoration: 'none' }}
+          style={{ color: '#5c4733', background: 'rgba(74, 53, 36, 0.18)', borderRadius: '8px', padding: '5px 12px', fontSize: '12px', textDecoration: 'none' }}
         >
           ← 戻る
         </a>
         <span style={{ color: 'white', fontWeight: 700, fontSize: '14px', flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
           {game.name}
         </span>
-        <a href="/" onClick={e => { e.preventDefault(); window.location.assign('/') }} style={{ color: 'rgba(255,255,255,0.3)', fontSize: '10px', textDecoration: 'none' }}>
+        <a href="/" onClick={e => { e.preventDefault(); window.location.assign('/') }} style={{ color: '#5c4733', fontSize: '10px', textDecoration: 'none' }}>
           ボドゲ広場
         </a>
       </header>
@@ -141,10 +141,10 @@ export default function GameEmbed({ gameId }: { gameId: string }) {
         <h1 style={{ fontSize: '24px', fontWeight: 900, lineHeight: 1.4, marginBottom: '10px' }}>
           {game.name}を無料でオンラインプレイ
         </h1>
-        <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.6)', lineHeight: 1.7, marginBottom: '14px' }}>
+        <p style={{ fontSize: '13px', color: '#5c4733', lineHeight: 1.7, marginBottom: '14px' }}>
           {game.tagline}
         </p>
-        <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.75)', lineHeight: 1.85, background: 'rgba(255,255,255,0.04)', borderLeft: `3px solid ${accent}`, borderRadius: '0 8px 8px 0', padding: '14px 16px' }}>
+        <p style={{ fontSize: '14px', color: '#5c4733', lineHeight: 1.85, background: 'rgba(74, 53, 36, 0.09)', borderLeft: `3px solid ${accent}`, borderRadius: '0 8px 8px 0', padding: '14px 16px' }}>
           {game.intro[0]}
         </p>
       </div>
@@ -158,7 +158,7 @@ export default function GameEmbed({ gameId }: { gameId: string }) {
             overflow: 'hidden',
             border: `1.5px solid ${accent}44`,
             boxShadow: `0 8px 32px rgba(0,0,0,0.4)`,
-            background: '#101010',
+            background: '#f4e7cb',
           }}
         >
           <iframe
@@ -170,7 +170,7 @@ export default function GameEmbed({ gameId }: { gameId: string }) {
           />
         </div>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 4px 0' }}>
-          <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.35)' }}>
+          <p style={{ fontSize: '11px', color: '#5c4733' }}>
             登録不要・無料でそのまま遊べます
           </p>
           <a
@@ -191,17 +191,17 @@ export default function GameEmbed({ gameId }: { gameId: string }) {
             {game.name}とは？
           </h2>
           {game.intro.slice(1).map((p, i) => (
-            <p key={i} style={{ fontSize: '14px', color: 'rgba(255,255,255,0.72)', lineHeight: 1.85, marginBottom: '14px' }}>
+            <p key={i} style={{ fontSize: '14px', color: '#5c4733', lineHeight: 1.85, marginBottom: '14px' }}>
               {p}
             </p>
           ))}
 
           {/* Info table */}
-          <div style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '16px', padding: '6px 18px', marginTop: '8px' }}>
+          <div style={{ background: 'rgba(74, 53, 36, 0.09)', border: '1px solid rgba(74, 53, 36, 0.22)', borderRadius: '16px', padding: '6px 18px', marginTop: '8px' }}>
             {game.info.map(item => (
-              <div key={item.label} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', padding: '10px 0', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
-                <span style={{ fontSize: '13px', color: 'rgba(255,255,255,0.5)' }}>{item.label}</span>
-                <span style={{ fontSize: '13px', color: '#fff', fontWeight: 700 }}>{item.value}</span>
+              <div key={item.label} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', padding: '10px 0', borderBottom: '1px solid rgba(74, 53, 36, 0.13)' }}>
+                <span style={{ fontSize: '13px', color: '#5c4733' }}>{item.label}</span>
+                <span style={{ fontSize: '13px', color: '#4a3524', fontWeight: 700 }}>{item.value}</span>
               </div>
             ))}
           </div>
@@ -214,13 +214,13 @@ export default function GameEmbed({ gameId }: { gameId: string }) {
           </h2>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
             {game.howTo.map((step, i) => (
-              <div key={i} style={{ display: 'flex', gap: '14px', alignItems: 'flex-start', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '14px', padding: '16px 18px' }}>
-                <span style={{ background: accent, color: '#1d1e1f', fontSize: '13px', fontWeight: 700, width: '26px', height: '26px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, marginTop: '2px' }}>
+              <div key={i} style={{ display: 'flex', gap: '14px', alignItems: 'flex-start', background: 'rgba(74, 53, 36, 0.09)', border: '1px solid rgba(74, 53, 36, 0.18)', borderRadius: '14px', padding: '16px 18px' }}>
+                <span style={{ background: accent, color: '#5c4733', fontSize: '13px', fontWeight: 700, width: '26px', height: '26px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, marginTop: '2px' }}>
                   {i + 1}
                 </span>
                 <div>
-                  <p style={{ fontSize: '14px', fontWeight: 700, color: '#fff', marginBottom: '4px' }}>{step.title}</p>
-                  <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.65)', lineHeight: 1.75 }}>{step.body}</p>
+                  <p style={{ fontSize: '14px', fontWeight: 700, color: '#4a3524', marginBottom: '4px' }}>{step.title}</p>
+                  <p style={{ fontSize: '13px', color: '#5c4733', lineHeight: 1.75 }}>{step.body}</p>
                 </div>
               </div>
             ))}
@@ -234,9 +234,9 @@ export default function GameEmbed({ gameId }: { gameId: string }) {
           </h2>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
             {game.features.map((f, i) => (
-              <div key={i} style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '14px', padding: '16px 18px' }}>
+              <div key={i} style={{ background: 'rgba(74, 53, 36, 0.09)', border: '1px solid rgba(74, 53, 36, 0.22)', borderRadius: '14px', padding: '16px 18px' }}>
                 <p style={{ fontSize: '14px', fontWeight: 700, color: accent, marginBottom: '6px' }}>{f.title}</p>
-                <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.65)', lineHeight: 1.75 }}>{f.body}</p>
+                <p style={{ fontSize: '13px', color: '#5c4733', lineHeight: 1.75 }}>{f.body}</p>
               </div>
             ))}
           </div>
@@ -247,17 +247,17 @@ export default function GameEmbed({ gameId }: { gameId: string }) {
           <h2 style={{ fontSize: '18px', fontWeight: 700, borderLeft: `3px solid ${accent}`, paddingLeft: '12px', marginBottom: '8px' }}>
             {game.name}に勝つためのコツ
           </h2>
-          <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.45)', lineHeight: 1.8, marginBottom: '16px' }}>
+          <p style={{ fontSize: '12px', color: '#5c4733', lineHeight: 1.8, marginBottom: '16px' }}>
             ルールを覚えたら、次は勝ち方です。{game.name}で差がつくポイントをまとめました。
           </p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
             {game.tips.map((tip, i) => (
-              <div key={i} style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '14px', padding: '16px 18px' }}>
-                <h3 style={{ fontSize: '14px', fontWeight: 700, color: '#fff', marginBottom: '6px' }}>
+              <div key={i} style={{ background: 'rgba(74, 53, 36, 0.09)', border: '1px solid rgba(74, 53, 36, 0.22)', borderRadius: '14px', padding: '16px 18px' }}>
+                <h3 style={{ fontSize: '14px', fontWeight: 700, color: '#4a3524', marginBottom: '6px' }}>
                   <span style={{ color: accent, marginRight: '8px' }}>{i + 1}.</span>
                   {tip.title}
                 </h3>
-                <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.65)', lineHeight: 1.85 }}>{tip.body}</p>
+                <p style={{ fontSize: '13px', color: '#5c4733', lineHeight: 1.85 }}>{tip.body}</p>
               </div>
             ))}
           </div>
@@ -268,17 +268,17 @@ export default function GameEmbed({ gameId }: { gameId: string }) {
           <h2 style={{ fontSize: '18px', fontWeight: 700, borderLeft: `3px solid ${accent}`, paddingLeft: '12px', marginBottom: '8px' }}>
             初心者がつまずくポイント
           </h2>
-          <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.45)', lineHeight: 1.8, marginBottom: '16px' }}>
+          <p style={{ fontSize: '12px', color: '#5c4733', lineHeight: 1.8, marginBottom: '16px' }}>
             {game.name}で負けが込むときは、たいてい同じところでつまずいています。よくある間違いと直し方をまとめました。
           </p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
             {game.pitfalls.map((p, i) => (
-              <div key={i} style={{ background: 'rgba(213, 184, 123,0.06)', border: '1px solid rgba(213, 184, 123,0.2)', borderRadius: '14px', padding: '16px 18px' }}>
-                <h3 style={{ fontSize: '14px', fontWeight: 700, color: '#eee6d0', marginBottom: '6px' }}>
+              <div key={i} style={{ background: 'rgba(193, 151, 62, 0.06)', border: '1px solid rgba(193, 151, 62, 0.2)', borderRadius: '14px', padding: '16px 18px' }}>
+                <h3 style={{ fontSize: '14px', fontWeight: 700, color: '#5c4733', marginBottom: '6px' }}>
                   <span style={{ marginRight: '8px' }}>⚠</span>
                   {p.title}
                 </h3>
-                <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.65)', lineHeight: 1.85 }}>{p.body}</p>
+                <p style={{ fontSize: '13px', color: '#5c4733', lineHeight: 1.85 }}>{p.body}</p>
               </div>
             ))}
           </div>
@@ -291,13 +291,13 @@ export default function GameEmbed({ gameId }: { gameId: string }) {
           </h2>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
             {[...game.faq, ...COMMON_FAQ].map((item, i) => (
-              <div key={i} style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '14px', padding: '16px 18px' }}>
-                <h3 style={{ fontSize: '13px', fontWeight: 700, color: '#fff', lineHeight: 1.65, marginBottom: '8px' }}>
+              <div key={i} style={{ background: 'rgba(74, 53, 36, 0.09)', border: '1px solid rgba(74, 53, 36, 0.22)', borderRadius: '14px', padding: '16px 18px' }}>
+                <h3 style={{ fontSize: '13px', fontWeight: 700, color: '#4a3524', lineHeight: 1.65, marginBottom: '8px' }}>
                   <span style={{ color: accent, marginRight: '6px' }}>Q.</span>
                   {item.q}
                 </h3>
-                <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.65)', lineHeight: 1.85 }}>
-                  <span style={{ color: 'rgba(255,255,255,0.35)', fontWeight: 700, marginRight: '6px' }}>A.</span>
+                <p style={{ fontSize: '13px', color: '#5c4733', lineHeight: 1.85 }}>
+                  <span style={{ color: '#5c4733', fontWeight: 700, marginRight: '6px' }}>A.</span>
                   {item.a}
                 </p>
               </div>
@@ -315,12 +315,12 @@ export default function GameEmbed({ gameId }: { gameId: string }) {
               <a
                 key={sg.id}
                 href={`/games/${sg.id}`}
-                style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '14px', padding: '16px 18px', textDecoration: 'none', display: 'block' }}
+                style={{ background: 'rgba(74, 53, 36, 0.09)', border: '1px solid rgba(74, 53, 36, 0.22)', borderRadius: '14px', padding: '16px 18px', textDecoration: 'none', display: 'block' }}
               >
                 <p style={{ fontSize: '14px', fontWeight: 700, color: accent, marginBottom: '6px' }}>
                   {sg.name} →
                 </p>
-                <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.65)', lineHeight: 1.75 }}>{sg.reason}</p>
+                <p style={{ fontSize: '13px', color: '#5c4733', lineHeight: 1.75 }}>{sg.reason}</p>
               </a>
             ))}
           </div>
@@ -328,8 +328,8 @@ export default function GameEmbed({ gameId }: { gameId: string }) {
 
         {/* ── Related articles ── */}
         {game.related.length > 0 && (
-          <section style={{ marginTop: '40px', paddingTop: '28px', borderTop: '1px solid rgba(255,255,255,0.08)' }}>
-            <p style={{ fontSize: '11px', letterSpacing: '0.2em', color: 'rgba(255,255,255,0.35)', marginBottom: '14px' }}>
+          <section style={{ marginTop: '40px', paddingTop: '28px', borderTop: '1px solid rgba(74, 53, 36, 0.18)' }}>
+            <p style={{ fontSize: '11px', letterSpacing: '0.2em', color: '#5c4733', marginBottom: '14px' }}>
               関連記事
             </p>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
@@ -337,7 +337,7 @@ export default function GameEmbed({ gameId }: { gameId: string }) {
                 <a
                   key={a.href}
                   href={a.href}
-                  style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '14px', padding: '14px 16px', fontSize: '13px', color: 'rgba(255,255,255,0.78)', textDecoration: 'none', lineHeight: 1.6 }}
+                  style={{ background: 'rgba(74, 53, 36, 0.09)', border: '1px solid rgba(74, 53, 36, 0.18)', borderRadius: '14px', padding: '14px 16px', fontSize: '13px', color: '#5c4733', textDecoration: 'none', lineHeight: 1.6 }}
                 >
                   📖 {a.title}
                 </a>

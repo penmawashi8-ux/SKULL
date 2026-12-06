@@ -28,17 +28,17 @@ export function UpdatePrompt() {
     <div
       className="fixed bottom-6 left-4 right-4 z-[100] flex items-center justify-between gap-3 rounded-2xl px-4 py-3 shadow-2xl"
       style={{
-        background: '#202226',
-        border: '1.5px solid rgba(233, 215, 172,0.35)',
+        background: '#e6d9be',
+        border: '1.5px solid rgba(202, 158, 53, 0.35)',
         boxShadow: 'none',
         animation: 'slideUp 0.3s ease-out',
       }}
     >
-      <p className="text-white/80 text-sm font-sans-jp">新しいバージョンが利用可能です</p>
+      <p className="text-[#4a3524] text-sm font-sans-jp">新しいバージョンが利用可能です</p>
       <button
         onClick={() => updateServiceWorker(true)}
-        className="flex-shrink-0 px-4 py-1.5 rounded-full text-white text-sm font-bold font-sans-jp"
-        style={{ background: '#dec281', color: '#1d1e1f' }}
+        className="flex-shrink-0 px-4 py-1.5 rounded-full text-[#4a3524] text-sm font-bold font-sans-jp"
+        style={{ background: '#ca9d35', color: '#5c4733' }}
       >
         更新
       </button>

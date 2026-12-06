@@ -12,8 +12,8 @@
   html, body { height: 100%; }
   body {
     font-family: 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
-    background: #1f1d1f;
-    color: #fff;
+    background: #eaddc1;
+    color: #5c4733;
     min-height: 100dvh;
     display: flex; flex-direction: column; align-items: center;
     user-select: none; -webkit-user-select: none;
@@ -21,33 +21,33 @@
   .screen { width: 100%; max-width: 560px; padding: 20px 10px 32px; }
   .hidden { display: none !important; }
 
-  .menu-title-en { font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase; color: #ada0c0; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 6px; }
+  .menu-title-en { font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase; color: #5c4733; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 6px; }
   .menu-title-en::before, .menu-title-en::after { content: ''; width: 22px; height: 1px; background: currentColor; opacity: 0.5; }
   .menu-title { font-size: 26px; font-weight: 900; text-align: center; letter-spacing: 0.08em; margin-bottom: 4px; }
-  .menu-sub { font-size: 12px; color: rgba(255,255,255,0.5); text-align: center; margin-bottom: 24px; line-height: 1.7; }
-  .section-label { font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.45); letter-spacing: 0.15em; margin: 18px 0 10px; }
+  .menu-sub { font-size: 12px; color: #5c4733; text-align: center; margin-bottom: 24px; line-height: 1.7; }
+  .section-label { font-size: 11px; font-weight: 700; color: #5c4733; letter-spacing: 0.15em; margin: 18px 0 10px; }
   .opt-row { display: flex; gap: 8px; }
   .opt-btn {
-    flex: 1; padding: 13px 6px; border-radius: 14px; border: 2px solid rgba(255,255,255,0.14);
-    background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.75);
+    flex: 1; padding: 13px 6px; border-radius: 14px; border: 2px solid rgba(74, 53, 36, 0.34);
+    background: rgba(74, 53, 36, 0.12); color: #5c4733;
     font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.15s; font-family: inherit;
   }
-  .opt-btn.sel { background: rgba(173, 160, 192,0.16); border-color: #ada0c0; color: #c7c0d2; box-shadow: none; }
+  .opt-btn.sel { background: rgba(120, 89, 166, 0.16); border-color: #5c4733; color: #5c4733; box-shadow: none; }
   .opt-btn:active { transform: scale(0.96); }
 
-  .rule-card { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 14px 16px; }
+  .rule-card { background: rgba(74, 53, 36, 0.12); border: 1px solid rgba(74, 53, 36, 0.24); border-radius: 16px; padding: 14px 16px; }
   .rule-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
   .rule-name { font-size: 14px; font-weight: 700; }
-  .rule-tag { font-size: 9px; font-weight: 700; color: #1f1d1f; background: #ada0c0; border-radius: 999px; padding: 3px 7px; margin-left: 7px; vertical-align: 2px; }
-  .rule-desc { font-size: 12px; line-height: 1.75; color: rgba(255,255,255,0.6); margin-top: 9px; }
-  .toggle { width: 46px; height: 27px; border-radius: 999px; border: none; background: rgba(255,255,255,0.18); position: relative; cursor: pointer; flex-shrink: 0; transition: background 0.18s; }
+  .rule-tag { font-size: 9px; font-weight: 700; color: #5c4733; background: #7859a6; border-radius: 999px; padding: 3px 7px; margin-left: 7px; vertical-align: 2px; }
+  .rule-desc { font-size: 12px; line-height: 1.75; color: #5c4733; margin-top: 9px; }
+  .toggle { width: 46px; height: 27px; border-radius: 999px; border: none; background: rgba(74, 53, 36, 0.43); position: relative; cursor: pointer; flex-shrink: 0; transition: background 0.18s; }
   .toggle::after { content: ''; position: absolute; top: 3px; left: 3px; width: 21px; height: 21px; border-radius: 50%; background: #fff; transition: transform 0.18s; }
-  .toggle.on { background: #ada0c0; }
+  .toggle.on { background: #7859a6; }
   .toggle.on::after { transform: translateX(19px); }
 
   .start-btn {
     width: 100%; margin-top: 26px; padding: 17px; border-radius: 16px; border: none;
-    background: #bab0c9; color: #1f1d1f;
+    background: #7859a6; color: #5c4733;
     font-size: 17px; font-weight: 900; letter-spacing: 0.08em; cursor: pointer; font-family: inherit;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
   }
@@ -55,27 +55,27 @@
   .start-btn:active { transform: scale(0.98); }
 
   .hud { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
-  .hud-item { font-size: 11px; color: rgba(255,255,255,0.55); }
-  .hud-item b { color: #fff; font-size: 13px; font-variant-numeric: tabular-nums; }
+  .hud-item { font-size: 11px; color: #5c4733; }
+  .hud-item b { color: #5c4733; font-size: 13px; font-variant-numeric: tabular-nums; }
   .hud-spacer { flex: 1; }
   .icon-btn {
-    min-width: 34px; height: 34px; padding: 0 7px; border-radius: 11px; border: 1px solid rgba(255,255,255,0.14);
-    background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.7);
+    min-width: 34px; height: 34px; padding: 0 7px; border-radius: 11px; border: 1px solid rgba(74, 53, 36, 0.34);
+    background: rgba(74, 53, 36, 0.14); color: #5c4733;
     font-size: 14px; cursor: pointer; font-family: inherit;
   }
   .icon-btn:disabled { opacity: 0.3; cursor: default; }
   .icon-btn:active:not(:disabled) { transform: scale(0.94); }
 
-  .banner { font-size: 12px; line-height: 1.6; text-align: center; padding: 9px 10px; border-radius: 12px; background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.7); margin-bottom: 12px; min-height: 36px; }
-  .banner.good { background: rgba(173, 160, 192,0.16); color: #c7c0d2; }
-  .banner.warn { background: rgba(226, 197, 134,0.14); color: #e2c586; }
+  .banner { font-size: 12px; line-height: 1.6; text-align: center; padding: 9px 10px; border-radius: 12px; background: rgba(74, 53, 36, 0.12); color: #5c4733; margin-bottom: 12px; min-height: 36px; }
+  .banner.good { background: rgba(120, 89, 166, 0.16); color: #5c4733; }
+  .banner.warn { background: rgba(206, 156, 49, 0.14); color: #5c4733; }
 
   .tableau { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; }
   .col { position: relative; min-height: 80px; }
 
   .card {
     position: relative; width: 100%; aspect-ratio: 5 / 7; border-radius: 5px;
-    background: #ffffff; color: #27292d; border: 1px solid rgba(0,0,0,0.25);
+    background: #4a3524; color: #5c4733; border: 1px solid rgba(0,0,0,0.25);
     box-shadow: 0 1px 2px rgba(0,0,0,0.4);
     /* 重なったとき上の数ピクセルしか見えないので、数字とマークは上端に寄せる。
        中央に置くと、下に札が重なった瞬間に何の札か読めなくなる。 */
@@ -85,27 +85,27 @@
   }
   .card .r { font-size: 11px; }
   .card .s { font-size: 9px; }
-  .card.red { color: #b54252; }
+  .card.red { color: #bb4455; }
   .card.back {
-    background: repeating-linear-gradient(45deg, #463852 0 4px, #342d38 4px 8px);
-    border-color: rgba(255,255,255,0.16); color: transparent;
+    background: repeating-linear-gradient(45deg, #8259a6 0 4px, #dbcdb3 4px 8px);
+    border-color: #5c4733; color: transparent;
   }
-  .card.sel { outline: 2.5px solid #e2c586; outline-offset: -1px; box-shadow: none; }
+  .card.sel { outline: 2.5px solid #ce9c31; outline-offset: -1px; box-shadow: none; }
   .col .card { position: absolute; left: 0; right: 0; }
 
   .slot {
     width: 100%; aspect-ratio: 5 / 7; border-radius: 5px;
-    border: 1.5px dashed rgba(255,255,255,0.16); background: rgba(255,255,255,0.03);
+    border: 1.5px dashed rgba(74, 53, 36, 0.38); background: rgba(74, 53, 36, 0.07);
   }
 
-  .overlay { position: fixed; inset: 0; background: rgba(13, 12, 12,0.88); display: flex; align-items: center; justify-content: center; padding: 22px; z-index: 50; }
-  .result { width: 100%; max-width: 330px; background: #252225; border: 1px solid rgba(255,255,255,0.12); border-radius: 20px; padding: 28px 22px; text-align: center; }
+  .overlay { position: fixed; inset: 0; background: rgba(246, 233, 205, 0.88); display: flex; align-items: center; justify-content: center; padding: 22px; z-index: 50; }
+  .result { width: 100%; max-width: 330px; background: #e6d9bd; border: 1px solid rgba(74, 53, 36, 0.29); border-radius: 20px; padding: 28px 22px; text-align: center; }
   .result h2 { font-size: 22px; font-weight: 900; margin-bottom: 8px; }
-  .result p { font-size: 13px; color: rgba(255,255,255,0.65); line-height: 1.8; margin-bottom: 18px; }
+  .result p { font-size: 13px; color: #5c4733; line-height: 1.8; margin-bottom: 18px; }
   .result-row { display: flex; gap: 10px; }
   .result-row button { flex: 1; padding: 13px; border-radius: 13px; border: none; font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; }
-  #retry-btn { background: #bab0c9; color: #1f1d1f; }
-  #menu-btn { background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.8); }
+  #retry-btn { background: #7859a6; color: #5c4733; }
+  #menu-btn { background: rgba(74, 53, 36, 0.24); color: #5c4733; }
 
   /* アイコン（/play/lib/icons.js）。絵文字は端末ごとに別の絵になるため使わない。 */
   .section-label { display: flex; align-items: center; gap: 6px; }
@@ -597,5 +597,8 @@
   resume.restore();
 })();
 </script>
+<!-- 駄菓子屋レトロ: もとの指定を後ろから塗り替える -->
+<style>:root{--g-strong:#943bba;--g-on:#ffffff;--g-pale:#eadbf0}</style>
+<link rel="stylesheet" href="/play/lib/theme-b.css">
 </body>
 </html>

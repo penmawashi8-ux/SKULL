@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
   <defs>
     <radialGradient id="fc-bg" cx="40%" cy="35%" r="70%">
-      <stop offset="0%" stop-color="#2d2f63"/>
-      <stop offset="100%" stop-color="#14152a"/>
+      <stop offset="0%" stop-color="#252b56"/>
+      <stop offset="100%" stop-color="#252b56"/>
     </radialGradient>
     <filter id="fc-shadow" x="-30%" y="-30%" width="160%" height="160%">
       <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#000" flood-opacity="0.5"/>

@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
   <defs>
     <radialGradient id="df-bg" cx="40%" cy="35%" r="70%">
-      <stop offset="0%" stop-color="#5f0f26"/>
-      <stop offset="100%" stop-color="#26060f"/>
+      <stop offset="0%" stop-color="#56254f"/>
+      <stop offset="100%" stop-color="#56254f"/>
     </radialGradient>
     <linearGradient id="df-card" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0%" stop-color="#ffffff"/>

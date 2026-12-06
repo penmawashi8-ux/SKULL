@@ -19,14 +19,14 @@ import {
 } from './games'
 import { GAME_LISTS } from './gameLists'
 
-function Tag({ text, accentColor }: { text: string; accentColor?: string }) {
+function Tag({ text }: { text: string }) {
   return (
     <span
       className="font-sans-jp inline-block text-[10px] font-bold px-2.5 py-0.5 rounded-full"
       style={{
-        background: accentColor ? `${accentColor}28` : 'rgba(255,255,255,0.15)',
-        color: accentColor || 'rgba(255,255,255,0.82)',
-        border: `1px solid ${accentColor ? accentColor + '55' : 'rgba(255,255,255,0.14)'}`,
+        background: '#fffaf0',
+        color: '#4a3524',
+        border: '1.5px solid #4a3524',
       }}
     >
       {text}
@@ -50,11 +50,12 @@ function GenreFilter({ selected, onChange }: { selected: Genre; onChange: (g: Ge
             className="font-sans-jp flex-shrink-0 text-[12px] font-bold px-5 py-2 transition-all duration-150 active:scale-95"
             style={{
               borderRadius: '999px',
-              background: active ? color : `${color}22`,
-              color: active ? '#1d1e1f' : color,
-              border: `2px solid ${color}55`,
-              boxShadow: 'none',
-              transform: active ? 'translateY(-1px)' : 'translateY(0)',
+              background: active ? color : '#fffaf0',
+              color: '#4a3524',
+              border: '2.5px solid #4a3524',
+              // 選んでいるものだけ影をつけて浮かせる。押すと沈む
+              boxShadow: active ? '3px 3px 0 #4a3524' : '2px 2px 0 rgba(74, 53, 36, 0.3)',
+              transform: active ? 'translate(-1px, -1px)' : 'translateY(0)',
             }}
           >
             {g.label}
@@ -66,7 +67,6 @@ function GenreFilter({ selected, onChange }: { selected: Genre; onChange: (g: Ge
 }
 
 function GameIcon({ game, available }: { game: Game; available: boolean }) {
-  const color = available ? game.accentColor : 'rgba(255,255,255,0.2)'
   // 中身を焼き込んだものを使う。別ファイルとして取りに行くと
   // 1ページ表示ごとに14件のリクエストが増えるため（src/gameIcons.ts）。
   // 焼き込みが無いゲームは従来どおりURLで読み込む。
@@ -76,12 +76,12 @@ function GameIcon({ game, available }: { game: Game; available: boolean }) {
     <div
       className="w-[64px] h-[64px] rounded-full flex items-center justify-center flex-shrink-0 select-none relative overflow-hidden"
       style={{
-        // 斜めから光が当たったような放射グラデはやめ、単色の下地にする。
-        // 三重の輪と色の光彩も外す。縁は線1本で足りる。
-        background: available ? `${game.accentColor}24` : 'rgba(255,255,255,0.05)',
-        border: `2px solid ${color}66`,
+        // その本の色をベタで置き、こげ茶の輪郭で囲む。
+        background: available ? game.accentColor : 'rgba(74, 53, 36, 0.11)',
+        border: `2.5px solid ${available ? '#4a3524' : 'rgba(74, 53, 36, 0.35)'}`,
         boxShadow: 'none',
-        filter: available ? 'none' : 'brightness(0.45)',
+        filter: 'none',
+        opacity: available ? 1 : 0.5,
       }}
     >
       <img
@@ -106,44 +106,39 @@ function GameRow({ game }: { game: Game }) {
     <div
       className="relative flex items-center gap-3.5 px-4 py-4 transition-all duration-200 active:scale-[0.985] active:brightness-90"
       style={{
-        borderRadius: '22px',
+        borderRadius: '16px',
         background: game.cardBg,
-        border: '1.5px solid rgba(255,255,255,0.12)',
-        boxShadow: isAvailable ? '0 4px 24px rgba(0,0,0,0.30)' : 'none',
+        // 輪郭を太く、影はぼかさず右下へずらす。印刷したシールを貼った見え方。
+        border: `2.5px solid ${isAvailable ? '#4a3524' : 'rgba(74, 53, 36, 0.3)'}`,
+        boxShadow: isAvailable ? '4px 4px 0 #4a3524' : 'none',
       }}
     >
-      {/* left accent stripe */}
-      <div
-        className="absolute left-0 top-4 bottom-4 w-[4px] rounded-r-full"
-        style={{ backgroundColor: isAvailable ? game.accentColor : 'rgba(255,255,255,0.08)' }}
-      />
-
       <GameIcon game={game} available={isAvailable} />
 
       <div className="flex-1 min-w-0">
         <p
-          className="font-cinzel text-[9px] font-bold tracking-[0.2em] uppercase mb-0.5"
-          style={{ color: isAvailable ? game.accentColor : 'rgba(255,255,255,0.22)' }}
+          className="font-cinzel text-[9px] font-bold tracking-[0.16em] uppercase mb-0.5"
+          style={{ color: isAvailable ? 'rgba(74, 53, 36, 0.62)' : 'rgba(74, 53, 36, 0.4)' }}
         >
           {game.nameEn}
         </p>
-        <h2 className="font-serif-jp font-bold text-[15px] leading-snug mb-1.5 text-white truncate pr-1">
+        <h2 className="font-serif-jp font-black text-[16px] leading-snug mb-1.5 truncate pr-1" style={{ color: '#4a3524' }}>
           {game.name}
         </h2>
         <p
           className="font-sans-jp text-[11px] leading-relaxed mb-2"
-          style={{ color: 'rgba(255,255,255,0.6)' }}
+          style={{ color: '#5c4733' }}
         >
           {game.description}
         </p>
         <div className="flex flex-wrap gap-1 mb-1.5">
           {game.tags.map(tag => (
-            <Tag key={tag} text={tag} accentColor={isAvailable ? game.accentColor : undefined} />
+            <Tag key={tag} text={tag} />
           ))}
         </div>
         <div
           className="font-sans-jp flex gap-3 text-[10px]"
-          style={{ color: 'rgba(255,255,255,0.4)' }}
+          style={{ color: '#5c4733' }}
         >
           <span>👥 {game.players}</span>
           <span>⏱ {game.duration}</span>
@@ -156,11 +151,11 @@ function GameRow({ game }: { game: Game }) {
             className="play-btn font-serif-jp px-3 py-2.5 text-[11px] font-bold text-center leading-snug min-w-[58px]"
             style={{
               borderRadius: '999px',
-              // 面は本ごとの色のベタ。斜めのグラデも光彩もやめる。
-              // 明るい面に白を載せると読みにくく、にじんで見える。
               background: game.accentColor,
-              color: '#20211f',
-              boxShadow: '0 2px 8px rgba(0,0,0,0.35)',
+              // 載せる字の色は本ごとに違う。明るい色には墨、濃い色には白。
+              color: game.accentOn,
+              border: '2.5px solid #4a3524',
+              boxShadow: '2px 2px 0 #4a3524',
             }}
           >
             今すぐ<br />遊ぶ →
@@ -170,9 +165,9 @@ function GameRow({ game }: { game: Game }) {
             className="font-sans-jp px-3 py-2.5 text-[11px] text-center leading-snug min-w-[58px]"
             style={{
               borderRadius: '999px',
-              color: 'rgba(255,255,255,0.22)',
-              background: 'rgba(255,255,255,0.05)',
-              border: '1.5px solid rgba(255,255,255,0.08)',
+              color: '#5c4733',
+              background: 'rgba(74, 53, 36, 0.11)',
+              border: '1.5px solid rgba(74, 53, 36, 0.18)',
             }}
           >
             準備<br />中…
@@ -202,7 +197,7 @@ const BLOG_POSTS = [
   {
     href: '/blog/trump-games-guide.html',
     tag: 'まとめ・選び方',
-    color: '#8ba6be',
+    color: '#5c4733',
     title: 'トランプゲームの選び方ガイド｜人数・時間・覚えやすさで選ぶ定番6種',
     desc: '大富豪・7並べ・ババ抜き・神経衰弱・ページワン・ぶたのしっぽを同じ基準で比較。何人いるか・どのくらい時間があるかから逆引きできる早見表つき。',
     date: '2026.08.12',
@@ -210,7 +205,7 @@ const BLOG_POSTS = [
   {
     href: '/blog/four-player-online-boardgame.html',
     tag: 'まとめ・4人用',
-    color: '#e9d7ac',
+    color: '#5c4733',
     title: '4人で遊べる無料オンラインボードゲームおすすめ',
     desc: '4人が揃ったときに開けば間違いない定番を厳選。1試合の長さと実力差の出やすさで選べるように整理しました。',
     date: '2026.08.12',
@@ -218,7 +213,7 @@ const BLOG_POSTS = [
   {
     href: '/blog/daifugo-strategy.html',
     tag: '攻略・戦略',
-    color: '#ca8e93',
+    color: '#ae5159',
     title: '大富豪の勝ち方｜強いカードを「枚数」で数える発想',
     desc: '2やジョーカーを何回場を取れるかで数える考え方、弱いカードを処理する場の作り方、相手のパスから手札を読む方法まで。',
     date: '2026.08.12',
@@ -226,7 +221,7 @@ const BLOG_POSTS = [
   {
     href: '/blog/daifugo-rules.html',
     tag: 'ルール・ローカルルール',
-    color: '#d3ac56',
+    color: '#5c4733',
     title: '大富豪のルール完全ガイド｜ローカルルール21種を一覧で解説',
     desc: '革命・8切り・スペ3返し・11バック・都落ち・貢ぎまで、地方で違うローカルルールを効果別に整理。遊ぶ前の決めごとチェックリスト付き。',
     date: '2026.08.12',
@@ -234,7 +229,7 @@ const BLOG_POSTS = [
   {
     href: '/blog/sevens-rules.html',
     tag: 'ルール・攻略',
-    color: '#94c6a9',
+    color: '#5c4733',
     title: '7並べのルールと勝ち方｜パスの使いどころと「止め」の技術',
     desc: 'パス3回制・失格処理・A-K連結を整理。どのカードを止めるか、いつパスを切るかという勝率に直結する判断基準を解説。',
     date: '2026.08.12',
@@ -242,7 +237,7 @@ const BLOG_POSTS = [
   {
     href: '/blog/reversi-strategy.html',
     tag: '攻略・戦略',
-    color: '#a2ceb4',
+    color: '#5c4733',
     title: 'リバーシ攻略の基本｜「たくさん取ると負ける」理由と角の取り方',
     desc: '序盤に石を取りすぎると負ける理由、X打ち・C打ちの危険性、終盤の偶数理論まで盤面図つきで解説。',
     date: '2026.08.12',
@@ -250,7 +245,7 @@ const BLOG_POSTS = [
   {
     href: '/blog/babanuki-rules.html',
     tag: 'ルール・心理戦',
-    color: '#c291a8',
+    color: '#5c4733',
     title: 'ババ抜きのルールと勝率を上げる引き方・引かせ方',
     desc: '運ゲーと思われがちなババ抜きの戦略を解説。バレない持ち方、引かせる見せ方、確率的に正しい引き方まで。',
     date: '2026.08.12',
@@ -258,7 +253,7 @@ const BLOG_POSTS = [
   {
     href: '/blog/two-player-online-boardgame.html',
     tag: 'まとめ・2人用',
-    color: '#e9d7ac',
+    color: '#5c4733',
     title: '2人で遊べる無料オンラインボードゲームおすすめ7選',
     desc: '2人でオンライン対戦できる無料ゲームを厳選。恋人・友達・家族との2人対戦にぴったりのゲームが見つかります。',
     date: '2026.07.14',
@@ -266,7 +261,7 @@ const BLOG_POSTS = [
   {
     href: '/blog/bouryaku-strategy.html',
     tag: 'コツ・戦略',
-    color: '#8a79a1',
+    color: '#7a59a6',
     title: '謀略の攻略・必勝戦略ガイド｜チャレンジの判断基準',
     desc: 'ルールを覚えた次に読む攻略記事。コイン戦略、キャラ別の立ち回り、チャレンジすべきタイミングを解説。',
     date: '2026.07.14',
@@ -274,7 +269,7 @@ const BLOG_POSTS = [
   {
     href: '/blog/free-online-boardgames.html',
     tag: 'まとめ',
-    color: '#e9d7ac',
+    color: '#5c4733',
     title: '無料で遊べるオンラインボードゲームおすすめ5選',
     desc: 'ブラウザだけで今すぐ遊べる無料ゲームを厳選紹介。友達や家族と楽しめるゲームを探している方へ。',
     date: '2026.05.24',
@@ -282,7 +277,7 @@ const BLOG_POSTS = [
   {
     href: '/blog/bomb-online-free.html',
     tag: 'ブラフ・遊び方',
-    color: '#c88c90',
+    color: '#ac5358',
     title: 'BOMBのルールと遊び方｜エモートで相手を揺さぶれ',
     desc: '爆弾かりんごか——ブラフをかます心理戦ゲーム「BOMB」のルールとエモート活用法を解説。',
     date: '2026.05.27',
@@ -290,7 +285,7 @@ const BLOG_POSTS = [
   {
     href: '/blog/bluff-game-tips.html',
     tag: 'コツ・戦略',
-    color: '#c86670',
+    color: '#bc4350',
     title: 'ブラフゲームで勝つ5つのコツ｜心理戦の基本',
     desc: 'BOMBや謀略に共通する勝ち方のコツ。読まれない方法、ブラフの頻度、告発のタイミングを解説。',
     date: '2026.06.02',
@@ -298,7 +293,7 @@ const BLOG_POSTS = [
   {
     href: '/blog/poko-light-strategy.html',
     tag: 'パズル・攻略',
-    color: '#eee6d0',
+    color: '#5c4733',
     title: 'ポコっとライト攻略ガイド｜全点灯を狙う基本戦術',
     desc: 'タップで周囲が切り替わるパズルの攻略法。追いかけ法の基本とパターン別戦術を総合解説。',
     date: '2026.06.02',
@@ -309,16 +304,16 @@ function BlogSection() {
   return (
     <section className="px-4 pb-10 max-w-xl mx-auto">
       <div className="flex items-center gap-3 mb-5">
-        <div style={{ flex: 1, height: '1px', background: 'rgba(255,255,255,0.08)' }} />
-        <span className="font-cinzel text-[9px] font-bold tracking-[0.28em] uppercase" style={{ color: 'rgba(255,255,255,0.28)' }}>
+        <div style={{ flex: 1, height: '1px', background: 'rgba(74, 53, 36, 0.18)' }} />
+        <span className="font-cinzel text-[9px] font-bold tracking-[0.28em] uppercase" style={{ color: '#5c4733' }}>
           Blog
         </span>
-        <div style={{ flex: 1, height: '1px', background: 'rgba(255,255,255,0.08)' }} />
+        <div style={{ flex: 1, height: '1px', background: 'rgba(74, 53, 36, 0.18)' }} />
       </div>
-      <p className="font-serif-jp text-center text-[15px] font-bold text-white mb-1">
+      <p className="font-serif-jp text-center text-[15px] font-bold text-[#4a3524] mb-1">
         ルール・遊び方解説ブログ
       </p>
-      <p className="font-sans-jp text-center text-[11px] mb-5" style={{ color: 'rgba(255,255,255,0.42)' }}>
+      <p className="font-sans-jp text-center text-[11px] mb-5" style={{ color: '#5c4733' }}>
         各ゲームのルール・攻略・コツをくわしく紹介
       </p>
       <div className="flex flex-col gap-3">
@@ -328,8 +323,8 @@ function BlogSection() {
             href={post.href}
             className="block no-underline"
             style={{
-              background: '#202226',
-              border: '1px solid rgba(255,255,255,0.08)',
+              background: '#e6d9be',
+              border: '1px solid rgba(74, 53, 36, 0.18)',
               borderRadius: '18px',
               padding: '16px 18px',
             }}
@@ -337,11 +332,11 @@ function BlogSection() {
             <span className="font-cinzel text-[9px] font-bold tracking-[0.2em] uppercase block mb-1.5" style={{ color: post.color }}>
               {post.tag}
             </span>
-            <p className="font-serif-jp text-[14px] font-bold text-white leading-snug mb-1.5">{post.title}</p>
-            <p className="font-sans-jp text-[11px] leading-relaxed mb-2" style={{ color: 'rgba(255,255,255,0.5)' }}>
+            <p className="font-serif-jp text-[14px] font-bold text-[#4a3524] leading-snug mb-1.5">{post.title}</p>
+            <p className="font-sans-jp text-[11px] leading-relaxed mb-2" style={{ color: '#5c4733' }}>
               {post.desc}
             </p>
-            <p className="font-sans-jp text-[10px]" style={{ color: 'rgba(255,255,255,0.3)' }}>{post.date}</p>
+            <p className="font-sans-jp text-[10px]" style={{ color: '#5c4733' }}>{post.date}</p>
           </a>
         ))}
       </div>
@@ -349,9 +344,9 @@ function BlogSection() {
         href="/blog/"
         className="block no-underline text-center mt-5 font-sans-jp text-[12px] font-bold py-3 rounded-full"
         style={{
-          background: 'rgba(233, 215, 172,0.12)',
-          border: '1.5px solid rgba(233, 215, 172,0.4)',
-          color: '#e9d7ac',
+          background: 'rgba(202, 158, 53, 0.12)',
+          border: '1.5px solid rgba(202, 158, 53, 0.4)',
+          color: '#5c4733',
         }}
       >
         ブログの記事をすべて見る →
@@ -392,16 +387,16 @@ function SiteIntroSection() {
   return (
     <section className="px-5 pb-10 max-w-xl mx-auto">
       <div className="flex items-center gap-3 mb-5">
-        <div style={{ flex: 1, height: '1px', background: 'rgba(255,255,255,0.08)' }} />
-        <span className="font-cinzel text-[9px] font-bold tracking-[0.28em] uppercase" style={{ color: 'rgba(255,255,255,0.28)' }}>
+        <div style={{ flex: 1, height: '1px', background: 'rgba(74, 53, 36, 0.18)' }} />
+        <span className="font-cinzel text-[9px] font-bold tracking-[0.28em] uppercase" style={{ color: '#5c4733' }}>
           About
         </span>
-        <div style={{ flex: 1, height: '1px', background: 'rgba(255,255,255,0.08)' }} />
+        <div style={{ flex: 1, height: '1px', background: 'rgba(74, 53, 36, 0.18)' }} />
       </div>
-      <h2 className="font-serif-jp text-center text-[15px] font-bold text-white mb-4">
+      <h2 className="font-serif-jp text-center text-[15px] font-bold text-[#4a3524] mb-4">
         ボドゲ広場とは
       </h2>
-      <div className="font-sans-jp text-[12px] leading-relaxed space-y-3" style={{ color: 'rgba(255,255,255,0.6)' }}>
+      <div className="font-sans-jp text-[12px] leading-relaxed space-y-3" style={{ color: '#5c4733' }}>
         <p>
           ボドゲ広場は、ブラウザだけで遊べる無料オンラインボードゲームを集めた個人運営のゲームサイトです。アプリのインストールも会員登録も不要で、ページを開いた瞬間から遊び始められる手軽さを一番大切にしています。
         </p>
@@ -420,13 +415,13 @@ function FaqSection() {
   return (
     <section className="px-5 pb-12 max-w-xl mx-auto">
       <div className="flex items-center gap-3 mb-5">
-        <div style={{ flex: 1, height: '1px', background: 'rgba(255,255,255,0.08)' }} />
-        <span className="font-cinzel text-[9px] font-bold tracking-[0.28em] uppercase" style={{ color: 'rgba(255,255,255,0.28)' }}>
+        <div style={{ flex: 1, height: '1px', background: 'rgba(74, 53, 36, 0.18)' }} />
+        <span className="font-cinzel text-[9px] font-bold tracking-[0.28em] uppercase" style={{ color: '#5c4733' }}>
           FAQ
         </span>
-        <div style={{ flex: 1, height: '1px', background: 'rgba(255,255,255,0.08)' }} />
+        <div style={{ flex: 1, height: '1px', background: 'rgba(74, 53, 36, 0.18)' }} />
       </div>
-      <h2 className="font-serif-jp text-center text-[15px] font-bold text-white mb-5">
+      <h2 className="font-serif-jp text-center text-[15px] font-bold text-[#4a3524] mb-5">
         よくある質問
       </h2>
       <div className="flex flex-col gap-3">
@@ -435,16 +430,16 @@ function FaqSection() {
             key={item.q}
             className="rounded-2xl px-5 py-4"
             style={{
-              background: '#202226',
-              border: '1px solid rgba(255,255,255,0.08)',
+              background: '#e6d9be',
+              border: '1px solid rgba(74, 53, 36, 0.18)',
             }}
           >
-            <h3 className="font-sans-jp text-[13px] font-bold text-white leading-snug mb-2">
-              <span style={{ color: '#e9d7ac', marginRight: '6px' }}>Q.</span>
+            <h3 className="font-sans-jp text-[13px] font-bold text-[#4a3524] leading-snug mb-2">
+              <span style={{ color: '#5c4733', marginRight: '6px' }}>Q.</span>
               {item.q}
             </h3>
-            <p className="font-sans-jp text-[12px] leading-relaxed" style={{ color: 'rgba(255,255,255,0.55)' }}>
-              <span style={{ color: 'rgba(255,255,255,0.35)', fontWeight: 700, marginRight: '6px' }}>A.</span>
+            <p className="font-sans-jp text-[12px] leading-relaxed" style={{ color: '#5c4733' }}>
+              <span style={{ color: '#5c4733', fontWeight: 700, marginRight: '6px' }}>A.</span>
               {item.a}
             </p>
           </div>
@@ -460,7 +455,7 @@ function NoticeDrawer({ open, onClose }: { open: boolean; onClose: () => void })
       <div
         className="fixed inset-0 z-30 transition-opacity duration-300"
         style={{
-          background: 'rgba(0,0,0,0.55)',
+          background: 'rgba(255, 243, 214, 0.55)',
           opacity: open ? 1 : 0,
           pointerEvents: open ? 'auto' : 'none',
         }}
@@ -471,8 +466,8 @@ function NoticeDrawer({ open, onClose }: { open: boolean; onClose: () => void })
         style={{
           width: '82vw',
           maxWidth: '320px',
-          background: '#202226',
-          borderLeft: '2px solid rgba(255,255,255,0.08)',
+          background: '#e6d9be',
+          borderLeft: '2px solid rgba(74, 53, 36, 0.18)',
           transform: open ? 'translateX(0)' : 'translateX(100%)',
           transition: 'transform 0.28s cubic-bezier(0.4,0,0.2,1)',
           paddingTop: 'env(safe-area-inset-top)',
@@ -480,13 +475,13 @@ function NoticeDrawer({ open, onClose }: { open: boolean; onClose: () => void })
       >
         <div
           className="flex items-center justify-between px-5 py-4"
-          style={{ borderBottom: '1px solid rgba(255,255,255,0.07)' }}
+          style={{ borderBottom: '1px solid rgba(74, 53, 36, 0.15)' }}
         >
-          <p className="font-serif-jp font-bold text-[15px] text-white">🔔 お知らせ</p>
+          <p className="font-serif-jp font-bold text-[15px] text-[#4a3524]">🔔 お知らせ</p>
           <button
             onClick={onClose}
             className="w-8 h-8 flex items-center justify-center rounded-full font-bold"
-            style={{ background: 'rgba(255,255,255,0.08)', color: 'rgba(255,255,255,0.6)' }}
+            style={{ background: 'rgba(74, 53, 36, 0.18)', color: '#5c4733' }}
           >
             ✕
           </button>
@@ -497,13 +492,13 @@ function NoticeDrawer({ open, onClose }: { open: boolean; onClose: () => void })
             <div
               key={n.id}
               className="rounded-2xl p-4"
-              style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.08)' }}
+              style={{ background: 'rgba(74, 53, 36, 0.11)', border: '1px solid rgba(74, 53, 36, 0.18)' }}
             >
-              <p className="font-cinzel text-[9px] font-bold tracking-widest mb-1" style={{ color: '#e9d7ac' }}>
+              <p className="font-cinzel text-[9px] font-bold tracking-widest mb-1" style={{ color: '#5c4733' }}>
                 {n.date}
               </p>
-              <p className="font-serif-jp font-bold text-[13px] text-white mb-1.5">{n.title}</p>
-              <p className="font-sans-jp text-[11px] leading-relaxed" style={{ color: 'rgba(255,255,255,0.52)' }}>
+              <p className="font-serif-jp font-bold text-[13px] text-[#4a3524] mb-1.5">{n.title}</p>
+              <p className="font-sans-jp text-[11px] leading-relaxed" style={{ color: '#5c4733' }}>
                 {n.body}
               </p>
             </div>
@@ -523,7 +518,7 @@ function Drawer({ open, onClose }: { open: boolean; onClose: () => void }) {
       <div
         className="fixed inset-0 z-30 transition-opacity duration-300"
         style={{
-          background: 'rgba(0,0,0,0.55)',
+          background: 'rgba(255, 243, 214, 0.55)',
           opacity: open ? 1 : 0,
           pointerEvents: open ? 'auto' : 'none',
         }}
@@ -534,8 +529,8 @@ function Drawer({ open, onClose }: { open: boolean; onClose: () => void }) {
         style={{
           width: '72vw',
           maxWidth: '300px',
-          background: '#202226',
-          borderRight: '2px solid rgba(255,255,255,0.08)',
+          background: '#e6d9be',
+          borderRight: '2px solid rgba(74, 53, 36, 0.18)',
           transform: open ? 'translateX(0)' : 'translateX(-100%)',
           transition: 'transform 0.28s cubic-bezier(0.4,0,0.2,1)',
           paddingTop: 'env(safe-area-inset-top)',
@@ -544,18 +539,18 @@ function Drawer({ open, onClose }: { open: boolean; onClose: () => void }) {
         {/* Drawer header */}
         <div
           className="flex items-center justify-between px-5 py-4"
-          style={{ borderBottom: '1px solid rgba(255,255,255,0.07)' }}
+          style={{ borderBottom: '1px solid rgba(74, 53, 36, 0.15)' }}
         >
           <div>
-            <p className="font-cinzel text-[8px] font-bold tracking-[0.28em] uppercase" style={{ color: 'rgba(255,255,255,0.45)' }}>
+            <p className="font-cinzel text-[8px] font-bold tracking-[0.28em] uppercase" style={{ color: '#5c4733' }}>
               Board Game Collection
             </p>
-            <p className="font-serif-jp font-bold text-[16px] text-white mt-0.5 tracking-[0.08em]">ボドゲ広場</p>
+            <p className="font-serif-jp font-bold text-[16px] text-[#4a3524] mt-0.5 tracking-[0.08em]">ボドゲ広場</p>
           </div>
           <button
             onClick={onClose}
             className="w-8 h-8 flex items-center justify-center rounded-full font-bold"
-            style={{ background: 'rgba(255,255,255,0.08)', color: 'rgba(255,255,255,0.6)' }}
+            style={{ background: 'rgba(74, 53, 36, 0.18)', color: '#5c4733' }}
           >
             ✕
           </button>
@@ -563,7 +558,7 @@ function Drawer({ open, onClose }: { open: boolean; onClose: () => void }) {
 
         {/* Games section */}
         <div className="px-5 pt-5 pb-3">
-          <p className="font-cinzel text-[8px] font-bold tracking-[0.25em] uppercase mb-3" style={{ color: 'rgba(255,255,255,0.3)' }}>
+          <p className="font-cinzel text-[8px] font-bold tracking-[0.25em] uppercase mb-3" style={{ color: '#5c4733' }}>
             🎮 Games
           </p>
           <div className="flex flex-col gap-1">
@@ -572,23 +567,23 @@ function Drawer({ open, onClose }: { open: boolean; onClose: () => void }) {
                 key={g.id}
                 onClick={() => window.location.assign(`/games/${g.id}`)}
                 className="flex items-center gap-3 px-3 py-2.5 rounded-2xl text-left transition-all duration-150 active:scale-[0.98]"
-                style={{ background: 'rgba(255,255,255,0.04)' }}
+                style={{ background: 'rgba(74, 53, 36, 0.09)' }}
               >
                 <div
                   className="w-2.5 h-2.5 rounded-full flex-shrink-0"
                   style={{ backgroundColor: g.accentColor }}
                 />
-                <span className="font-sans-jp text-[13px] text-white/80">{g.name}</span>
+                <span className="font-sans-jp text-[13px] text-[#4a3524]">{g.name}</span>
               </button>
             ))}
           </div>
         </div>
 
-        <div className="mx-5 my-2" style={{ height: '1px', background: 'rgba(255,255,255,0.07)' }} />
+        <div className="mx-5 my-2" style={{ height: '1px', background: 'rgba(74, 53, 36, 0.15)' }} />
 
         {/* Info section */}
         <div className="px-5 pt-3">
-          <p className="font-cinzel text-[8px] font-bold tracking-[0.25em] uppercase mb-3" style={{ color: 'rgba(255,255,255,0.3)' }}>
+          <p className="font-cinzel text-[8px] font-bold tracking-[0.25em] uppercase mb-3" style={{ color: '#5c4733' }}>
             📋 Info
           </p>
           <div className="flex flex-col gap-1">
@@ -605,7 +600,7 @@ function Drawer({ open, onClose }: { open: boolean; onClose: () => void }) {
                 href={path}
                 onClick={e => { e.preventDefault(); navigate(path) }}
                 className="font-sans-jp text-left px-3 py-2.5 rounded-2xl text-[13px] transition-all duration-150 active:scale-[0.98] block"
-                style={{ color: 'rgba(255,255,255,0.52)', background: 'rgba(255,255,255,0.04)' }}
+                style={{ color: '#5c4733', background: 'rgba(74, 53, 36, 0.09)' }}
               >
                 {label}
               </a>
@@ -614,7 +609,7 @@ function Drawer({ open, onClose }: { open: boolean; onClose: () => void }) {
         </div>
 
         <div className="mt-auto px-5 py-5">
-          <p className="font-sans-jp text-[10px]" style={{ color: 'rgba(255,255,255,0.2)' }}>
+          <p className="font-sans-jp text-[10px]" style={{ color: '#5c4733' }}>
             © 2026 ボドゲ広場
           </p>
         </div>
@@ -653,7 +648,12 @@ export default function App({ path: pathProp }: { path?: string } = {}) {
   return (
     <div
       className="min-h-screen"
-      style={{ background: '#1d1e1f' }}
+      style={{
+        backgroundColor: '#fff3d6',
+        // 水玉。駄菓子の包み紙の地。光沢ではなく柄なので使ってよい
+        backgroundImage: 'radial-gradient(#f1ddae 2.5px, transparent 2.6px)',
+        backgroundSize: '18px 18px',
+      }}
     >
       <Drawer open={drawerOpen} onClose={() => setDrawerOpen(false)} />
       <NoticeDrawer open={noticeOpen} onClose={() => setNoticeOpen(false)} />
@@ -662,14 +662,12 @@ export default function App({ path: pathProp }: { path?: string } = {}) {
       <header
         className="sticky top-0 z-20 flex items-center justify-between px-4 py-3"
         style={{
-          background: 'rgba(29, 30, 31, 0.95)',
-          backdropFilter: 'blur(24px)',
-          WebkitBackdropFilter: 'blur(24px)',
-          borderBottom: '2px solid rgba(255,255,255,0.07)',
+          background: '#fff3d6',
+          borderBottom: '3px solid #4a3524',
         }}
       >
         <button
-          className="w-9 h-9 flex items-center justify-center text-white/60 text-xl"
+          className="w-9 h-9 flex items-center justify-center text-[#5c4733] text-xl"
           onClick={() => setDrawerOpen(true)}
         >
           ☰
@@ -678,19 +676,19 @@ export default function App({ path: pathProp }: { path?: string } = {}) {
         <div className="text-center">
           <p
             className="font-cinzel text-[8px] font-bold tracking-[0.28em] uppercase"
-            style={{ color: 'rgba(255,255,255,0.42)' }}
+            style={{ color: '#5c4733' }}
           >
             BOARD GAME COLLECTION
           </p>
           <h1
-            className="font-serif-jp font-bold text-[15px] text-white tracking-[0.1em]"
+            className="font-serif-jp font-bold text-[15px] text-[#4a3524] tracking-[0.1em]"
           >
             ボドゲ広場
           </h1>
         </div>
 
         <button
-          className="w-9 h-9 flex items-center justify-center text-white/60 text-xl"
+          className="w-9 h-9 flex items-center justify-center text-[#5c4733] text-xl"
           onClick={() => setNoticeOpen(true)}
         >
           🔔
@@ -713,36 +711,28 @@ export default function App({ path: pathProp }: { path?: string } = {}) {
           🎲
         </div>
 
-        <p
-          className="font-sans-jp text-xs mb-1.5 relative z-10"
-          style={{ color: 'rgba(255,255,255,0.52)' }}
-        >
-          無料・登録不要でブラウザで遊べる
-        </p>
-
         <div className="relative z-10">
           <h2
-            className="font-serif-jp font-bold text-[38px] leading-tight tracking-[0.06em] text-white"
+            className="font-serif-jp font-black text-[40px] leading-tight tracking-[0.04em] text-[#4a3524]"
+            // 字の後ろに黄色を1段ずらして置く。駄菓子のパッケージの字の作り方
+            style={{ textShadow: '3px 3px 0 #ffd277' }}
           >
             ボドゲ広場
           </h2>
-          {/* 見出しの下の波線。1本だけ置く */}
-          <div className="flex items-center mt-1 mb-3">
-            <svg width="96" height="8" viewBox="0 0 80 8" fill="none" aria-hidden="true">
-              <path
-                d="M0 4Q10 0 20 4Q30 8 40 4Q50 0 60 4Q70 8 80 4"
-                stroke="#c5964b"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                opacity="0.55"
-              />
-            </svg>
-          </div>
+          <p
+            className="font-serif-jp inline-block font-bold text-[10px] mt-2.5 mb-3 px-3 py-1"
+            style={{
+              background: '#fffaf0', color: '#4a3524',
+              border: '2px solid #4a3524', borderRadius: '999px',
+            }}
+          >
+            むりょう・とうろくふよう
+          </p>
         </div>
 
         <p
           className="font-sans-jp text-[12px] leading-relaxed relative z-10"
-          style={{ color: 'rgba(255,255,255,0.52)' }}
+          style={{ color: '#5c4733' }}
         >
           友達と、家族と、見知らぬ誰かと。<br />
           スマホでもPCでも、オンラインでつながる<br />
@@ -751,12 +741,13 @@ export default function App({ path: pathProp }: { path?: string } = {}) {
       </section>
 
       {/* decorative separator */}
-      <div className="flex items-center gap-3 mx-5 mb-5">
-        <div style={{ flex: 1, height: '1px', background: 'rgba(255,255,255,0.08)' }} />
-        <span className="font-cinzel text-[9px] tracking-[0.25em] uppercase" style={{ color: 'rgba(255,255,255,0.22)' }}>
-          Games
+      <div className="mx-5 mb-4">
+        <span
+          className="font-serif-jp font-black text-[14px]"
+          style={{ color: '#4a3524', borderLeft: '6px solid #4a3524', paddingLeft: '9px' }}
+        >
+          ゲーム
         </span>
-        <div style={{ flex: 1, height: '1px', background: 'rgba(255,255,255,0.08)' }} />
       </div>
 
       {/* 前に開いたゲームへの戻り口。記録が無ければ何も出ない */}
@@ -773,7 +764,7 @@ export default function App({ path: pathProp }: { path?: string } = {}) {
             : (
               <p
                 className="font-sans-jp text-center text-[12px] py-10"
-                style={{ color: 'rgba(255,255,255,0.3)' }}
+                style={{ color: '#5c4733' }}
               >
                 このジャンルのゲームは準備中です 🎲
               </p>
@@ -789,7 +780,7 @@ export default function App({ path: pathProp }: { path?: string } = {}) {
         <nav className="mt-8">
           <p
             className="font-sans-jp text-[11px] mb-3 text-center"
-            style={{ color: 'rgba(255,255,255,0.35)' }}
+            style={{ color: '#5c4733' }}
           >
             遊ぶ人数や気分から探す
           </p>
@@ -800,9 +791,9 @@ export default function App({ path: pathProp }: { path?: string } = {}) {
                 href={`/list/${l.slug}`}
                 className="font-sans-jp text-[12px] px-4 py-2 rounded-full"
                 style={{
-                  background: 'rgba(255,255,255,0.06)',
-                  border: '1px solid rgba(255,255,255,0.12)',
-                  color: 'rgba(255,255,255,0.75)',
+                  background: 'rgba(74, 53, 36, 0.13)',
+                  border: '1px solid rgba(74, 53, 36, 0.26)',
+                  color: '#5c4733',
                   textDecoration: 'none',
                 }}
               >
@@ -815,18 +806,18 @@ export default function App({ path: pathProp }: { path?: string } = {}) {
         {genre === 'all' && comingSoon.length > 0 && (
           <div className="mt-10">
             <div className="flex items-center gap-3 mb-5">
-              <div style={{ flex: 1, height: '1px', background: 'rgba(255,255,255,0.08)' }} />
+              <div style={{ flex: 1, height: '1px', background: 'rgba(74, 53, 36, 0.18)' }} />
               <span
                 className="font-cinzel text-[9px] font-bold tracking-[0.28em] uppercase"
-                style={{ color: 'rgba(255,255,255,0.28)' }}
+                style={{ color: '#5c4733' }}
               >
                 Coming Soon
               </span>
-              <div style={{ flex: 1, height: '1px', background: 'rgba(255,255,255,0.08)' }} />
+              <div style={{ flex: 1, height: '1px', background: 'rgba(74, 53, 36, 0.18)' }} />
             </div>
             <p
               className="font-sans-jp text-center text-[11px] mb-4"
-              style={{ color: 'rgba(255,255,255,0.28)' }}
+              style={{ color: '#5c4733' }}
             >
               新しいゲームを続々追加予定 🎉
             </p>

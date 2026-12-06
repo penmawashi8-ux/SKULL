@@ -31,14 +31,14 @@ export default function RecentGames() {
   return (
     <section className="px-4 pb-2 max-w-xl mx-auto">
       <div className="flex items-center gap-3 mb-3">
-        <div style={{ flex: 1, height: '1px', background: 'rgba(255,255,255,0.08)' }} />
+        <div style={{ flex: 1, height: '1px', background: 'rgba(74, 53, 36, 0.18)' }} />
         <span
           className="font-sans-jp text-[10px] tracking-[0.18em]"
-          style={{ color: 'rgba(255,255,255,0.35)' }}
+          style={{ color: '#5c4733' }}
         >
           最近遊んだゲーム
         </span>
-        <div style={{ flex: 1, height: '1px', background: 'rgba(255,255,255,0.08)' }} />
+        <div style={{ flex: 1, height: '1px', background: 'rgba(74, 53, 36, 0.18)' }} />
       </div>
       <div className="flex gap-2 overflow-x-auto pb-1" style={{ scrollbarWidth: 'none' }}>
         {recent.map(game => (

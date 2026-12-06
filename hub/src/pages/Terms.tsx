@@ -8,26 +8,26 @@ function PageHeader({ title }: { title: string }) {
     <header
       className="sticky top-0 z-20 flex items-center px-4 py-3 gap-3"
       style={{
-        background: 'rgba(29, 30, 31, 0.95)',
+        background: 'rgba(233, 220, 192, 0.95)',
         backdropFilter: 'blur(24px)',
         WebkitBackdropFilter: 'blur(24px)',
-        borderBottom: '2px solid rgba(255,255,255,0.07)',
+        borderBottom: '2px solid rgba(74, 53, 36, 0.15)',
       }}
     >
       <a
         href="/"
         onClick={e => { e.preventDefault(); window.location.assign('/') }}
-        className="w-9 h-9 flex items-center justify-center rounded-2xl text-white/55 hover:text-white/85 transition-colors text-sm font-bold"
-        style={{ background: 'rgba(255,255,255,0.07)' }}
+        className="w-9 h-9 flex items-center justify-center rounded-2xl text-[#5c4733] hover:text-[#4a3524] transition-colors text-sm font-bold"
+        style={{ background: 'rgba(74, 53, 36, 0.15)' }}
         aria-label="ホームに戻る"
       >
         ←
       </a>
       <div>
-        <p className="font-cinzel text-[8px] font-bold tracking-[0.25em] uppercase" style={{ color: 'rgba(255,255,255,0.38)' }}>
+        <p className="font-cinzel text-[8px] font-bold tracking-[0.25em] uppercase" style={{ color: '#5c4733' }}>
           ボドゲ広場
         </p>
-        <h1 className="font-serif-jp font-bold text-[13px] text-white">{title}</h1>
+        <h1 className="font-serif-jp font-bold text-[13px] text-[#4a3524]">{title}</h1>
       </div>
     </header>
   )
@@ -36,15 +36,15 @@ function PageHeader({ title }: { title: string }) {
 export default function Terms() {
   useCanonical('/terms')
   return (
-    <div className="min-h-screen" style={{ background: '#1d1e1f', color: 'rgba(255,255,255,0.82)' }}>
+    <div className="min-h-screen" style={{ background: '#eaddc1', color: '#5c4733' }}>
       <PageHeader title="利用規約" />
 
       <main className="px-5 pt-8 pb-16 max-w-2xl mx-auto">
-        <p className="font-sans-jp text-[11px] mb-8" style={{ color: 'rgba(255,255,255,0.35)' }}>
+        <p className="font-sans-jp text-[11px] mb-8" style={{ color: '#5c4733' }}>
           最終更新日：{LAST_UPDATED}
         </p>
 
-        <div className="font-sans-jp text-[13px] leading-relaxed mb-8" style={{ color: 'rgba(255,255,255,0.55)' }}>
+        <div className="font-sans-jp text-[13px] leading-relaxed mb-8" style={{ color: '#5c4733' }}>
           この利用規約（以下「本規約」）は、ボドゲ広場（以下「当サイト」）が提供するすべてのサービスの利用条件を定めるものです。
           当サイトをご利用になる前に、本規約をよくお読みください。
           当サイトにアクセス・利用することで、本規約に同意したものとみなします。
@@ -111,7 +111,7 @@ export default function Terms() {
               href="/privacy-policy"
               onClick={e => { e.preventDefault(); window.location.assign('/privacy-policy') }}
               className="underline hover:opacity-80 transition-opacity"
-              style={{ color: '#e9d7ac' }}
+              style={{ color: '#5c4733' }}
             >
               プライバシーポリシー
             </a>
@@ -166,7 +166,7 @@ export default function Terms() {
               href="/contact"
               onClick={e => { e.preventDefault(); window.location.assign('/contact') }}
               className="underline hover:opacity-80 transition-opacity"
-              style={{ color: '#e9d7ac' }}
+              style={{ color: '#5c4733' }}
             >
               お問い合わせページ
             </a>
@@ -185,11 +185,11 @@ function Section({ title, children, last }: { title: string; children: React.Rea
     <section className={last ? 'mb-0' : 'mb-8'}>
       <h2
         className="font-serif-jp font-bold text-[15px] mb-3 pb-2"
-        style={{ color: '#eee6d0', borderBottom: '1px solid rgba(233, 215, 172,0.2)' }}
+        style={{ color: '#5c4733', borderBottom: '1px solid rgba(202, 158, 53, 0.2)' }}
       >
         {title}
       </h2>
-      <div className="font-sans-jp text-[13px] leading-relaxed space-y-2" style={{ color: 'rgba(255,255,255,0.65)' }}>
+      <div className="font-sans-jp text-[13px] leading-relaxed space-y-2" style={{ color: '#5c4733' }}>
         {children}
       </div>
     </section>

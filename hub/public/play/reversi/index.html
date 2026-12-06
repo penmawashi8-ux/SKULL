@@ -12,8 +12,8 @@
   html, body { height: 100%; }
   body {
     font-family: 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
-    background: #1d1e1f;
-    color: #fff;
+    background: #eaddc1;
+    color: #5c4733;
     min-height: 100dvh;
     display: flex;
     flex-direction: column;
@@ -25,43 +25,43 @@
   .hidden { display: none !important; }
 
   /* ── メニュー ── */
-  .menu-title-en { font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase; color: #cad8a9; font-weight: 700; text-align: center; margin-bottom: 6px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+  .menu-title-en { font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase; color: #5c4733; font-weight: 700; text-align: center; margin-bottom: 6px; display: flex; align-items: center; justify-content: center; gap: 10px; }
   .menu-title-en::before, .menu-title-en::after { content: ''; width: 22px; height: 1px; background: currentColor; opacity: 0.5; }
   .menu-title { font-size: 30px; font-weight: 900; text-align: center; letter-spacing: 0.14em; margin-bottom: 4px; }
-  .menu-sub { font-size: 12px; color: rgba(255,255,255,0.5); text-align: center; margin-bottom: 26px; line-height: 1.7; }
-  .section-label { font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.45); letter-spacing: 0.15em; margin: 18px 0 10px; }
+  .menu-sub { font-size: 12px; color: #5c4733; text-align: center; margin-bottom: 26px; line-height: 1.7; }
+  .section-label { font-size: 11px; font-weight: 700; color: #5c4733; letter-spacing: 0.15em; margin: 18px 0 10px; }
   .opt-row { display: flex; gap: 8px; }
   .opt-btn {
-    flex: 1; padding: 13px 6px; border-radius: 14px; border: 2px solid rgba(255,255,255,0.14);
-    background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.75);
+    flex: 1; padding: 13px 6px; border-radius: 14px; border: 2px solid rgba(74, 53, 36, 0.34);
+    background: rgba(74, 53, 36, 0.12); color: #5c4733;
     font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.15s; font-family: inherit;
   }
-  .opt-btn.sel { background: rgba(202, 216, 169,0.16); border-color: #cad8a9; color: #cad8a9; box-shadow: none; }
+  .opt-btn.sel { background: rgba(147, 175, 80, 0.16); border-color: #5c4733; color: #5c4733; box-shadow: none; }
   .opt-btn:active { transform: scale(0.96); }
 
   .rule-card {
     margin-top: 6px; border-radius: 16px; padding: 14px 16px;
-    background: rgba(233, 215, 172, 0.07);
-    border: 1.5px solid rgba(233, 215, 172,0.35);
+    background: rgba(202, 158, 53, 0.07);
+    border: 1.5px solid rgba(202, 158, 53, 0.35);
   }
   .rule-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-  .rule-name { font-size: 14px; font-weight: 800; color: #e9d7ac; }
-  .rule-tag { font-size: 9px; font-weight: 700; color: #1d1e1f; background: #e9d7ac; border-radius: 999px; padding: 2px 8px; letter-spacing: 0.08em; }
-  .rule-desc { font-size: 11.5px; color: rgba(255,255,255,0.62); line-height: 1.75; margin-top: 8px; }
+  .rule-name { font-size: 14px; font-weight: 800; color: #5c4733; }
+  .rule-tag { font-size: 9px; font-weight: 700; color: #5c4733; background: #ca9e35; border-radius: 999px; padding: 2px 8px; letter-spacing: 0.08em; }
+  .rule-desc { font-size: 11.5px; color: #5c4733; line-height: 1.75; margin-top: 8px; }
   .toggle {
     position: relative; width: 52px; height: 28px; border-radius: 999px; border: none; cursor: pointer;
-    background: rgba(255,255,255,0.15); transition: background 0.2s; flex-shrink: 0;
+    background: rgba(74, 53, 36, 0.36); transition: background 0.2s; flex-shrink: 0;
   }
   .toggle::after {
     content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%;
     background: #fff; transition: transform 0.2s;
   }
-  .toggle.on { background: #e9d7ac; }
-  .toggle.on::after { transform: translateX(24px); background: #1d1e1f; }
+  .toggle.on { background: #ca9e35; }
+  .toggle.on::after { transform: translateX(24px); background: #eaddc1; }
 
   .start-btn {
     display: block; width: 100%; margin-top: 26px; padding: 16px; border: none; border-radius: 999px;
-    background: rgba(202, 216, 169, 0.9); color: #262624; font-size: 16px; font-weight: 900;
+    background: rgba(147, 175, 80, 0.9); color: #5c4733; font-size: 16px; font-weight: 900;
     letter-spacing: 0.1em; cursor: pointer; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.32); font-family: inherit;
     transition: transform 0.15s;
   }
@@ -70,75 +70,75 @@
 
   /* ── オンライン対戦 ── */
   .online-box { margin-top: 6px; display: flex; flex-direction: column; gap: 10px; }
-  .online-note { font-size: 11px; color: rgba(255,255,255,0.45); line-height: 1.7; }
+  .online-note { font-size: 11px; color: #5c4733; line-height: 1.7; }
   .join-row { display: flex; gap: 8px; }
   .code-input {
-    flex: 1; min-width: 0; padding: 12px 14px; border-radius: 14px; border: 2px solid rgba(255,255,255,0.16);
-    background: rgba(255,255,255,0.06); color: #fff; font-size: 16px; font-weight: 800; letter-spacing: 0.25em;
+    flex: 1; min-width: 0; padding: 12px 14px; border-radius: 14px; border: 2px solid rgba(74, 53, 36, 0.38);
+    background: rgba(74, 53, 36, 0.14); color: #5c4733; font-size: 16px; font-weight: 800; letter-spacing: 0.25em;
     text-transform: uppercase; font-family: inherit; outline: none;
   }
-  .code-input:focus { border-color: #cad8a9; }
+  .code-input:focus { border-color: #5c4733; }
   .join-btn {
-    padding: 12px 20px; border-radius: 14px; border: none; background: rgba(202, 216, 169,0.18);
-    color: #cad8a9; border: 2px solid rgba(202, 216, 169,0.5); font-size: 13px; font-weight: 800;
+    padding: 12px 20px; border-radius: 14px; border: none; background: rgba(147, 175, 80, 0.18);
+    color: #5c4733; border: 2px solid rgba(147, 175, 80, 0.5); font-size: 13px; font-weight: 800;
     cursor: pointer; font-family: inherit; flex-shrink: 0;
   }
   .online-status {
-    border-radius: 14px; padding: 14px 16px; background: rgba(255,255,255,0.05);
-    border: 1.5px solid rgba(255,255,255,0.12); font-size: 12px; line-height: 1.8;
-    color: rgba(255,255,255,0.7); word-break: break-all;
+    border-radius: 14px; padding: 14px 16px; background: rgba(74, 53, 36, 0.12);
+    border: 1.5px solid rgba(74, 53, 36, 0.29); font-size: 12px; line-height: 1.8;
+    color: #5c4733; word-break: break-all;
   }
-  .online-status .room-code { font-size: 26px; font-weight: 900; letter-spacing: 0.3em; color: #cad8a9; }
+  .online-status .room-code { font-size: 26px; font-weight: 900; letter-spacing: 0.3em; color: #5c4733; }
   .copy-btn {
-    margin-top: 8px; padding: 9px 16px; border-radius: 999px; border: 1.5px solid rgba(202, 216, 169,0.5);
-    background: rgba(202, 216, 169,0.14); color: #cad8a9; font-size: 12px; font-weight: 800;
+    margin-top: 8px; padding: 9px 16px; border-radius: 999px; border: 1.5px solid rgba(147, 175, 80, 0.5);
+    background: rgba(147, 175, 80, 0.14); color: #5c4733; font-size: 12px; font-weight: 800;
     cursor: pointer; font-family: inherit;
   }
 
   /* ── ゲーム画面 ── */
   .hud { display: flex; align-items: stretch; gap: 8px; margin-bottom: 10px; }
   .p-chip {
-    flex: 1; border-radius: 14px; padding: 8px 12px; border: 2px solid rgba(255,255,255,0.1);
-    background: rgba(255,255,255,0.04); transition: all 0.25s; display: flex; align-items: center; gap: 10px;
+    flex: 1; border-radius: 14px; padding: 8px 12px; border: 2px solid rgba(74, 53, 36, 0.24);
+    background: rgba(74, 53, 36, 0.10); transition: all 0.25s; display: flex; align-items: center; gap: 10px;
   }
-  .p-chip.active { border-color: #cad8a9; background: rgba(202, 216, 169,0.12); box-shadow: none; }
+  .p-chip.active { border-color: #5c4733; background: rgba(147, 175, 80, 0.12); box-shadow: none; }
   .p-chip .mini-disc { width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0; }
-  .mini-disc.black { background: #0e0e0f; border: 1.5px solid rgba(255,255,255,0.25); }
-  .mini-disc.white { background: #ccd7df; border: 1.5px solid rgba(0,0,0,0.25); }
-  .p-chip .p-name { font-size: 10px; font-weight: 700; color: rgba(255,255,255,0.6); }
-  .p-chip.active .p-name { color: #cad8a9; }
+  .mini-disc.black { background: #f5e8cc; border: 1.5px solid rgba(74, 53, 36, 0.60); }
+  .mini-disc.white { background: #5986a6; border: 1.5px solid rgba(0,0,0,0.25); }
+  .p-chip .p-name { font-size: 10px; font-weight: 700; color: #5c4733; }
+  .p-chip.active .p-name { color: #5c4733; }
   .p-chip .p-score { font-size: 18px; font-weight: 900; line-height: 1.1; }
   .hud-mid { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 56px; }
-  .hud-vs { font-size: 11px; font-weight: 900; color: rgba(255,255,255,0.3); letter-spacing: 0.1em; }
-  .hud-rule { font-size: 9px; font-weight: 700; color: #e9d7ac; margin-top: 2px; white-space: nowrap; }
+  .hud-vs { font-size: 11px; font-weight: 900; color: #5c4733; letter-spacing: 0.1em; }
+  .hud-rule { font-size: 9px; font-weight: 700; color: #5c4733; margin-top: 2px; white-space: nowrap; }
 
   .banner {
     min-height: 34px; display: flex; align-items: center; justify-content: center;
     font-size: 13px; font-weight: 800; margin-bottom: 10px; border-radius: 12px;
-    color: rgba(255,255,255,0.55); background: rgba(255,255,255,0.04);
+    color: #5c4733; background: rgba(74, 53, 36, 0.10);
     padding: 6px 12px; text-align: center; line-height: 1.5; transition: all 0.2s;
   }
-  .banner.good { color: #cad8a9; background: rgba(202, 216, 169,0.1); }
-  .banner.bonus { color: #1d1e1f; background: #e6ce99; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.36); }
+  .banner.good { color: #5c4733; background: rgba(147, 175, 80, 0.1); }
+  .banner.bonus { color: #5c4733; background: #cd9d32; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.36); }
 
   .board {
     display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px;
-    background: #2b2d2b; border: 4px solid #222321; border-radius: 12px; padding: 4px;
+    background: #e0d2b7; border: 4px solid #e7dabe; border-radius: 12px; padding: 4px;
     box-shadow: 0 8px 28px rgba(0,0,0,0.45), inset 0 0 20px rgba(0,0,0,0.3);
   }
   .cell {
     aspect-ratio: 1; position: relative; border-radius: 4px; cursor: pointer;
-    background: #52685c;
+    background: #bdae95;
     display: flex; align-items: center; justify-content: center;
   }
   .cell .star {
     position: absolute; font-size: clamp(11px, 3.4vw, 16px); opacity: 0.9;
-    filter: drop-shadow(0 0 4px rgba(233, 215, 172,0.9)); animation: twinkle 1.6s ease-in-out infinite;
+    filter: drop-shadow(0 0 4px rgba(202, 158, 53, 0.9)); animation: twinkle 1.6s ease-in-out infinite;
     pointer-events: none;
   }
   @keyframes twinkle { 0%,100% { transform: scale(1); opacity: 0.9; } 50% { transform: scale(1.25); opacity: 1; } }
   .cell .hint {
-    width: 26%; height: 26%; border-radius: 50%; background: rgba(255,255,255,0.32);
+    width: 26%; height: 26%; border-radius: 50%; background: #a67f59;
     pointer-events: none;
   }
   .disc {
@@ -147,8 +147,8 @@
     transform: scale(0);
   }
   .disc.show { transform: scale(1); }
-  .disc.black { background: #0e0e0f; border: 1.5px solid rgba(255,255,255,0.2); box-shadow: 0 2px 5px rgba(0,0,0,0.5); }
-  .disc.white { background: #ccd7df; border: 1.5px solid rgba(0,0,0,0.2); box-shadow: 0 2px 5px rgba(0,0,0,0.4); }
+  .disc.black { background: #f5e8cc; border: 1.5px solid rgba(74, 53, 36, 0.48); box-shadow: 0 2px 5px rgba(255, 243, 214, 0.5); }
+  .disc.white { background: #5986a6; border: 1.5px solid rgba(0,0,0,0.2); box-shadow: 0 2px 5px rgba(0,0,0,0.4); }
   .disc.flipping { animation: flipdisc 0.42s ease; }
   @keyframes flipdisc {
     0% { transform: scale(1) rotateY(0deg); }
@@ -158,28 +158,28 @@
 
   .quit-row { text-align: center; margin-top: 16px; }
   .quit-btn {
-    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); color: rgba(255,255,255,0.45);
+    background: rgba(74, 53, 36, 0.14); border: 1px solid rgba(74, 53, 36, 0.29); color: #5c4733;
     font-size: 11px; font-weight: 700; border-radius: 999px; padding: 8px 20px; cursor: pointer; font-family: inherit;
   }
 
   /* ── 結果オーバーレイ ── */
   .overlay {
-    position: fixed; inset: 0; background: rgba(13, 13, 13,0.82); z-index: 50;
+    position: fixed; inset: 0; background: rgba(246, 233, 205, 0.82); z-index: 50;
     display: flex; align-items: center; justify-content: center; padding: 24px;
     backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
   }
   .result-box {
     width: 100%; max-width: 340px; border-radius: 22px; padding: 30px 24px; text-align: center;
-    background: #202226; border: 2px solid rgba(202, 216, 169,0.35);
-    box-shadow: 0 12px 40px rgba(0,0,0,0.5);
+    background: #e6d9be; border: 2px solid rgba(147, 175, 80, 0.35);
+    box-shadow: 0 12px 40px rgba(255, 243, 214, 0.5);
   }
   .result-emoji { font-size: 44px; margin-bottom: 10px; }
   .result-title { font-size: 22px; font-weight: 900; margin-bottom: 6px; }
-  .result-detail { font-size: 13px; color: rgba(255,255,255,0.55); margin-bottom: 22px; line-height: 1.7; }
+  .result-detail { font-size: 13px; color: #5c4733; margin-bottom: 22px; line-height: 1.7; }
   .result-btns { display: flex; flex-direction: column; gap: 10px; }
   .r-btn { padding: 13px; border-radius: 999px; border: none; font-size: 14px; font-weight: 800; cursor: pointer; font-family: inherit; }
-  .r-btn.primary { background: rgba(202, 216, 169, 0.9); color: #262624; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28); }
-  .r-btn.ghost { background: rgba(255,255,255,0.07); color: rgba(255,255,255,0.6); border: 1px solid rgba(255,255,255,0.14); }
+  .r-btn.primary { background: rgba(147, 175, 80, 0.9); color: #5c4733; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28); }
+  .r-btn.ghost { background: rgba(74, 53, 36, 0.17); color: #5c4733; border: 1px solid rgba(74, 53, 36, 0.34); }
 </style>
 </head>
 <body>
@@ -203,7 +203,7 @@
       <button class="join-btn" id="quick-btn" style="width:100%;padding:14px;">🎲 野良マッチで対戦相手を探す</button>
       <input class="code-input" id="quick-pass" maxlength="12" placeholder="あいことば（任意）" autocomplete="off" style="letter-spacing:normal;font-size:13px;" />
       <p class="online-note" style="margin:0;">あいことば無しなら誰とでも、入れると同じあいことばの人とだけマッチします。</p>
-      <div style="height:1px;background:rgba(255,255,255,0.1);margin:4px 0;"></div>
+      <div style="height:1px;background:rgba(74, 53, 36, 0.24);margin:4px 0;"></div>
       <button class="join-btn" id="host-btn" style="width:100%;padding:14px;">🔑 部屋を作って友達を招待する</button>
       <div class="join-row">
         <input class="code-input" id="join-code" maxlength="4" inputmode="numeric" pattern="[0-9]*" placeholder="数字4ケタ" autocomplete="off" />
@@ -797,5 +797,8 @@
   if (!roomParam) resume.restore();
 })();
 </script>
+<!-- 駄菓子屋レトロ: もとの指定を後ろから塗り替える -->
+<style>:root{--g-strong:#31b96c;--g-on:#4a3524;--g-pale:#daf1e4}</style>
+<link rel="stylesheet" href="/play/lib/theme-b.css">
 </body>
 </html>

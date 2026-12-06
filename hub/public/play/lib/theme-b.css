@@ -1,0 +1,178 @@
+/* ゲーム11本の見た目を、ハブと同じ「駄菓子屋レトロ」にそろえる。
+ *
+ * 各ページは1ファイルで完結させているので、もとの <style> はそのままにして、
+ * これをあとから読み込んで上から塗り替える（同じ強さなら後ろ勝ち）。
+ * ゲームごとに違うのは3つだけなので、変数で受け取る。
+ *   --g-strong … その本の色。ボタンや選択中の面
+ *   --g-on     … その色の上に載せる文字の色（明るい色には墨、濃い色には白）
+ *   --g-pale   … 淡い面
+ *
+ * 決めごと: グラデーションは使わない。影はぼかさず右下へずらす。輪郭は太いこげ茶。
+ */
+:root {
+  --ink: #4a3524;
+  --ink-mid: #7a6148;
+  --paper: #fff3d6;
+  --dot: #f1ddae;
+  --card: #fffaf0;
+  --pop: #ffd277;
+}
+
+body {
+  background-color: var(--paper) !important;
+  /* 水玉。光沢ではなく柄 */
+  background-image: radial-gradient(var(--dot) 2.5px, transparent 2.6px) !important;
+  background-size: 18px 18px !important;
+  color: var(--ink);
+}
+
+/* ── メニュー ── */
+.menu-title {
+  color: var(--ink);
+  font-family: 'Zen Maru Gothic', sans-serif;
+  font-weight: 900;
+  text-shadow: 3px 3px 0 var(--pop);
+}
+.menu-title-en { color: rgba(74, 53, 36, 0.55); }
+.menu-title-en::before, .menu-title-en::after { background: rgba(74, 53, 36, 0.4); }
+.menu-sub { color: var(--ink-mid); }
+
+.section-label {
+  color: var(--ink);
+  font-family: 'Zen Maru Gothic', sans-serif;
+  font-weight: 900;
+  border-left: 6px solid var(--ink);
+  padding-left: 9px;
+}
+
+/* ── 選ぶボタン ── */
+.opt-btn {
+  background: var(--card);
+  color: var(--ink);
+  border: 2.5px solid var(--ink);
+  box-shadow: 2px 2px 0 rgba(74, 53, 36, 0.32);
+}
+.opt-btn.sel {
+  background: var(--g-strong);
+  color: var(--g-on);
+  border-color: var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  transform: translate(-1px, -1px);
+}
+.opt-btn:active { transform: translate(1px, 1px); box-shadow: 0 0 0 var(--ink); }
+
+/* ── ローカルルールの箱 ── */
+.rule-card, .rules-list, .online-box, .custom-box {
+  background: var(--card);
+  border: 2.5px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+.rule-name, .rule-row.rr-name { color: var(--ink); font-weight: 700; }
+.rule-desc, .rule-row.rr-desc, .online-note, .custom-note { color: var(--ink-mid); }
+.rule-tag {
+  background: var(--pop);
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+}
+.rule-row { border-color: rgba(74, 53, 36, 0.18); }
+
+/* ── 入り切りのつまみ ── */
+.toggle { background: #e8dabd; border: 2px solid var(--ink); }
+.toggle::after { background: var(--card); border: 1.5px solid var(--ink); }
+.toggle.on { background: var(--g-strong); }
+
+/* ── はじめるボタン ── */
+.start-btn, .r-btn.primary, .join-btn, .copy-btn, .cr-add {
+  background: var(--g-strong);
+  color: var(--g-on);
+  border: 3px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+.start-btn:active, .r-btn.primary:active, .join-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 0 0 0 var(--ink);
+}
+.start-btn:disabled { opacity: 0.45; }
+
+/* ── 遊んでいる画面 ── */
+.hud, .hud-item { color: var(--ink); }
+.hud-item b { color: var(--ink); }
+.icon-btn {
+  background: var(--card);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  box-shadow: 2px 2px 0 rgba(74, 53, 36, 0.3);
+}
+.icon-btn:disabled { opacity: 0.35; box-shadow: none; }
+
+.banner {
+  background: var(--card);
+  color: var(--ink);
+  border: 2.5px solid var(--ink);
+  box-shadow: 3px 3px 0 rgba(74, 53, 36, 0.28);
+}
+.banner.good { background: var(--pop); }
+.banner.warn { background: #ffd2cc; }
+
+/* ── 札と置き場 ──
+ * トランプの表は白。地の明暗を反転したときに焦げ茶になってしまったので、
+ * ここで白に戻す。赤いマークは紙の上でも赤と分かる濃さにする。 */
+.card, .pcard, .bcell.placed {
+  background: #fffdf8 !important;
+  color: #3a2a1c !important;
+  border: 2px solid var(--ink) !important;
+  box-shadow: 1px 1px 0 rgba(74, 53, 36, 0.45);
+}
+.card.red, .pcard.red, .card.red .r, .card.red .s { color: #c1352f !important; }
+/* 伏せ札は裏模様。その本の色で斜め縞を描く */
+.card.back, .pcard.back {
+  background: var(--g-pale) !important;
+  background-image: repeating-linear-gradient(45deg,
+    var(--g-strong) 0 4px, transparent 4px 9px) !important;
+  color: transparent !important;
+}
+.slot { border: 2px dashed rgba(74, 53, 36, 0.4); background: rgba(74, 53, 36, 0.05); }
+
+/* ── 結果 ── */
+.overlay { background: rgba(74, 53, 36, 0.55); }
+.result {
+  background: var(--card);
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  box-shadow: 6px 6px 0 var(--ink);
+}
+.result h2 { color: var(--ink); }
+.result p { color: var(--ink-mid); }
+.r-btn { background: var(--card); color: var(--ink); border: 2.5px solid var(--ink); }
+
+
+/* ── 盤と駒 ──
+ * 明暗を反転したとき、黒石が明るく・白石が暗くなって入れ替わってしまった。
+ * 石の黒白はゲームの意味そのものなので、ここで決め打ちに戻す。 */
+.board {
+  background: #e8d9b4;
+  border: 3px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+.cell { border-color: rgba(74, 53, 36, 0.3) !important; }
+.disc.black, .stone.black, .mini-disc.black {
+  background: #33251a !important;
+  border: 2px solid var(--ink) !important;
+}
+.disc.white, .stone.white, .mini-disc.white {
+  background: #fffdf8 !important;
+  border: 2px solid var(--ink) !important;
+}
+.cell .hint { background: rgba(74, 53, 36, 0.35) !important; }
+
+/* 手番や持ち点の札 */
+.p-chip {
+  background: var(--card);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+}
+.p-chip.active {
+  background: var(--g-strong);
+  color: var(--g-on);
+  box-shadow: 2px 2px 0 var(--ink);
+}
