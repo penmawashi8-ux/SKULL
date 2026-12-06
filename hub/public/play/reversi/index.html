@@ -190,7 +190,7 @@
   <h1 class="menu-title">リバーシ</h1>
   <p class="menu-sub">相手の石をはさんでひっくり返す定番ボードゲーム。<br />最後に石が多いほうの勝ち！</p>
 
-  <p class="section-label">🎮 あそびかた</p>
+  <p class="section-label" data-icon="gamepad">あそびかた</p>
   <div class="opt-row" id="mode-row">
     <button class="opt-btn sel" data-mode="cpu">CPUと対戦</button>
     <button class="opt-btn" data-mode="pvp">2人で対戦<br /><span style="font-size:10px;font-weight:400;">（1台で交互に）</span></button>
@@ -198,13 +198,13 @@
   </div>
 
   <div id="online-block" class="hidden">
-    <p class="section-label">🌐 オンライン対戦</p>
+    <p class="section-label" data-icon="globe">オンライン対戦</p>
     <div class="online-box">
-      <button class="join-btn" id="quick-btn" style="width:100%;padding:14px;">🎲 野良マッチで対戦相手を探す</button>
+      <button class="join-btn" id="quick-btn" style="width:100%;padding:14px;" data-icon="dice">野良マッチで対戦相手を探す</button>
       <input class="code-input" id="quick-pass" maxlength="12" placeholder="あいことば（任意）" autocomplete="off" style="letter-spacing:normal;font-size:13px;" />
       <p class="online-note" style="margin:0;">あいことば無しなら誰とでも、入れると同じあいことばの人とだけマッチします。</p>
       <div style="height:1px;background:rgba(74, 53, 36, 0.24);margin:4px 0;"></div>
-      <button class="join-btn" id="host-btn" style="width:100%;padding:14px;">🔑 部屋を作って友達を招待する</button>
+      <button class="join-btn" id="host-btn" style="width:100%;padding:14px;" data-icon="key">部屋を作って友達を招待する</button>
       <div class="join-row">
         <input class="code-input" id="join-code" maxlength="4" inputmode="numeric" pattern="[0-9]*" placeholder="数字4ケタ" autocomplete="off" />
         <button class="join-btn" id="join-btn">参加する</button>
@@ -219,7 +219,7 @@
   </div>
 
   <div id="level-block">
-    <p class="section-label">🤖 CPUの強さ</p>
+    <p class="section-label" data-icon="cpu">CPUの強さ</p>
     <div class="opt-row" id="level-row">
       <button class="opt-btn" data-level="1">よわい</button>
       <button class="opt-btn sel" data-level="2">ふつう</button>
@@ -227,11 +227,11 @@
     </div>
   </div>
 
-  <p class="section-label">⭐ ローカルルール</p>
+  <p class="section-label" data-icon="star">ローカルルール</p>
   <div class="rule-card">
     <div class="rule-head">
       <div>
-        <span class="rule-name">⭐ おかわりマス</span>
+        <span class="rule-name" data-icon="star">おかわりマス</span>
         <span class="rule-tag">当サイトオリジナル</span>
       </div>
       <button class="toggle on" id="bonus-toggle" aria-label="おかわりマスの有効・無効"></button>
@@ -244,7 +244,7 @@
     </p>
   </div>
 
-  <button class="start-btn" id="start-btn">ゲームスタート ▶</button>
+  <button class="start-btn" id="start-btn" data-icon="play:17"><span>ゲームスタート</span></button>
 </div>
 
 <!-- ── ゲーム画面 ── -->
@@ -259,7 +259,7 @@
     </div>
     <div class="hud-mid">
       <span class="hud-vs">VS</span>
-      <span class="hud-rule hidden" id="hud-rule">⭐ おかわりマス</span>
+      <span class="hud-rule hidden" id="hud-rule" data-icon="star">おかわりマス</span>
     </div>
     <div class="p-chip" id="chip-1">
       <span class="mini-disc white"></span>
@@ -274,14 +274,14 @@
   <div class="board" id="board"></div>
 
   <div class="quit-row">
-    <button class="quit-btn" id="quit-btn">← メニューにもどる</button>
+    <button class="quit-btn" id="quit-btn" data-icon="back:15"><span>メニューにもどる</span></button>
   </div>
 </div>
 
 <!-- ── 結果 ── -->
 <div class="overlay hidden" id="overlay">
   <div class="result-box">
-    <div class="result-emoji" id="result-emoji">🏆</div>
+    <div class="result-emoji" id="result-emoji"></div>
     <p class="result-title" id="result-title"></p>
     <p class="result-detail" id="result-detail"></p>
     <div class="result-btns">
@@ -470,7 +470,7 @@
         if (bonusCells.has(i)) {
           const star = document.createElement('span');
           star.className = 'star';
-          star.textContent = '⭐';
+          star.textContent = '';
           cell.appendChild(star);
         }
         if (hints.has(i)) {
@@ -533,7 +533,7 @@
     }
 
     if (usedBonus && meMoves > 0) {
-      setBanner('⭐ おかわりマス！もう1手打てる！', 'bonus');
+      setBanner('おかわりマス！もう1手打てる！', 'bonus');
       setTimeout(() => {
         setBanner(turnText(), '');
         busy = false;
@@ -543,7 +543,7 @@
       return;
     }
 
-    let notice = usedBonus ? '⭐ おかわりマス！…でも打てる場所がない ' : '';
+    let notice = usedBonus ? 'おかわりマス！…でも打てる場所がない ' : '';
     if (oppMoves > 0) {
       current = opp;
     } else {
@@ -602,17 +602,17 @@
     const w = board.filter(v => v === WHITE).length;
     let emoji, title;
     if (b === w) {
-      emoji = '🤝'; title = '引き分け！';
+      emoji = ''; title = '引き分け！';
     } else {
       const winnerColor = b > w ? BLACK : WHITE;
       if (settings.mode === 'cpu') {
-        emoji = winnerColor === BLACK ? '🏆' : '😢';
+        emoji = winnerColor === BLACK ? '' : '';
         title = winnerColor === BLACK ? 'あなたの勝ち！' : 'CPUの勝ち…';
       } else if (isOnline()) {
-        emoji = winnerColor === myColor ? '🏆' : '😢';
+        emoji = winnerColor === myColor ? '' : '';
         title = winnerColor === myColor ? 'あなたの勝ち！' : '相手の勝ち…';
       } else {
-        emoji = '🏆';
+        emoji = '';
         title = (winnerColor === BLACK ? '黒' : '白') + 'の勝ち！';
       }
     }
@@ -627,7 +627,7 @@
   }
 
   function showDisconnected() {
-    $('result-emoji').textContent = '📡';
+    $('result-emoji').textContent = '';
     $('result-title').textContent = '接続が切れました';
     $('result-detail').textContent = '相手が退出したか、通信が途切れました。';
     $('retry-btn').classList.add('hidden');
@@ -682,12 +682,12 @@
         showStatus(
           '部屋コード <span class="room-code">' + code + '</span><br />' +
           '友達はこの数字4ケタを「参加する」に入力してね。<br />' +
-          '<button class="copy-btn" id="copy-btn">📋 招待URLをコピー</button>（URLから直接入ることもできます）<br />' +
+          '<button class="copy-btn" id="copy-btn" data-icon="copy">招待URLをコピー</button>（URLから直接入ることもできます）<br />' +
           '友達が来るのを待っています…',
         );
         document.getElementById('copy-btn').addEventListener('click', () => {
           navigator.clipboard?.writeText(invite).then(
-            () => { document.getElementById('copy-btn').textContent = '✅ コピーしました！'; },
+            () => { document.getElementById('copy-btn').textContent = 'コピーしました！'; },
             () => { /* 手動コピーにフォールバック */ },
           );
         });
@@ -708,10 +708,10 @@
         if (!isOnline()) return;
         remoteQueue = [];
         if (!$('game').classList.contains('hidden')) showDisconnected();
-        else showStatus('⚠ 相手との接続が切れました。もう一度部屋を作り直してください。');
+        else showStatus('相手との接続が切れました。もう一度部屋を作り直してください。');
       },
       onError(e) {
-        showStatus('⚠ ' + BGP2P.errorText(e));
+        showStatus('' + BGP2P.errorText(e));
       },
     };
   }
@@ -724,7 +724,7 @@
 
   function joinRoom(code) {
     code = (code || '').trim();
-    if (!/^\d{4}$/.test(code)) { showStatus('⚠ 数字4ケタの部屋コードを入力してください'); return; }
+    if (!/^\d{4}$/.test(code)) { showStatus('数字4ケタの部屋コードを入力してください'); return; }
     if (net) net.close();
     showStatus('部屋 ' + code + ' に接続しています…');
     net = BGP2P.join('reversi', code, netHandlers());
@@ -800,5 +800,7 @@
 <!-- 駄菓子屋レトロ: もとの指定を後ろから塗り替える -->
 <style>:root{--g-strong:#31b96c;--g-on:#4a3524;--g-pale:#daf1e4}</style>
 <link rel="stylesheet" href="/play/lib/theme-b.css">
+<script src="/play/lib/icons.js"></script>
+<script src="/play/lib/icons-auto.js"></script>
 </body>
 </html>

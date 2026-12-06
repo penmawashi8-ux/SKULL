@@ -18,6 +18,7 @@ import {
   type Game, type Genre,
 } from './games'
 import { GAME_LISTS } from './gameLists'
+import { Icon } from './components/Icon'
 
 function Tag({ text }: { text: string }) {
   return (
@@ -140,8 +141,8 @@ function GameRow({ game }: { game: Game }) {
           className="font-sans-jp flex gap-3 text-[10px]"
           style={{ color: '#5c4733' }}
         >
-          <span>👥 {game.players}</span>
-          <span>⏱ {game.duration}</span>
+          <span className="inline-flex items-center gap-1"><Icon name="users" size={12} />{game.players}</span>
+          <span className="inline-flex items-center gap-1"><Icon name="clock" size={12} />{game.duration}</span>
         </div>
       </div>
 
@@ -477,13 +478,14 @@ function NoticeDrawer({ open, onClose }: { open: boolean; onClose: () => void })
           className="flex items-center justify-between px-5 py-4"
           style={{ borderBottom: '1px solid rgba(74, 53, 36, 0.15)' }}
         >
-          <p className="font-serif-jp font-bold text-[15px] text-[#4a3524]">🔔 お知らせ</p>
+          <p className="font-serif-jp font-bold text-[15px] text-[#4a3524] inline-flex items-center gap-1.5"><Icon name="bell" size={15} />お知らせ</p>
           <button
             onClick={onClose}
-            className="w-8 h-8 flex items-center justify-center rounded-full font-bold"
+            className="w-8 h-8 flex items-center justify-center rounded-full"
             style={{ background: 'rgba(74, 53, 36, 0.18)', color: '#5c4733' }}
+            aria-label="閉じる"
           >
-            ✕
+            <Icon name="close" size={15} />
           </button>
         </div>
 
@@ -549,17 +551,18 @@ function Drawer({ open, onClose }: { open: boolean; onClose: () => void }) {
           </div>
           <button
             onClick={onClose}
-            className="w-8 h-8 flex items-center justify-center rounded-full font-bold"
+            className="w-8 h-8 flex items-center justify-center rounded-full"
             style={{ background: 'rgba(74, 53, 36, 0.18)', color: '#5c4733' }}
+            aria-label="閉じる"
           >
-            ✕
+            <Icon name="close" size={15} />
           </button>
         </div>
 
         {/* Games section */}
         <div className="px-5 pt-5 pb-3">
           <p className="font-cinzel text-[8px] font-bold tracking-[0.25em] uppercase mb-3" style={{ color: '#5c4733' }}>
-            🎮 Games
+            <Icon name="gamepad" size={13} />Games
           </p>
           <div className="flex flex-col gap-1">
             {availableGames.map(g => (
@@ -584,7 +587,7 @@ function Drawer({ open, onClose }: { open: boolean; onClose: () => void }) {
         {/* Info section */}
         <div className="px-5 pt-3">
           <p className="font-cinzel text-[8px] font-bold tracking-[0.25em] uppercase mb-3" style={{ color: '#5c4733' }}>
-            📋 Info
+            <Icon name="copy" size={13} />Info
           </p>
           <div className="flex flex-col gap-1">
             {[
@@ -667,10 +670,11 @@ export default function App({ path: pathProp }: { path?: string } = {}) {
         }}
       >
         <button
-          className="w-9 h-9 flex items-center justify-center text-[#5c4733] text-xl"
+          className="w-9 h-9 flex items-center justify-center text-[#5c4733]"
           onClick={() => setDrawerOpen(true)}
+          aria-label="メニューを開く"
         >
-          ☰
+          <Icon name="menu" size={22} />
         </button>
 
         <div className="text-center">
@@ -688,27 +692,30 @@ export default function App({ path: pathProp }: { path?: string } = {}) {
         </div>
 
         <button
-          className="w-9 h-9 flex items-center justify-center text-[#5c4733] text-xl"
+          className="w-9 h-9 flex items-center justify-center text-[#5c4733]"
           onClick={() => setNoticeOpen(true)}
+          aria-label="お知らせ"
         >
-          🔔
+          <Icon name="bell" size={21} />
         </button>
       </header>
 
       {/* ── Hero ── */}
       <section className="relative px-5 pt-10 pb-8 overflow-hidden">
-        {/* decorative background elements */}
+        {/* 見出しの背後の飾り。絵文字を大きく置いていたが、端末ごとに別の絵になる */}
         <div
-          className="absolute right-[-4px] top-[-4px] text-[105px] select-none pointer-events-none leading-none"
-          style={{ opacity: 0.12 }}
+          className="absolute right-[6px] top-[6px] select-none pointer-events-none"
+          style={{ opacity: 0.14, color: '#4a3524' }}
+          aria-hidden="true"
         >
-          🃏
+          <Icon name="cards" size={92} />
         </div>
         <div
-          className="absolute left-[-10px] top-8 text-[85px] select-none pointer-events-none leading-none float-deco"
-          style={{ opacity: 0.1 }}
+          className="absolute left-[-6px] top-10 select-none pointer-events-none float-deco"
+          style={{ opacity: 0.12, color: '#4a3524' }}
+          aria-hidden="true"
         >
-          🎲
+          <Icon name="dice" size={76} />
         </div>
 
         <div className="relative z-10">
@@ -766,7 +773,7 @@ export default function App({ path: pathProp }: { path?: string } = {}) {
                 className="font-sans-jp text-center text-[12px] py-10"
                 style={{ color: '#5c4733' }}
               >
-                このジャンルのゲームは準備中です 🎲
+                このジャンルのゲームは準備中です
               </p>
             )
           }
@@ -819,7 +826,7 @@ export default function App({ path: pathProp }: { path?: string } = {}) {
               className="font-sans-jp text-center text-[11px] mb-4"
               style={{ color: '#5c4733' }}
             >
-              新しいゲームを続々追加予定 🎉
+              新しいゲームを続々追加予定
             </p>
             <div className="flex flex-col gap-3">
               {comingSoon.map(game => (

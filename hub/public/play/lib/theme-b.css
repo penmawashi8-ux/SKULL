@@ -43,7 +43,21 @@ body {
   font-weight: 900;
   border-left: 6px solid var(--ink);
   padding-left: 9px;
+  /* アイコンと文字の間を空ける。詰まっていると1つの絵に見える */
+  display: flex;
+  align-items: center;
+  gap: 7px;
 }
+/* アイコンを先頭に差した要素は、どれも同じ間隔にそろえる */
+.rule-name, .table-label, .hand-label, .start-btn, .quit-btn,
+.join-btn, .copy-btn, .act-btn, .r-btn, .cr-add {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+.rule-name, .table-label, .hand-label { justify-content: flex-start; }
+.start-btn { display: flex; }
 
 /* ── 選ぶボタン ── */
 .opt-btn {
@@ -125,7 +139,7 @@ body {
 }
 .card.red, .pcard.red, .card.red .r, .card.red .s { color: #c1352f !important; }
 /* 伏せ札は裏模様。その本の色で斜め縞を描く */
-.card.back, .pcard.back {
+.card.back, .pcard.back, .card-back {
   background: var(--g-pale) !important;
   background-image: repeating-linear-gradient(45deg,
     var(--g-strong) 0 4px, transparent 4px 9px) !important;

@@ -4,6 +4,7 @@ import { useCanonical } from '../useCanonical'
 import { recordRecentGame } from '../recentGames'
 import { COMMON_FAQ, GAME_CONTENT } from '../gameContent'
 import { externalOrigin, handoffUrl, keepAsking, listenForHandoff, type Handoff } from '../gameHandoff'
+import { Icon } from '../components/Icon'
 
 /** ベータ版で内容が薄いページは検索エンジンにインデックスさせない。 */
 const NOINDEX_GAMES = new Set<string>()
@@ -275,7 +276,7 @@ export default function GameEmbed({ gameId }: { gameId: string }) {
             {game.pitfalls.map((p, i) => (
               <div key={i} style={{ background: 'rgba(193, 151, 62, 0.06)', border: '1px solid rgba(193, 151, 62, 0.2)', borderRadius: '14px', padding: '16px 18px' }}>
                 <h3 style={{ fontSize: '14px', fontWeight: 700, color: '#5c4733', marginBottom: '6px' }}>
-                  <span style={{ marginRight: '8px' }}>⚠</span>
+                  
                   {p.title}
                 </h3>
                 <p style={{ fontSize: '13px', color: '#5c4733', lineHeight: 1.85 }}>{p.body}</p>
@@ -339,7 +340,7 @@ export default function GameEmbed({ gameId }: { gameId: string }) {
                   href={a.href}
                   style={{ background: 'rgba(74, 53, 36, 0.09)', border: '1px solid rgba(74, 53, 36, 0.18)', borderRadius: '14px', padding: '14px 16px', fontSize: '13px', color: '#5c4733', textDecoration: 'none', lineHeight: 1.6 }}
                 >
-                  📖 {a.title}
+                  <Icon name="book" size={13} />{a.title}
                 </a>
               ))}
             </div>

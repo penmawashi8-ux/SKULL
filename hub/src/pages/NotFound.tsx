@@ -5,6 +5,7 @@
 // 404.html として出力し Vercel に 404 ステータスで返させる。
 import { useCanonical } from '../useCanonical'
 import SiteFooter from '../components/SiteFooter'
+import { Icon } from '../components/Icon'
 
 const LINKS = [
   { href: '/', label: 'トップページ（ゲーム一覧）' },
@@ -43,7 +44,7 @@ export default function NotFound() {
       </header>
 
       <main className="px-5 pt-16 pb-20 max-w-xl mx-auto text-center">
-        <div className="text-6xl mb-6">🎲</div>
+        <div className="mb-6 flex justify-center" style={{ color: '#5c4733' }}><Icon name="dice" size={64} /></div>
         <p className="font-serif-jp text-[#4a3524] text-lg font-bold mb-3">404 — ページが見つかりません</p>
         <p className="font-sans-jp text-[13px] leading-relaxed mb-10" style={{ color: '#5c4733' }}>
           お探しのページは削除されたか、URLが変更された可能性があります。
