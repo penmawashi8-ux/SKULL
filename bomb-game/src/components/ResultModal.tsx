@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import type { Player, PlacedDisc } from '../types/game'
+import { Icon } from './Icon'
+import { asset } from '../lib/asset'
 
 interface Props {
   show: boolean
@@ -24,7 +26,7 @@ function Confetti() {
           style={{
             left: `${Math.random() * 100}%`,
             top: '-8px',
-            backgroundColor: ['#f59e0b', '#8b5cf6', '#ec4899', '#10b981', '#3b82f6'][i % 5],
+            backgroundColor: ['#e8a81f', '#d53439', '#d1689a', '#2e9e62', '#3069ac'][i % 5],
           }}
           animate={{
             y: ['0vh', '110vh'],
@@ -106,7 +108,7 @@ export function ResultModal({ show, type, nonce = 0, challenger, bombOwner, lost
             {/* SUCCESS */}
             {type === 'success' && (
               <>
-                <div className="text-6xl mb-3">🍎</div>
+                <img src={asset('apple.svg')} alt="" className="w-16 h-16 mx-auto mb-3" />
                 <h2 className="text-2xl font-bold text-[#1f6e44] mb-2" style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}>
                   チャレンジ成功！
                 </h2>
@@ -119,7 +121,7 @@ export function ResultModal({ show, type, nonce = 0, challenger, bombOwner, lost
             {/* BOMB HIT */}
             {type === 'bomb' && (
               <>
-                <div className="text-6xl mb-3 animate-bounce">💣</div>
+                <img src={asset('bomb.svg')} alt="" className="w-16 h-16 mx-auto mb-3 animate-bounce" />
                 <h2 className="text-2xl font-bold text-[#d53439] mb-2" style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}>
                   爆弾を踏んだ！
                 </h2>
@@ -145,7 +147,7 @@ export function ResultModal({ show, type, nonce = 0, challenger, bombOwner, lost
             {/* GAME WIN */}
             {type === 'win' && (
               <>
-                <div className="text-6xl mb-3">👑</div>
+                <div className="mb-3 flex justify-center" style={{ color: '#e8a81f' }}><Icon name="crown" size={56} /></div>
                 <h2 className="text-2xl font-bold text-[#8a6410] mb-2" style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}>
                   ゲーム勝利！
                 </h2>
@@ -176,7 +178,7 @@ export function ResultModal({ show, type, nonce = 0, challenger, bombOwner, lost
               <>
                 {(challenger?.win_count ?? 0) >= 2 ? (
                   <>
-                    <div className="text-6xl mb-3">💔</div>
+                    <div className="mb-3 flex justify-center" style={{ color: '#5c4733' }}><Icon name="down" size={56} /></div>
                     <h2 className="text-2xl font-bold text-[#5c4733] mb-2" style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}>
                       敗北
                     </h2>
@@ -186,7 +188,7 @@ export function ResultModal({ show, type, nonce = 0, challenger, bombOwner, lost
                   </>
                 ) : (
                   <>
-                    <div className="text-6xl mb-3">🪦</div>
+                    <div className="mb-3 flex justify-center" style={{ color: '#5c4733' }}><Icon name="down" size={56} /></div>
                     <h2 className="text-2xl font-bold text-[#5c4733] mb-2" style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}>
                       ゲームオーバー
                     </h2>

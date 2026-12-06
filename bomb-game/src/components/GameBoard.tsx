@@ -11,6 +11,7 @@ import { playFlowerFlip, playBombFlip, playCardPlace, playSuccess, playFailure, 
 import type { LogEntry } from './ActionLog'
 import type { Player, PlacedDisc } from '../types/game'
 import { asset } from '../lib/asset'
+import { Icon } from './Icon'
 
 const PHASE_LABEL: Record<string, string> = {
   place: '配置',
@@ -36,11 +37,11 @@ function TurnTimer({ timeLeft }: { timeLeft: number }) {
   return (
     <div className={`relative w-12 h-12 flex items-center justify-center ${isUrgent ? 'animate-pulse' : ''}`}>
       <svg className="absolute inset-0 -rotate-90" width="48" height="48" viewBox="0 0 48 48">
-        <circle cx="24" cy="24" r={radius} fill="none" stroke="rgba(255,255,255,0.1)" strokeWidth="3" />
+        <circle cx="24" cy="24" r={radius} fill="none" stroke="rgba(74,53,36,0.18)" strokeWidth="3" />
         <circle
           cx="24" cy="24" r={radius}
           fill="none"
-          stroke={isUrgent ? '#ef4444' : '#a78bfa'}
+          stroke={isUrgent ? '#d53439' : '#4a3524'}
           strokeWidth="3"
           strokeLinecap="round"
           strokeDasharray={circumference}
@@ -70,7 +71,7 @@ function TimeoutToast({ show }: { show: boolean }) {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -8 }}
         >
-          ⏰ 時間切れ！ランダム行動が実行されました
+          時間切れ。ランダムに行動しました
         </motion.div>
       )}
     </AnimatePresence>
@@ -147,7 +148,7 @@ export function GameBoard({ onGameEnd, onReturnToHub }: Props) {
     else if (_cpuLog.type === 'fold') playFold()
     else if (_cpuLog.type === 'flip') playFlowerFlip()
     else if (_cpuLog.type === 'result') {
-      if (_cpuLog.message.includes('💣')) playFailure()
+      if (_cpuLog.message.includes('爆弾')) playFailure()
       else if (_cpuLog.message.includes('成功')) playSuccess()
     }
   }, [_cpuLog?.id])
@@ -248,7 +249,7 @@ export function GameBoard({ onGameEnd, onReturnToHub }: Props) {
       flushSync(() => { setIsActing(true); setHasPlacedThisTurn(true) })
       playCardPlace()
       await placeDisc('flower')
-      addLog(`${myPlayer?.player_name} が🍎を置いた`, 'place')
+      addLog(`${myPlayer?.player_name} がりんごを置いた`, 'place')
     } finally {
       placedRef.current = false
       actionLockRef.current = false
@@ -318,15 +319,15 @@ export function GameBoard({ onGameEnd, onReturnToHub }: Props) {
     if (realType === 'bomb') {
       playBombFlip()
       playFailure()
-      addLog(`💣 ${myPlayer.player_name} が ${owner?.player_name} の爆弾を踏んだ！`, 'result')
+      addLog(`爆弾 ${myPlayer.player_name} が ${owner?.player_name} の爆弾を踏んだ！`, 'result')
       const freshDisc = [...freshState.myDiscs, ...freshState.publicDiscs].find(d => d.id === discId)
       await new Promise(r => setTimeout(r, 500))
       setModal({ show: true, type: 'bomb', nonce: ++modalNonceRef.current, challenger: myPlayer, bombOwner: owner, lostDisc: freshDisc })
     } else {
       playFlowerFlip()
-      addLog(`🍎 ${myPlayer.player_name} が🍎をめくった`, 'flip')
+      addLog(`りんご ${myPlayer.player_name} がりんごをめくった`, 'flip')
       if (freshFlipCount >= freshHighestBid) {
-        addLog(`🎉 チャレンジ成功！`, 'result')
+        addLog(`チャレンジ成功！`, 'result')
         playSuccess()
         await new Promise(r => setTimeout(r, 700))
         const freshPlayer = freshState.players.find(p => p.id === myPlayer.id)
@@ -434,7 +435,7 @@ export function GameBoard({ onGameEnd, onReturnToHub }: Props) {
             className="text-[#5c4733] hover:text-[#4a3524] transition-colors text-xs px-1.5 py-1 rounded"
             style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}
           >
-            ✕
+            <Icon name="close" size={16} />
           </button>
           <span className="text-[#5c4733] text-xs">R{round}</span>
           <span className="text-[#8a6410] text-sm font-semibold" style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}>
@@ -595,7 +596,7 @@ export function GameBoard({ onGameEnd, onReturnToHub }: Props) {
 
               {phase === 'flip' && myUnflipped.length > 0 && (
                 <div className="text-center text-[rgba(232,168,31,0.80)] text-xs py-1.5 border border-[rgba(232,168,31,0.20)] rounded-xl bg-[rgba(232,168,31,0.30)]">
-                  ⬆ 自分のスタックをタップしてめくる
+                  自分のスタックをタップしてめくる
                 </div>
               )}
             </motion.div>
@@ -619,7 +620,7 @@ export function GameBoard({ onGameEnd, onReturnToHub }: Props) {
               exit={{ scale: 0.85, opacity: 0 }}
               transition={{ type: 'spring', stiffness: 300, damping: 24 }}
             >
-              <div className="text-4xl mb-3">🚪</div>
+              <div className="mb-3 flex justify-center" style={{ color: '#5c4733' }}><Icon name="back" size={38} /></div>
               <h2 className="text-lg font-bold text-[#4a3524] mb-2" style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}>
                 ゲームを終了しますか？
               </h2>

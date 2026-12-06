@@ -49,7 +49,7 @@ export function CpuSetupScreen() {
           ← 戻る
         </button>
         <h1 className="text-xl font-bold text-[#4a3524]" style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}>
-          🤖 CPU対戦設定
+          CPU対戦設定
         </h1>
       </div>
 

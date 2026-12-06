@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useGameStore } from '../store/gameStore'
+import { Icon } from '../components/Icon'
 
 const RANDOM_NAMES = ['騎士', '魔法使い', '盗賊', '詩人', '商人', '旅人', '冒険者', '忍者', '吟遊詩人', '錬金術師']
 
@@ -119,7 +120,7 @@ export function CreateRoomScreen() {
                     usePassword ? 'border-[#d53439] bg-[rgba(213,52,57,0.60)]' : 'border-[rgba(74,53,36,0.32)] bg-transparent'
                   }`}
                 >
-                  {usePassword && <span className="text-[#d53439] text-xs">✓</span>}
+                  {usePassword && <span className="text-[#d53439]"><Icon name="check" size={13} /></span>}
                 </span>
                 パスワードを設定する
               </button>
@@ -189,7 +190,7 @@ export function CreateRoomScreen() {
               className="w-full py-3 rounded-xl border border-[rgba(74,53,36,0.32)] text-[#4a3524] text-sm flex items-center justify-center gap-2 active:scale-[0.97] transition-transform"
               style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}
             >
-              {copied ? '✓ コピーしました' : '📋 コードをコピー'}
+              {copied ? 'コピーしました' : 'コードをコピー'}
             </button>
 
             <button

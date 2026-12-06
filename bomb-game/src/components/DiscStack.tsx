@@ -68,7 +68,7 @@ export function DiscStack({ player, discs, isFlipPhase, isMyTurnToFlip, myOwnSta
           >
             {/* Card back pattern */}
             <div className="w-8 h-12 rounded border border-[rgba(74,53,36,0.32)] flex items-center justify-center">
-              <span className={`text-lg ${canTap && !myOwnStack ? 'text-[#8a6410]' : 'text-[#5c4733]'}`}>✦</span>
+              <span className={`text-lg ${canTap && !myOwnStack ? 'text-[#8a6410]' : 'text-[#5c4733]'}`}></span>
             </div>
             {canTap && (
               <div className={`absolute inset-0 rounded-lg animate-pulse ${canTap && !myOwnStack ? 'bg-[rgba(232,168,31,0.25)]' : 'bg-[rgba(74,53,36,0.07)]'}`} />

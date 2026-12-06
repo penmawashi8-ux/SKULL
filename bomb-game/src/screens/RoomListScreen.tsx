@@ -178,7 +178,7 @@ export function RoomListScreen() {
                       {room.room_code}
                     </span>
                     {room.has_password && (
-                      <span className="text-[rgba(232,192,32,0.80)] text-sm" title="パスワードあり">🔒</span>
+                      <span className="text-[rgba(232,192,32,0.80)] text-sm" title="パスワードあり"></span>
                     )}
                   </div>
                   <p className="text-[#5c4733] text-xs mt-0.5" style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}>
@@ -230,7 +230,7 @@ export function RoomListScreen() {
                 >
                   {selected.room_code}
                 </span>
-                {selected.has_password && <span className="text-[rgba(232,192,32,0.80)]">🔒</span>}
+                {selected.has_password && <span className="text-[rgba(232,192,32,0.80)]"></span>}
                 <span className="ml-auto text-[#5c4733] text-sm" style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}>
                   {selected.current_players} / {selected.max_players} 人
                 </span>

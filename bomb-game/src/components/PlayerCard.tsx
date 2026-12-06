@@ -2,6 +2,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import type { Player, GameState, PlacedDisc, EmoteType } from '../types/game'
 import { DiscStack } from './DiscStack'
 import { asset } from '../lib/asset'
+import { Icon } from './Icon'
 
 interface Props {
   player: Player
@@ -96,7 +97,7 @@ export function PlayerCard({
         >
           {isCurrentTurn && (
             <div className="bg-[#e8a81f] text-[#4a3524] text-xs text-center py-0.5 font-bold">
-              ▼ 手番
+              手番
             </div>
           )}
 
@@ -112,7 +113,9 @@ export function PlayerCard({
               <div className="flex items-center gap-1.5 mb-1">
                 <div className="flex gap-0.5">
                   {Array.from({ length: 2 }).map((_, i) => (
-                    <span key={i} className={`text-xs ${i < player.win_count ? 'opacity-100' : 'opacity-20'}`}>⭐</span>
+                    <span key={i} className={i < player.win_count ? 'text-[#e8a81f]' : 'text-[rgba(74,53,36,0.22)]'}>
+                      <Icon name="star" size={13} />
+                    </span>
                   ))}
                 </div>
                 <span className="text-[#5c4733] text-xs bg-[rgba(74,53,36,0.07)] px-1.5 py-0.5 rounded-full">
@@ -166,7 +169,7 @@ export function PlayerCard({
       >
         {isCurrentTurn && (
           <div className="bg-[#e8a81f] text-[#4a3524] text-xs text-center py-0.5 font-bold">
-            ▼ 手番
+            手番
           </div>
         )}
 
@@ -181,7 +184,9 @@ export function PlayerCard({
             </div>
             <div className="flex gap-0.5 mb-1">
               {Array.from({ length: 2 }).map((_, i) => (
-                <span key={i} className={`text-sm ${i < player.win_count ? 'opacity-100' : 'opacity-20'}`}>⭐</span>
+                <span key={i} className={i < player.win_count ? 'text-[#e8a81f]' : 'text-[rgba(74,53,36,0.22)]'}>
+                  <Icon name="star" size={15} />
+                </span>
               ))}
             </div>
             {isHighestBidder && (phase === 'bid' || phase === 'flip') && (

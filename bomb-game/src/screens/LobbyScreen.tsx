@@ -125,7 +125,7 @@ export function LobbyScreen() {
             className="text-[rgba(213,52,57,0.70)] text-sm flex items-center gap-1.5 mx-auto active:scale-95 transition-transform"
             style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}
           >
-            {copied ? '✓ コピーしました' : '📋 コードをコピー'}
+            {copied ? 'コピーしました' : 'コードをコピー'}
           </button>
         </div>
       </div>
