@@ -1647,6 +1647,40 @@
   }
 
   // ── CPU ──
+  /**
+   * 階段の候補を作る。len を指定すればその枚数ちょうど、省略すれば3〜5枚。
+   *
+   * これが無いと、CPUは同じ数字の組しか作れない。階段を入れて遊ぶと
+   * CPUは一度も階段を出さないし、人が階段を出したときに返す手も
+   * 作れないので、必ずパスになる（＝階段を出した人の勝ち）。
+   *
+   * 「階段にジョーカー」が入っているときは、抜けと端をジョーカーで埋める。
+   * 作った候補は canPlay() に通すので、しばりや強さの判定はそちらに任せる。
+   */
+  function stairsCandidates(hand, len) {
+    if (!rules.stairs) return [];
+    const out = [];
+    const jokers = hand.filter(isJoker);
+    const canJoker = rules.stairsjoker ? jokers.length : 0;
+    for (let suit = 0; suit < 4; suit++) {
+      const bySuit = {};
+      for (const c of hand) if (!isJoker(c) && Math.floor(c / 13) === suit) bySuit[c % 13] = c;
+      for (const n of (len ? [len] : [3, 4, 5])) {
+        if (n < 3) continue;
+        for (let start = 0; start + n <= 13; start++) {
+          const picked = [];
+          let need = 0;
+          for (let r = start; r < start + n; r++) {
+            if (bySuit[r] !== undefined) picked.push(bySuit[r]); else need++;
+          }
+          if (!picked.length || need > canJoker) continue;
+          out.push(picked.concat(jokers.slice(0, need)));
+        }
+      }
+    }
+    return out;
+  }
+
   function cpuCandidates() {
     const hand = hands[current];
     const groups = {};
@@ -1660,9 +1694,13 @@
       if (groups[R4] && groups[R4].length >= 2) cands.push(groups[R4].slice(0, 2));
     } else if (!field) {
       for (const r in groups) cands.push(groups[r].slice(0, 4));
+      for (const s of stairsCandidates(hand)) cands.push(s);
       if (!cands.length && jokers.length) cands.push([jokers[0]]);
     } else if (field.jokerOnly) {
       if (rules.spade3 && hand.includes(SPADE3)) cands.push([SPADE3]);
+    } else if (field.type === 'stairs') {
+      // 階段には階段しか返せない。枚数をそろえて作る
+      for (const s of stairsCandidates(hand, field.count)) cands.push(s);
     } else {
       for (const r in groups) {
         if (groups[r].length >= field.count) cands.push(groups[r].slice(0, field.count));
@@ -1689,8 +1727,17 @@
       // 2やジョーカーを最後まで抱えると、残りがそれだけになって反則で自滅する。
       const left = hands[current].length;
       const shed = cards => (left > cards.length && foulRank(cards)) ? 0 : 1;
+      const jk = cards => cards.filter(isJoker).length;
       cands.sort((a, b) =>
-        (left <= 6 ? shed(a) - shed(b) : 0) || effMinOrJoker(a) - effMinOrJoker(b));
+        (left <= 6 ? shed(a) - shed(b) : 0)
+        || effMinOrJoker(a) - effMinOrJoker(b)
+        // ジョーカーは温存する。これが無いと、階段の抜けをジョーカーで
+        // 埋める手が「同じ強さ」として選ばれ、序盤からジョーカーが消える
+        || jk(a) - jk(b)
+        // 強さが同じなら枚数が多いほうを出す。これが無いと、階段は
+        // いちばん下の札を1枚出す手と必ず引き分けて、順番で負けるので、
+        // CPUは階段を一度も出せなかった（入れても動かないルールだった）
+        || b.length - a.length);
       const play = cands[0];
       if (isOnline() && isMe(current)) sendMsg({ t: 'play', cards: play });
       doPlay(current, play);
