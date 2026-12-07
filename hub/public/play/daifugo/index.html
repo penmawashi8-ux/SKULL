@@ -185,7 +185,14 @@
   .hand .pcard .s { font-size: 13px; }
   .hand .pcard.joker .r { font-size: 8.5px; letter-spacing: -0.5px; }
   .hand .pcard.joker .s { font-size: 12px; }
-  .hand .pcard.sel { transform: translateY(-8px); border-color: #5c4733; box-shadow: 0 6px 12px rgba(0,0,0,0.4); }
+  /* いま出せる札。金色の輪で囲って、出せない札は薄くする。
+     「選べるのに出せない」と思わせないための印。 */
+  .hand .pcard.can { box-shadow: 0 0 0 3px #d8a01a, 2px 2px 0 rgba(74, 53, 36, 0.45) !important; }
+  .hand .pcard.cant { opacity: 0.4; }
+  .hand .pcard.sel {
+    transform: translateY(-10px);
+    box-shadow: 0 0 0 3px #4a3524, 3px 4px 0 rgba(74, 53, 36, 0.5) !important;
+  }
 
   .act-row { display: flex; gap: 10px; margin-top: 10px; }
   .act-btn {
@@ -197,7 +204,14 @@
   .act-btn.play { background: rgba(174, 81, 89, 0.9); color: #5c4733; box-shadow: 0 5px 18px rgba(0, 0, 0, 0.32); }
   .act-btn.pass { background: rgba(74, 53, 36, 0.19); color: #5c4733; border: 1.5px solid rgba(74, 53, 36, 0.43); }
 
-  .quit-row { text-align: center; margin-top: 14px; }
+  /* 「出す」の真下だと押し間違える。ひと呼吸ぶん離す */
+  .quit-row { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 34px; }
+  .icon-btn {
+    width: 36px; height: 36px; border-radius: 50%; display: inline-flex; align-items: center;
+    justify-content: center; cursor: pointer; font-family: inherit;
+    background: rgba(74, 53, 36, 0.14); border: 1px solid rgba(74, 53, 36, 0.29); color: #5c4733;
+  }
+  .icon-btn.off { opacity: 0.55; }
   .quit-btn {
     background: rgba(74, 53, 36, 0.14); border: 1px solid rgba(74, 53, 36, 0.29); color: #5c4733;
     font-size: 11px; font-weight: 700; border-radius: 999px; padding: 8px 20px; cursor: pointer; font-family: inherit;
@@ -304,6 +318,7 @@
     <button class="act-btn play" id="play-btn">出す</button>
   </div>
   <div class="quit-row">
+    <button class="icon-btn" id="sfx-btn" title="音"></button>
     <button class="quit-btn" id="quit-btn" data-icon="back:15"><span>メニューにもどる</span></button>
   </div>
 </div>
@@ -322,6 +337,8 @@
   </div>
 </div>
 
+<script src="/play/lib/icons.js"></script>
+<script src="/play/lib/sfx.js"></script>
 <script src="/play/lib/peerjs.min.js"></script>
 <script src="/play/lib/p2p.js"></script>
 <script src="/play/lib/resume.js"></script>
@@ -334,7 +351,7 @@
   const JOKER1 = 52;
   const SUITS = ['♠', '♥', '♦', '♣'];
   const RANKS = ['3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A', '2'];
-  const R4 = 1, R5 = 2, R6 = 3, R7 = 4, R8 = 5, R9 = 6, R10 = 7, RJ = 8, RK = 10, R2 = 12;
+  const R4 = 1, R5 = 2, R6 = 3, R7 = 4, R8 = 5, R9 = 6, R10 = 7, RJ = 8, RQ = 9, RK = 10, R2 = 12;
   const SPADE3 = 0; // ♠3のカードid
   const MAX_ONLINE = 4;
   const TITLES = {
@@ -366,6 +383,8 @@
     { key: 'rev6', name: '6リバース', desc: '6を出すと手番の回り順が逆になる（9リバースの地方版）', def: false },
     { key: 'back13', name: '13バック（Kバック）', desc: 'K（13）を出すと、場が流れるまで強さが逆転する（Jバックのマニアック版）', def: false },
     { key: 'steal', name: 'スチールセブン', desc: '7を出すと好きな相手の手札から1枚奪える（残り1枚の相手からは不可）', def: true, orig: true, excl: 'give7' },
+    { key: 'qbomb', name: 'クイーンボンバー', desc: 'Qを出すと、出した枚数だけ次の人の手札が無作為に捨てられる（捨てきって0枚になった人はそこで上がり）', def: false },
+    { key: 'stairsjoker', name: '階段にジョーカー', desc: '階段の抜けているところや端を、ジョーカーで埋められる', def: false, need: 'stairs' },
     { key: 'bindstairs', name: '階段しばり', desc: '階段にもしばりがかかる。同じマークの階段が続いたら、場が流れるまでそのマークしか出せない', def: false, need: 'bind' },
     { key: 'joker2', name: 'ジョーカー2枚出し', desc: 'ジョーカー2枚を最強の2枚組として出せる。♠3返しは単騎にしか効かないので、これを返す手はない', def: false },
     { key: 'rensen', name: '連戦モード（3ラウンド・CPU戦）', desc: '3ラウンド戦い、順位ポイントの合計で総合優勝を決める（CPU対戦のみ）', def: false, cpuOnly: true },
@@ -392,6 +411,7 @@
     { key: 'revolt', label: '革命が起きる', icon: '' },
     { key: 'swap', label: '次の人と手札を交換', icon: '' },
     { key: 'foul', label: '上がると反則負けになる', icon: '' },
+    { key: 'bomb', label: '次の人の手札を無作為に捨てさせる', icon: '' },
   ];
 
   // 効果が出る条件。「いつ発動するか」を数字とは別に選べる。
@@ -411,7 +431,7 @@
   const INTERACTIVE = ['steal', 'give', 'drop'];
   const EFFECT_LABEL = k => (EFFECTS.find(e => e.key === k) || {}).label || k;
   // 組み込みトグル → ランク→効果
-  const BUILTIN_EFFECT = { cut8: [R8, 'cut'], skip5: [R5, 'skip'], rev9: [R9, 'reverse'], rev6: [R6, 'reverse'], back11: [RJ, 'back'], back13: [RK, 'back'], give7: [R7, 'give'], drop10: [R10, 'drop'], steal: [R7, 'steal'] };
+  const BUILTIN_EFFECT = { cut8: [R8, 'cut'], skip5: [R5, 'skip'], rev9: [R9, 'reverse'], rev6: [R6, 'reverse'], back11: [RJ, 'back'], back13: [RK, 'back'], give7: [R7, 'give'], drop10: [R10, 'drop'], steal: [R7, 'steal'], qbomb: [RQ, 'bomb'] };
 
   // 自作ルール（localStorageに保存）
   //   { rank: 0-12, effects: ['cut','skip'], when: 'always' }
@@ -612,6 +632,16 @@
   let pending = null;        // { kind:'steal'|'give'|'drop', n, ctx }
   let stopWindow = null;     // 4止め受付中: { by, asked:[] }（8切りを止められる間）
   let selected = new Set();
+
+  /** 音。鳴らせない環境でも進行は止めない。 */
+  const sfx = (n, a) => { try { bgSfx.play(n, a); } catch (e) { /* 音が出ないだけ */ } };
+  function renderSfxBtn() {
+    const off = bgSfx.muted();
+    const b = $('sfx-btn');
+    bgSetIcon(b, off ? 'mute' : 'sound', 17);
+    b.title = off ? '音を出す' : '音を消す';
+    b.classList.toggle('off', off);
+  }
   let gameOver = false;
   let busy = false;
   let botTimer = null; // 同時に1つのbot行動しか予約しない（多重予約レース防止）
@@ -667,6 +697,22 @@
         let seq = true;
         for (let i = 1; i < rs.length; i++) if (rs[i] !== rs[i - 1] + 1) seq = false;
         if (seq) return { type: 'stairs', rank: rs[0], count: cards.length, jokerOnly: false, suit };
+      }
+    }
+    // 階段にジョーカーを混ぜる。抜けているところと端をジョーカーで埋める。
+    // 必要なのは「普通の札が同じマークで重複なし」「端から端までの幅が枚数以内」
+    // 「内側の抜けを埋めるだけのジョーカーがある」の3つ。
+    if (rules.stairs && rules.stairsjoker && cards.length >= 3 && normal.length >= 1
+        && normal.length < cards.length) {
+      const suit = Math.floor(normal[0] / 13);
+      if (normal.every(c => Math.floor(c / 13) === suit)) {
+        const rs = normal.map(c => c % 13).sort((a, b) => a - b);
+        const uniq = rs.every((r, i) => i === 0 || r !== rs[i - 1]);
+        const span = rs[rs.length - 1] - rs[0] + 1;
+        const jokers = cards.length - normal.length;
+        if (uniq && span <= cards.length && span - normal.length <= jokers) {
+          return { type: 'stairs', rank: rs[0], count: cards.length, jokerOnly: false, suit };
+        }
       }
     }
     return null;
@@ -849,17 +895,96 @@
     if (ja && jb) return a - b;
     return (a % 13) - (b % 13) || Math.floor(a / 13) - Math.floor(b / 13);
   }
+  /**
+   * いま出せる役を全部あげる。手札に印を付けるのに使う。
+   * 同ランクの組（ジョーカーを混ぜる場合も）と階段だけなので、
+   * 総当たりにはならない。
+   */
+  function legalPlays() {
+    const hand = (hands[myIndex] || []).slice();
+    const out = [];
+    const jokers = hand.filter(isJoker);
+    const groups = {};
+    for (const c of hand) if (!isJoker(c)) (groups[c % 13] ||= []).push(c);
+    const sizes = field ? [field.count] : [1, 2, 3, 4];
+    // 同じ数字の組。どの1枚を使っても成立するので、組み合わせを全部見る。
+    // ここを「先頭からn枚」で済ませると、同じ数字が複数あるとき
+    // 1枚にしか印が付かない（10が3枚あるのに10♠だけ光る、など）。
+    const combos = (arr, k) => {
+      if (k === 0) return [[]];
+      if (k > arr.length) return [];
+      const res = [];
+      for (let i = 0; i <= arr.length - k; i++)
+        for (const rest of combos(arr.slice(i + 1), k - 1)) res.push([arr[i]].concat(rest));
+      return res;
+    };
+    for (const r in groups) {
+      const g = groups[r];
+      for (const n of sizes) {
+        if (n > 4) continue;
+        for (let j = 0; j <= Math.min(jokers.length, n); j++) {
+          const take = n - j;
+          if (take < 1 || take > g.length) continue;
+          for (const base of combos(g, take))
+            for (const jk of combos(jokers, j)) {
+              const cards = base.concat(jk);
+              if (canPlay(cards)) out.push(cards);
+            }
+        }
+      }
+    }
+    // ジョーカーだけ
+    for (const n of sizes) {
+      for (const cards of combos(jokers, n))
+        if (cards.length && canPlay(cards)) out.push(cards);
+    }
+    // 階段。同じマークの連続
+    if (rules.stairs) {
+      for (let suit = 0; suit < 4; suit++) {
+        const ranks = hand.filter(c => !isJoker(c) && Math.floor(c / 13) === suit)
+          .map(c => c % 13).sort((a, b) => a - b);
+        for (let i = 0; i < ranks.length; i++) {
+          for (let len = 3; i + len <= ranks.length; len++) {
+            const run = ranks.slice(i, i + len);
+            let ok = true;
+            for (let k = 1; k < run.length; k++) if (run[k] !== run[k - 1] + 1) ok = false;
+            if (!ok) break;
+            const cards = run.map(r => suit * 13 + r);
+            if (canPlay(cards)) out.push(cards);
+          }
+        }
+      }
+    }
+    return out;
+  }
+
+  /** 出せる役のどれかに入っている札。選んでいる札がある間は、その続きになる札だけ。 */
+  function playableCards() {
+    const set = new Set();
+    if (gameOver || busy || pending || !isMe(current) || !active(current)) return set;
+    const sel = [...selected];
+    for (const play of legalPlays()) {
+      if (sel.length && !sel.every(c => play.includes(c))) continue;
+      for (const c of play) set.add(c);
+    }
+    return set;
+  }
+
   function renderHand() {
     const handEl = $('hand');
     handEl.innerHTML = '';
     const mine = (hands[myIndex] || []).slice().sort(handOrder);
+    const can = playableCards();
+    const marking = can.size > 0; // 自分の番でないときは印を付けない
     for (const c of mine) {
       const face = cardFace(c);
       const el = document.createElement('div');
-      el.className = 'pcard ' + face.cls + (selected.has(c) ? ' sel' : '');
+      el.className = 'pcard ' + face.cls + (selected.has(c) ? ' sel' : '')
+        + (marking ? (can.has(c) ? ' can' : ' cant') : '');
       el.innerHTML = '<span class="r">' + face.txt + '</span><span class="s">' + face.suit + '</span>';
       el.addEventListener('click', () => {
         if (selected.has(c)) selected.delete(c); else selected.add(c);
+        sfx('pick');
         renderHand();
         renderButtons();
       });
@@ -913,6 +1038,7 @@
   }
 
   function clearField() {
+    if (field) sfx('collect');
     field = null;
     lastPlayer = -1;
     elevenBack = false;
@@ -950,6 +1076,7 @@
     const pr = parsePlay(cards);
     if (!pr || !canPlay(cards)) return;
     busy = true;
+    sfx('place');
 
     const prevField = field;
     const stopping = !!stopWindow; // 4止め（8切りを止めた）
@@ -979,6 +1106,7 @@
       revolution = !revolution;
       notice = '革命！ 強さが逆転した！';
       tone = 'rev';
+      sfx('special');
     }
     // 効果は「どの数字か」だけでなく「どう出したか」でも変わる。
     // 自作ルールの条件（1枚のときだけ・逆転中だけ…）をここで判定する。
@@ -987,6 +1115,7 @@
     // 場が流れるまで逆転（11バックタイプ）
     if (effs.includes('back')) {
       elevenBack = true;
+      sfx('special');
       notice += '　' + RANKS[pr.rank] + 'バック！場が流れるまで強さ逆転！';
       tone = tone || 'rev';
     }
@@ -1007,6 +1136,23 @@
       if (bs.length) {
         bindSuits = bs;
         notice += '　' + bs.map(x => SUITS[x]).join('') + 'しばり！';
+      }
+    }
+    // クイーンボンバー: 次の人の手札を無作為に捨てさせる
+    if (effs.includes('bomb')) {
+      const to = nextActive(p);
+      if (to >= 0 && to !== p && hands[to].length > 0) {
+        const n = Math.min(pr.count, hands[to].length);
+        for (let i = 0; i < n; i++) hands[to].splice(Math.floor(rng() * hands[to].length), 1);
+        if (isMe(to)) selected = new Set();
+        notice += '　' + RANKS[pr.rank] + 'ボンバー！' + names[to] + 'の手札が' + n + '枚ふっとんだ！';
+        tone = tone || 'steal';
+        // 捨てきって0枚になったら、その人はそこで上がり
+        if (hands[to].length === 0 && !finishedOrder.includes(to) && !foulOrder.includes(to)) {
+          finishedOrder.push(to);
+          sfx('found');
+          notice += '　' + names[to] + 'は手札が無くなってあがり！';
+        }
       }
     }
     // 次の人と手札をそっくり交換（自作ルール）。出し切った人は交換しない
@@ -1035,9 +1181,11 @@
       }
       if (foul) {
         foulOrder.push(p);
+        sfx('bad');
         notice += '　' + names[p] + 'は反則あがり！最下位！';
       } else {
         finishedOrder.push(p);
+        sfx('found');
         notice += '　' + names[p] + 'があがり！';
         // 都落ち: 前回の大富豪が今回1位を逃した瞬間、即・大貧民へ転落
         if (session && rules.miyako && finishedOrder.length === 1 && session.daifugo >= 0
@@ -1155,6 +1303,7 @@
     const ctx = pending.ctx;
     pending = null;
     busy = true;
+    sfx('flip');
     const idx = Math.floor(rng() * hands[target].length);
     const card = hands[target].splice(idx, 1)[0];
     hands[p].push(card);
@@ -1171,6 +1320,7 @@
     const ctx = pending.ctx;
     pending = null;
     busy = true;
+    sfx('flip');
     hands[p] = hands[p].filter(c => !cards.includes(c));
     if (kind === 'give') {
       const to = nextActive(p);
@@ -1198,6 +1348,7 @@
   function doPass(p) {
     if (gameOver || p !== current || !field || pending) return;
     busy = true;
+    sfx('undo');
     setBanner(names[p] + 'はパス', '');
     renderAll();
     setTimeout(() => {
@@ -1270,7 +1421,11 @@
       // ジョーカー2枚出し: 2枚場で手詰まりのときの最後の手
       if (rules.joker2 && jokers.length >= 2 && field.count === 2 && hand.length <= 4) cands.push(jokers.slice(0, 2));
     }
-    return cands.filter(canPlay);
+    const legal = cands.filter(canPlay);
+    // 反則あがりを避ける。手札を出し切る手で、禁止されている数字なら選ばない。
+    // 以前は気にせず出していたので、反則ルールを入れるとCPUが次々に自滅していた。
+    const safe = legal.filter(cards => !wouldFoul(current, cards));
+    return safe.length ? safe : legal;
   }
 
   function cpuMove() {
@@ -1280,7 +1435,12 @@
     if (busy || pending) { scheduleBot(cpuMove, 60); return; }
     const cands = cpuCandidates();
     if (cands.length) {
-      cands.sort((a, b) => effMinOrJoker(a) - effMinOrJoker(b));
+      // 弱い役から出すのが基本。ただし終盤は「上がれない数字」を先に処分する。
+      // 2やジョーカーを最後まで抱えると、残りがそれだけになって反則で自滅する。
+      const left = hands[current].length;
+      const shed = cards => (left > cards.length && foulRank(cards)) ? 0 : 1;
+      cands.sort((a, b) =>
+        (left <= 6 ? shed(a) - shed(b) : 0) || effMinOrJoker(a) - effMinOrJoker(b));
       const play = cands[0];
       if (isOnline() && isMe(current)) sendMsg({ t: 'play', cards: play });
       doPlay(current, play);
@@ -1298,6 +1458,24 @@
     }
   }
   const effMinOrJoker = cards => (cards.every(isJoker) ? 99 : effMin(cards));
+
+  /** その数字で上がったら反則になるか（手札の枚数は見ない）。 */
+  function foulRank(cards) {
+    const pr = parsePlay(cards);
+    if (!pr || pr.type !== 'set') return false;
+    if (rules.fouljoker && (pr.jokerOnly || cards.some(isJoker))) return true;
+    if (pr.jokerOnly) return false;
+    if (rules.foul2 && pr.rank === R2) return true;
+    if (rules.foul8 && pr.rank === R8) return true;
+    if (rules.foul3rev && flipped() && pr.rank === 0) return true;
+    const info = { count: pr.count, flipped: flipped(), left: 0, lead: !field };
+    return effectsFor(pr.rank, info).includes('foul');
+  }
+
+  /** その役を出すと反則あがりになるか。手札が残るなら反則にはならない。 */
+  function wouldFoul(p, cards) {
+    return hands[p].length === cards.length && foulRank(cards);
+  }
 
   function botSteal(p) {
     if (gameOver || !pending || pending.kind !== 'steal' || current !== p) return;
@@ -1375,6 +1553,7 @@
       (foulOrder.includes(p) ? '（反則あがり）' : demotedOrder.includes(p) ? '（都落ち）' : ''));
     const winner = order[0];
     const meWon = isMe(winner);
+    sfx(meWon ? 'win' : 'collect');
     const onRules = RULE_DEFS.filter(d => rules[d.key]).map(d => d.name.replace(/（.*）/, ''));
     const customTxt = customRules.map(c => RANKS[c.rank] + '＝' + c.effects.map(shortLabel).join('＋')
       + (c.when === 'always' ? '' : '(' + WHEN_LABEL(c.when) + ')'));
@@ -1757,6 +1936,10 @@
   });
   $('menu-btn').addEventListener('click', backToMenu);
   $('quit-btn').addEventListener('click', backToMenu);
+  $('sfx-btn').addEventListener('click', () => { bgSfx.toggle(); renderSfxBtn(); });
+  renderSfxBtn();
+  // 最初のタップで音の仕組みを起こす（勝手には鳴らせない決まりがある）
+  document.addEventListener('pointerdown', () => { try { bgSfx.arm(); } catch (e) { /* noop */ } }, { once: true });
 
   if (!roomParam) resume.restore();
 })();
@@ -1764,7 +1947,6 @@
 <!-- 駄菓子屋レトロ: もとの指定を後ろから塗り替える -->
 <style>:root{--g-strong:#a13692;--g-on:#ffffff;--g-pale:#f0dbed}</style>
 <link rel="stylesheet" href="/play/lib/theme-b.css">
-<script src="/play/lib/icons.js"></script>
 <script src="/play/lib/icons-auto.js"></script>
 </body>
 </html>

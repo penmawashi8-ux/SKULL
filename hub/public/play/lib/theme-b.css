@@ -94,8 +94,15 @@ body {
 .rule-row { border-color: rgba(74, 53, 36, 0.18); }
 
 /* ── 入り切りのつまみ ── */
-.toggle { background: #e8dabd; border: 2px solid var(--ink); }
-.toggle::after { background: var(--card); border: 1.5px solid var(--ink); }
+/* 枠は border ではなく内側の影で描く。
+   border を足すと中身の箱（padding box）がその分だけ小さくなり、
+   つまみの位置（top/left）と動く距離（translateX）が全部ずれる。
+   つまみは ::after なので * の box-sizing 指定が効かず、
+   border を足すと大きさまで変わってしまう。
+   内側の影なら箱の大きさを変えずに線だけ描けるので、
+   ゲームごとに違う数値をそのまま使える。 */
+.toggle { background: #e8dabd; box-shadow: inset 0 0 0 2px var(--ink); }
+.toggle::after { background: var(--card); box-shadow: inset 0 0 0 1.5px var(--ink); }
 .toggle.on { background: var(--g-strong); }
 
 /* ── はじめるボタン ── */
@@ -192,4 +199,65 @@ body {
   background: var(--g-strong);
   color: var(--g-on);
   box-shadow: 2px 2px 0 var(--ink);
+}
+
+/* ──────────────────────────────────────────────────────────────
+ * 遊んでいる最中の画面。メニューだけ見ていて見落としていた分。
+ * ゲーム側の指定のほうが細かくて、こちらの指定が効いていなかった。
+ * ────────────────────────────────────────────────────────────── */
+
+/* 手番の札。
+   その本の強い色をベタで敷くと、色によっては 9px の文字が載りきらない
+   （紫や水色は白もこげ茶も基準に届かない）。淡い色を敷いて
+   こげ茶の字＋こげ茶の枠にする。駄菓子屋の看板と同じ作り。
+   中の .p-name / .p-cards は自分の色を持っているので、そこまで指定する。 */
+.p-chip.active { background: var(--g-pale); color: var(--ink); border-color: var(--ink); }
+.p-chip .p-name { color: var(--ink); }
+.p-chip .p-cards { color: var(--ink-mid); }
+.p-chip.active .p-name, .p-chip.active .p-cards { color: var(--ink); }
+
+/* 神経衰弱のめくった札。地の明暗を反転したときに札の表が焦げ茶になり、
+   同じ焦げ茶の数字が載って、めくっても何の札か読めなくなっていた */
+.card-front { background: #fffdf8 !important; border: 2px solid var(--ink) !important; }
+.card-front.red { color: #c1352f !important; }
+.card-front.black { color: #3a2a1c !important; }
+
+/* 「出す」「パス」などの手番ボタン */
+.act-btn.play {
+  background: var(--g-strong); color: var(--g-on);
+  border: 2px solid var(--ink); box-shadow: 2px 2px 0 var(--ink);
+}
+.act-btn.pass { background: var(--card); color: var(--ink); border: 2px solid var(--ink); box-shadow: 2px 2px 0 rgba(74, 53, 36, 0.3); }
+.act-btn.brk { background: var(--pop); color: var(--ink); border: 2px solid var(--ink); }
+.roll-btn {
+  background: var(--g-strong); color: var(--g-on);
+  border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink);
+}
+
+/* 知らせの帯。色ちがい（革命・ブレイク・スチール…）はゲーム側が
+   クラス2つで指定しているので、こちらも同じ細かさにしないと勝てない。
+   濃い紫や中くらいの金にこげ茶の字だと読めなかった */
+.banner.banner { box-shadow: 3px 3px 0 rgba(74, 53, 36, 0.28); color: var(--ink); }
+.banner.bonus, .banner.brk, .banner.crush, .banner.dossun,
+.banner.joker, .banner.steal, .banner.thief { background: var(--pop); }
+.banner.rev { background: #dcc9f2; }
+.banner.bad { background: #ffd2cc; }
+
+/* すごろくの盤。ゴールのマスが濃くて、マス番号が読めなかった。
+   駒は他の駒と同じこげ茶の輪郭に */
+.sq.goal { background: #e0bb7e; }
+.sq.start { background: #ead9b4; }
+.token { border: 2px solid var(--ink) !important; box-shadow: 1px 1px 0 rgba(74, 53, 36, 0.45) !important; }
+
+/* 影はぼかさない。ここだけゲーム側の指定が残っていた */
+.disc.black, .disc.white, .stone.black, .stone.white,
+.mini-disc.black, .mini-disc.white { box-shadow: 1px 1px 0 rgba(74, 53, 36, 0.4) !important; }
+.pcard.sel { box-shadow: 2px 2px 0 var(--ink) !important; }
+
+/* アイコンと文字が詰まっていた要素 */
+.roll-btn, .hud-rule {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
 }
