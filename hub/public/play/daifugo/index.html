@@ -189,6 +189,15 @@
      「選べるのに出せない」と思わせないための印。 */
   .hand .pcard.can { box-shadow: 0 0 0 3px #d8a01a, 2px 2px 0 rgba(74, 53, 36, 0.45) !important; }
   .hand .pcard.cant { opacity: 0.4; }
+  /* 奪った／奪われた札。どれが動いたのか分かるように点滅させる */
+  .hand .pcard.flash {
+    opacity: 1 !important;
+    animation: cardflash 0.5s ease-in-out 4;
+  }
+  @keyframes cardflash {
+    0%, 100% { box-shadow: 0 0 0 3px #d8a01a, 2px 2px 0 rgba(74, 53, 36, 0.45); }
+    50% { box-shadow: 0 0 0 6px #ffd277, 2px 2px 0 rgba(74, 53, 36, 0.45); }
+  }
   .hand .pcard.sel {
     transform: translateY(-10px);
     box-shadow: 0 0 0 3px #4a3524, 3px 4px 0 rgba(74, 53, 36, 0.5) !important;
@@ -279,6 +288,13 @@
         ※P2P通信のため、一部のネットワーク環境では接続できないことがあります。
       </p>
     </div>
+  </div>
+
+  <p class="section-label" data-icon="cards">ジョーカーの枚数</p>
+  <div class="opt-row" id="joker-row">
+    <button class="opt-btn" data-jokers="0">0枚</button>
+    <button class="opt-btn" data-jokers="1">1枚</button>
+    <button class="opt-btn sel" data-jokers="2">2枚</button>
   </div>
 
   <p class="section-label" data-icon="star">ローカルルール（タップで切り替え）</p>
@@ -383,6 +399,7 @@
     { key: 'rev6', name: '6リバース', desc: '6を出すと手番の回り順が逆になる（9リバースの地方版）', def: false },
     { key: 'back13', name: '13バック（Kバック）', desc: 'K（13）を出すと、場が流れるまで強さが逆転する（Jバックのマニアック版）', def: false },
     { key: 'steal', name: 'スチールセブン', desc: '7を出すと好きな相手の手札から1枚奪える（残り1枚の相手からは不可）', def: true, orig: true, excl: 'give7' },
+    { key: 'outclear', name: '上がり流し', desc: '誰かが上がったら場が流れて、次の人から出し直す（上がった札を越えなくてよくなる）', def: false },
     { key: 'qbomb', name: 'クイーンボンバー', desc: 'Qを出すと、出した枚数だけ次の人の手札が無作為に捨てられる（捨てきって0枚になった人はそこで上がり）', def: false },
     { key: 'stairsjoker', name: '階段にジョーカー', desc: '階段の抜けているところや端を、ジョーカーで埋められる', def: false, need: 'stairs' },
     { key: 'bindstairs', name: '階段しばり', desc: '階段にもしばりがかかる。同じマークの階段が続いたら、場が流れるまでそのマークしか出せない', def: false, need: 'bind' },
@@ -392,7 +409,7 @@
     { key: 'tribute', name: 'カード交換（貢ぎ）', desc: '2戦目以降、大貧民は最強札を大富豪へ、大富豪は不要札を大貧民へ渡す（連戦モード時）', def: false, cpuOnly: true, need: 'rensen' },
   ];
 
-  const settings = { mode: 'cpu', cpus: 3, rules: {} };
+  const settings = { mode: 'cpu', cpus: 3, jokers: 2, rules: {} };
   RULE_DEFS.forEach(r => { settings.rules[r.key] = r.def; });
   const rules = settings.rules;
 
@@ -531,6 +548,12 @@
       });
     }
   }
+  function syncJokerButtons() {
+    document.querySelectorAll('#joker-row .opt-btn').forEach(b => {
+      b.classList.toggle('sel', parseInt(b.dataset.jokers, 10) === settings.jokers);
+    });
+  }
+
   function syncRuleToggles() {
     for (const def of RULE_DEFS) {
       const el = $('rule-' + def.key);
@@ -593,6 +616,13 @@
       buildRulesList(); // CPU戦のみのルール（連戦など）の有効・無効を切り替え
     });
   });
+  document.querySelectorAll('#joker-row .opt-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#joker-row .opt-btn').forEach(b => b.classList.remove('sel'));
+      btn.classList.add('sel');
+      settings.jokers = parseInt(btn.dataset.jokers, 10);
+    });
+  });
   document.querySelectorAll('#cpu-count-row .opt-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('#cpu-count-row .opt-btn').forEach(b => b.classList.remove('sel'));
@@ -632,6 +662,7 @@
   let pending = null;        // { kind:'steal'|'give'|'drop', n, ctx }
   let stopWindow = null;     // 4止め受付中: { by, asked:[] }（8切りを止められる間）
   let selected = new Set();
+  let jokerCount = 2;      // この対戦で使うジョーカーの枚数
 
   /** 音。鳴らせない環境でも進行は止めない。 */
   const sfx = (n, a) => { try { bgSfx.play(n, a); } catch (e) { /* 音が出ないだけ */ } };
@@ -770,6 +801,12 @@
       syncRuleToggles();
     }
     if (opts && Array.isArray(opts.custom)) customRules = opts.custom; // オンライン: ホストの自作ルール
+    // ジョーカーの枚数。オンラインでは部屋を作った人の設定にそろえる
+    if (opts && typeof opts.jokers === 'number') {
+      settings.jokers = Math.max(0, Math.min(2, opts.jokers));
+      syncJokerButtons();
+    }
+    jokerCount = settings.jokers;
     computeRankEffects();
 
     if (isOnline()) {
@@ -794,7 +831,8 @@
     }
 
     const deck = [];
-    for (let i = 0; i < 54; i++) deck.push(i);
+    // 52枚＋ジョーカー。枚数は設定から（0〜2枚）
+    for (let i = 0; i < 52 + jokerCount; i++) deck.push(i);
     for (let i = deck.length - 1; i > 0; i--) {
       const j = Math.floor(rng() * (i + 1));
       [deck[i], deck[j]] = [deck[j], deck[i]];
@@ -1009,6 +1047,17 @@
   }
 
   function renderAll() { renderHud(); renderField(); renderHand(); renderButtons(); }
+
+  /** 動いた札を手札の中でしばらく光らせる。何が来た／取られたかを見せるため。 */
+  function flashCard(card) {
+    const mine = (hands[myIndex] || []).slice().sort(handOrder);
+    const i = mine.indexOf(card);
+    if (i < 0) return;
+    const el = $('hand').children[i];
+    if (!el) return;
+    el.classList.add('flash');
+    setTimeout(() => el.classList.remove('flash'), D(2000));
+  }
 
   function setBanner(text, tone) {
     const b = $('banner');
@@ -1287,6 +1336,16 @@
       maybeCpu();
       return;
     }
+    // 上がり流し: 誰かが上がったら場を流して、次の人から出し直す
+    if (rules.outclear && out) {
+      clearField();
+      current = nextActive(p);
+      setBanner('上がり流し！場が流れた。' + turnPrompt(), 'good');
+      busy = false;
+      renderAll();
+      maybeCpu();
+      return;
+    }
     // 飛ばし（5飛びタイプ）
     let skips = 0;
     if (effs.includes('skip')) skips = pr.count;
@@ -1308,9 +1367,17 @@
     const card = hands[target].splice(idx, 1)[0];
     hands[p].push(card);
     hands[p].sort((a, b) => a - b);
-    setBanner('' + names[p] + 'が' + names[target] + 'から1枚奪った！', 'steal');
+    // 何が動いたのか分からないまま次へ進んでいたので、札を見せる。
+    // 当事者（奪った人・奪われた人）にだけ出す。全員に見せると
+    // 伏せているはずの手札が割れてしまう。
+    const f = cardFace(card);
+    const faceTxt = f.txt + f.suit;
+    const mine = isMe(p) || isMe(target);
+    setBanner(names[p] + 'が' + names[target] + 'から'
+      + (mine ? '「' + faceTxt + '」を' : '1枚') + '奪った！', 'steal');
     renderAll();
-    setTimeout(() => runQueue(ctx), D(1000));
+    if (mine) flashCard(card);
+    setTimeout(() => runQueue(ctx), D(mine ? 2200 : 1200));
   }
 
   function resolveGiveDrop(p, cards) {
@@ -1662,7 +1729,7 @@
 
   function handleGameData(d, fromPlayer) {
     if (!d || typeof d !== 'object') return;
-    if (d.t === 'init') { startGame({ seed: d.seed, count: d.count, you: d.you, rules: d.rules, custom: d.custom }); return; }
+    if (d.t === 'init') { startGame({ seed: d.seed, count: d.count, you: d.you, rules: d.rules, custom: d.custom, jokers: d.jokers }); return; }
     const p = d.p !== undefined ? d.p : fromPlayer;
     if (p === myIndex) return; // 自分の手のエコーは捨てる
     if (d.t === 'play' && Array.isArray(d.cards)) remoteQueue.push({ t: 'play', p, cards: d.cards });
@@ -1747,7 +1814,7 @@
     playerOfGuest = {};
     gis.forEach((gi, k) => {
       playerOfGuest[gi] = k + 1;
-      net.sendToGuest(gi, { t: 'init', seed, rules: { ...rules }, custom: customRules, count: gis.length + 1, you: k + 1 });
+      net.sendToGuest(gi, { t: 'init', seed, rules: { ...rules }, custom: customRules, jokers: settings.jokers, count: gis.length + 1, you: k + 1 });
     });
     startGame({ seed, count: gis.length + 1, you: 0 });
   }
