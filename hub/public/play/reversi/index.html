@@ -156,7 +156,13 @@
     100% { transform: scale(1) rotateY(0deg); }
   }
 
-  .quit-row { text-align: center; margin-top: 16px; }
+  .quit-row { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 16px; }
+  .icon-btn {
+    width: 36px; height: 36px; border-radius: 50%; display: inline-flex; align-items: center;
+    justify-content: center; cursor: pointer; font-family: inherit;
+    background: rgba(74, 53, 36, 0.14); border: 1px solid rgba(74, 53, 36, 0.29); color: #5c4733;
+  }
+  .icon-btn.off { opacity: 0.55; }
   .quit-btn {
     background: rgba(74, 53, 36, 0.14); border: 1px solid rgba(74, 53, 36, 0.29); color: #5c4733;
     font-size: 11px; font-weight: 700; border-radius: 999px; padding: 8px 20px; cursor: pointer; font-family: inherit;
@@ -274,6 +280,7 @@
   <div class="board" id="board"></div>
 
   <div class="quit-row">
+    <button class="icon-btn" id="sfx-btn" title="音"></button>
     <button class="quit-btn" id="quit-btn" data-icon="back:15"><span>メニューにもどる</span></button>
   </div>
 </div>
@@ -291,6 +298,8 @@
   </div>
 </div>
 
+<script src="/play/lib/icons.js"></script>
+<script src="/play/lib/sfx.js"></script>
 <script src="/play/lib/peerjs.min.js"></script>
 <script src="/play/lib/p2p.js"></script>
 <script src="/play/lib/resume.js"></script>
@@ -315,6 +324,17 @@
   ];
 
   const $ = id => document.getElementById(id);
+
+  /** 音。鳴らせない環境でも進行は止めない。 */
+  const sfx = (n, a) => { try { bgSfx.play(n, a); } catch (e) { /* 音が出ないだけ */ } };
+  function renderSfxBtn() {
+    const off = bgSfx.muted();
+    const b = $('sfx-btn');
+    if (!b) return;
+    bgSetIcon(b, off ? 'mute' : 'sound', 17);
+    b.title = off ? '音を出す' : '音を消す';
+    b.classList.toggle('off', off);
+  }
 
   // ── 設定（メニュー） ──
   const settings = { mode: 'cpu', level: 2, bonusRule: true };
@@ -517,6 +537,10 @@
     flips.forEach(j => { board[j] = current; });
     const usedBonus = bonusCells.has(idx);
     if (usedBonus) bonusCells.delete(idx);
+    sfx('place');
+    // ひっくり返る音は、返った枚数ぶん少しずつずらして鳴らす。
+    // 一度に鳴らすと1つの濁った音になり、何枚返ったか分からない
+    flips.slice(0, 6).forEach((_, i) => setTimeout(() => sfx('flip'), 90 + i * 55));
     render(new Set(flips));
     setTimeout(() => afterMove(usedBonus), 500);
   }
@@ -528,11 +552,13 @@
 
     if (meMoves === 0 && oppMoves === 0) {
       render();
+      // 勝ち負けは showResult が出すので、ここでは置く音だけで締める
       setTimeout(showResult, 600);
       return;
     }
 
     if (usedBonus && meMoves > 0) {
+      sfx('special');
       setBanner('おかわりマス！もう1手打てる！', 'bonus');
       setTimeout(() => {
         setBanner(turnText(), '');
@@ -543,6 +569,7 @@
       return;
     }
 
+    if (usedBonus) sfx('special');
     let notice = usedBonus ? 'おかわりマス！…でも打てる場所がない ' : '';
     if (oppMoves > 0) {
       current = opp;
@@ -600,6 +627,9 @@
   function showResult() {
     const b = board.filter(v => v === BLACK).length;
     const w = board.filter(v => v === WHITE).length;
+    // 勝った人には勝ちの音、それ以外は締めの音
+    const mine = settings.mode === 'cpu' ? BLACK : (isOnline() ? myColor : BLACK);
+    sfx(b !== w && (b > w ? BLACK : WHITE) === mine ? 'win' : 'collect');
     let emoji, title;
     if (b === w) {
       emoji = ''; title = '引き分け！';
@@ -795,12 +825,18 @@
   $('quit-btn').addEventListener('click', backToMenu);
 
   if (!roomParam) resume.restore();
+
+  // ── 音 ──
+  $('sfx-btn').addEventListener('click', () => { bgSfx.toggle(); renderSfxBtn(); });
+  renderSfxBtn();
+  // 最初のタップで音の仕組みを起こす（勝手には鳴らせない決まりがある）
+  document.addEventListener('pointerdown', () => { try { bgSfx.arm(); } catch (e) { /* noop */ } }, { once: true });
+
 })();
 </script>
 <!-- 駄菓子屋レトロ: もとの指定を後ろから塗り替える -->
 <style>:root{--g-strong:#31b96c;--g-on:#4a3524;--g-pale:#daf1e4}</style>
 <link rel="stylesheet" href="/play/lib/theme-b.css">
-<script src="/play/lib/icons.js"></script>
 <script src="/play/lib/icons-auto.js"></script>
 </body>
 </html>

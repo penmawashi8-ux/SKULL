@@ -147,7 +147,13 @@
     -webkit-overflow-scrolling: touch;
   }
 
-  .quit-row { text-align: center; margin-top: 14px; }
+  .quit-row { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 16px; }
+  .icon-btn {
+    width: 36px; height: 36px; border-radius: 50%; display: inline-flex; align-items: center;
+    justify-content: center; cursor: pointer; font-family: inherit;
+    background: rgba(74, 53, 36, 0.14); border: 1px solid rgba(74, 53, 36, 0.29); color: #5c4733;
+  }
+  .icon-btn.off { opacity: 0.55; }
   .quit-btn {
     background: rgba(74, 53, 36, 0.14); border: 1px solid rgba(74, 53, 36, 0.29); color: #5c4733;
     font-size: 11px; font-weight: 700; border-radius: 999px; padding: 8px 20px; cursor: pointer; font-family: inherit;
@@ -246,6 +252,7 @@
   <p class="table-label" data-icon="hand">あなたの手札</p>
   <div class="my-hand" id="my-hand"></div>
   <div class="quit-row">
+    <button class="icon-btn" id="sfx-btn" title="音"></button>
     <button class="quit-btn" id="quit-btn" data-icon="back:15"><span>メニューにもどる</span></button>
   </div>
 </div>
@@ -263,6 +270,8 @@
   </div>
 </div>
 
+<script src="/play/lib/icons.js"></script>
+<script src="/play/lib/sfx.js"></script>
 <script src="/play/lib/peerjs.min.js"></script>
 <script src="/play/lib/p2p.js"></script>
 <script src="/play/lib/resume.js"></script>
@@ -277,6 +286,17 @@
   const MAX_ONLINE = 4;
 
   const $ = id => document.getElementById(id);
+
+  /** 音。鳴らせない環境でも進行は止めない。 */
+  const sfx = (n, a) => { try { bgSfx.play(n, a); } catch (e) { /* 音が出ないだけ */ } };
+  function renderSfxBtn() {
+    const off = bgSfx.muted();
+    const b = $('sfx-btn');
+    if (!b) return;
+    bgSetIcon(b, off ? 'mute' : 'sound', 17);
+    b.title = off ? '音を出す' : '音を消す';
+    b.classList.toggle('off', off);
+  }
   const urlParams = new URLSearchParams(location.search);
 
   const settings = { mode: 'cpu', cpus: 3, fake: true };
@@ -536,27 +556,31 @@
     busy = true;
 
     const card = hands[victim].splice(i, 1)[0];
+    sfx('flip');             // 相手の手札から1枚抜く
     const mate = hands[p].find(c => !isJoker(c) && !isJoker(card) && c % 13 === card % 13);
     let notice;
     let tone = '';
     if (mate !== undefined) {
       hands[p] = hands[p].filter(c => c !== mate);
+      sfx('found');          // ペアがそろった
       notice = '' + names[p] + 'はペアがそろって2枚捨てた！';
       tone = 'good';
     } else {
       hands[p].push(card);
       hands[p].sort((a, b) => a - b);
       notice = names[p] + 'は1枚引いた…';
-      if (isJoker(card) && isMe(p)) { notice = 'ジョーカーを引いてしまった…！'; tone = 'joker'; }
+      if (isJoker(card) && isMe(p)) { sfx('bad'); notice = 'ジョーカーを引いてしまった…！'; tone = 'joker'; }
     }
 
     // あがりチェック（引かれて空になった人・ペアで空になった人）
     if (!alive(victim) && !finishedOrder.includes(victim)) {
       finishedOrder.push(victim);
+      sfx('collect');
       notice += '　' + names[victim] + 'があがり！';
     }
     if (!alive(p) && !finishedOrder.includes(p)) {
       finishedOrder.push(p);
+      sfx('collect');
       notice += '　' + names[p] + 'があがり！';
     }
 
@@ -608,6 +632,7 @@
       (k === 0 ? '' : k === 1 ? '' : k === 2 ? '' : '　') + ' ' + (k + 1) + '位　' + names[p]);
     if (loser >= 0) lines.push('まけ　' + names[loser] + (settings.fake ? '（本物のジョーカー）' : ''));
     const meLost = isMe(loser);
+    sfx(meLost ? 'collect' : 'win');
     $('result-emoji').textContent = meLost ? '' : '';
     $('result-title').textContent = meLost ? 'あなたの負け…' : names[loser] + 'の負け！';
     $('result-detail').textContent = lines.join('\n') +
@@ -949,12 +974,18 @@
   $('quit-btn').addEventListener('click', backToMenu);
 
   if (!roomParam) resume.restore();
+
+  // ── 音 ──
+  $('sfx-btn').addEventListener('click', () => { bgSfx.toggle(); renderSfxBtn(); });
+  renderSfxBtn();
+  // 最初のタップで音の仕組みを起こす（勝手には鳴らせない決まりがある）
+  document.addEventListener('pointerdown', () => { try { bgSfx.arm(); } catch (e) { /* noop */ } }, { once: true });
+
 })();
 </script>
 <!-- 駄菓子屋レトロ: もとの指定を後ろから塗り替える -->
 <style>:root{--g-strong:#8264c9;--g-on:#ffffff;--g-pale:#e2dcef}</style>
 <link rel="stylesheet" href="/play/lib/theme-b.css">
-<script src="/play/lib/icons.js"></script>
 <script src="/play/lib/icons-auto.js"></script>
 </body>
 </html>

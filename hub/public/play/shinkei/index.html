@@ -157,7 +157,13 @@
   }
   .card.stolen-flash .card-inner { animation: none; }
 
-  .quit-row { text-align: center; margin-top: 16px; }
+  .quit-row { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 16px; }
+  .icon-btn {
+    width: 36px; height: 36px; border-radius: 50%; display: inline-flex; align-items: center;
+    justify-content: center; cursor: pointer; font-family: inherit;
+    background: rgba(74, 53, 36, 0.14); border: 1px solid rgba(74, 53, 36, 0.29); color: #5c4733;
+  }
+  .icon-btn.off { opacity: 0.55; }
   .quit-btn {
     background: rgba(74, 53, 36, 0.14); border: 1px solid rgba(74, 53, 36, 0.29); color: #5c4733;
     font-size: 11px; font-weight: 700; border-radius: 999px; padding: 8px 20px; cursor: pointer; font-family: inherit;
@@ -268,6 +274,7 @@
   <div class="grid" id="grid"></div>
 
   <div class="quit-row">
+    <button class="icon-btn" id="sfx-btn" title="音"></button>
     <button class="quit-btn" id="quit-btn" data-icon="back:15"><span>メニューにもどる</span></button>
   </div>
 </div>
@@ -285,6 +292,8 @@
   </div>
 </div>
 
+<script src="/play/lib/icons.js"></script>
+<script src="/play/lib/sfx.js"></script>
 <script src="/play/lib/peerjs.min.js"></script>
 <script src="/play/lib/p2p.js"></script>
 <script src="/play/lib/resume.js"></script>
@@ -296,6 +305,17 @@
   const THIEF_RANK = 7;
 
   const $ = id => document.getElementById(id);
+
+  /** 音。鳴らせない環境でも進行は止めない。 */
+  const sfx = (n, a) => { try { bgSfx.play(n, a); } catch (e) { /* 音が出ないだけ */ } };
+  function renderSfxBtn() {
+    const off = bgSfx.muted();
+    const b = $('sfx-btn');
+    if (!b) return;
+    bgSetIcon(b, off ? 'mute' : 'sound', 17);
+    b.title = off ? '音を出す' : '音を消す';
+    b.classList.toggle('off', off);
+  }
 
   // ── 設定（メニュー） ──
   const settings = { mode: 'cpu', level: 0.65, thief: true };
@@ -448,6 +468,7 @@
     const card = cards[index];
     card.state = 'up';
     card.el.classList.add('up');
+    sfx('flip');
     flipped.push(index);
     cpuRemember(index);
   }
@@ -484,6 +505,7 @@
         cards[b].el.classList.remove('up');
         flipped = [];
         current = 1 - current;
+        sfx('bad');
         setBanner('ざんねん、はずれ…', 'bad');
         updateHud();
         setTimeout(() => {
@@ -515,10 +537,13 @@
       if (isThief) {
         const stolen = pairs[1 - current].pop();
         pairs[current].push(stolen);
+        sfx('special');
         setBanner('泥棒セブン発動！ ' + rankLabel(stolen) + ' のペアを1組奪った！', 'thief');
       } else if (settings.thief && rank === THIEF_RANK) {
+        sfx('special');
         setBanner('泥棒セブン！…でも相手はまだペアを持っていない', 'good');
       } else {
+        sfx('found');
         setBanner('ペア成立！もう一回めくれる！', 'good');
       }
       updateHud();
@@ -596,6 +621,9 @@
   // ── 結果 ──
   function showResult() {
     const [s0, s1] = [pairs[0].length, pairs[1].length];
+    // 勝った人には勝ちの音。1人で遊んでいるときは自分が0側
+    const me = (settings.mode === 'cpu') ? 0 : (isOnline() ? myIndex : 0);
+    sfx(s0 !== s1 && (s0 > s1 ? 0 : 1) === me ? 'win' : 'collect');
     const names = settings.mode === 'cpu' ? ['あなた', 'CPU']
       : isOnline() ? [myIndex === 0 ? 'あなた' : '相手', myIndex === 1 ? 'あなた' : '相手']
       : ['プレイヤー1', 'プレイヤー2'];
@@ -810,12 +838,18 @@
   $('quit-btn').addEventListener('click', backToMenu);
 
   if (!roomParam) resume.restore();
+
+  // ── 音 ──
+  $('sfx-btn').addEventListener('click', () => { bgSfx.toggle(); renderSfxBtn(); });
+  renderSfxBtn();
+  // 最初のタップで音の仕組みを起こす（勝手には鳴らせない決まりがある）
+  document.addEventListener('pointerdown', () => { try { bgSfx.arm(); } catch (e) { /* noop */ } }, { once: true });
+
 })();
 </script>
 <!-- 駄菓子屋レトロ: もとの指定を後ろから塗り替える -->
 <style>:root{--g-strong:#54ccd4;--g-on:#4a3524;--g-pale:#d9f0f2}</style>
 <link rel="stylesheet" href="/play/lib/theme-b.css">
-<script src="/play/lib/icons.js"></script>
 <script src="/play/lib/icons-auto.js"></script>
 </body>
 </html>

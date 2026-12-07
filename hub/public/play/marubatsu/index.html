@@ -140,7 +140,13 @@
   @keyframes fadepulse { 0%,100% { opacity: 0.35; } 50% { opacity: 0.6; } }
   .cell.win-line { background: rgba(202, 158, 53, 0.25); }
 
-  .quit-row { text-align: center; margin-top: 16px; }
+  .quit-row { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 16px; }
+  .icon-btn {
+    width: 36px; height: 36px; border-radius: 50%; display: inline-flex; align-items: center;
+    justify-content: center; cursor: pointer; font-family: inherit;
+    background: rgba(74, 53, 36, 0.14); border: 1px solid rgba(74, 53, 36, 0.29); color: #5c4733;
+  }
+  .icon-btn.off { opacity: 0.55; }
   .quit-btn {
     background: rgba(74, 53, 36, 0.14); border: 1px solid rgba(74, 53, 36, 0.29); color: #5c4733;
     font-size: 11px; font-weight: 700; border-radius: 999px; padding: 8px 20px; cursor: pointer; font-family: inherit;
@@ -252,6 +258,7 @@
   <div class="board" id="board"></div>
 
   <div class="quit-row">
+    <button class="icon-btn" id="sfx-btn" title="音"></button>
     <button class="quit-btn" id="quit-btn" data-icon="back:15"><span>メニューにもどる</span></button>
   </div>
 </div>
@@ -269,6 +276,8 @@
   </div>
 </div>
 
+<script src="/play/lib/icons.js"></script>
+<script src="/play/lib/sfx.js"></script>
 <script src="/play/lib/peerjs.min.js"></script>
 <script src="/play/lib/p2p.js"></script>
 <script src="/play/lib/resume.js"></script>
@@ -286,6 +295,17 @@
   const MOVE_CAP = 30; // 消えるまるばつが千日手にならないための上限
 
   const $ = id => document.getElementById(id);
+
+  /** 音。鳴らせない環境でも進行は止めない。 */
+  const sfx = (n, a) => { try { bgSfx.play(n, a); } catch (e) { /* 音が出ないだけ */ } };
+  function renderSfxBtn() {
+    const off = bgSfx.muted();
+    const b = $('sfx-btn');
+    if (!b) return;
+    bgSetIcon(b, off ? 'mute' : 'sound', 17);
+    b.title = off ? '音を出す' : '音を消す';
+    b.classList.toggle('off', off);
+  }
 
   // ── 設定（メニュー） ──
   const settings = { mode: 'cpu', level: 2, vanish: true };
@@ -433,17 +453,22 @@
     board[idx] = p + 1;
     marks[p].push(idx);
     moveCount++;
+    sfx('place');
+    // 古いマークが消えるのは「消えるまるばつ」だけの出来事。置く音と重ならない
+    if (vanished) sfx('undo');
 
     const line = findWin(p);
     if (line) {
       winLine = line;
       gameOver = true;
+      sfx(isMyTurn() && !isCpuTurn() ? 'win' : 'collect');
       render();
       setTimeout(() => showResult(p), 900);
       return;
     }
     if ((!settings.vanish && !board.includes(0)) || moveCount >= MOVE_CAP) {
       gameOver = true;
+      sfx('collect');
       render();
       setTimeout(() => showResult(-1), 600);
       return;
@@ -699,12 +724,18 @@
   $('quit-btn').addEventListener('click', backToMenu);
 
   if (!roomParam) resume.restore();
+
+  // ── 音 ──
+  $('sfx-btn').addEventListener('click', () => { bgSfx.toggle(); renderSfxBtn(); });
+  renderSfxBtn();
+  // 最初のタップで音の仕組みを起こす（勝手には鳴らせない決まりがある）
+  document.addEventListener('pointerdown', () => { try { bgSfx.arm(); } catch (e) { /* noop */ } }, { once: true });
+
 })();
 </script>
 <!-- 駄菓子屋レトロ: もとの指定を後ろから塗り替える -->
 <style>:root{--g-strong:#91d491;--g-on:#4a3524;--g-pale:#ddeedd}</style>
 <link rel="stylesheet" href="/play/lib/theme-b.css">
-<script src="/play/lib/icons.js"></script>
 <script src="/play/lib/icons-auto.js"></script>
 </body>
 </html>

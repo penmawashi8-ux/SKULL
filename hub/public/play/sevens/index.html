@@ -177,7 +177,13 @@
   .act-btn.brk { background: rgba(202, 158, 53, 0.16); color: #5c4733; border-color: #5c4733; }
   .act-btn.brk.armed { background: #ca9d35; color: #5c4733; }
 
-  .quit-row { text-align: center; margin-top: 12px; }
+  .quit-row { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 16px; }
+  .icon-btn {
+    width: 36px; height: 36px; border-radius: 50%; display: inline-flex; align-items: center;
+    justify-content: center; cursor: pointer; font-family: inherit;
+    background: rgba(74, 53, 36, 0.14); border: 1px solid rgba(74, 53, 36, 0.29); color: #5c4733;
+  }
+  .icon-btn.off { opacity: 0.55; }
   .quit-btn {
     background: rgba(74, 53, 36, 0.14); border: 1px solid rgba(74, 53, 36, 0.29); color: #5c4733;
     font-size: 11px; font-weight: 700; border-radius: 999px; padding: 8px 20px; cursor: pointer; font-family: inherit;
@@ -268,6 +274,7 @@
     <button class="act-btn" id="pass-btn">パス（残り3回）</button>
   </div>
   <div class="quit-row">
+    <button class="icon-btn" id="sfx-btn" title="音"></button>
     <button class="quit-btn" id="quit-btn" data-icon="back:15"><span>メニューにもどる</span></button>
   </div>
 </div>
@@ -285,6 +292,8 @@
   </div>
 </div>
 
+<script src="/play/lib/icons.js"></script>
+<script src="/play/lib/sfx.js"></script>
 <script src="/play/lib/peerjs.min.js"></script>
 <script src="/play/lib/p2p.js"></script>
 <script src="/play/lib/resume.js"></script>
@@ -301,6 +310,17 @@
   const MAX_ONLINE = 4;
 
   const $ = id => document.getElementById(id);
+
+  /** 音。鳴らせない環境でも進行は止めない。 */
+  const sfx = (n, a) => { try { bgSfx.play(n, a); } catch (e) { /* 音が出ないだけ */ } };
+  function renderSfxBtn() {
+    const off = bgSfx.muted();
+    const b = $('sfx-btn');
+    if (!b) return;
+    bgSetIcon(b, off ? 'mute' : 'sound', 17);
+    b.title = off ? '音を出す' : '音を消す';
+    b.classList.toggle('off', off);
+  }
   const urlParams = new URLSearchParams(location.search);
 
   // ── 選べるローカルルール ──
@@ -704,6 +724,8 @@
     jokerAt[s][r] = !!kind.joker;
     lastPlacedCard = s * 13 + r;
 
+    // 置く音。ジョーカー・取り返し・ブレイクスルーは特別な手なので別の音
+    sfx(kind.brk || kind.joker || reclaim ? 'special' : 'place');
     let notice;
     if (kind.joker) notice = names[p] + 'がジョーカーを ' + SUITS[s] + RANKS[r] + ' の位置に置いた！';
     else if (reclaim) notice = names[p] + 'が ' + SUITS[s] + RANKS[r] + ' でジョーカーを取り返した！';
@@ -714,6 +736,7 @@
     const wentOut = hands[p].length === 0;
     if (wentOut && !finishedOrder.includes(p)) {
       finishedOrder.push(p);
+      sfx('found');
       notice += '　あがり！';
       tone = tone || 'good';
     }
@@ -733,6 +756,7 @@
       // 失格: 手札をすべて場に開く（連結源にはならない＝dumped）
       busted[p] = true;
       bustedOrder.push(p);
+      sfx('bad');
       const dump = hands[p].slice();
       hands[p] = [];
       dump.forEach(c => {
@@ -747,6 +771,7 @@
       return;
     }
     const gained = rules.breakthrough && stuck && breaks[p] === 1;
+    sfx(gained ? 'special' : 'undo');
     setBanner(names[p] + 'はパス（残り' + (MAX_PASS - passes[p]) + '回）' + (gained ? '　ブレイク獲得！' : ''), gained ? 'brk' : '');
     renderAll();
     setTimeout(() => advance(p), D(720));
@@ -831,6 +856,7 @@
     });
     const winner = order[0] !== undefined ? order[0] : bustRanked[0];
     const meWon = isMe(winner);
+    sfx(meWon ? 'win' : 'collect');
     const onRules = RULE_DEFS.filter(d => rules[d.key]).map(d => d.name.replace(/（.*）/, '')).join('・');
     $('result-emoji').textContent = meWon ? '' : '';
     $('result-title').textContent = meWon ? 'あなたの勝ち！' : names[winner] + 'の勝ち！';
@@ -1209,12 +1235,18 @@
   $('quit-btn').addEventListener('click', backToMenu);
 
   if (!roomParam) resume.restore();
+
+  // ── 音 ──
+  $('sfx-btn').addEventListener('click', () => { bgSfx.toggle(); renderSfxBtn(); });
+  renderSfxBtn();
+  // 最初のタップで音の仕組みを起こす（勝手には鳴らせない決まりがある）
+  document.addEventListener('pointerdown', () => { try { bgSfx.arm(); } catch (e) { /* noop */ } }, { once: true });
+
 })();
 </script>
 <!-- 駄菓子屋レトロ: もとの指定を後ろから塗り替える -->
 <style>:root{--g-strong:#3877ca;--g-on:#ffffff;--g-pale:#dae4f1}</style>
 <link rel="stylesheet" href="/play/lib/theme-b.css">
-<script src="/play/lib/icons.js"></script>
 <script src="/play/lib/icons-auto.js"></script>
 </body>
 </html>

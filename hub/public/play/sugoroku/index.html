@@ -153,7 +153,13 @@
   .roll-btn:active { transform: scale(0.97); }
   .roll-btn:disabled { opacity: 0.35; cursor: default; box-shadow: none; }
 
-  .quit-row { text-align: center; margin-top: 14px; }
+  .quit-row { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 16px; }
+  .icon-btn {
+    width: 36px; height: 36px; border-radius: 50%; display: inline-flex; align-items: center;
+    justify-content: center; cursor: pointer; font-family: inherit;
+    background: rgba(74, 53, 36, 0.14); border: 1px solid rgba(74, 53, 36, 0.29); color: #5c4733;
+  }
+  .icon-btn.off { opacity: 0.55; }
   .quit-btn {
     background: rgba(74, 53, 36, 0.14); border: 1px solid rgba(74, 53, 36, 0.29); color: #5c4733;
     font-size: 11px; font-weight: 700; border-radius: 999px; padding: 8px 20px; cursor: pointer; font-family: inherit;
@@ -261,6 +267,7 @@
     <button class="roll-btn" id="roll-btn" data-icon="dice">サイコロを振る</button>
   </div>
   <div class="quit-row">
+    <button class="icon-btn" id="sfx-btn" title="音"></button>
     <button class="quit-btn" id="quit-btn" data-icon="back:15"><span>メニューにもどる</span></button>
   </div>
 </div>
@@ -278,6 +285,8 @@
   </div>
 </div>
 
+<script src="/play/lib/icons.js"></script>
+<script src="/play/lib/sfx.js"></script>
 <script src="/play/lib/peerjs.min.js"></script>
 <script src="/play/lib/p2p.js"></script>
 <script src="/play/lib/resume.js"></script>
@@ -292,6 +301,17 @@
   const MAX_ONLINE = 4;
 
   const $ = id => document.getElementById(id);
+
+  /** 音。鳴らせない環境でも進行は止めない。 */
+  const sfx = (n, a) => { try { bgSfx.play(n, a); } catch (e) { /* 音が出ないだけ */ } };
+  function renderSfxBtn() {
+    const off = bgSfx.muted();
+    const b = $('sfx-btn');
+    if (!b) return;
+    bgSetIcon(b, off ? 'mute' : 'sound', 17);
+    b.title = off ? '音を出す' : '音を消す';
+    b.classList.toggle('off', off);
+  }
   const urlParams = new URLSearchParams(location.search);
 
   // ── 設定（メニュー） ──
@@ -561,6 +581,7 @@
     busy = true;
     renderHud();
     const d = nextDice();
+    sfx('special');          // サイコロを振る
     setBanner('' + names[current] + 'は「' + d + '」が出た！', 'good');
     setTimeout(() => moveBy(d, () => resolveSquare(0)), 650);
   }
@@ -573,6 +594,7 @@
       if (steps === 0) { done(); return; }
       const next = positions[p] + dir;
       positions[p] = Math.max(0, Math.min(GOAL, next));
+      sfx('pick');           // 1マスずつ進む足音
       renderTokens();
       renderHud();
       steps--;
@@ -588,24 +610,29 @@
     if (!ev || chain >= 4) { afterLand(); return; }
     switch (ev.type) {
       case 'fwd':
+        sfx('found');
         setBanner('' + ev.n + 'マスすすむ！', 'good');
         setTimeout(() => moveBy(ev.n, () => resolveSquare(chain + 1)), 750);
         return;
       case 'back':
+        sfx('bad');
         setBanner('' + ev.n + 'マスもどる…', '');
         setTimeout(() => moveBy(-ev.n, () => resolveSquare(chain + 1)), 750);
         return;
       case 'rest':
         rests[p] = 1;
+        sfx('bad');
         setBanner('' + names[p] + 'は1回休み…', '');
         setTimeout(afterLand, 900);
         return;
       case 'again':
         extraPending = true;
+        sfx('found');
         setBanner('もう1回振れる！', 'good');
         setTimeout(afterLand, 900);
         return;
       case 'reset':
+        sfx('undo');
         setBanner('ふりだしに戻る…！', '');
         setTimeout(() => {
           positions[p] = 0;
@@ -628,6 +655,7 @@
       }
       if (victims.length) {
         victims.forEach(i => { positions[i] = Math.max(0, positions[i] - 3); });
+        sfx('special');
         setBanner('ドッスン！ ' + victims.map(i => names[i]).join('と') + 'を3マスふっとばした！', 'dossun');
         renderTokens();
         renderHud();
@@ -662,6 +690,8 @@
 
   function finishGame(winner) {
     gameOver = true;
+    // 人が勝ったときだけ勝ちの音。CPU戦では自分は0番
+    sfx(winner === myIndex ? 'win' : 'collect');
     renderTokens();
     renderHud();
     setBanner('' + names[winner] + 'がゴール！', 'good');
@@ -1062,12 +1092,18 @@
   $('quit-btn').addEventListener('click', backToMenu);
 
   if (!roomParam) resume.restore();
+
+  // ── 音 ──
+  $('sfx-btn').addEventListener('click', () => { bgSfx.toggle(); renderSfxBtn(); });
+  renderSfxBtn();
+  // 最初のタップで音の仕組みを起こす（勝手には鳴らせない決まりがある）
+  document.addEventListener('pointerdown', () => { try { bgSfx.arm(); } catch (e) { /* noop */ } }, { once: true });
+
 })();
 </script>
 <!-- 駄菓子屋レトロ: もとの指定を後ろから塗り替える -->
 <style>:root{--g-strong:#90d058;--g-on:#4a3524;--g-pale:#e5f1da}</style>
 <link rel="stylesheet" href="/play/lib/theme-b.css">
-<script src="/play/lib/icons.js"></script>
 <script src="/play/lib/icons-auto.js"></script>
 </body>
 </html>
