@@ -2242,7 +2242,10 @@
       revolution = !!s.revolution;
       direction = s.direction === -1 ? -1 : 1;
       elevenBack = !!s.elevenBack;
-      bindSuits = Array.isArray(s.bindSuits) ? new Set(s.bindSuits) : null;
+      // しばり中のマークは配列で持っている（canPlay は includes、
+      // 場の札の表示は map を使う）。Set で戻すとどちらも無くて例外になり、
+      // resume.js がその例外を飲み込むので、エラーも出ないまま盤が白くなる
+      bindSuits = Array.isArray(s.bindSuits) ? s.bindSuits.slice() : null;
       finishedOrder = (s.finishedOrder || []).slice();
       foulOrder = (s.foulOrder || []).slice();
       demotedOrder = (s.demotedOrder || []).slice();
@@ -2256,11 +2259,20 @@
       busy = false;
       if (botTimer) { clearTimeout(botTimer); botTimer = null; }
       remoteQueue = [];
-      buildHud();
-      $('menu').classList.add('hidden');
-      $('game').classList.remove('hidden');
-      $('overlay').classList.add('hidden');
-      startTurn('');
+      // 描けなかったらメニューに戻す。resume.js は戻す処理の例外を
+      // 飲み込むので、ここで受けないと「白い盤だけが出て何も起きない」
+      // 画面が残る。遊べないのに遊べるように見えるのがいちばん困る
+      try {
+        buildHud();
+        $('menu').classList.add('hidden');
+        $('game').classList.remove('hidden');
+        $('overlay').classList.add('hidden');
+        startTurn('');
+      } catch (e) {
+        $('game').classList.add('hidden');
+        $('menu').classList.remove('hidden');
+        return false;
+      }
       return true;
     },
   });
