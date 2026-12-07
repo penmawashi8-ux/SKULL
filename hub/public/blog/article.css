@@ -1,0 +1,209 @@
+/* 記事の見た目。ボドゲ広場の「駄菓子屋レトロ」にそろえる。
+ *
+ * 記事37本はそれぞれが自前の <style> を持っていて、もとは濃紺の夜の画面だった。
+ * ゲーム側を紙の色に作り直したあと、記事だけが取り残されて、同じサイトの中で
+ * 2つの見た目が混ざっていた。
+ *
+ * この1枚は各記事の <style> の「あと」に読み込む。詳細度は同じなので、
+ * 同じ名前の指定はこちらが勝つ。記事ごとの変わった飾り（図・盤・表）は
+ * それぞれの <style> に残っているので、そこは色だけ置き換えてある。
+ *
+ * 記事の色みは --accent で1本ずつ変える。紙（#fff3d6）の上で 4.5:1 を
+ * 満たすところまで沈めた色が入っている。既定はハブと同じ紫。
+ *
+ * 見た目の決まり（ゲーム側と同じ）:
+ *   影はぼかさない。右下へ 3px ずらしたこげ茶の面を置く
+ *   枠は 2px のこげ茶。角は 12〜16px
+ *   光らせない。発光・ぼかし・半透明の重ねは使わない
+ */
+
+:root {
+  --paper: #fff3d6;
+  --dot: #f1ddae;
+  --card: #fffaf0;
+  --ink: #4a3524;
+  --ink-mid: #5c4733;
+  --pop: #ffd277;
+  --accent: #8b45b5;
+  --accent-pale: #f3e6f7;
+}
+
+body {
+  background-color: var(--paper);
+  background-image: radial-gradient(var(--dot) 2.5px, transparent 2.6px);
+  background-size: 18px 18px;
+  color: var(--ink);
+  font-family: 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
+  line-height: 1.85;
+}
+
+/* ── 上の帯 ──────────────────────────────────────────────────────────── */
+header {
+  background: var(--card);
+  border-bottom: 2px solid var(--ink);
+  backdrop-filter: none;
+  padding: 12px 20px;
+}
+.breadcrumb-link { color: var(--ink-mid); font-size: 12px; }
+.breadcrumb-link:hover { color: var(--ink); text-decoration: underline; }
+.sep { color: var(--ink-mid); }
+.current-bc { color: var(--ink); font-size: 12px; }
+
+/* ── 見出しと本文 ────────────────────────────────────────────────────── */
+h1, h2, h3, .cta, .author-name {
+  font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', sans-serif;
+}
+h1 { color: var(--ink); font-weight: 900; }
+h2 {
+  color: var(--ink); font-weight: 700;
+  border-left: 5px solid var(--accent);
+  padding-left: 12px;
+}
+h3 { color: var(--ink); font-weight: 700; }
+p, li { color: var(--ink); }
+strong { color: var(--ink); font-weight: 700; }
+a { color: inherit; }
+
+.meta { color: var(--ink-mid); }
+.divider { height: 2px; background: var(--ink); opacity: 0.18; }
+
+.tag {
+  color: var(--ink);
+  background: var(--pop);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  letter-spacing: 0.14em;
+  font-weight: 700;
+}
+
+/* 面は紙より少し白い「札」の色。枠はこげ茶、影はぼかさず右下へ。 */
+.lead, .toc, .info-box, .author-box, .tip-box, .use-box, .warn-box, .related-link, .diagram {
+  background: var(--card);
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  box-shadow: 3px 3px 0 rgba(74, 53, 36, 0.22);
+  color: var(--ink);
+}
+.lead {
+  border-left: 6px solid var(--accent);
+  border-radius: 0 14px 14px 0;
+  color: var(--ink);
+}
+.lead p, .toc li, .info-box p, .author-bio, .tip-box p, .use-box p, .warn-box p { color: var(--ink); }
+
+.toc-title, .info-box-title, .tip-label, .use-label, .section-label {
+  color: var(--ink); font-weight: 700; letter-spacing: 0.12em;
+}
+.toc a:hover { color: var(--ink); text-decoration: underline; }
+.toc li { color: var(--ink); }
+
+.info-item { color: var(--ink); }
+.info-item strong { color: var(--ink-mid); font-weight: 700; }
+
+/* 気をつけること。ここだけ山吹色の地にして、拾い読みでも目に入るようにする */
+.warn-box { background: #fdf0cf; border-color: var(--ink); }
+.warn-label { color: var(--ink); font-weight: 700; letter-spacing: 0.12em; }
+
+/* ── 表 ─────────────────────────────────────────────────────────────── */
+/* 表の地が抜けていると、紙の水玉が行のうしろに出て数字が読みにくい。
+   札の色を敷いて、他の囲みと同じ縁と影をつける。 */
+table { background: var(--card); }
+.table-wrap {
+  background: var(--card);
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  box-shadow: 3px 3px 0 rgba(74, 53, 36, 0.22);
+  padding: 2px 10px;
+}
+.card-table th, .seed-table th {
+  color: var(--ink); font-weight: 700;
+  background: var(--pop);
+  border-bottom: 2px solid var(--ink);
+}
+.card-table td, .seed-table td {
+  color: var(--ink);
+  border-bottom: 1px solid rgba(74, 53, 36, 0.22);
+}
+.card-num, .seed-badge { color: var(--ink); font-weight: 700; }
+
+/* ── 手順 ───────────────────────────────────────────────────────────── */
+.step-num {
+  background: var(--accent); color: var(--card);
+  border: 2px solid var(--ink);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+.step-body, .step-body strong { color: var(--ink); }
+
+/* ── 遊びに行くボタン ───────────────────────────────────────────────── */
+.cta {
+  background: var(--accent);
+  color: var(--card);
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  box-shadow: 4px 4px 0 var(--ink);
+  font-weight: 700;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.cta:hover { opacity: 1; transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); }
+.cta-sub { color: var(--card); opacity: 0.92; }
+
+/* ── 書いた人・関連記事 ─────────────────────────────────────────────── */
+.author-label, .related-title { color: var(--ink-mid); font-weight: 700; letter-spacing: 0.14em; }
+.author-name { color: var(--ink); }
+.author-bio { color: var(--ink); }
+.related { border-top: 2px solid rgba(74, 53, 36, 0.22); }
+.related-link { color: var(--ink); }
+.related-link:hover { border-color: var(--accent); color: var(--ink); transform: translate(1px, 1px); box-shadow: 2px 2px 0 rgba(74, 53, 36, 0.22); }
+
+/* ── 一覧ページ・ゲーム紹介の札 ─────────────────────────────────────── */
+.article-card, .game-card {
+  background: var(--card);
+  border: 2px solid var(--ink);
+  border-radius: 16px;
+  box-shadow: 3px 3px 0 rgba(74, 53, 36, 0.22);
+}
+.article-card:hover, .game-card:hover { border-color: var(--accent); }
+.article-title, .game-title, .game-name { color: var(--ink); }
+.article-desc, .article-meta, .game-desc, .game-players { color: var(--ink); }
+.article-tag {
+  color: var(--ink); background: var(--pop);
+  border: 2px solid var(--ink); border-radius: 999px; font-weight: 700;
+}
+.badge {
+  color: var(--ink); background: var(--paper);
+  border: 2px solid var(--ink); border-radius: 999px;
+}
+/* ゲームごとの色は残したまま、縁と影だけサイトの作りにそろえる。
+   地の色は要素に直書きされているので、ここでは触らない。 */
+.game-link, .cta-main {
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  box-shadow: 4px 4px 0 var(--ink);
+  font-weight: 700;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.game-link:hover, .cta-main:hover {
+  opacity: 1; transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink);
+}
+
+/* ── 図（等幅で組んだ盤や並び） ─────────────────────────────────────── */
+.diagram { color: var(--ink); background: var(--card); }
+
+/* ── シリーズの行き先 ───────────────────────────────────────────────── */
+.series-nav-title { color: var(--ink-mid); font-weight: 700; }
+.series-nav-item {
+  background: var(--card); border: 2px solid var(--ink); color: var(--ink);
+  box-shadow: 2px 2px 0 rgba(74, 53, 36, 0.22);
+}
+.series-nav-item.current { background: var(--pop); color: var(--ink); }
+.series-nav-item:hover { color: var(--ink); border-color: var(--accent); }
+
+/* ── 下の帯 ─────────────────────────────────────────────────────────── */
+footer { border-top: 2px solid var(--ink); background: var(--card); }
+.footer-logo { color: var(--ink); letter-spacing: 0.18em; font-weight: 700; }
+.footer-links a { color: var(--ink-mid); }
+.footer-links a:hover { color: var(--ink); text-decoration: underline; }
+.footer-copy { color: var(--ink-mid); }
+.site-nav-col p { color: var(--ink); font-weight: 700; }
+.site-nav-col a { color: var(--ink-mid); }
+.site-nav-col a:hover { color: var(--ink); text-decoration: underline; }
