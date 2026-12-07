@@ -203,6 +203,23 @@
     box-shadow: 0 0 0 3px #4a3524, 3px 4px 0 rgba(74, 53, 36, 0.5) !important;
   }
 
+  /* クイーンボンバーの数字選び */
+  .bomb-pick { margin-top: 12px; }
+  .bomb-note { font-size: 12px; font-weight: 700; color: #5c4733; margin-bottom: 8px; text-align: center; }
+  .bomb-row { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+  .bomb-btn {
+    min-width: 40px; padding: 9px 6px; border-radius: 10px; font-family: inherit;
+    font-size: 15px; font-weight: 900; cursor: pointer;
+    background: #fffaf0; color: #4a3524; border: 2px solid #4a3524;
+  }
+  .bomb-btn .bn { display: block; font-size: 9px; font-weight: 700; opacity: 0.75; }
+  .bomb-btn.sel { background: #ffd277; box-shadow: 0 0 0 3px #d8a01a; }
+  .bomb-skip {
+    display: block; margin: 10px auto 0; padding: 8px 18px; border-radius: 999px;
+    font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
+    background: #fffaf0; color: #4a3524; border: 2px solid #4a3524;
+  }
+
   .act-row { display: flex; gap: 10px; margin-top: 10px; }
   .act-btn {
     flex: 1; padding: 14px; border: none; border-radius: 999px; font-family: inherit;
@@ -329,6 +346,11 @@
     <p class="hand-label" data-icon="hand">あなたの手札（タップで選択）</p>
     <div class="hand" id="hand"></div>
   </div>
+  <div class="bomb-pick hidden" id="bomb-pick">
+    <p class="bomb-note" id="bomb-note"></p>
+    <div class="bomb-row" id="bomb-row"></div>
+    <button class="bomb-skip" id="bomb-skip">捨てさせない</button>
+  </div>
   <div class="act-row">
     <button class="act-btn pass" id="pass-btn">パス</button>
     <button class="act-btn play" id="play-btn">出す</button>
@@ -400,7 +422,7 @@
     { key: 'back13', name: '13バック（Kバック）', desc: 'K（13）を出すと、場が流れるまで強さが逆転する（Jバックのマニアック版）', def: false },
     { key: 'steal', name: 'スチールセブン', desc: '7を出すと好きな相手の手札から1枚奪える（残り1枚の相手からは不可）', def: true, orig: true, excl: 'give7' },
     { key: 'outclear', name: '上がり流し', desc: '誰かが上がったら場が流れて、次の人から出し直す（上がった札を越えなくてよくなる）', def: false },
-    { key: 'qbomb', name: 'クイーンボンバー', desc: 'Qを出すと、出した枚数だけ次の人の手札が無作為に捨てられる（捨てきって0枚になった人はそこで上がり）', def: false },
+    { key: 'qbomb', name: 'クイーンボンバー（Qボンバー）', desc: 'Qを出した人が好きな数字を宣言し、その数字を持っている人は全員（自分も含む）その札を全部捨てる。Qを出した枚数だけ宣言できる。捨てさせないことも選べる', def: false },
     { key: 'stairsjoker', name: '階段にジョーカー', desc: '階段の抜けているところや端を、ジョーカーで埋められる', def: false, need: 'stairs' },
     { key: 'bindstairs', name: '階段しばり', desc: '階段にもしばりがかかる。同じマークの階段が続いたら、場が流れるまでそのマークしか出せない', def: false, need: 'bind' },
     { key: 'joker2', name: 'ジョーカー2枚出し', desc: 'ジョーカー2枚を最強の2枚組として出せる。♠3返しは単騎にしか効かないので、これを返す手はない', def: false },
@@ -428,7 +450,7 @@
     { key: 'revolt', label: '革命が起きる', icon: '' },
     { key: 'swap', label: '次の人と手札を交換', icon: '' },
     { key: 'foul', label: '上がると反則負けになる', icon: '' },
-    { key: 'bomb', label: '次の人の手札を無作為に捨てさせる', icon: '' },
+    { key: 'bomb', label: '数字を宣言して全員に捨てさせる', icon: '' },
   ];
 
   // 効果が出る条件。「いつ発動するか」を数字とは別に選べる。
@@ -445,7 +467,7 @@
   ];
   const WHEN_LABEL = k => (WHENS.find(w => w.key === k) || {}).label || k;
   // 相手を待たせる効果。順番に1つずつ処理する
-  const INTERACTIVE = ['steal', 'give', 'drop'];
+  const INTERACTIVE = ['steal', 'give', 'drop', 'bomb'];
   const EFFECT_LABEL = k => (EFFECTS.find(e => e.key === k) || {}).label || k;
   // 組み込みトグル → ランク→効果
   const BUILTIN_EFFECT = { cut8: [R8, 'cut'], skip5: [R5, 'skip'], rev9: [R9, 'reverse'], rev6: [R6, 'reverse'], back11: [RJ, 'back'], back13: [RK, 'back'], give7: [R7, 'give'], drop10: [R10, 'drop'], steal: [R7, 'steal'], qbomb: [RQ, 'bomb'] };
@@ -1033,6 +1055,13 @@
   function renderButtons() {
     const playBtn = $('play-btn');
     const passBtn = $('pass-btn');
+    if (pending && pending.kind === 'bomb' && isMe(current)) {
+      // ボンバーは下の数字ボタンで決める。ここの2つは使わない
+      playBtn.textContent = '数字を選ぼう';
+      playBtn.disabled = true;
+      passBtn.disabled = true;
+      return;
+    }
     if (pending && isMe(current) && pending.kind !== 'steal') {
       // 7渡し / 10捨て: 指定枚数を選んで確定
       playBtn.textContent = (pending.kind === 'give' ? '渡す' : '捨てる') + '（' + selected.size + '/' + pending.n + '）';
@@ -1046,7 +1075,42 @@
     passBtn.disabled = !(myTurn && field);
   }
 
-  function renderAll() { renderHud(); renderField(); renderHand(); renderButtons(); }
+  /** クイーンボンバーの数字選び。自分の番のときだけ出す。 */
+  function renderBombPick() {
+    const box = $('bomb-pick');
+    const on = !!(pending && pending.kind === 'bomb' && isMe(current));
+    box.classList.toggle('hidden', !on);
+    if (!on) return;
+    const picked = pending.picked;
+    $('bomb-note').textContent = '捨てさせる数字を選ぶ（' + picked.length + '/' + pending.n + '）'
+      + '　※持っている人は全員、自分も含めて捨てます';
+    const row = $('bomb-row');
+    row.innerHTML = '';
+    // 自分が何枚持っているかも出す。自分の手札も消えるので判断材料になる
+    const mine = {};
+    for (const c of hands[myIndex] || []) if (!isJoker(c)) mine[c % 13] = (mine[c % 13] || 0) + 1;
+    RANKS.forEach((label, r) => {
+      const b = document.createElement('button');
+      b.className = 'bomb-btn' + (picked.includes(r) ? ' sel' : '');
+      b.innerHTML = label + '<span class="bn">' + (mine[r] ? '自分' + mine[r] + '枚' : '—') + '</span>';
+      b.addEventListener('click', () => {
+        const i = picked.indexOf(r);
+        if (i >= 0) picked.splice(i, 1);
+        else if (picked.length < pending.n) picked.push(r);
+        sfx('pick');
+        if (picked.length === pending.n) {
+          const ranks = picked.slice();
+          if (isOnline()) sendMsg({ t: 'bomb', ranks });
+          resolveBomb(myIndex, ranks);
+          return;
+        }
+        renderBombPick();
+      });
+      row.appendChild(b);
+    });
+  }
+
+  function renderAll() { renderHud(); renderField(); renderHand(); renderButtons(); renderBombPick(); }
 
   /** 動いた札を手札の中でしばらく光らせる。何が来た／取られたかを見せるため。 */
   function flashCard(card) {
@@ -1187,23 +1251,6 @@
         notice += '　' + bs.map(x => SUITS[x]).join('') + 'しばり！';
       }
     }
-    // クイーンボンバー: 次の人の手札を無作為に捨てさせる
-    if (effs.includes('bomb')) {
-      const to = nextActive(p);
-      if (to >= 0 && to !== p && hands[to].length > 0) {
-        const n = Math.min(pr.count, hands[to].length);
-        for (let i = 0; i < n; i++) hands[to].splice(Math.floor(rng() * hands[to].length), 1);
-        if (isMe(to)) selected = new Set();
-        notice += '　' + RANKS[pr.rank] + 'ボンバー！' + names[to] + 'の手札が' + n + '枚ふっとんだ！';
-        tone = tone || 'steal';
-        // 捨てきって0枚になったら、その人はそこで上がり
-        if (hands[to].length === 0 && !finishedOrder.includes(to) && !foulOrder.includes(to)) {
-          finishedOrder.push(to);
-          sfx('found');
-          notice += '　' + names[to] + 'は手札が無くなってあがり！';
-        }
-      }
-    }
     // 次の人と手札をそっくり交換（自作ルール）。出し切った人は交換しない
     if (effs.includes('swap') && hands[p].length > 0) {
       const to = nextActive(p);
@@ -1281,6 +1328,16 @@
         busy = false;
         renderAll();
         if (isBot(p)) scheduleBot(() => botSteal(p), AUTOPLAY ? 250 : 950);
+        return;
+      }
+      if (e === 'bomb') {
+        pending = { kind: 'bomb', n: pr.count, picked: [], ctx };
+        setBanner(isMe(p)
+          ? 'クイーンボンバー！捨てさせる数字を' + pending.n + 'つ選ぼう'
+          : 'クイーンボンバー！' + names[p] + 'が数字を選んでいます…', 'steal');
+        busy = false;
+        renderAll();
+        if (isBot(p)) scheduleBot(() => botBomb(p), AUTOPLAY ? 250 : 1100);
         return;
       }
       if ((e === 'give' || e === 'drop') && hands[p].length > 0) {
@@ -1378,6 +1435,69 @@
     renderAll();
     if (mine) flashCard(card);
     setTimeout(() => runQueue(ctx), D(mine ? 2200 : 1200));
+  }
+
+  /**
+   * クイーンボンバーの宣言を実行する。
+   * 宣言された数字を持っている人は全員（宣言した本人も含む）その札を全部捨てる。
+   * 捨てた結果あがってしまっても反則にはしない（手札が無くなっただけなので）。
+   * 同時にあがった場合は、出した人から順番に着順を決める。
+   */
+  function resolveBomb(p, ranks) {
+    if (!pending || pending.kind !== 'bomb' || gameOver || p !== current) return;
+    const ok = [...new Set((ranks || []).filter(r => Number.isInteger(r) && r >= 0 && r <= 12))]
+      .slice(0, pending.n);
+    const ctx = pending.ctx;
+    pending = null;
+    busy = true;
+    if (isMe(p)) selected = new Set();
+
+    if (!ok.length) {
+      setBanner(names[p] + 'は数字を宣言しなかった', '');
+    } else {
+      let gone = 0;
+      for (const r of ok) {
+        for (let i = 0; i < playerCount; i++) {
+          const before = hands[i].length;
+          hands[i] = hands[i].filter(c => isJoker(c) || c % 13 !== r);
+          gone += before - hands[i].length;
+        }
+      }
+      sfx('special');
+      setBanner(names[p] + 'のクイーンボンバー！「'
+        + ok.map(r => RANKS[r]).join('」「') + '」が全員の手札から ' + gone + '枚 消えた！', 'steal');
+      // 手札が無くなった人はあがり。出した人から時計回りに着順を決める
+      for (let k = 0; k < playerCount; k++) {
+        const i = (p + k) % playerCount;
+        if (hands[i].length === 0 && active(i)) {
+          finishedOrder.push(i);
+          if (i === p) ctx.out = true;
+          sfx('found');
+        }
+      }
+    }
+    renderAll();
+    setTimeout(() => {
+      const remain = [];
+      for (let i = 0; i < playerCount; i++) if (active(i)) remain.push(i);
+      if (remain.length <= 1) { endGame(remain[0]); return; }
+      runQueue(ctx);
+      // 何が消えたのかを読む時間がいる。一度に何枚も飛ぶので短いと分からない
+    }, D(ok.length ? 2400 : 1400));
+  }
+
+  /** CPUの宣言。自分が持っていない数字のうち、強いものから選ぶ。 */
+  function botBomb(p) {
+    if (gameOver || !pending || pending.kind !== 'bomb' || current !== p) return;
+    if (busy) { scheduleBot(() => botBomb(p), 60); return; }
+    const mine = {};
+    for (const c of hands[p]) if (!isJoker(c)) mine[c % 13] = (mine[c % 13] || 0) + 1;
+    const order = [];
+    for (let r = 0; r <= 12; r++) order.push(r);
+    order.sort((a, b) => (mine[a] || 0) - (mine[b] || 0) || eff(b) - eff(a));
+    const picks = order.slice(0, pending.n);
+    if (isOnline() && isMe(p)) sendMsg({ t: 'bomb', ranks: picks });
+    resolveBomb(p, picks);
   }
 
   function resolveGiveDrop(p, cards) {
@@ -1735,6 +1855,7 @@
     if (d.t === 'play' && Array.isArray(d.cards)) remoteQueue.push({ t: 'play', p, cards: d.cards });
     if (d.t === 'pass') remoteQueue.push({ t: 'pass', p });
     if (d.t === 'steal' && typeof d.target === 'number') remoteQueue.push({ t: 'steal', p, target: d.target });
+    if (d.t === 'bomb' && Array.isArray(d.ranks)) remoteQueue.push({ t: 'bomb', p, ranks: d.ranks });
     if ((d.t === 'give' || d.t === 'drop') && Array.isArray(d.cards)) remoteQueue.push({ t: d.t, p, cards: d.cards });
     if (d.t === 'left' && typeof d.p === 'number') remoteQueue.push({ t: 'left', p: d.p });
   }
@@ -1938,6 +2059,7 @@
     if (m.t === 'pass' && current === m.p && !pending) { remoteQueue.shift(); doPass(m.p); return; }
     if (m.t === 'steal' && current === m.p && pending && pending.kind === 'steal') { remoteQueue.shift(); resolveSteal(m.p, m.target); return; }
     if ((m.t === 'give' || m.t === 'drop') && current === m.p && pending && pending.kind === m.t) { remoteQueue.shift(); resolveGiveDrop(m.p, m.cards); return; }
+    if (m.t === 'bomb' && current === m.p && pending && pending.kind === 'bomb') { remoteQueue.shift(); resolveBomb(m.p, m.ranks); return; }
   }, 120);
 
   $('host-btn').addEventListener('click', hostRoom);
@@ -2066,6 +2188,11 @@
   $('menu-btn').addEventListener('click', backToMenu);
   $('quit-btn').addEventListener('click', backToMenu);
   $('sfx-btn').addEventListener('click', () => { bgSfx.toggle(); renderSfxBtn(); });
+  $('bomb-skip').addEventListener('click', () => {
+    if (!pending || pending.kind !== 'bomb' || !isMe(current)) return;
+    if (isOnline()) sendMsg({ t: 'bomb', ranks: [] });
+    resolveBomb(myIndex, []);
+  });
   renderSfxBtn();
   // 最初のタップで音の仕組みを起こす（勝手には鳴らせない決まりがある）
   document.addEventListener('pointerdown', () => { try { bgSfx.arm(); } catch (e) { /* noop */ } }, { once: true });
