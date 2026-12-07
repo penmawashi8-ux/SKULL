@@ -434,6 +434,7 @@
     { key: 'outclear', name: '上がり流し', desc: '誰かが上がったら場が流れて、次の人から出し直す。切ると、上がった人の出した札を越えるまで誰も出せない', def: true },
     { key: 'qbomb', name: 'クイーンボンバー（Qボンバー）', desc: 'Qを出した人が好きな数字を宣言し、その数字を持っている人は全員（自分も含む）その札を全部捨てる。Qを出した枚数だけ宣言できる。捨てさせないことも選べる', def: false },
     { key: 'stairsjoker', name: '階段にジョーカー', desc: '階段の抜けているところや端を、ジョーカーで埋められる', def: false, need: 'stairs' },
+    { key: 'stairseff', name: '階段でも効果', desc: '階段の中に8やJなどが入っていたら、その効果も出る（8切り・Jバック・7渡しなど）。上がり禁止の判定も同じように見る', def: false, need: 'stairs' },
     { key: 'bindstairs', name: '階段しばり', desc: '階段にもしばりがかかる。同じマークの階段が続いたら、場が流れるまでそのマークしか出せない', def: false, need: 'bind' },
     { key: 'joker2', name: 'ジョーカー2枚出し', desc: 'ジョーカー2枚を最強の2枚組として出せる。♠3返しは単騎にしか効かないので、これを返す手はない', def: false },
     { key: 'rensen', name: '連戦モード（3ラウンド・CPU戦）', desc: '3ラウンド戦い、順位ポイントの合計で総合優勝を決める（CPU対戦のみ）', def: false, cpuOnly: true },
@@ -1269,24 +1270,47 @@
     // 効果は「どの数字か」だけでなく「どう出したか」でも変わる。
     // 自作ルールの条件（1枚のときだけ・逆転中だけ…）をここで判定する。
     const effInfo = { count: pr.count, flipped: flipped(), left: hands[p].length, lead: !prevField };
-    const effs = (!stopping && pr.type === 'set' && !pr.jokerOnly) ? effectsFor(pr.rank, effInfo) : [];
+    // 効果の一覧と、効果ごとの「枚数」「もとの数字」。
+    // 組（同じ数字）はこれまでどおり、その数字の効果が出た枚数ぶん効く。
+    // 階段は「階段でも効果」が入っているときだけ、中に入っている数字を
+    // 1つずつ見る。階段では同じ数字は1枚しか入らないので、枚数は1ずつ増える。
+    const effs = [];
+    const effN = {};   // 効果 → 枚数（7渡しなら何枚渡すか）
+    const effR = {};   // 効果 → もとの数字（「8切り！」の8を出すため）
+    const addEff = (e, n, r) => {
+      if (!effs.includes(e)) { effs.push(e); effN[e] = 0; effR[e] = r; }
+      effN[e] += n;
+    };
+    if (!stopping && !pr.jokerOnly) {
+      if (pr.type === 'set') {
+        for (const e of effectsFor(pr.rank, effInfo)) addEff(e, pr.count, pr.rank);
+      } else if (pr.type === 'stairs' && rules.stairseff) {
+        const rs = [...new Set(cards.filter(c => !isJoker(c)).map(c => c % 13))].sort((a, b) => a - b);
+        for (const r of rs) {
+          // 階段の中では、その数字は1枚だけ出ている
+          for (const e of effectsFor(r, Object.assign({}, effInfo, { count: 1 }))) addEff(e, 1, r);
+        }
+      }
+    }
+    const effRank = e => (effR[e] === undefined ? pr.rank : effR[e]);
+    const effCount = e => (effN[e] === undefined ? pr.count : effN[e]);
     // 場が流れるまで逆転（11バックタイプ）
     if (effs.includes('back')) {
       elevenBack = true;
       sfx('special');
-      add(RANKS[pr.rank] + 'バック！場が流れるまで強さ逆転！');
+      add(RANKS[effRank('back')] + 'バック！場が流れるまで強さ逆転！');
       tone = tone || 'rev';
     }
     // 革命（自作ルール）
     if (effs.includes('revolt')) {
       revolution = !revolution;
-      add(RANKS[pr.rank] + 'で革命！強さが逆転した！');
+      add(RANKS[effRank('revolt')] + 'で革命！強さが逆転した！');
       tone = 'rev';
     }
     // 手番の回り順を逆に（9リバースタイプ）
     if (effs.includes('reverse')) {
       direction = -direction;
-      add(RANKS[pr.rank] + 'リバース！回り順が逆になった！');
+      add(RANKS[effRank('reverse')] + 'リバース！回り順が逆になった！');
     }
     // 出したマークにしばる（自作ルール）
     if (effs.includes('bind') && !bindSuits) {
@@ -1312,12 +1336,17 @@
     if (out) {
       // あがり禁止（各ルールごとに個別判定）
       let foul = false;
-      if (pr.type === 'set') {
+      // 階段は「階段でも効果」が入っているときだけ、中の数字も見る。
+      // 8切りが出る階段で上がれるのに8上がりにならない、では筋が通らない
+      const judge = pr.type === 'set' || (pr.type === 'stairs' && rules.stairseff);
+      const hasRank = r => pr.type === 'set' ? pr.rank === r
+        : cards.some(c => !isJoker(c) && c % 13 === r);
+      if (judge) {
         if (rules.fouljoker && (pr.jokerOnly || cards.some(isJoker))) foul = true;
-        if (rules.foul2 && !pr.jokerOnly && pr.rank === R2) foul = true;
-        if (rules.foul8 && !pr.jokerOnly && pr.rank === R8) foul = true;
+        if (rules.foul2 && !pr.jokerOnly && hasRank(R2)) foul = true;
+        if (rules.foul8 && !pr.jokerOnly && hasRank(R8)) foul = true;
         // 革命/Jバックで逆転中の最強＝3 での上がり禁止
-        if (rules.foul3rev && flipped() && !pr.jokerOnly && pr.rank === 0) foul = true;
+        if (rules.foul3rev && flipped() && !pr.jokerOnly && hasRank(0)) foul = true;
         if (effs.includes('foul')) foul = true; // 自作ルールの「この数字で上がると反則」
       }
       if (foul) {
@@ -1348,7 +1377,8 @@
       if (remain.length <= 1) { endGame(remain[0]); return; }
 
       // 効果は複数つくことがあるので、相手を待たせるものは順番待ちの列にして1つずつ処理する
-      const ctx = { pr, out, p, spade3Used, stopping, effs, queue: effs.filter(e => INTERACTIVE.includes(e)) };
+      const ctx = { pr, out, p, spade3Used, stopping, effs, effN, effR,
+        queue: effs.filter(e => INTERACTIVE.includes(e)) };
       runQueue(ctx);
     }, D(900));
   }
@@ -1360,6 +1390,9 @@
    */
   function runQueue(ctx) {
     const { pr, p } = ctx;
+    // 効果ごとの枚数ともとの数字。階段では効果ごとに違う（7渡しは7の枚数ぶん）
+    const nOf = e => (ctx.effN && ctx.effN[e] !== undefined) ? ctx.effN[e] : pr.count;
+    const rOf = e => (ctx.effR && ctx.effR[e] !== undefined) ? ctx.effR[e] : pr.rank;
     while (ctx.queue.length) {
       if (ctx.out) break; // あがった人には発動しない
       const e = ctx.queue.shift();
@@ -1376,7 +1409,7 @@
         return;
       }
       if (e === 'bomb') {
-        pending = { kind: 'bomb', n: pr.count, picked: [], ctx };
+        pending = { kind: 'bomb', n: nOf('bomb'), picked: [], ctx };
         setBanner(isMe(p)
           ? 'クイーンボンバー！捨てさせる数字を' + pending.n + 'つ選ぼう'
           : 'クイーンボンバー！' + names[p] + 'が数字を選んでいます…', 'steal');
@@ -1387,10 +1420,10 @@
       }
       if ((e === 'give' || e === 'drop') && hands[p].length > 0) {
         const word = e === 'give' ? '渡し' : '捨て';
-        pending = { kind: e, n: Math.min(pr.count, hands[p].length), ctx };
+        pending = { kind: e, n: Math.min(nOf(e), hands[p].length), ctx };
         setBanner(isMe(p)
-          ? '' + RANKS[pr.rank] + word + '！' + (e === 'give' ? '次の人に渡す' : '捨てる') + 'カードを' + pending.n + '枚選ぼう'
-          : '' + RANKS[pr.rank] + word + '！' + names[p] + 'が選んでいます…', 'steal');
+          ? '' + RANKS[rOf(e)] + word + '！' + (e === 'give' ? '次の人に渡す' : '捨てる') + 'カードを' + pending.n + '枚選ぼう'
+          : '' + RANKS[rOf(e)] + word + '！' + names[p] + 'が選んでいます…', 'steal');
         busy = false;
         renderAll();
         if (isBot(p)) scheduleBot(() => botGiveDrop(p), AUTOPLAY ? 250 : 950);
@@ -1403,6 +1436,8 @@
   function afterEffects(ctx) {
     const { pr, out, p, spade3Used, stopping } = ctx;
     const effs = ctx.effs || [];
+    const nOf = e => (ctx.effN && ctx.effN[e] !== undefined) ? ctx.effN[e] : pr.count;
+    const rOf = e => (ctx.effR && ctx.effR[e] !== undefined) ? ctx.effR[e] : pr.rank;
     // 4止め成立: 8切りを止めた人が場を流して親になる
     if (stopping) {
       clearField();
@@ -1414,7 +1449,8 @@
       return;
     }
     // 8の1枚切り + 4止めあり: すぐには流さず、4の2枚出しで止められる機会を順番に回す
-    if (effs.includes('cut') && pr.rank === R8 && pr.count === 1 && rules.stop4 && !spade3Used) {
+    // 4止めで止められるのは「8の1枚切り」。階段の中の8も1枚なので同じ扱い
+    if (effs.includes('cut') && rOf('cut') === R8 && nOf('cut') === 1 && rules.stop4 && !spade3Used) {
       stopWindow = { by: p, asked: [] };
       const s = nextStopper(p);
       if (s >= 0) {
@@ -1432,7 +1468,7 @@
     if (cut) {
       clearField();
       current = out ? nextActive(p) : p;
-      setBanner((spade3Used ? '♠3返し！' : '' + RANKS[pr.rank] + '切り！') + '場が流れた。' + turnPrompt(), 'good');
+      setBanner((spade3Used ? '♠3返し！' : '' + RANKS[rOf('cut')] + '切り！') + '場が流れた。' + turnPrompt(), 'good');
       busy = false;
       renderAll();
       maybeCpu();
@@ -1450,12 +1486,12 @@
     }
     // 飛ばし（5飛びタイプ）
     let skips = 0;
-    if (effs.includes('skip')) skips = pr.count;
+    if (effs.includes('skip')) skips = nOf('skip');
     let nxt = nextActive(p);
     const skipped = [];
     for (let i = 0; i < skips; i++) { skipped.push(names[nxt]); nxt = nextActive(nxt); }
     current = nxt;
-    startTurn(skipped.length ? '' + RANKS[pr.rank] + '飛び！' + skipped.join('と') + 'を飛ばした。' : '');
+    startTurn(skipped.length ? '' + RANKS[rOf('skip')] + '飛び！' + skipped.join('と') + 'を飛ばした。' : '');
   }
 
   function resolveSteal(p, target) {
@@ -1759,14 +1795,20 @@
   /** その数字で上がったら反則になるか（手札の枚数は見ない）。 */
   function foulRank(cards) {
     const pr = parsePlay(cards);
-    if (!pr || pr.type !== 'set') return false;
+    if (!pr) return false;
+    // 「階段でも効果」が入っていれば、階段の中の数字も上がり禁止の対象。
+    // playCards 側と同じ見方にしないと、CPUが避けられず自滅する
+    const stairs = pr.type === 'stairs' && rules.stairseff;
+    if (pr.type !== 'set' && !stairs) return false;
     if (rules.fouljoker && (pr.jokerOnly || cards.some(isJoker))) return true;
     if (pr.jokerOnly) return false;
-    if (rules.foul2 && pr.rank === R2) return true;
-    if (rules.foul8 && pr.rank === R8) return true;
-    if (rules.foul3rev && flipped() && pr.rank === 0) return true;
-    const info = { count: pr.count, flipped: flipped(), left: 0, lead: !field };
-    return effectsFor(pr.rank, info).includes('foul');
+    const ranks = pr.type === 'set' ? [pr.rank]
+      : [...new Set(cards.filter(c => !isJoker(c)).map(c => c % 13))];
+    if (rules.foul2 && ranks.includes(R2)) return true;
+    if (rules.foul8 && ranks.includes(R8)) return true;
+    if (rules.foul3rev && flipped() && ranks.includes(0)) return true;
+    const info = { count: pr.type === 'set' ? pr.count : 1, flipped: flipped(), left: 0, lead: !field };
+    return ranks.some(r => effectsFor(r, info).includes('foul'));
   }
 
   /** その役を出すと反則あがりになるか。手札が残るなら反則にはならない。 */
