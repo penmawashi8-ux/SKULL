@@ -33,15 +33,25 @@ function GameRow({ game }: { game: Game }) {
       href={`/games/${game.id}`}
       style={{
         display: 'block',
-        background: 'rgba(74, 53, 36, 0.09)',
-        border: '1px solid rgba(74, 53, 36, 0.22)',
+        background: '#fffaf0',
+        border: '2px solid #4a3524',
         borderRadius: '14px',
+        boxShadow: '3px 3px 0 rgba(74, 53, 36, 0.22)',
         padding: '16px 18px',
         textDecoration: 'none',
       }}
     >
-      <div style={{ display: 'flex', alignItems: 'baseline', gap: '10px', marginBottom: '6px' }}>
-        <span style={{ fontSize: '15px', fontWeight: 700, color: game.accentColor }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
+        {/* ゲームごとの色は点で添える。そのまま文字色にすると、
+            ぶたのしっぽのような淡い色が札の上で読めなくなる（1.6程度） */}
+        <span
+          aria-hidden="true"
+          style={{
+            width: '10px', height: '10px', borderRadius: '50%',
+            background: game.accentColor, border: '1.5px solid #4a3524', flexShrink: 0,
+          }}
+        />
+        <span style={{ fontSize: '15px', fontWeight: 700, color: '#4a3524' }}>
           {game.name}
         </span>
         <span style={{ fontSize: '10px', letterSpacing: '0.1em', color: '#5c4733' }}>
@@ -84,7 +94,9 @@ export default function GameList({ slug }: { slug?: string }) {
   return (
     <div
       style={{
-        background: '#eaddc1',
+        backgroundColor: '#fff3d6',
+        backgroundImage: 'radial-gradient(#f1ddae 2.5px, transparent 2.6px)',
+        backgroundSize: '18px 18px',
         minHeight: '100dvh',
         color: '#4a3524',
       }}
@@ -98,18 +110,17 @@ export default function GameList({ slug }: { slug?: string }) {
           alignItems: 'center',
           gap: '10px',
           padding: '10px 16px',
-          background: 'rgba(233, 220, 192, 0.95)',
-          borderBottom: '1px solid rgba(74, 53, 36, 0.18)',
-          backdropFilter: 'blur(20px)',
-          WebkitBackdropFilter: 'blur(20px)',
+          background: '#fffaf0',
+          borderBottom: '2px solid #4a3524',
         }}
       >
         <a
           href="/"
           style={{
-            color: '#5c4733',
-            background: 'rgba(74, 53, 36, 0.18)',
-            borderRadius: '8px',
+            color: '#4a3524',
+            background: '#fff3d6',
+            border: '2px solid #4a3524',
+            borderRadius: '999px',
             padding: '5px 12px',
             fontSize: '12px',
             textDecoration: 'none',
@@ -117,7 +128,7 @@ export default function GameList({ slug }: { slug?: string }) {
         >
           ← トップ
         </a>
-        <span style={{ color: 'white', fontWeight: 700, fontSize: '14px', flex: 1 }}>
+        <span style={{ color: '#4a3524', fontWeight: 700, fontSize: '14px', flex: 1 }}>
           {heading}
         </span>
       </header>
@@ -146,11 +157,13 @@ export default function GameList({ slug }: { slug?: string }) {
         <p
           style={{
             fontSize: '14px',
-            color: '#5c4733',
+            color: '#4a3524',
             lineHeight: 1.9,
-            background: 'rgba(74, 53, 36, 0.09)',
-            borderLeft: '3px solid #ca9e35',
-            borderRadius: '0 8px 8px 0',
+            background: '#fffaf0',
+            border: '2px solid #4a3524',
+            borderLeft: '6px solid #8d6521',
+            borderRadius: '0 14px 14px 0',
+            boxShadow: '3px 3px 0 rgba(74, 53, 36, 0.22)',
             padding: '14px 16px',
             marginBottom: '20px',
           }}

@@ -1,0 +1,269 @@
+"""ゲームのアイコン（public/icons/*.svg）を書き出す。
+
+実行: python3 scripts/make-icons.py  →  npm run icons:build
+
+もとは光沢のある濃色のコインだった（放射グラデーション・ぼかし影・発光）。
+サイト全体を紙の色に作り直したので、アイコンだけが前の作りで残っていた。
+
+決まりごと（サイトの他の部分と同じ）:
+  丸い札。地は淡い色、縁は 4px のこげ茶、影はぼかさず右下へ 3px
+  グラデーション・ぼかし・発光は使わない
+  線は 5〜6px（viewBox 120 のとき）。角と端は丸
+  絵の要素は3つまで。ハブでは 40px で並ぶので、それ以下だと潰れる
+
+色は hub/public/play/lib/theme-b.css と同じ考え方で、
+地は淡く、絵はこげ茶を主にして、ゲームごとの色を1色だけ差す。
+"""
+import pathlib, sys
+
+INK = '#4a3524'
+CARD = '#fffaf0'
+POP = '#ffd277'
+
+# ゲームごとの「地の色」と「差し色」。差し色は紙の上で読める濃さにしてある
+THEME = {
+    'bomb':       ('#f6d5cd', '#c0392f'),
+    'pig-tail':   ('#f9dce9', '#c0477e'),
+    'keiba':      ('#dcecd6', '#2f7f3c'),
+    'page-one':   ('#d5e3f7', '#2f6aca'),
+    'coup':       ('#ebdef7', '#7b4fc0'),
+    'shinkei':    ('#d3e9ee', '#1f7886'),
+    'reversi':    ('#d9ebda', '#1d7c40'),
+    'gomoku':     ('#f0ddc1', '#9a6a0c'),
+    'marubatsu':  ('#dcecd6', '#2f7f3c'),
+    'daifugo':    ('#f1dff3', '#8b45b5'),
+    'babanuki':   ('#e8e0f6', '#6b4fc0'),
+    'sevens':     ('#d5e3f7', '#2f6aca'),
+    'sugoroku':   ('#fce5c4', '#c05220'),
+    'poko-light': ('#ffe9bb', '#9a6a0c'),
+    'solitaire':  ('#d6eae3', '#1d7a58'),
+    'freecell':   ('#dee4f7', '#3b5bb5'),
+    'spider':     ('#ecd9f0', '#8b45b5'),
+}
+
+
+def card(x, y, w=22, h=30, rot=0, fill=CARD, body=''):
+    """札を1枚。中身は札の左上を原点にした座標で書く。"""
+    t = f' transform="rotate({rot} {x + w / 2} {y + h / 2})"' if rot else ''
+    return (f'<g{t}><rect x="{x}" y="{y}" width="{w}" height="{h}" rx="3.5" '
+            f'fill="{fill}" stroke="{INK}" stroke-width="3.5"/>'
+            f'<g transform="translate({x} {y})">{body}</g></g>')
+
+
+def txt(x, y, s, size=13, fill=INK, weight=900):
+    return (f'<text x="{x}" y="{y}" font-family="Zen Maru Gothic, Hiragino Kaku Gothic ProN, sans-serif" '
+            f'font-size="{size}" font-weight="{weight}" fill="{fill}" text-anchor="middle">{s}</text>')
+
+
+HEART = ('<path d="M0 -3.1c0-2.1 1.7-3.6 3.5-3.6 1.1 0 2.1.5 2.7 1.3.6-.8 1.6-1.3 2.7-1.3'
+         'C10.7-6.7 12.4-5.2 12.4-3.1 12.4 1 6.2 5 6.2 5S0 1 0-3.1Z"/>')
+SPADE = ('<path d="M6.2-6.5S0-2.2 0 1.4C0 3.3 1.5 4.6 3.2 4.6c1.2 0 2.2-.7 2.6-1.6'
+         'C5.6 4.6 5 5.8 4 6.6h4.4C7.4 5.8 6.8 4.6 6.6 3 7 3.9 8 4.6 9.2 4.6'
+         'c1.7 0 3.2-1.3 3.2-3.2C12.4-2.2 6.2-6.5 6.2-6.5Z"/>')
+
+
+def suit(path, x, y, scale, fill):
+    return f'<g transform="translate({x} {y}) scale({scale})" fill="{fill}">{path}</g>'
+
+
+# ── 絵柄 ────────────────────────────────────────────────────────────────
+# いずれも 120×120 の中、丸い札（中心 60,60 / 半径 52）の内側に収める。
+
+def bg_of(gid):
+    return THEME[gid][0]
+
+
+def draw(gid, accent):
+    CLIP = f'clip-path="url(#c-{gid})"'
+    A = accent
+    if gid == 'bomb':
+        # 丸い爆弾と導火線。火花は線で3本
+        return (
+            f'<path d="M66 36c3-6 9-9 14-7" fill="none" stroke="{INK}" stroke-width="5" stroke-linecap="round"/>'
+            f'<circle cx="58" cy="70" r="24" fill="{INK}"/>'
+            f'<rect x="60" y="40" width="13" height="10" rx="2.5" fill="{INK}" transform="rotate(28 66 45)"/>'
+            f'<circle cx="50" cy="62" r="5" fill="{CARD}" opacity="0.85"/>'
+            f'<g stroke="{A}" stroke-width="4.5" stroke-linecap="round">'
+            f'<path d="M84 25v-7"/><path d="M90 31l6-4"/><path d="M78 31l-5-4"/></g>')
+
+    if gid == 'pig-tail':
+        # ぶたの顔。耳・鼻・目だけ
+        return (
+            f'<path d="M34 44l6 14" stroke="{INK}" stroke-width="12" stroke-linecap="round"/>'
+            f'<path d="M86 44l-6 14" stroke="{INK}" stroke-width="12" stroke-linecap="round"/>'
+            f'<circle cx="60" cy="64" r="28" fill="{A}" stroke="{INK}" stroke-width="4"/>'
+            f'<ellipse cx="60" cy="70" rx="13" ry="10" fill="{CARD}" stroke="{INK}" stroke-width="3.5"/>'
+            f'<circle cx="56" cy="70" r="2.6" fill="{INK}"/><circle cx="64" cy="70" r="2.6" fill="{INK}"/>'
+            f'<circle cx="49" cy="55" r="3.4" fill="{INK}"/><circle cx="71" cy="55" r="3.4" fill="{INK}"/>')
+
+    if gid == 'keiba':
+        # 馬の横顔（左向き）。面で塗ったシルエット。
+        #
+        # 線だけで描いた絵（gamekeiba のアイコン）は、大きく出せば馬に見えるが、
+        # ハブで並ぶ 40px では線がからまって何か分からなくなる。
+        # 面で塗って、形そのもので見せる。
+        #
+        # チェスのナイトと見分けるために入れてあるもの:
+        #   首を札の下で切る（駒のような平らな台座を作らない）
+        #   たてがみを差し色で首の後ろに置く
+        #   面がく（鼻の帯）と口の切れ込み。駒に馬具も口も無い
+        head = ('M30 57C35 47 46 40 60 33C67 29 74 27 80 29C91 33 98 46 101 64'
+                'L112 112 60 112C59 101 60 93 64 87C57 83 47 79 37 75'
+                'C31 72 27 68 27 63C27 60 28 58 30 57Z')
+        ear = 'M69 34 78 17 91 31Z'
+        # たてがみは耳の後ろから。耳に重ねると耳が緑に欠ける
+        mane = 'M83 32C92 37 98 48 101 64L112 112 94 112 87 64C85 48 84 36 83 32Z'
+        return (
+            f'<g {CLIP}>'
+            f'<path d="{ear}" fill="{INK}"/>'
+            f'<path d="{head}" fill="{INK}"/>'
+            f'<path d="{mane}" fill="{A}"/>'
+            # 口の切れ込みと目。地の色で抜く
+            f'<path d="M30 63 44 68" stroke="{bg_of(gid)}" stroke-width="4.5" stroke-linecap="round"/>'
+            f'<circle cx="63" cy="46" r="3.8" fill="{bg_of(gid)}"/>'
+            '</g>')
+
+    if gid == 'page-one':
+        # 札を2枚。手前の1枚にハート
+        return (card(38, 40, 26, 36, rot=-12)
+                + card(58, 44, 26, 36, rot=10, body=suit(HEART, 6.5, 20, 1.5, '#c0392f')))
+
+    if gid == 'coup':
+        # 王冠
+        return (
+            f'<path d="M30 78h60l5-38-18 13-17-25-17 25-18-13Z" fill="{A}" '
+            f'stroke="{INK}" stroke-width="4.5" stroke-linejoin="round"/>'
+            f'<path d="M32 86h56" stroke="{INK}" stroke-width="6" stroke-linecap="round"/>'
+            f'<circle cx="60" cy="60" r="4" fill="{CARD}"/>')
+
+    if gid == 'shinkei':
+        # 神経衰弱。伏せ札とめくった札
+        back = (f'<rect x="4" y="4" width="18" height="28" rx="2.5" fill="{A}"/>')
+        return (card(32, 40, 26, 36, rot=-10, body=back)
+                + card(60, 44, 26, 36, rot=9, body=txt(13, 25, '7', 20, A)))
+
+    if gid == 'reversi':
+        # 盤と石。白黒が分かることが第一
+        g = ''.join(f'<path d="M{28 + i * 21} 30v60" stroke="{INK}" stroke-width="2.5"/>' for i in range(1, 3))
+        g += ''.join(f'<path d="M28 {30 + i * 20}h64" stroke="{INK}" stroke-width="2.5"/>' for i in range(1, 3))
+        return (f'<rect x="28" y="30" width="64" height="60" rx="4" fill="{A}" '
+                f'stroke="{INK}" stroke-width="4"/>' + g
+                + f'<circle cx="43" cy="45" r="9" fill="{INK}"/>'
+                + f'<circle cx="77" cy="45" r="9" fill="{CARD}" stroke="{INK}" stroke-width="3"/>'
+                + f'<circle cx="43" cy="75" r="9" fill="{CARD}" stroke="{INK}" stroke-width="3"/>'
+                + f'<circle cx="77" cy="75" r="9" fill="{INK}"/>')
+
+    if gid == 'gomoku':
+        # 碁盤の線は3本ずつ。石は斜めに3つ並べる。
+        # 40pxで並ぶので、線を増やすとただの網目に潰れる
+        lines = ''.join(f'<path d="M{42 + i * 18} 34v52" stroke="{INK}" stroke-width="2.8"/>'
+                        for i in range(3))
+        lines += ''.join(f'<path d="M34 {42 + i * 18}h52" stroke="{INK}" stroke-width="2.8"/>'
+                         for i in range(3))
+        stones = ''.join(f'<circle cx="{42 + i * 18}" cy="{42 + i * 18}" r="9" fill="{INK}"/>'
+                         for i in range(3))
+        stones += (f'<circle cx="78" cy="42" r="9" fill="{CARD}" stroke="{INK}" stroke-width="3"/>')
+        return (f'<rect x="28" y="28" width="64" height="64" rx="5" fill="{A}" '
+                f'stroke="{INK}" stroke-width="4"/>' + lines + stones)
+
+    if gid == 'marubatsu':
+        # 3×3。印は2つだけにする。5つ置くと40pxで線と混ざって潰れる。
+        # 線は x=50,70 / y=50,70 なので、マスの中心は 40/60/80
+        lines = (f'<path d="M50 26v68M70 26v68M26 50h68M26 70h68" stroke="{INK}" '
+                 f'stroke-width="5" stroke-linecap="round"/>')
+        maru = f'<circle cx="39" cy="39" r="8" fill="none" stroke="{A}" stroke-width="5.5"/>'
+        batsu = (f'<path d="M51 51l18 18M69 51l-18 18" stroke="{INK}" '
+                 f'stroke-width="6" stroke-linecap="round"/>')
+        return lines + maru + batsu
+
+    if gid == 'daifugo':
+        # 王冠つきの札3枚（いちばん強い人が大富豪）
+        return (card(28, 48, 25, 34, rot=-16)
+                + card(48, 44, 25, 34)
+                + card(68, 48, 25, 34, rot=16)
+                + f'<path d="M44 36h32l3-16-9 6-10-12-10 12-9-6Z" fill="{POP}" '
+                  f'stroke="{INK}" stroke-width="3.5" stroke-linejoin="round"/>')
+
+    if gid == 'babanuki':
+        # 伏せ札と、引いてはいけない1枚。道化の顔は40pxで潰れるので、
+        # 「どれがババか分からない」を「？」1文字で出す
+        return (card(28, 40, 30, 40, rot=-13, fill=A)
+                + card(58, 42, 30, 40, rot=8, body=txt(15, 29, '?', 26, A)))
+
+    if gid == 'sevens':
+        # 7と、左右に伸びる並び
+        return (f'<path d="M26 60h68" stroke="{INK}" stroke-width="4.5" stroke-linecap="round"/>'
+                + f'<path d="M32 54l-7 6 7 6M88 54l7 6-7 6" fill="none" stroke="{INK}" '
+                  f'stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>'
+                + card(46, 36, 28, 38, body=txt(14, 27, '7', 22, A)))
+
+    if gid == 'sugoroku':
+        # さいころと、進むマス
+        pip = lambda x, y: f'<circle cx="{x}" cy="{y}" r="3.2" fill="{INK}"/>'
+        return (f'<rect x="30" y="68" width="18" height="18" rx="3" fill="{A}" stroke="{INK}" stroke-width="3.5"/>'
+                f'<rect x="52" y="68" width="18" height="18" rx="3" fill="{CARD}" stroke="{INK}" stroke-width="3.5"/>'
+                f'<rect x="74" y="68" width="18" height="18" rx="3" fill="{POP}" stroke="{INK}" stroke-width="3.5"/>'
+                f'<rect x="40" y="26" width="40" height="40" rx="7" fill="{CARD}" stroke="{INK}" stroke-width="4"/>'
+                + pip(51, 37) + pip(69, 37) + pip(60, 46) + pip(51, 55) + pip(69, 55))
+
+    if gid == 'poko-light':
+        # 電球。点いている合図は上の3本線だけにする（光彩は使わない）
+        return (f'<path d="M60 26c-11 0-20 9-20 20 0 8 5 12 7 16h26c2-4 7-8 7-16 0-11-9-20-20-20Z" '
+                f'fill="{POP}" stroke="{INK}" stroke-width="4.5" stroke-linejoin="round"/>'
+                f'<path d="M50 70h20M52 78h16" stroke="{INK}" stroke-width="4.5" stroke-linecap="round"/>'
+                f'<path d="M60 86h0" stroke="{INK}" stroke-width="5" stroke-linecap="round"/>'
+                f'<g stroke="{A}" stroke-width="4.5" stroke-linecap="round">'
+                f'<path d="M60 14v-2"/><path d="M30 28l-2-2"/><path d="M90 28l2-2"/></g>')
+
+    if gid == 'solitaire':
+        # 組み上げた札。2枚だけにして大きく出す（3枚だと40pxで潰れる）
+        return (card(28, 36, 32, 44, rot=-10, body=txt(16, 30, 'A', 24, A))
+                + card(58, 44, 32, 44, rot=10, body=suit(SPADE, 16, 28, 1.9, INK)))
+
+    if gid == 'freecell':
+        # 上に空き枠、下に札。フリーセルの「よけておく場所」が要点。
+        # 枠は4つあるが、40pxでは2つに減らさないと点線が消える
+        cells = ''.join(f'<rect x="{32 + i * 30}" y="28" width="24" height="30" rx="3.5" fill="none" '
+                        f'stroke="{INK}" stroke-width="3.5" stroke-dasharray="6 5"/>' for i in range(2))
+        return (cells + f'<path d="M44 62v6M76 62v6" stroke="{INK}" stroke-width="3.5" '
+                f'stroke-linecap="round"/>'
+                + card(44, 68, 32, 24, body=txt(16, 18, 'A', 17, A)))
+
+    if gid == 'spider':
+        # 札を縦に重ねた列。列は2つだけにして、1枚ずつの幅を広く取る。
+        # スパイダーはスペードの遊びなので、見えている札にスペードを置く
+        out = ''
+        for i, n in enumerate((3, 2)):
+            x = 32 + i * 32
+            top = 82 - n * 13
+            out += (f'<rect x="{x}" y="{top}" width="26" height="{n * 13 + 8}" rx="3.5" '
+                    f'fill="{CARD}" stroke="{INK}" stroke-width="3.5"/>')
+            for k in range(1, n):
+                y = top + k * 13
+                out += f'<path d="M{x} {y}h26" stroke="{INK}" stroke-width="3"/>'
+            out += suit(SPADE, x + 13, top + n * 13 + 1, 1.25, A)
+        return out
+
+    raise SystemExit('知らないゲーム: ' + gid)
+
+
+def build(gid):
+    bg, accent = THEME[gid]
+    return (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">\n'
+        f'  <defs><clipPath id="c-{gid}"><circle cx="60" cy="60" r="49.8"/></clipPath></defs>\n'
+        f'  <circle cx="62" cy="63" r="52" fill="{INK}" opacity="0.26"/>\n'
+        f'  <circle cx="60" cy="60" r="52" fill="{bg}" stroke="{INK}" stroke-width="4.5"/>\n'
+        f'  {draw(gid, accent)}\n'
+        '</svg>\n')
+
+
+if __name__ == '__main__':
+    # 既定は hub/public/icons/。書き出したあとは `npm run icons:build` を
+    # 流して src/gameIcons.ts に焼き直すこと（画面に出るのは焼いたほうなので、
+    # ここだけ直しても表示は変わらない）
+    out = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else \
+        pathlib.Path(__file__).resolve().parent.parent / 'public' / 'icons'
+    for gid in THEME:
+        (out / f'{gid}.svg').write_text(build(gid), encoding='utf-8')
+    print(f'{len(THEME)}枚 書き出し: {out}')

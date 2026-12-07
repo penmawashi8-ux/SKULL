@@ -119,7 +119,9 @@ function GameRow({ game }: { game: Game }) {
       <div className="flex-1 min-w-0">
         <p
           className="font-cinzel text-[9px] font-bold tracking-[0.16em] uppercase mb-0.5"
-          style={{ color: isAvailable ? 'rgba(74, 53, 36, 0.62)' : 'rgba(74, 53, 36, 0.4)' }}
+          // 半透明で薄めるとカードの色の上で 4.5:1 に届かない（3.3〜3.5しか出ない）。
+          // 本文より控えめに見せたいだけなので、濃さを決めた不透明の色を使う。
+          style={{ color: isAvailable ? '#6b5338' : '#7d6650' }}
         >
           {game.nameEn}
         </p>
@@ -324,9 +326,12 @@ function BlogSection() {
             href={post.href}
             className="block no-underline"
             style={{
-              background: '#e6d9be',
-              border: '1px solid rgba(74, 53, 36, 0.18)',
+              // 地が #e6d9be だと、記事ごとの色の小見出しが 3.6〜4.0 までしか
+              // 出ず基準に届かない。他の囲みと同じ札の色にして縁と影を付ける
+              background: '#fffaf0',
+              border: '2px solid #4a3524',
               borderRadius: '18px',
+              boxShadow: '3px 3px 0 rgba(74, 53, 36, 0.22)',
               padding: '16px 18px',
             }}
           >
