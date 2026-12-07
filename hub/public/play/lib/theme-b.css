@@ -212,6 +212,10 @@ body {
    こげ茶の字＋こげ茶の枠にする。駄菓子屋の看板と同じ作り。
    中の .p-name / .p-cards は自分の色を持っているので、そこまで指定する。 */
 .p-chip.active { background: var(--g-pale); color: var(--ink); border-color: var(--ink); }
+/* 「奪う相手をタップ」の待ちは、押せる札がどれか分からず止まって見えていた。
+   押せる相手を看板の黄色で塗って、押す先をはっきりさせる */
+.p-chip.stealable { background: var(--pop); border-color: var(--ink); }
+.p-chip.stealable .p-name, .p-chip.stealable .p-cards { color: var(--ink); }
 .p-chip .p-name { color: var(--ink); }
 .p-chip .p-cards { color: var(--ink-mid); }
 .p-chip.active .p-name, .p-chip.active .p-cards { color: var(--ink); }

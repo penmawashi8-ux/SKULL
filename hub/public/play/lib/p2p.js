@@ -70,7 +70,7 @@ window.BGP2P = (() => {
   function bindConn(session, conn, h) {
     session.conn = conn;
     conn.on('open', () => h.onConnect && h.onConnect());
-    conn.on('data', d => h.onData && h.onData(d));
+    conn.on('data', d => { if (d && d.__p2p) return; h.onData && h.onData(d); });
     conn.on('close', () => { session.conn = null; h.onClose && h.onClose(); });
     conn.on('error', e => h.onError && h.onError(e));
   }
@@ -112,8 +112,11 @@ window.BGP2P = (() => {
   // ホストが全ゲストと1対1で接続し、メッセージを中継するスター型。
   // h: { onReady(code), onGuestJoin(gi, count), onGuestLeave(gi, count),
   //      onGuestData(gi, d), onError(e) }
-  function hostMulti(game, maxGuests, h) {
-    const session = makeSession(true);
+  /**
+   * 複数のゲストを受けるホストの口を session に生やす。
+   * 部屋コードでも野良マッチでも作りは同じなので1か所にまとめる。
+   */
+  function makeHostSide(session, maxGuests, h) {
     session.guests = [];   // DataConnection（切断は null）
     session.locked = false; // ゲーム開始後は入室拒否
     session.activeGuests = () =>
@@ -126,6 +129,29 @@ window.BGP2P = (() => {
       if (c && c.open) c.send(obj);
     };
     session.lock = () => { session.locked = true; };
+    return conn => {
+      if (session.locked || session.activeGuests().length >= maxGuests) {
+        try { conn.close(); } catch { /* 満室 */ }
+        return;
+      }
+      const gi = session.guests.length;
+      session.guests.push(conn);
+      conn.on('open', () => {
+        try { conn.send({ __p2p: 'hello' }); } catch { /* noop */ }
+        h.onGuestJoin && h.onGuestJoin(gi, session.activeGuests().length);
+      });
+      conn.on('data', d => { if (d && d.__p2p) return; h.onGuestData && h.onGuestData(gi, d); });
+      conn.on('close', () => {
+        session.guests[gi] = null;
+        h.onGuestLeave && h.onGuestLeave(gi, session.activeGuests().length);
+      });
+      conn.on('error', () => { /* close 側で処理 */ });
+    };
+  }
+
+  function hostMulti(game, maxGuests, h) {
+    const session = makeSession(true);
+    const accept = makeHostSide(session, maxGuests, h);
 
     let attempts = 0;
     function tryHost() {
@@ -135,21 +161,7 @@ window.BGP2P = (() => {
       session.peer = peer;
       session.code = code;
       peer.on('open', () => h.onReady && h.onReady(code));
-      peer.on('connection', conn => {
-        if (session.locked || session.activeGuests().length >= maxGuests) {
-          try { conn.close(); } catch { /* 満室 */ }
-          return;
-        }
-        const gi = session.guests.length;
-        session.guests.push(conn);
-        conn.on('open', () => h.onGuestJoin && h.onGuestJoin(gi, session.activeGuests().length));
-        conn.on('data', d => h.onGuestData && h.onGuestData(gi, d));
-        conn.on('close', () => {
-          session.guests[gi] = null;
-          h.onGuestLeave && h.onGuestLeave(gi, session.activeGuests().length);
-        });
-        conn.on('error', () => { /* close 側で処理 */ });
-      });
+      peer.on('connection', accept);
       peer.on('disconnected', () => { if (!session.closed) try { peer.reconnect(); } catch { /* noop */ } });
       peer.on('error', e => {
         if (e.type === 'unavailable-id' && attempts++ < 5 && !params.get('forcecode')) {
@@ -287,6 +299,110 @@ window.BGP2P = (() => {
     return session;
   }
 
+  // ── 野良マッチ（3人以上）──
+  // 仕組みは2人用と同じでスロットを順に当たるが、ホストになったあとも
+  // 口を開けたままにして、最大 maxGuests 人まで受ける。
+  // 揃ったかどうかの判断はゲーム側に任せる（人数が集まったら start() を呼ぶ）。
+  //
+  // h: { onSearch(text), onHosting(), onGuestJoin(gi, count), onGuestLeave(gi, count),
+  //      onGuestData(gi, d), onMatched(isHost), onConnect, onData, onClose, onError }
+  function quickMatchMulti(game, passphrase, maxGuests, h) {
+    const ns = passphrase ? 'w' + phraseHash(passphrase.trim()) : 'pub';
+    const session = makeSession(false);
+
+    function cleanupPeer() {
+      try { session.peer && session.peer.destroy(); } catch { /* noop */ }
+      session.peer = null;
+    }
+
+    function tryJoin(slot) {
+      if (session.closed) return;
+      if (slot >= QUICK_SLOTS) {
+        h.onSearch && h.onSearch('対戦相手を探しています…（混み合っています）');
+        setTimeout(() => tryJoin(0), 3000);
+        return;
+      }
+      h.onSearch && h.onSearch('対戦相手を探しています…');
+      const peer = new Peer(peerOptions());
+      session.peer = peer;
+      let settled = false;
+
+      const giveUp = setTimeout(() => {
+        if (settled || session.closed) return;
+        settled = true;
+        cleanupPeer();
+        tryJoin(slot + 1);
+      }, JOIN_TIMEOUT);
+
+      peer.on('open', () => {
+        if (session.closed) return;
+        const conn = peer.connect(slotId(game, ns, slot), { reliable: true });
+        let gotData = false;
+        conn.on('data', d => {
+          if (session.closed) return;
+          if (!gotData) {
+            // 最初のデータ受信＝入室できた（ホストの「待っています」か init）
+            gotData = true;
+            settled = true;
+            clearTimeout(giveUp);
+            session.conn = conn;
+            session.isHost = false;
+            h.onMatched && h.onMatched(false);
+            h.onConnect && h.onConnect();
+            conn.on('close', () => { session.conn = null; h.onClose && h.onClose(); });
+          }
+          if (!(d && d.__p2p)) h.onData && h.onData(d);
+        });
+        conn.on('close', () => {
+          if (gotData) return;
+          if (settled || session.closed) return;
+          settled = true;
+          clearTimeout(giveUp);
+          cleanupPeer();
+          tryJoin(slot + 1); // 対戦中か満室だった: 次へ
+        });
+        conn.on('error', () => { /* close 側で処理 */ });
+      });
+      peer.on('error', e => {
+        if (settled || session.closed) return;
+        if (e.type === 'peer-unavailable') {
+          settled = true;
+          clearTimeout(giveUp);
+          cleanupPeer();
+          becomeHost(slot);
+        }
+      });
+    }
+
+    function becomeHost(slot) {
+      if (session.closed) return;
+      session.isHost = true;
+      const accept = makeHostSide(session, maxGuests, h);
+      const peer = new Peer(slotId(game, ns, slot), peerOptions());
+      session.peer = peer;
+      peer.on('open', () => {
+        h.onMatched && h.onMatched(true);
+        h.onHosting && h.onHosting();
+      });
+      peer.on('connection', accept);
+      peer.on('disconnected', () => { if (!session.closed) try { peer.reconnect(); } catch { /* noop */ } });
+      peer.on('error', e => {
+        if (session.closed) return;
+        if (e.type === 'unavailable-id') {
+          // 直前に誰かが同じスロットで待ち始めた: そこに参加し直す
+          session.isHost = false;
+          cleanupPeer();
+          tryJoin(slot);
+          return;
+        }
+        h.onError && h.onError(e);
+      });
+    }
+
+    tryJoin(0);
+    return session;
+  }
+
   // エラー種別を日本語メッセージに変換
   function errorText(e) {
     switch (e && e.type) {
@@ -298,5 +414,5 @@ window.BGP2P = (() => {
     }
   }
 
-  return { host, hostMulti, join, quickMatch, errorText };
+  return { host, hostMulti, join, quickMatch, quickMatchMulti, errorText };
 })();

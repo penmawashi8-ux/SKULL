@@ -263,9 +263,9 @@
   <div id="online-block" class="hidden">
     <p class="section-label" data-icon="globe">オンライン対戦</p>
     <div class="online-box">
-      <button class="join-btn" id="quick-btn" style="width:100%;padding:14px;" data-icon="dice">野良マッチで対戦相手を探す（2人対戦）</button>
+      <button class="join-btn" id="quick-btn" style="width:100%;padding:14px;" data-icon="dice">野良マッチで対戦相手を探す（2〜4人）</button>
       <input class="code-input" id="quick-pass" maxlength="12" placeholder="あいことば（任意）" autocomplete="off" style="letter-spacing:normal;font-size:13px;" />
-      <p class="online-note" style="margin:0;">あいことば無しなら誰とでも、入れると同じあいことばの人とだけマッチします。</p>
+      <p class="online-note" style="margin:0;">あいことば無しなら誰とでも、入れると同じあいことばの人とだけマッチします。最初に待ち始めた人が部屋の主になり、1人目が来てから20秒のあいだに集まったぶんで始まります（最大4人）。</p>
       <div style="height:1px;background:rgba(74, 53, 36, 0.24);margin:4px 0;"></div>
       <button class="join-btn" id="host-btn" style="width:100%;padding:14px;" data-icon="key">部屋を作って友達を招待する（2〜4人）</button>
       <div class="join-row">
@@ -1739,6 +1739,7 @@
 
   function startRoomGame() {
     if (!net || !net.isHost) return;
+    clearQuickTimer();
     const gis = net.activeGuests();
     if (gis.length < 1) return;
     net.lock();
@@ -1769,25 +1770,86 @@
     });
   }
 
+  // 野良マッチで人数が揃うのを待つ時間。
+  // いつまでも待たせないため、1人来た時点で数えはじめ、
+  // 切れたらその人数で始める。満員になれば待たずに始める。
+  const QUICK_WAIT_MS = 20000;
+  let quickTimer = null;
+  let quickDeadline = 0;
+
+  function clearQuickTimer() {
+    if (quickTimer) { clearInterval(quickTimer); quickTimer = null; }
+    quickDeadline = 0;
+  }
+
+  /** 野良マッチのホスト側。集まった人数と残り時間を出す。 */
+  function renderQuickLobby() {
+    if (!net || !net.isHost || !$('game').classList.contains('hidden')) return;
+    const count = net.activeGuests ? net.activeGuests().length : 0;
+    const left = quickDeadline ? Math.max(0, Math.ceil((quickDeadline - Date.now()) / 1000)) : 0;
+    const waitLine = count === 0
+      ? '対戦相手を待っています…（このままお待ちください）'
+      : 'あと' + left + '秒で、この人数ではじめます';
+    showStatus(
+      '参加人数: <b>' + (count + 1) + '人</b>（あなたを含む・最大' + MAX_ONLINE + '人）<br />' +
+      waitLine + '<br />' +
+      (count >= 1 ? '<button class="copy-btn" id="start-online-btn">いますぐはじめる</button> ' : '') +
+      '<button class="copy-btn" id="cancel-btn">さがすのをやめる</button>',
+    );
+    const sb = document.getElementById('start-online-btn');
+    if (sb) sb.addEventListener('click', () => { clearQuickTimer(); startRoomGame(); });
+    bindCancelBtn();
+  }
+
+  function armQuickStart() {
+    if (!net || !net.isHost) return;
+    const count = net.activeGuests().length;
+    if (count >= MAX_ONLINE - 1) { clearQuickTimer(); startRoomGame(); return; } // 満員
+    if (quickTimer) return;            // もう数えている
+    quickDeadline = Date.now() + QUICK_WAIT_MS;
+    quickTimer = setInterval(() => {
+      if (!net || !net.isHost || !$('game').classList.contains('hidden')) { clearQuickTimer(); return; }
+      if (Date.now() >= quickDeadline) {
+        clearQuickTimer();
+        if (net.activeGuests().length >= 1) startRoomGame();
+        else renderQuickLobby();       // 全員抜けた: また待つ
+        return;
+      }
+      renderQuickLobby();
+    }, 1000);
+  }
+
   function quickPlay() {
     if (net) net.close();
+    clearQuickTimer();
     onlineKind = 'quick';
-    net = BGP2P.quickMatch('daifugo', $('quick-pass').value.trim(), {
+    playerOfGuest = {};
+    net = BGP2P.quickMatchMulti('daifugo', $('quick-pass').value.trim(), MAX_ONLINE - 1, {
       onSearch(text) {
         showStatus(text + '<br /><button class="copy-btn" id="cancel-btn">さがすのをやめる</button>');
         bindCancelBtn();
       },
       onMatched() { /* noop */ },
-      onConnect() {
-        if (net && net.isHost) {
-          const seed = Math.floor(Math.random() * 2 ** 31);
-          net.send({ t: 'init', seed, rules: { ...rules }, custom: customRules, count: 2, you: 1 });
-          startGame({ seed, count: 2, you: 0 });
-        } else {
-          showStatus('接続しました！まもなく対戦が始まります…');
+      onHosting() { renderQuickLobby(); },
+      onGuestJoin() { renderQuickLobby(); armQuickStart(); },
+      onGuestLeave(gi) {
+        if ($('game').classList.contains('hidden')) {
+          if (net.activeGuests().length === 0) clearQuickTimer();
+          renderQuickLobby();
+          return;
         }
+        const p = playerOfGuest[gi];
+        if (p !== undefined) { net.broadcast({ t: 'left', p }); markLeft(p); }
       },
-      onData(d) { handleGameData(d, 1); },
+      onGuestData(gi, d) {
+        if (!d || typeof d !== 'object') return;
+        const p = playerOfGuest[gi];
+        if (p === undefined) return;
+        net.broadcast({ ...d, p });
+        handleGameData({ ...d, p });
+      },
+      onConnect() { showStatus('参加しました！人数が揃うのを待っています…'); },
+      onData(d) { handleGameData(d); },
       onClose() {
         remoteQueue = [];
         if (!$('game').classList.contains('hidden')) showDisconnected();
