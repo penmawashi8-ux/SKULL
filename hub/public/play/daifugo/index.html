@@ -427,7 +427,11 @@
     { key: 'rev6', name: '6リバース', desc: '6を出すと手番の回り順が逆になる（9リバースの地方版）', def: false },
     { key: 'back13', name: '13バック（Kバック）', desc: 'K（13）を出すと、場が流れるまで強さが逆転する（Jバックのマニアック版）', def: false },
     { key: 'steal', name: 'スチールセブン', desc: '7を出すと好きな相手の手札から1枚奪える（残り1枚の相手からは不可）', def: true, orig: true, excl: 'give7' },
-    { key: 'outclear', name: '上がり流し', desc: '誰かが上がったら場が流れて、次の人から出し直す（上がった札を越えなくてよくなる）', def: false },
+    // 既定は入。このゲームは最初からこの動きだった（上がった人が親のまま
+    // 抜けるので場が流れていた）。切にすると、上がった人の札を越えるまで
+    // 誰も出せない本来の形になる。既定を切にすると、今まで遊んでいた人の
+    // 手元で黙って別のゲームになるので、入のままにして選べるようにする。
+    { key: 'outclear', name: '上がり流し', desc: '誰かが上がったら場が流れて、次の人から出し直す。切ると、上がった人の出した札を越えるまで誰も出せない', def: true },
     { key: 'qbomb', name: 'クイーンボンバー（Qボンバー）', desc: 'Qを出した人が好きな数字を宣言し、その数字を持っている人は全員（自分も含む）その札を全部捨てる。Qを出した枚数だけ宣言できる。捨てさせないことも選べる', def: false },
     { key: 'stairsjoker', name: '階段にジョーカー', desc: '階段の抜けているところや端を、ジョーカーで埋められる', def: false, need: 'stairs' },
     { key: 'bindstairs', name: '階段しばり', desc: '階段にもしばりがかかる。同じマークの階段が続いたら、場が流れるまでそのマークしか出せない', def: false, need: 'bind' },
@@ -1162,6 +1166,27 @@
     return active(lastPlayer) ? lastPlayer : nextActive(lastPlayer);
   }
 
+  /**
+   * 場が流れるか。「出した人以外が全員パスした」かどうかで決める。
+   *
+   * 以前は「手番が出した人に戻ってきたか」で見ていた。出した人が上がって
+   * 抜けると effectiveLeader() が次の人にずれるので、上がった瞬間に
+   * 「手番が戻ってきた」と判定され、場が流れていた。つまり上がり流しが
+   * ルールの設定と関係なく、いつも起きていた。
+   *
+   * ここで数えれば、抜けた人は active(i) が偽なので勘定に入らない。
+   * 上がり流しが切なら、残った人が全員パスするまで場は残り、
+   * 上がった人の札を越えないと出せない（上がり流し無しの本来の形）。
+   */
+  function fieldDone() {
+    if (!field) return false;
+    for (let i = 0; i < playerCount; i++) {
+      if (!active(i) || i === lastPlayer) continue;
+      if (!passedNow.has(i)) return false;
+    }
+    return true;
+  }
+
   function clearField() {
     if (field) sfx('collect');
     field = null;
@@ -1219,6 +1244,10 @@
       if (a.length === b.length && a.every((s, i) => s === b[i])) bindSuits = a;
     }
     for (const c of cards) if (!isJoker(c)) seenRank[c % 13] = (seenRank[c % 13] || 0) + 1;
+    // 誰かが出したら、それまでのパスは数え直し。この遊びではパスは
+    // 縛りではなく、次の回りでまた出せる。消しておかないと「全員パス」の
+    // 判定に古いパスが混じり、場が早く流れてしまう
+    passedNow.clear();
     hands[p] = hands[p].filter(c => !cards.includes(c));
     field = { cards: cards.slice().sort((a, b) => a - b), type: pr.type, rank: pr.rank, count: pr.count, jokerOnly: pr.jokerOnly, by: p };
     lastPlayer = p;
@@ -1582,24 +1611,26 @@
         maybeCpu();
         return;
       }
-      const nxt = nextActive(p);
-      if (nxt === effectiveLeader()) {
+      if (fieldDone()) {
+        // 流れたあとの親。出した人が残っていればその人、
+        // 上がって抜けていればその次の人から出し直す
+        const lead = effectiveLeader();
         clearField();
-        current = nxt;
+        current = active(lead) ? lead : nextActive(p);
         setBanner('場が流れた。' + turnPrompt(), 'good');
         busy = false;
         renderAll();
         maybeCpu();
         return;
       }
-      current = nxt;
+      current = nextActive(p);
       startTurn();
     }, D(700));
   }
 
   function startTurn(note) {
     if (gameOver) return;
-    if (field && current === effectiveLeader()) {
+    if (fieldDone()) {
       clearField();
       setBanner((note || '') + '場が流れた。' + turnPrompt(), 'good');
     } else {
