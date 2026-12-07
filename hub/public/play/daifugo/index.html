@@ -134,6 +134,12 @@
   .p-chip .p-name { font-size: 9px; font-weight: 700; color: #5c4733; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .p-chip.active .p-name { color: #5c4733; }
   .p-chip .p-cards { font-size: 12px; font-weight: 900; }
+  /* パスした人。読み上げの代わりに札の枚数の下へ小さく出す。
+     文字で流すと「だれそれはパス」が延々と並ぶので、状態として置く */
+  .p-chip .p-pass { display: block; font-size: 9px; font-weight: 700; color: #5c4733; margin-top: 1px; }
+  /* 薄くして区別したいところだが、opacity を掛けると中の文字まで薄まって
+     読みにくくなる。枠を破線にして「この場からは降りた」を示す */
+  .p-chip.passed { background: rgba(74, 53, 36, 0.04); border-style: dashed; }
 
   .banner {
     min-height: 38px; display: flex; align-items: center; justify-content: center;
@@ -676,6 +682,8 @@
   let direction = 1;         // 手番の回り順（9リバースで反転）
   let elevenBack = false;    // 11バック（場が流れるまで）
   let bindSuits = null;      // しばり中のマーク集合（場が流れるまで）
+  let passedNow = new Set(); // この場でパスした人（場が流れるまで）。上の札に出す
+  let seenRank = [];         // 場に出た/消えた数字の枚数。CPUの宣言の判断に使う（公開情報だけ）
   let finishedOrder = [];
   let foulOrder = [];        // 反則あがりした人（最下位グループ）
   let demotedOrder = [];     // 都落ちで最下位に転落した人（連戦モード）
@@ -874,6 +882,8 @@
     direction = 1;
     elevenBack = false;
     bindSuits = null;
+    passedNow.clear();
+    seenRank = new Array(13).fill(0);
     finishedOrder = [];
     foulOrder = [];
     demotedOrder = [];
@@ -920,8 +930,10 @@
           : foulOrder.includes(p) ? '反則'
           : demotedOrder.includes(p) ? '都落ち'
           : fin >= 0 ? '' + (fin + 1) + '位'
-          : '' + hands[p].length + '枚') + '</p>';
+          : '' + hands[p].length + '枚') + '</p>' +
+        (passedNow.has(p) && active(p) ? '<p class="p-pass">パス</p>' : '');
       chip.classList.toggle('active', p === current && !gameOver);
+      chip.classList.toggle('passed', passedNow.has(p) && active(p) && p !== current);
       chip.classList.toggle('stealable',
         !!(pending && pending.kind === 'steal' && current !== p && isMe(current) && canStealFrom(p) && !gameOver));
     }
@@ -1156,6 +1168,7 @@
     lastPlayer = -1;
     elevenBack = false;
     bindSuits = null;
+    passedNow.clear();
     stopWindow = null;
   }
 
@@ -1205,19 +1218,22 @@
       const a = suitsOf(cards), b = suitsOf(prevField.cards);
       if (a.length === b.length && a.every((s, i) => s === b[i])) bindSuits = a;
     }
+    for (const c of cards) if (!isJoker(c)) seenRank[c % 13] = (seenRank[c % 13] || 0) + 1;
     hands[p] = hands[p].filter(c => !cards.includes(c));
     field = { cards: cards.slice().sort((a, b) => a - b), type: pr.type, rank: pr.rank, count: pr.count, jokerOnly: pr.jokerOnly, by: p };
     lastPlayer = p;
     if (isMe(p)) selected = new Set();
 
-    let notice = names[p] + 'が' + cards.length + '枚出した！';
+    // 「誰が何枚出した」は書かない。出した札は場に見えているし、
+    // 手番は上の札の枠で分かる。ここに出すのは特別なことが起きたときだけ。
+    let notice = '';
     let tone = '';
-    if (pr.type === 'stairs') notice = names[p] + 'が階段' + cards.length + '枚！';
+    const add = t => { notice = notice ? notice + '　' + t : t; };
 
     // 革命
     if (rules.rev && ((pr.type === 'set' && pr.count === 4) || (pr.type === 'stairs' && pr.count >= 4))) {
       revolution = !revolution;
-      notice = '革命！ 強さが逆転した！';
+      add('革命！ 強さが逆転した！');
       tone = 'rev';
       sfx('special');
     }
@@ -1229,26 +1245,26 @@
     if (effs.includes('back')) {
       elevenBack = true;
       sfx('special');
-      notice += '　' + RANKS[pr.rank] + 'バック！場が流れるまで強さ逆転！';
+      add(RANKS[pr.rank] + 'バック！場が流れるまで強さ逆転！');
       tone = tone || 'rev';
     }
     // 革命（自作ルール）
     if (effs.includes('revolt')) {
       revolution = !revolution;
-      notice += '　' + RANKS[pr.rank] + 'で革命！強さが逆転した！';
+      add(RANKS[pr.rank] + 'で革命！強さが逆転した！');
       tone = 'rev';
     }
     // 手番の回り順を逆に（9リバースタイプ）
     if (effs.includes('reverse')) {
       direction = -direction;
-      notice += '　' + RANKS[pr.rank] + 'リバース！回り順が逆になった！';
+      add(RANKS[pr.rank] + 'リバース！回り順が逆になった！');
     }
     // 出したマークにしばる（自作ルール）
     if (effs.includes('bind') && !bindSuits) {
       const bs = suitsOf(cards);
       if (bs.length) {
         bindSuits = bs;
-        notice += '　' + bs.map(x => SUITS[x]).join('') + 'しばり！';
+        add(bs.map(x => SUITS[x]).join('') + 'しばり！');
       }
     }
     // 次の人と手札をそっくり交換（自作ルール）。出し切った人は交換しない
@@ -1257,11 +1273,11 @@
       if (to >= 0 && to !== p) {
         const tmp = hands[p]; hands[p] = hands[to]; hands[to] = tmp;
         if (isMe(p) || isMe(to)) selected = new Set();
-        notice += '　' + names[p] + 'と' + names[to] + 'が手札をそっくり交換！';
+        add(names[p] + 'と' + names[to] + 'が手札をそっくり交換！');
         tone = tone || 'steal';
       }
     }
-    if (bindSuits && rules.bind && !tone) notice += '　しばり発生！';
+    if (bindSuits && rules.bind && !tone) add('しばり発生！');
 
     const out = hands[p].length === 0;
     if (out) {
@@ -1278,23 +1294,23 @@
       if (foul) {
         foulOrder.push(p);
         sfx('bad');
-        notice += '　' + names[p] + 'は反則あがり！最下位！';
+        add(names[p] + 'は反則あがり！最下位！');
       } else {
         finishedOrder.push(p);
         sfx('found');
-        notice += '　' + names[p] + 'があがり！';
+        add(names[p] + 'があがり！');
         // 都落ち: 前回の大富豪が今回1位を逃した瞬間、即・大貧民へ転落
         if (session && rules.miyako && finishedOrder.length === 1 && session.daifugo >= 0
             && session.daifugo !== p && active(session.daifugo)) {
           const fallen = session.daifugo;
           hands[fallen] = []; // 手札を没収して即脱落
           demotedOrder.push(fallen);
-          notice += '　都落ち！前回の大富豪 ' + names[fallen] + ' が大貧民に転落！';
+          add('都落ち！前回の大富豪 ' + names[fallen] + ' が大貧民に転落！');
         }
       }
     }
 
-    setBanner(notice, tone);
+    if (notice) setBanner(notice, tone);
     renderAll();
 
     setTimeout(() => {
@@ -1462,6 +1478,7 @@
           hands[i] = hands[i].filter(c => isJoker(c) || c % 13 !== r);
           gone += before - hands[i].length;
         }
+        seenRank[r] = 4; // その数字は場からも手札からも消えた
       }
       sfx('special');
       setBanner(names[p] + 'のクイーンボンバー！「'
@@ -1486,15 +1503,27 @@
     }, D(ok.length ? 2400 : 1400));
   }
 
-  /** CPUの宣言。自分が持っていない数字のうち、強いものから選ぶ。 */
+  /**
+   * CPUの宣言。
+   *
+   * 人の手札は見えないので、見えているものだけで決める。
+   *   ・場に出た札（seenRank）と、ボンバーで消えた札
+   *   ・自分の手札
+   * この2つを4枚から引けば「まだ誰かが持っている枚数」が出る。
+   * 残り枚数が多い数字から、同数なら強い数字から選ぶ。
+   * 誰も持っていないと分かる数字しか残っていなければ、撃たずに見送る
+   * （前は自分が持っていない数字＝だいたい2を選び、0枚しか消えない
+   * 宣言をくり返していた）。
+   */
   function botBomb(p) {
     if (gameOver || !pending || pending.kind !== 'bomb' || current !== p) return;
     if (busy) { scheduleBot(() => botBomb(p), 60); return; }
     const mine = {};
     for (const c of hands[p]) if (!isJoker(c)) mine[c % 13] = (mine[c % 13] || 0) + 1;
+    const left = r => 4 - (seenRank[r] || 0) - (mine[r] || 0);
     const order = [];
-    for (let r = 0; r <= 12; r++) order.push(r);
-    order.sort((a, b) => (mine[a] || 0) - (mine[b] || 0) || eff(b) - eff(a));
+    for (let r = 0; r <= 12; r++) if (left(r) > 0) order.push(r);
+    order.sort((a, b) => left(b) - left(a) || eff(b) - eff(a));
     const picks = order.slice(0, pending.n);
     if (isOnline() && isMe(p)) sendMsg({ t: 'bomb', ranks: picks });
     resolveBomb(p, picks);
@@ -1515,6 +1544,8 @@
       hands[to].sort((a, b) => a - b);
       setBanner('' + names[p] + 'が' + names[to] + 'にカードを' + cards.length + '枚渡した！', 'steal');
     } else {
+      // 捨てた札も二度と出てこない。CPUの宣言の判断に入れる
+      for (const c of cards) if (!isJoker(c)) seenRank[c % 13] = (seenRank[c % 13] || 0) + 1;
       setBanner('' + names[p] + 'がカードを' + cards.length + '枚捨てた！', 'steal');
     }
     if (isMe(p)) selected = new Set();
@@ -1536,7 +1567,8 @@
     if (gameOver || p !== current || !field || pending) return;
     busy = true;
     sfx('undo');
-    setBanner(names[p] + 'はパス', '');
+    // 「だれそれはパス」とは書かない。上の札に「パス」と出して状態で見せる
+    passedNow.add(p);
     renderAll();
     setTimeout(() => {
       // 4止め受付中: 止められる次の人へ。いなければ8切り成立
