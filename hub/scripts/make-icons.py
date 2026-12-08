@@ -43,6 +43,7 @@ THEME = {
     'mine':       ('#d3e9ee', '#1f7886'),
     '2048':       ('#f7ddc6', '#b4541f'),
     '15puzzle':   ('#e6ebc9', '#64752a'),
+    'picross':    ('#ecdcc4', '#8b5e34'),
 }
 
 
@@ -287,6 +288,27 @@ def draw(gid, accent):
                 f'stroke="{INK}" stroke-width="3"/>')
         out += (f'<path d="M70 77h14M78 71l6 6-6 6" stroke="{CARD}" stroke-width="3.5" '
                 f'fill="none" stroke-linecap="round" stroke-linejoin="round"/>')
+        return out
+
+    if gid == 'picross':
+        # 4×4 のマス目に、ひし形に塗ったところ。塗る前と塗ったあとが
+        # 1枚で分かるように、半分だけ塗ってある。
+        art = ('#..#',
+               '.##.',
+               '.##.',
+               '#..#')
+        out = (f'<rect x="30" y="30" width="60" height="60" rx="4" fill="{CARD}" '
+               f'stroke="{INK}" stroke-width="3.5"/>')
+        for y, row in enumerate(art):
+            for x, c in enumerate(row):
+                if c == '#':
+                    out += (f'<rect x="{30 + x * 15}" y="{30 + y * 15}" width="15" height="15" '
+                            f'fill="{A}"/>')
+        for k in (1, 2, 3):
+            out += (f'<path d="M30 {30 + k * 15}h60M{30 + k * 15} 30v60" stroke="{INK}" '
+                    f'stroke-width="2" opacity="0.65"/>')
+        out += (f'<rect x="30" y="30" width="60" height="60" rx="4" fill="none" '
+                f'stroke="{INK}" stroke-width="3.5"/>')
         return out
 
     if gid == 'spider':

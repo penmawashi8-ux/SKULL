@@ -1,0 +1,648 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<!-- ゲーム本体（iframe埋め込み用）。SEO上の正規ページは /games/picross 側。 -->
+<meta name="robots" content="noindex" />
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+<title>お絵かきロジック｜ボドゲ広場</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    font-family: 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
+    background: #e9dcc0; color: #5c4733; min-height: 100dvh;
+    display: flex; flex-direction: column; align-items: center;
+    user-select: none; -webkit-user-select: none; overscroll-behavior: none;
+  }
+  .screen { width: 100%; max-width: 520px; padding: 20px 12px 32px; }
+  .hidden { display: none !important; }
+
+  .menu-title-en { font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase; color: #5c4733; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 6px; }
+  .menu-title-en::before, .menu-title-en::after { content: ''; width: 22px; height: 1px; background: currentColor; opacity: 0.5; }
+  .menu-title { font-size: 28px; font-weight: 900; text-align: center; letter-spacing: 0.1em; margin-bottom: 4px; }
+  .menu-sub { font-size: 12px; color: #5c4733; text-align: center; margin-bottom: 24px; line-height: 1.7; }
+  .section-label { font-size: 11px; font-weight: 700; color: #5c4733; letter-spacing: 0.15em; margin: 18px 0 10px; display: flex; align-items: center; gap: 6px; }
+  .opt-row { display: flex; gap: 8px; }
+  .opt-btn {
+    flex: 1; padding: 13px 6px; border-radius: 14px; border: 2px solid rgba(74, 53, 36, 0.34);
+    background: rgba(74, 53, 36, 0.12); color: #5c4733;
+    font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.15s; font-family: inherit;
+  }
+  .opt-btn .sub { display: block; font-size: 10px; font-weight: 500; margin-top: 3px; }
+  .opt-btn.sel { background: rgba(149, 131, 109, 0.18); border-color: #5c4733; }
+  .opt-btn:active { transform: scale(0.96); }
+
+  .rule-card { background: rgba(74, 53, 36, 0.12); border: 1px solid rgba(74, 53, 36, 0.24); border-radius: 16px; padding: 14px 16px; }
+  .rule-card + .rule-card { margin-top: 10px; }
+  .rule-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .rule-name { font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px; }
+  .rule-desc { font-size: 12px; line-height: 1.75; color: #5c4733; margin-top: 9px; }
+  .toggle { width: 46px; height: 27px; border-radius: 999px; border: none; background: rgba(74, 53, 36, 0.43); position: relative; cursor: pointer; flex-shrink: 0; transition: background 0.18s; }
+  .toggle::after { content: ''; position: absolute; top: 3px; left: 3px; width: 21px; height: 21px; border-radius: 50%; background: #fffaf0; transition: transform 0.18s; }
+  .toggle.on { background: #7a6148; }
+  .toggle.on::after { transform: translateX(19px); }
+
+  .start-btn {
+    width: 100%; margin-top: 26px; padding: 17px; border-radius: 16px; border: none;
+    background: #7a6148; color: #fffaf0;
+    font-size: 17px; font-weight: 900; letter-spacing: 0.08em; cursor: pointer; font-family: inherit;
+    display: flex; align-items: center; justify-content: center; gap: 7px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
+  }
+  .start-btn:active { transform: scale(0.98); }
+
+  .hud { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .hud-item { font-size: 11px; color: #5c4733; }
+  .hud-item b { color: #5c4733; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .hud-spacer { flex: 1; }
+  .icon-btn {
+    width: 34px; height: 34px; border-radius: 11px; border: 1px solid rgba(74, 53, 36, 0.34);
+    background: rgba(74, 53, 36, 0.14); color: #5c4733;
+    font-size: 15px; cursor: pointer; font-family: inherit;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .icon-btn:active { transform: scale(0.94); }
+
+  .banner { min-height: 36px; font-size: 12px; line-height: 1.6; text-align: center; padding: 9px 10px; border-radius: 12px; background: rgba(74, 53, 36, 0.12); color: #5c4733; margin-bottom: 12px; }
+  /* 空でも場所は残す。消すと文が出た瞬間に盤がずれ、
+     なぞっている最中なら指の下のマスが変わってしまう */
+  .banner:empty { background: transparent; }
+  .banner.good { background: rgba(149, 131, 109, 0.2); }
+  .banner.warn { background: rgba(192, 57, 47, 0.16); }
+
+  /* 盤。数字のマスと絵のマスを1つの格子に並べて、行と列をそろえる */
+  .wrap {
+    display: grid; width: max-content; max-width: 100%; margin: 0 auto;
+    touch-action: none;
+  }
+  .wrap > * { display: flex; align-items: center; justify-content: center; }
+  .cn {
+    font-size: calc(var(--cu) * 0.72); font-weight: 700; color: #5c4733;
+    font-variant-numeric: tabular-nums; line-height: 1;
+  }
+  .cn.ctop { align-items: flex-end; padding-bottom: 1px; }
+  .cn.cleft { justify-content: flex-end; padding-right: 2px; }
+  /* 数え終わった行・列。色を薄くするだけだと紙の上で読めなくなるので、
+     読める濃さは保ったまま、線を引いて「済んだ」ことを示す */
+  .cn.done { color: #6b5a42; text-decoration: line-through; text-decoration-thickness: 2px; }
+  .cell {
+    background: #fffaf0; border: 1px solid rgba(74, 53, 36, 0.32); cursor: pointer; padding: 0;
+    font-family: inherit; color: #8a7257; font-size: calc(var(--cell) * 0.6); line-height: 1;
+    font-weight: 700;
+  }
+  .cell.fill { background: #4a3524; }
+  .cell.miss { background: #c0392f; }
+  /* 5マスごとに太い線を入れて、数えるときに目印になるようにする */
+  .cell.gx { border-left-color: #4a3524; border-left-width: 2px; }
+  .cell.gy { border-top-color: #4a3524; border-top-width: 2px; }
+  .cell.ex { border-right-color: #4a3524; border-right-width: 2px; }
+  .cell.ey { border-bottom-color: #4a3524; border-bottom-width: 2px; }
+
+  .pad-row2 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 14px; }
+  .num {
+    padding: 13px 6px; border-radius: 12px; border: 2px solid #4a3524;
+    background: #fffaf0; color: #4a3524;
+    font-size: 13px; font-weight: 800; cursor: pointer; font-family: inherit;
+    display: flex; align-items: center; justify-content: center; gap: 5px; line-height: 1;
+  }
+  .num:disabled { background: #e0d3b6; color: #6b5338; border-color: rgba(74, 53, 36, 0.4); cursor: default; }
+  .num.on { background: #ffd277; }
+  .num:active:not(:disabled) { transform: scale(0.96); }
+
+  .overlay { position: fixed; inset: 0; background: rgba(245, 233, 204, 0.88); display: flex; align-items: center; justify-content: center; padding: 22px; z-index: 50; }
+  .result { width: 100%; max-width: 330px; background: #e3d6ba; border: 1px solid rgba(74, 53, 36, 0.29); border-radius: 20px; padding: 28px 22px; text-align: center; }
+  .result h2 { font-size: 22px; font-weight: 900; margin-bottom: 8px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .result p { font-size: 13px; color: #5c4733; line-height: 1.8; margin-bottom: 18px; }
+  /* できあがった絵。文字を使わず、塗ったマスだけで見せる */
+  .art { display: grid; gap: 1px; width: max-content; margin: 0 auto 16px; background: rgba(74, 53, 36, 0.2); padding: 1px; }
+  .art i { width: 9px; height: 9px; background: #f3e7cd; display: block; }
+  .art i.on { background: #4a3524; }
+  .result-row { display: flex; gap: 10px; }
+  .result-row button { flex: 1; padding: 13px; border-radius: 13px; border: none; font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  #retry-btn { background: var(--g-strong, #4a3524); color: var(--g-on, #fffaf0); }
+  #menu-btn { background: rgba(74, 53, 36, 0.24); color: #5c4733; }
+  .ic-n { font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+
+<div class="screen" id="menu">
+  <p class="menu-title-en"><span>Nonogram</span></p>
+  <h1 class="menu-title">お絵かきロジック</h1>
+  <p class="menu-sub">数字をたよりにマスを塗ると、<br />絵が浮かび上がる1人用パズルです。</p>
+
+  <p class="section-label" data-icon="target">盤の広さ</p>
+  <div class="opt-row" id="size-row">
+    <button class="opt-btn sel" data-size="5" type="button">5×5<span class="sub">やさしい</span></button>
+    <button class="opt-btn" data-size="8" type="button">8×8<span class="sub">ふつう</span></button>
+    <button class="opt-btn" data-size="10" type="button">10×10<span class="sub">じっくり</span></button>
+  </div>
+
+  <p class="section-label" data-icon="star">ローカルルール</p>
+  <div class="rule-card">
+    <div class="rule-head">
+      <span class="rule-name" data-icon="bell">まちがいをすぐ教える</span>
+      <button class="toggle on" id="strict-toggle" type="button" role="switch" aria-checked="true" aria-label="まちがいをすぐ教えるの有効・無効"></button>
+    </div>
+    <p class="rule-desc">塗ってはいけないマスを塗ると、その場で赤くなって×印に変わります。切ると最後まで何も言いません。どこで間違えたか自分で探すことになります。</p>
+  </div>
+  <div class="rule-card">
+    <div class="rule-head">
+      <span class="rule-name" data-icon="check">終わった数字を薄く</span>
+      <button class="toggle on" id="dim-toggle" type="button" role="switch" aria-checked="true" aria-label="終わった数字を薄くの有効・無効"></button>
+    </div>
+    <p class="rule-desc">その行・列が数字のとおりに塗り終わると、数字の色を薄くします。まだ手つかずの行がすぐ分かります。</p>
+  </div>
+
+  <button class="start-btn" id="start-btn" data-icon="play:17" type="button"><span>ゲームスタート</span></button>
+</div>
+
+<div class="screen hidden" id="game">
+  <div class="hud">
+    <span class="hud-item">時間 <b id="hud-time">0:00</b></span>
+    <span class="hud-item">のこり <b id="hud-left">0</b></span>
+    <span class="hud-item">まちがい <b id="hud-miss">0</b></span>
+    <span class="hud-spacer"></span>
+    <button class="icon-btn" id="sfx-btn" title="音" type="button"></button>
+    <button class="icon-btn" id="quit-btn" title="メニューへ" data-icon="close" type="button"></button>
+  </div>
+
+  <div class="banner" id="banner">数字は「続けて塗るマスの数」です</div>
+
+  <div class="wrap" id="wrap"></div>
+
+  <div class="pad-row2">
+    <button class="num on" id="mode-btn" type="button"><span>ぬる</span></button>
+    <button class="num" id="hint-btn" data-icon="eye" type="button">ヒント<span class="ic-n" id="hint-left">3</span></button>
+    <button class="num" id="new-btn" data-icon="shuffle" type="button">別の絵</button>
+  </div>
+</div>
+
+<div class="overlay hidden" id="overlay">
+  <div class="result">
+    <h2 id="result-title">できました！</h2>
+    <div class="art" id="result-art"></div>
+    <p id="result-text"></p>
+    <div class="result-row">
+      <button id="retry-btn" type="button">別の絵で</button>
+      <button id="menu-btn" type="button">メニューへ</button>
+    </div>
+  </div>
+</div>
+
+<script src="/play/lib/icons.js"></script>
+<script src="/play/lib/sfx.js"></script>
+<script src="/play/lib/resume.js"></script>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  // アイコンの差し込みは /play/lib/icons-auto.js がまとめて行う。
+
+  /** 音。鳴らせない環境でも進行は止めない。 */
+  const sfx = (n, a) => { try { bgSfx.play(n, a); } catch (e) { /* 音が出ないだけ */ } };
+  function renderSfxBtn() {
+    const off = bgSfx.muted();
+    const b = $('sfx-btn');
+    bgSetIcon(b, off ? 'mute' : 'sound', 17);
+    b.title = off ? '音を出す' : '音を消す';
+  }
+
+  // ── 絵 ──
+  // どれも「数字だけから答えが1つに決まる」ことを確かめてある。
+  // 2通り以上に解ける絵は、最後に勘で埋めることになるので入れていない。
+  const PICS = {
+    5: [
+      ['ハート', '.#.#.|#####|#####|.###.|..#..'],
+      ['ひし形', '..#..|.###.|#####|.###.|..#..'],
+      ['十字', '..#..|..#..|#####|..#..|..#..'],
+      ['矢印', '..#..|.###.|#.#.#|..#..|..#..'],
+      ['コップ', '#####|#...#|#...#|.###.|..#..'],
+      ['木', '..#..|.###.|#####|..#..|..#..'],
+      ['魚', '...#.|####.|#####|####.|...#.'],
+      ['かたつむり', '.###.|#...#|#.##.|#...#|.###.'],
+      ['しずく', '..#..|.###.|#####|#####|.###.'],
+    ],
+    8: [
+      ['ねこ', '#......#|##....##|########|#.#..#.#|########|#.####.#|##....##|.######.'],
+      ['きのこ', '..####..|.######.|########|########|..####..|...##...|...##...|..####..'],
+      ['いえ', '...##...|..####..|.######.|########|#.####.#|#.#..#.#|#.#..#.#|########'],
+      ['かさ', '...#....|.#####..|#######.|########|...#....|...#....|...#.##.|....##..'],
+      ['ふね', '...#....|...##...|...###..|...#....|...#....|########|.######.|..####..'],
+      ['おんぷ', '....###.|....#..#|....###.|....#...|....#...|.####...|######..|.####...'],
+      ['ちょうちょ', '.##..##.|########|########|...##...|...##...|########|########|.##..##.'],
+    ],
+    10: [
+      ['ねこ', '#........#|##......##|#.#....#.#|##########|#.##..##.#|##########|#.######.#|#..####..#|##......##|.########.'],
+      ['ペンギン', '...####...|..######..|.#.####.#.|.##.##.##.|.########.|.##....##.|.##....##.|.########.|..######..|..##..##..'],
+      ['さかな', '..........|...##.....|..####...#|.######.##|##########|##########|.######.##|..####...#|...##.....|..........'],
+      ['ちょうちょ', '.###..###.|##########|##########|###.##.###|...####...|...####...|###.##.###|##########|##########|.###..###.'],
+      ['ヨット', '....#.....|....##....|....###...|....####..|....#####.|....#.....|....#.....|##########|.########.|..######..'],
+      ['ロケット', '....##....|...####...|...####...|..######..|..#.##.#..|..######..|.########.|##.####.##|...####...|....##....'],
+      ['コーヒー', '..........|..#.#.#...|..#.#.#...|.########.|.######.##|.######.##|.######.##|.#####.##.|..####....|.########.'],
+      ['ゾウ', '..#####...|.#######..|#########.|#.#####.#.|#########.|#######.#.|#.####..#.|#.####..#.|#.####..#.|..#..#....'],
+    ],
+  };
+
+  const settings = { size: 5, strict: true, dim: true };
+
+  document.querySelectorAll('#size-row .opt-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#size-row .opt-btn').forEach(b => b.classList.remove('sel'));
+      btn.classList.add('sel');
+      settings.size = +btn.dataset.size;
+    });
+  });
+  function bindToggle(id, key) {
+    $(id).addEventListener('click', () => {
+      settings[key] = !settings[key];
+      $(id).classList.toggle('on', settings[key]);
+      $(id).setAttribute('aria-checked', settings[key] ? 'true' : 'false');
+    });
+  }
+  bindToggle('strict-toggle', 'strict');
+  bindToggle('dim-toggle', 'dim');
+
+  // ── 盤の状態 ──
+  // ans[i]  1=塗るマス 0=塗らないマス
+  // st[i]   0=手つかず 1=塗った 2=×印
+  let N = 5, ans = [], st = [], picName = '';
+  let rowC = [], colC = [], CW = 1, CH = 1;
+  let miss = 0, hintLeft = 3, over = false;
+  let startedAt = 0, timer = null;
+  const cellEls = [];
+  const clueEls = { row: [], col: [] };
+
+  function clueOf(line) {
+    const out = [];
+    let run = 0;
+    for (const v of line) {
+      if (v) run++;
+      else if (run) { out.push(run); run = 0; }
+    }
+    if (run) out.push(run);
+    return out.length ? out : [0];
+  }
+
+  function pickPic(avoid) {
+    const list = PICS[N];
+    let p = list[(Math.random() * list.length) | 0];
+    if (list.length > 1 && p[0] === avoid) return pickPic(avoid);
+    return p;
+  }
+
+  function loadPic(p) {
+    picName = p[0];
+    const rows = p[1].split('|');
+    ans = [];
+    for (const r of rows) for (const c of r) ans.push(c === '#' ? 1 : 0);
+    rowC = rows.map((_, y) => clueOf(ans.slice(y * N, y * N + N)));
+    colC = [];
+    for (let x = 0; x < N; x++) {
+      const col = [];
+      for (let y = 0; y < N; y++) col.push(ans[y * N + x]);
+      colC.push(clueOf(col));
+    }
+    CW = Math.max.apply(null, rowC.map(c => c.length));
+    CH = Math.max.apply(null, colC.map(c => c.length));
+  }
+
+  function buildBoard() {
+    const w = $('wrap');
+    // 画面の幅から1マスの大きさを決める。数字の欄はマスの 0.62 倍
+    const avail = Math.min(496, (document.documentElement.clientWidth || 390) - 28);
+    const cell = Math.max(16, Math.min(46, Math.floor(avail / (N + CW * 0.62))));
+    const cu = Math.floor(cell * 0.62);
+    w.style.setProperty('--cell', cell + 'px');
+    w.style.setProperty('--cu', cu + 'px');
+    w.style.gridTemplateColumns = 'repeat(' + CW + ', ' + cu + 'px) repeat(' + N + ', ' + cell + 'px)';
+    w.style.gridTemplateRows = 'repeat(' + CH + ', ' + cu + 'px) repeat(' + N + ', ' + cell + 'px)';
+    w.innerHTML = '';
+    cellEls.length = 0;
+    clueEls.row = []; clueEls.col = [];
+    for (let y = 0; y < CH + N; y++) {
+      for (let x = 0; x < CW + N; x++) {
+        let el;
+        if (y < CH && x < CW) {
+          el = document.createElement('div');            // 左上の空き
+        } else if (y < CH) {
+          // 列の数字。下にそろえるので、後ろから数えて入れる
+          const cx = x - CW;
+          const list = colC[cx];
+          const k = y - (CH - list.length);
+          el = document.createElement('div');
+          el.className = 'cn ctop';
+          if (k >= 0 && list[k] !== undefined && list[k] !== 0) {
+            el.textContent = list[k];
+            (clueEls.col[cx] = clueEls.col[cx] || []).push(el);
+          } else if (k >= 0 && list[0] === 0) {
+            el.textContent = '0';
+            (clueEls.col[cx] = clueEls.col[cx] || []).push(el);
+          }
+        } else if (x < CW) {
+          const cy = y - CH;
+          const list = rowC[cy];
+          const k = x - (CW - list.length);
+          el = document.createElement('div');
+          el.className = 'cn cleft';
+          if (k >= 0 && list[k] !== undefined && list[k] !== 0) {
+            el.textContent = list[k];
+            (clueEls.row[cy] = clueEls.row[cy] || []).push(el);
+          } else if (k >= 0 && list[0] === 0) {
+            el.textContent = '0';
+            (clueEls.row[cy] = clueEls.row[cy] || []).push(el);
+          }
+        } else {
+          const cx = x - CW, cy = y - CH, i = cy * N + cx;
+          el = document.createElement('button');
+          el.type = 'button';
+          el.className = 'cell'
+            + (cx % 5 === 0 ? ' gx' : '') + (cy % 5 === 0 ? ' gy' : '')
+            + (cx === N - 1 ? ' ex' : '') + (cy === N - 1 ? ' ey' : '');
+          el.dataset.i = i;
+          el.setAttribute('aria-label', (cy + 1) + '行' + (cx + 1) + '列');
+          cellEls[i] = el;
+        }
+        w.appendChild(el);
+      }
+    }
+  }
+
+  function lineDone(cells) {
+    // 塗るべきマスがすべて塗られ、塗ってはいけないマスが塗られていない
+    for (const i of cells) {
+      if (ans[i] && st[i] !== 1) return false;
+      if (!ans[i] && st[i] === 1) return false;
+    }
+    return true;
+  }
+
+  function render() {
+    for (let i = 0; i < N * N; i++) {
+      const el = cellEls[i];
+      el.classList.toggle('fill', st[i] === 1);
+      el.textContent = st[i] === 2 ? '×' : '';
+    }
+    for (let y = 0; y < N; y++) {
+      const cells = [];
+      for (let x = 0; x < N; x++) cells.push(y * N + x);
+      const d = settings.dim && lineDone(cells);
+      (clueEls.row[y] || []).forEach(el => el.classList.toggle('done', d));
+    }
+    for (let x = 0; x < N; x++) {
+      const cells = [];
+      for (let y = 0; y < N; y++) cells.push(y * N + x);
+      const d = settings.dim && lineDone(cells);
+      (clueEls.col[x] || []).forEach(el => el.classList.toggle('done', d));
+    }
+    let left = 0;
+    for (let i = 0; i < N * N; i++) if (ans[i] && st[i] !== 1) left++;
+    $('hud-left').textContent = left;
+    $('hud-miss').textContent = miss;
+    $('hint-left').textContent = hintLeft;
+    $('hint-btn').disabled = hintLeft <= 0 || over;
+  }
+
+  function setBanner(t, tone) {
+    const el = $('banner');
+    el.textContent = t;
+    el.className = 'banner' + (tone ? ' ' + tone : '');
+  }
+
+  function tick() {
+    const s = Math.floor((Date.now() - startedAt) / 1000);
+    $('hud-time').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  }
+
+  let fillMode = true;      // true=ぬる false=×印
+  let painting = null;      // なぞっている間に書き込む値
+
+  function apply(i, to) {
+    if (over || st[i] === to) return false;
+    if (to === 1 && settings.strict && !ans[i]) {
+      // 塗ってはいけないマス。赤く出してから×に変える
+      miss++;
+      st[i] = 2;
+      const el = cellEls[i];
+      el.classList.add('miss');
+      setTimeout(() => el.classList.remove('miss'), 420);
+      sfx('bad', 0.6);
+      setBanner('そのマスは塗らないマスです', 'warn');
+      render();
+      return 'miss';
+    }
+    st[i] = to;
+    return true;
+  }
+
+  function onDown(i) {
+    if (over) return;
+    if (!startedAt) { startedAt = Date.now(); clearInterval(timer); timer = setInterval(tick, 500); }
+    const target = fillMode ? 1 : 2;
+    painting = st[i] === target ? 0 : target;    // 同じ印なら消す向きでなぞる
+    const r = apply(i, painting);
+    if (r) {
+      // まちがいのときは apply が出した文をそのまま残す
+      if (r !== 'miss') {
+        sfx(painting ? 'pick' : 'undo', 0.45);
+        if (painting) setBanner('', '');
+      }
+      render();
+      checkWin();
+    }
+  }
+
+  function onMove(i) {
+    if (painting === null || over) return;
+    if (apply(i, painting)) { render(); checkWin(); }
+  }
+
+  function checkWin() {
+    for (let i = 0; i < N * N; i++) {
+      if (ans[i] && st[i] !== 1) return;
+      if (!ans[i] && st[i] === 1) return;
+    }
+    over = true;
+    clearInterval(timer);
+    resume.clear();
+    sfx('win');
+    render();
+    const art = $('result-art');
+    art.style.gridTemplateColumns = 'repeat(' + N + ', 9px)';
+    art.innerHTML = '';
+    for (let i = 0; i < N * N; i++) {
+      const b = document.createElement('i');
+      if (ans[i]) b.className = 'on';
+      art.appendChild(b);
+    }
+    const s = Math.floor((Date.now() - startedAt) / 1000);
+    $('result-title').innerHTML = bgIcon('trophy', 20) + '「' + picName + '」ができました！';
+    $('result-text').textContent =
+      N + '×' + N + ' を ' + Math.floor(s / 60) + '分' + String(s % 60).padStart(2, '0') + '秒 で完成。'
+      + (miss ? 'まちがい ' + miss + '回。' : 'まちがいなしです。')
+      + (hintLeft < 3 ? 'ヒント ' + (3 - hintLeft) + '回。' : '');
+    $('overlay').classList.remove('hidden');
+  }
+
+  function hint() {
+    if (over || hintLeft <= 0) return;
+    const cand = [];
+    for (let i = 0; i < N * N; i++) if (ans[i] && st[i] !== 1) cand.push(i);
+    if (!cand.length) return;
+    const i = cand[(Math.random() * cand.length) | 0];
+    st[i] = 1;
+    hintLeft--;
+    sfx('found');
+    setBanner('1マス塗りました（のこり' + hintLeft + '回）', 'good');
+    render();
+    checkWin();
+  }
+
+  function setModeBtn() {
+    const b = $('mode-btn');
+    b.classList.toggle('on', fillMode);
+    b.innerHTML = fillMode
+      ? bgIcon('hand', 15) + '<span>ぬる</span>'
+      : '<span style="font-size:15px">×</span><span>けす印</span>';
+  }
+
+  function startGame(avoid) {
+    N = settings.size;
+    loadPic(pickPic(avoid));
+    st = new Array(N * N).fill(0);
+    miss = 0; hintLeft = 3; over = false; fillMode = true; painting = null;
+    startedAt = 0;
+    clearInterval(timer);
+    $('hud-time').textContent = '0:00';
+    buildBoard();
+    setModeBtn();
+    $('menu').classList.add('hidden');
+    $('game').classList.remove('hidden');
+    $('overlay').classList.add('hidden');
+    setBanner('数字は「続けて塗るマスの数」です', '');
+    render();
+  }
+
+  function backToMenu() {
+    clearInterval(timer);
+    resume.clear();
+    $('game').classList.add('hidden');
+    $('overlay').classList.add('hidden');
+    $('menu').classList.remove('hidden');
+  }
+
+  // なぞって続けて塗る。指で動かしている間は pointerover が飛ばないので、
+  // いま指がどのマスの上にあるかを座標から調べる
+  const wrapEl = $('wrap');
+  const cellAt = e => {
+    const el = document.elementFromPoint(e.clientX, e.clientY);
+    if (!el || !el.classList.contains('cell')) return -1;
+    return +el.dataset.i;
+  };
+  wrapEl.addEventListener('pointerdown', e => {
+    const i = cellAt(e);
+    if (i < 0) return;
+    e.preventDefault();
+    wrapEl.setPointerCapture(e.pointerId);
+    onDown(i);
+  });
+  wrapEl.addEventListener('pointermove', e => {
+    if (painting === null) return;
+    const i = cellAt(e);
+    if (i >= 0) onMove(i);
+  });
+  const endPaint = () => { painting = null; };
+  wrapEl.addEventListener('pointerup', endPaint);
+  wrapEl.addEventListener('pointercancel', endPaint);
+  // 右クリックは×印。パソコンで速く進められるように
+  wrapEl.addEventListener('contextmenu', e => {
+    const i = cellAt(e);
+    if (i < 0) return;
+    e.preventDefault();
+    if (apply(i, st[i] === 2 ? 0 : 2)) { sfx('pick', 0.4); render(); }
+  });
+
+  $('start-btn').addEventListener('click', () => { sfx('deal'); startGame(); });
+  $('retry-btn').addEventListener('click', () => startGame(picName));
+  $('menu-btn').addEventListener('click', backToMenu);
+  $('quit-btn').addEventListener('click', backToMenu);
+  $('new-btn').addEventListener('click', () => startGame(picName));
+  $('hint-btn').addEventListener('click', hint);
+  $('mode-btn').addEventListener('click', () => {
+    fillMode = !fillMode;
+    setModeBtn();
+    setBanner(fillMode ? '' : '×印モード: 塗らないマスに印を付けます', fillMode ? '' : 'good');
+  });
+
+  $('sfx-btn').addEventListener('click', () => { bgSfx.toggle(); renderSfxBtn(); });
+  renderSfxBtn();
+  document.addEventListener('pointerdown', () => { try { bgSfx.arm(); } catch (e) { /* noop */ } }, { once: true });
+  window.addEventListener('resize', () => {
+    if ($('game').classList.contains('hidden')) return;
+    buildBoard();
+    render();
+  });
+
+  // ── 続きから ──
+  const resume = BodogeResume('picross', {
+    snapshot: () => {
+      const playing = !$('game').classList.contains('hidden');
+      if (!playing || over) return null;
+      if (!$('overlay').classList.contains('hidden')) return null;
+      return {
+        size: N, strict: settings.strict, dim: settings.dim,
+        pic: picName, st, miss, hintLeft,
+        elapsed: startedAt ? Math.floor((Date.now() - startedAt) / 1000) : 0,
+      };
+    },
+    restore: s => {
+      if (!s.size || !PICS[s.size]) return false;
+      const p = PICS[s.size].find(x => x[0] === s.pic);
+      if (!p || !Array.isArray(s.st) || s.st.length !== s.size * s.size) return false;
+      settings.size = s.size;
+      settings.strict = s.strict !== false;
+      settings.dim = s.dim !== false;
+      document.querySelectorAll('#size-row .opt-btn').forEach(el =>
+        el.classList.toggle('sel', +el.dataset.size === settings.size));
+      $('strict-toggle').classList.toggle('on', settings.strict);
+      $('strict-toggle').setAttribute('aria-checked', settings.strict ? 'true' : 'false');
+      $('dim-toggle').classList.toggle('on', settings.dim);
+      $('dim-toggle').setAttribute('aria-checked', settings.dim ? 'true' : 'false');
+      N = s.size;
+      loadPic(p);
+      st = s.st.slice();
+      miss = s.miss || 0;
+      hintLeft = s.hintLeft === undefined ? 3 : s.hintLeft;
+      over = false; fillMode = true; painting = null;
+      startedAt = Date.now() - (s.elapsed || 0) * 1000;
+      clearInterval(timer);
+      timer = setInterval(tick, 500);
+      tick();
+      try {
+        buildBoard();
+        setModeBtn();
+        $('menu').classList.add('hidden');
+        $('game').classList.remove('hidden');
+        $('overlay').classList.add('hidden');
+        setBanner('続きからです', 'good');
+        render();
+      } catch (e) {
+        $('game').classList.add('hidden');
+        $('menu').classList.remove('hidden');
+        return false;
+      }
+      return true;
+    },
+  });
+  resume.watch(1000);
+  resume.restore();
+})();
+</script>
+<!-- 駄菓子屋レトロ: もとの指定を後ろから塗り替える -->
+<style>:root{--g-strong:#8b5e34;--g-on:#ffffff;--g-pale:#ecdcc4}</style>
+<link rel="stylesheet" href="/play/lib/theme-b.css">
+<script src="/play/lib/icons-auto.js"></script>
+</body>
+</html>

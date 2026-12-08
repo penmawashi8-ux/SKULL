@@ -65,8 +65,10 @@
   }
   .icon-btn:active { transform: scale(0.94); }
 
-  .banner { font-size: 12px; line-height: 1.6; text-align: center; padding: 9px 10px; border-radius: 12px; background: rgba(74, 53, 36, 0.12); color: #5c4733; margin-bottom: 12px; }
-  .banner:empty { display: none; }
+  .banner { min-height: 36px; font-size: 12px; line-height: 1.6; text-align: center; padding: 9px 10px; border-radius: 12px; background: rgba(74, 53, 36, 0.12); color: #5c4733; margin-bottom: 12px; }
+  /* 空でも場所は残す。消すと文が出た瞬間に盤がずれ、
+     なぞっている最中なら指の下のマスが変わってしまう */
+  .banner:empty { background: transparent; }
   .banner.good { background: rgba(149, 131, 109, 0.2); }
 
   .board {

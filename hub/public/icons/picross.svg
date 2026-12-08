@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs><clipPath id="c-picross"><circle cx="60" cy="60" r="49.8"/></clipPath></defs>
+  <circle cx="62" cy="63" r="52" fill="#4a3524" opacity="0.26"/>
+  <circle cx="60" cy="60" r="52" fill="#ecdcc4" stroke="#4a3524" stroke-width="4.5"/>
+  <rect x="30" y="30" width="60" height="60" rx="4" fill="#fffaf0" stroke="#4a3524" stroke-width="3.5"/><rect x="30" y="30" width="15" height="15" fill="#8b5e34"/><rect x="75" y="30" width="15" height="15" fill="#8b5e34"/><rect x="45" y="45" width="15" height="15" fill="#8b5e34"/><rect x="60" y="45" width="15" height="15" fill="#8b5e34"/><rect x="45" y="60" width="15" height="15" fill="#8b5e34"/><rect x="60" y="60" width="15" height="15" fill="#8b5e34"/><rect x="30" y="75" width="15" height="15" fill="#8b5e34"/><rect x="75" y="75" width="15" height="15" fill="#8b5e34"/><path d="M30 45h60M45 30v60" stroke="#4a3524" stroke-width="2" opacity="0.65"/><path d="M30 60h60M60 30v60" stroke="#4a3524" stroke-width="2" opacity="0.65"/><path d="M30 75h60M75 30v60" stroke="#4a3524" stroke-width="2" opacity="0.65"/><rect x="30" y="30" width="60" height="60" rx="4" fill="none" stroke="#4a3524" stroke-width="3.5"/>
+</svg>
