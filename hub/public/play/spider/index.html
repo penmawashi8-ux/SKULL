@@ -187,6 +187,28 @@
   </div>
 </div>
 
+
+<!-- あそびかた（/play/lib/rules.js が読む） -->
+<template id="rules-body">
+  <p class="goal">カード2組104枚を使います。同じマークでKからAまで13枚そろった並びを作ると、その並びは場から取り除かれます。8組そろえたらクリアです。</p>
+  <h3>動かしかた</h3>
+  <ul>
+    <li>場札の列には、マークに関係なく<b>1つ小さい数</b>を重ねられます。</li>
+    <li>ただしまとめて動かせるのは、<b>同じマークで数が続いている</b>かたまりだけです。</li>
+    <li>空いた列には、どの札でも置けます。</li>
+    <li>山札を押すと、すべての列に1枚ずつ配られます。<b>空の列があるときは配れません</b>ので、配る前に埋めておきます。</li>
+  </ul>
+  <h3>すすめかた</h3>
+  <p>やることは2つだけです。<b>伏せ札をめくること</b>と、<b>列を空けること</b>。この2つにつながらない手は、たいてい後で邪魔になります。マークがちがう札を重ねると、そのぶん後でほどく手間が増えるので、同じマークでつなげられる手を先に探します。</p>
+  <h3>この画面のボタン</h3>
+  <ul class="keys">
+    <li><b>もどす</b>1手ぶん戻します。</li>
+    <li><b>のぞき見</b>伏せ札を1枚だけ見られます。1ゲームに3回まで（入れているときだけ）。</li>
+    <li><b>配る</b>山札から各列に1枚ずつ配ります。</li>
+  </ul>
+  <p class="note">マークの種類が少ないほどやさしくなります。はじめは1種類からどうぞ。</p>
+</template>
+
 <script src="/play/lib/icons.js"></script>
 <script src="/play/lib/sfx.js"></script>
 <script src="/play/lib/cascade.js"></script>
@@ -606,5 +628,6 @@
 <style>:root{--g-strong:#943bba;--g-on:#ffffff;--g-pale:#eadbf0}</style>
 <link rel="stylesheet" href="/play/lib/theme-b.css">
 <script src="/play/lib/icons-auto.js"></script>
+<script src="/play/lib/rules.js"></script>
 </body>
 </html>

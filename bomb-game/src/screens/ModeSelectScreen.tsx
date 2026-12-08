@@ -1,42 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { motion, AnimatePresence } from 'framer-motion'
 import { playButtonPress } from '../lib/sounds'
-
-const RULES = [
-  {
-    title: 'ゲームの目的',
-    body: '2回のチャレンジ成功で勝利。最後の1人になっても勝利。',
-  },
-  {
-    title: '手札',
-    body: '各プレイヤーはりんご3枚・爆弾1枚の計4枚でスタート。',
-  },
-  {
-    title: '配置フェーズ',
-    body: '手番順にカードを1枚伏せて場に置く。好きなカードを選べる（相手には見えない）。',
-  },
-  {
-    title: '入札フェーズ',
-    body: '「○枚のりんごをめくれる」と宣言してチャレンジ開始。他のプレイヤーはより高く宣言するかパス（フォールド）。',
-  },
-  {
-    title: 'めくりフェーズ',
-    body: '最高入札者が自分の山を全部めくった後、他の山を自由な順でめくる。宣言枚数のりんごをめくれたら勝利点！',
-  },
-  {
-    title: '爆弾を踏んだら',
-    body: '自分の手札からランダムに1枚を失う。手札が0になると脱落。',
-  },
-  {
-    title: 'タイムリミット',
-    body: '各ターン30秒の制限時間あり。時間切れになると自動でランダムな行動が実行される。',
-  },
-  {
-    title: 'エモート',
-    body: 'カードを置いた直後に爆弾かりんごのエモートを送れる。相手をブラフで惑わせよう！',
-  },
-]
+import { RulesSheet } from '../components/RulesSheet'
 
 const MODES = [
   {
@@ -54,8 +19,8 @@ const MODES = [
     on: 'text-[#fffaf0]',
   },
   {
-    label: 'ルール確認',
-    sub: 'BOMBの遊び方',
+    label: 'あそびかた',
+    sub: 'BOMBのあそびかた',
     path: null,
     fill: 'bg-[#e8a81f]',
     on: 'text-[#4a3524]',
@@ -148,59 +113,7 @@ export function ModeSelectScreen() {
         )}
       </div>
 
-      {/* Rules modal */}
-      <AnimatePresence>
-        {showRules && (
-          <motion.div
-            className="fixed inset-0 z-50 flex items-end justify-center bg-[rgba(74,53,36,0.35)] backdrop-blur-sm"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setShowRules(false)}
-          >
-            <motion.div
-              className="w-full max-w-lg bg-[#fff3d6] border-t border-[rgba(74,53,36,0.16)] rounded-t-3xl p-6 pb-10 max-h-[80vh] overflow-y-auto"
-              initial={{ y: '100%' }}
-              animate={{ y: 0 }}
-              exit={{ y: '100%' }}
-              transition={{ type: 'spring', stiffness: 280, damping: 28 }}
-              onClick={e => e.stopPropagation()}
-            >
-              <div className="w-10 h-1 bg-[rgba(74,53,36,0.14)] rounded-full mx-auto mb-6" />
-              <h2
-                className="text-2xl font-bold text-[#4a3524] mb-6 text-center"
-                style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}
-              >
-                ゲームルール
-              </h2>
-              <div className="space-y-4">
-                {RULES.map(rule => (
-                  <div key={rule.title} className="bg-[rgba(74,53,36,0.03)] rounded-xl p-4">
-                    <p
-                      className="text-[#8a6410] font-semibold mb-1"
-                      style={{ fontFamily: "'Zen Maru Gothic', sans-serif", fontSize: '0.95rem' }}
-                    >
-                      {rule.title}
-                    </p>
-                    <p
-                      className="text-[#4a3524] text-sm leading-relaxed"
-                      style={{ fontFamily: "'Zen Maru Gothic', sans-serif", fontSize: '1rem' }}
-                    >
-                      {rule.body}
-                    </p>
-                  </div>
-                ))}
-              </div>
-              <button
-                onClick={() => { playButtonPress(); setShowRules(false) }}
-                className="mt-6 w-full py-3 rounded-xl border border-[rgba(74,53,36,0.32)] text-[#4a3524] text-sm active:scale-[0.97] transition-transform"
-              >
-                閉じる
-              </button>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <RulesSheet open={showRules} onClose={() => setShowRules(false)} />
     </div>
   )
 }

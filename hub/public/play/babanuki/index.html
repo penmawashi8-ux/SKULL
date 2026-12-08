@@ -280,6 +280,27 @@
   </div>
 </div>
 
+
+<!-- あそびかた（/play/lib/rules.js が読む） -->
+<template id="rules-body">
+  <p class="goal">となりの人の手札から1枚引き、同じ数字がそろったら捨てます。手札が早く無くなった人からあがり、<b>最後にジョーカーを持っていた人が負け</b>です。</p>
+  <h3>すすめかた</h3>
+  <ol>
+    <li>配られた時点で、同じ数字が2枚そろっているものは自動で捨てられます。</li>
+    <li>自分の番では、上に出ている<b>引く相手の手札</b>から1枚を押して引きます。中身は見えません。</li>
+    <li>引いた札と同じ数字が手札にあれば、2枚そろって捨てられます。</li>
+    <li>手札が0枚になったらあがり。残った人で続けます。</li>
+    <li>最後の1人が持っている札がジョーカーです。</li>
+  </ol>
+  <h3>引かせかた</h3>
+  <p>人が相手のときは、<b>どの位置の札を引かれたか</b>が手がかりになります。引かれたくない札を端に置いたままにすると癖が出るので、引かれるたびに並びを変えるのが基本です。コンピュータ相手でも、自分の手札が2枚になってからの引き方で結果が変わります。</p>
+  <h3>この画面の見かた</h3>
+  <ul class="keys">
+    <li><b>上の列</b>引く相手の手札です。押すと1枚引きます。</li>
+    <li><b>下の列</b>自分の手札です。そろった札は自動で消えます。</li>
+  </ul>
+</template>
+
 <script src="/play/lib/icons.js"></script>
 <script src="/play/lib/sfx.js"></script>
 <script src="/play/lib/peerjs.min.js"></script>
@@ -997,5 +1018,6 @@
 <style>:root{--g-strong:#8264c9;--g-on:#ffffff;--g-pale:#e2dcef}</style>
 <link rel="stylesheet" href="/play/lib/theme-b.css">
 <script src="/play/lib/icons-auto.js"></script>
+<script src="/play/lib/rules.js"></script>
 </body>
 </html>

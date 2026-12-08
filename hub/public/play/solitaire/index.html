@@ -209,6 +209,28 @@
   </div>
 </div>
 
+
+<!-- あそびかた（/play/lib/rules.js が読む） -->
+<template id="rules-body">
+  <p class="goal">ばらばらの52枚を、マークごとにAから順にKまで積み上げます。4つの組札がすべて完成したらクリアです。</p>
+  <h3>場の見かた</h3>
+  <p>上の右側にある4つの空き場所が<b>組札</b>で、ここにAから順に重ねていきます。下に7列並んでいるのが<b>場札</b>、左上が<b>山札</b>です。</p>
+  <h3>動かしかた</h3>
+  <ul>
+    <li>場札の列には、<b>1つ小さい数で、赤と黒が交互になる</b>ように重ねられます。黒の7の上には、赤の6だけが置けます。</li>
+    <li>重なった札は、順番が続いていればまとめて動かせます。</li>
+    <li>列が空いたら、そこに置けるのは<b>K</b>だけです。</li>
+    <li>山札を押すとめくれます。めくった札は場札にも組札にも出せます。</li>
+  </ul>
+  <h3>詰まらないために</h3>
+  <p>組札へ上げるのは、急がないほうが得なことがあります。小さい数を早く上げてしまうと、場札で赤黒を交互に重ねる相手がいなくなるからです。それよりも、<b>伏せたままの札が多い列</b>を先に崩して、めくれる札を増やすほうが進みます。</p>
+  <h3>この画面のボタン</h3>
+  <ul class="keys">
+    <li><b>もどす</b>1手ぶん戻します。</li>
+    <li><b>まぜ直す</b>手づまりのときに、山札と捨て札をまぜ直します（おかわりシャッフル。入れているときだけ）。</li>
+  </ul>
+</template>
+
 <script src="/play/lib/icons.js"></script>
 <script src="/play/lib/sfx.js"></script>
 <script src="/play/lib/cascade.js"></script>
@@ -714,5 +736,6 @@
 <style>:root{--g-strong:#45c4a7;--g-on:#4a3524;--g-pale:#dbf0eb}</style>
 <link rel="stylesheet" href="/play/lib/theme-b.css">
 <script src="/play/lib/icons-auto.js"></script>
+<script src="/play/lib/rules.js"></script>
 </body>
 </html>

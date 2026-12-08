@@ -302,6 +302,26 @@
   </div>
 </div>
 
+
+<!-- あそびかた（/play/lib/rules.js が読む） -->
+<template id="rules-body">
+  <p class="goal">伏せたカードを2枚めくり、同じ数字ならもらえます。より多くのペアを取った人が勝ちです。</p>
+  <h3>すすめかた</h3>
+  <ol>
+    <li>自分の番に、カードを2枚めくります。</li>
+    <li>同じ数字ならそのままもらえて、<b>続けてもう一度</b>めくれます。</li>
+    <li>ちがえば2枚とも伏せ直して、相手の番になります。</li>
+    <li>場のカードが全部なくなったら終わり。ペアの多いほうが勝ちです。</li>
+  </ol>
+  <h3>覚えかた</h3>
+  <p>全部を覚えようとすると、かえって何も残りません。<b>直前に相手がめくった2枚</b>だけは必ず覚えます。それだけで、相手がはずすたびにこちらの手がかりが2枚増えていきます。覚えるときは数字だけでなく、「左上のあたりの8」のように<b>場所とセットで</b>思い出すほうが残ります。</p>
+  <h3>この画面の見かた</h3>
+  <ul class="keys">
+    <li><b>上の札</b>お互いの取ったペアの数です。</li>
+    <li><b>盤</b>押すとめくれます。2枚めくると判定されます。</li>
+  </ul>
+</template>
+
 <script src="/play/lib/icons.js"></script>
 <script src="/play/lib/sfx.js"></script>
 <script src="/play/lib/peerjs.min.js"></script>
@@ -861,5 +881,6 @@
 <style>:root{--g-strong:#54ccd4;--g-on:#4a3524;--g-pale:#d9f0f2}</style>
 <link rel="stylesheet" href="/play/lib/theme-b.css">
 <script src="/play/lib/icons-auto.js"></script>
+<script src="/play/lib/rules.js"></script>
 </body>
 </html>

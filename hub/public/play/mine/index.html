@@ -193,6 +193,28 @@
   </div>
 </div>
 
+
+<!-- あそびかた（/play/lib/rules.js が読む） -->
+<template id="rules-body">
+  <p class="goal">地雷のないマスを全部開けたらクリア。地雷を1つでも開けたら、その場で終わりです。</p>
+  <h3>すすめかた</h3>
+  <ol>
+    <li>どこでもいいので1マス押します。</li>
+    <li>開いたマスに出る数字は、<b>そのマスのまわり8マスに地雷が何個あるか</b>です。数字が出ないマスはまわりに地雷が0個なので、つながっている安全なところまで一気に開きます。</li>
+    <li>数字を手がかりに、地雷のマスと安全なマスを見分けます。</li>
+    <li>地雷以外をすべて開けたらクリアです。旗は立てなくても構いません。</li>
+  </ol>
+  <h3>数字の読み方</h3>
+  <p>「1」のまわりに、まだ開いていないマスが1つしか残っていなければ、<b>そこが地雷</b>です。逆に「1」のまわりにもう旗が1本立っていれば、<b>残りは全部安全</b>です。この2つだけで、ほとんどの場面は進みます。</p>
+  <h3>この画面のボタン</h3>
+  <ul class="keys">
+    <li><b>開く／旗</b>押したときに「開く」か「旗を立てる」かを切り替えます。長押しでも旗を立てられます。</li>
+    <li><b>ヒント</b>安全なマスを1つ開けます。1ゲームに3回まで。</li>
+    <li><b>新しい盤</b>いまの盤を捨てて、同じ広さで作り直します。</li>
+    <li><b>のこり</b>あと何マス開ければクリアかの数です。</li>
+  </ul>
+</template>
+
 <script src="/play/lib/icons.js"></script>
 <script src="/play/lib/sfx.js"></script>
 <script src="/play/lib/resume.js"></script>
@@ -554,5 +576,6 @@
 <style>:root{--g-strong:#1f7886;--g-on:#ffffff;--g-pale:#d3e9ee}</style>
 <link rel="stylesheet" href="/play/lib/theme-b.css">
 <script src="/play/lib/icons-auto.js"></script>
+<script src="/play/lib/rules.js"></script>
 </body>
 </html>

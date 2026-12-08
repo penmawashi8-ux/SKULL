@@ -391,6 +391,29 @@
   </div>
 </div>
 
+
+<!-- あそびかた（/play/lib/rules.js が読む） -->
+<template id="rules-body">
+  <p class="goal">配られた手札を、いちばん早く出し切った人が勝ちです。出す順に大富豪・富豪…と順位が決まります。</p>
+  <h3>カードの強さ</h3>
+  <p>弱いほうから <b>3・4・5・6・7・8・9・10・J・Q・K・A・2</b>、そしていちばん強いのが<b>ジョーカー</b>です。3が最弱、2が最強。マークの強さはありません。</p>
+  <h3>すすめかた</h3>
+  <ol>
+    <li>手番が来たら、場に出ている札より<b>強い札</b>を出します。</li>
+    <li>出せる枚数は、<b>場と同じ枚数</b>です。2枚組が出ていれば、こちらも同じ数字2枚で、より強いものを出します。</li>
+    <li>出せない、または出したくないときは「パス」。パスしたら、その場が流れるまで出せません。</li>
+    <li>自分以外の全員がパスしたら場が流れ、空になった場に好きな札から出し直せます。</li>
+    <li>手札が0枚になったらあがりです。</li>
+  </ol>
+  <h3>この画面のボタン</h3>
+  <ul class="keys">
+    <li><b>手札</b>押すと選べます。同じ数字が複数あるときは、その枚数ぶん選んでから出します。</li>
+    <li><b>出す</b>選んだ札を場に出します。出せない組み合わせのときは押せません。</li>
+    <li><b>パス</b>手番を次へ回します。</li>
+  </ul>
+  <p class="note">ローカルルールによって、途中で強さが逆転したり（革命）、場が流れたり（8切り）します。いま何が入っているかは、下の一覧で確かめられます。</p>
+</template>
+
 <script src="/play/lib/icons.js"></script>
 <script src="/play/lib/sfx.js"></script>
 <script src="/play/lib/peerjs.min.js"></script>
@@ -2378,5 +2401,6 @@
 <style>:root{--g-strong:#a13692;--g-on:#ffffff;--g-pale:#f0dbed}</style>
 <link rel="stylesheet" href="/play/lib/theme-b.css">
 <script src="/play/lib/icons-auto.js"></script>
+<script src="/play/lib/rules.js"></script>
 </body>
 </html>

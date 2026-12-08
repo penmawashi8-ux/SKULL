@@ -210,6 +210,27 @@
     </div>
   </div>
 </div>
+
+<!-- あそびかた（/play/lib/rules.js が読む） -->
+<template id="rules-body">
+  <p class="goal">3つの山に並んだ札を、めくり札の<b>1つ上か1つ下</b>の数だけ抜いていきます。山を全部崩したらクリアです。</p>
+  <h3>すすめかた</h3>
+  <ol>
+    <li>いちばん下に1枚、表になっている札（めくり札）があります。</li>
+    <li>山の札のうち、<b>何も重なっていない</b>ものを押します。その数がめくり札の1つ上か1つ下なら、抜けてそのままめくり札になります。</li>
+    <li>7の次には6か8が置けます。マークは関係ありません。続けて抜けるほど点が伸びます。</li>
+    <li>取れる札がなくなったら、山札を押して新しいめくり札にします。</li>
+  </ol>
+  <h3>つなげかた</h3>
+  <p>点は<b>何枚続けて抜いたか</b>で伸びるので、1枚ずつ抜いて山札をめくるより、つながる道を先に探すほうが得です。抜く前に、その札を取ると次に何が開くかを見ておきます。同じ数が2枚取れるときは、<b>より多くの札をふさいでいるほう</b>から抜きます。</p>
+  <h3>この画面のボタン</h3>
+  <ul class="keys">
+    <li><b>もどす</b>1手ぶん戻します。</li>
+    <li><b>手を探す</b>いま取れる札を1枚光らせます。</li>
+    <li><b>配り直す</b>別の並びで配り直します。</li>
+  </ul>
+</template>
+
 <script src="/play/lib/icons.js"></script>
 <script src="/play/lib/sfx.js"></script>
 <script src="/play/lib/resume.js"></script>
@@ -609,5 +630,6 @@
 <style>:root{--g-strong:#2f6f7f;--g-on:#ffffff;--g-pale:#d6e8ec}</style>
 <link rel="stylesheet" href="/play/lib/theme-b.css">
 <script src="/play/lib/icons-auto.js"></script>
+<script src="/play/lib/rules.js"></script>
 </body>
 </html>

@@ -308,6 +308,24 @@
   </div>
 </div>
 
+
+<!-- あそびかた（/play/lib/rules.js が読む） -->
+<template id="rules-body">
+  <p class="goal">相手の石を自分の石ではさんでひっくり返します。盤が埋まったとき、石が多いほうが勝ちです。</p>
+  <h3>すすめかた</h3>
+  <ol>
+    <li>黒から交互に打ちます。</li>
+    <li>置けるのは、<b>自分の石と、いま置く石とで相手の石をはさめる場所</b>だけです。タテ・ヨコ・ナナメのどの向きでもはさめます。</li>
+    <li>はさんだ相手の石は、すべて自分の色にひっくり返ります。</li>
+    <li>置ける場所が1つもないときは、自動で手番が相手に移ります。</li>
+    <li>両方とも置けなくなったら終わりです。</li>
+  </ol>
+  <h3>強くなる考え方</h3>
+  <p>序盤に石をたくさん取ると強そうに見えますが、逆です。石が多いほど置ける場所が減り、終盤に打つところが無くなります。ねらうのは<b>四隅</b>。角の石はひっくり返されません。そして、<b>角のとなり</b>には早く打たないこと。打つと相手に角を渡します。</p>
+  <h3>この画面の見かた</h3>
+  <p>置ける場所には丸い印が出ます。上の札は、それぞれの石の数です。</p>
+</template>
+
 <script src="/play/lib/icons.js"></script>
 <script src="/play/lib/sfx.js"></script>
 <script src="/play/lib/peerjs.min.js"></script>
@@ -848,5 +866,6 @@
 <style>:root{--g-strong:#31b96c;--g-on:#4a3524;--g-pale:#daf1e4}</style>
 <link rel="stylesheet" href="/play/lib/theme-b.css">
 <script src="/play/lib/icons-auto.js"></script>
+<script src="/play/lib/rules.js"></script>
 </body>
 </html>

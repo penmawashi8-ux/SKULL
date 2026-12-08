@@ -210,6 +210,34 @@
     </div>
   </div>
 </div>
+
+<!-- あそびかた（/play/lib/rules.js が読む） -->
+<template id="rules-body">
+  <p class="goal">隠された数字を当てます。答え合わせのたびに出る「ヒット」と「ブロー」だけが手がかりです。</p>
+  <h3>ヒットとブロー</h3>
+  <ul>
+    <li><b>ヒット</b>＝数字も位置も合っている。</li>
+    <li><b>ブロー</b>＝その数字は答えに入っているが、位置がちがう。</li>
+  </ul>
+  <p>たとえば答えが 1234 で 1243 と答えたら、1と2は位置も合っているのでヒット2、4と3は入っているが位置ちがいなのでブロー2、と出ます。</p>
+  <h3>すすめかた</h3>
+  <ol>
+    <li>下の数字を押して、桁のぶんだけ入力します。</li>
+    <li>「答え合わせ」を押すと、ヒットとブローの数が出ます。</li>
+    <li>その数から候補をしぼって、次の答えを決めます。ヒット＋ブローが0なら、その数字はどれも答えに入っていません。</li>
+    <li>全部の桁がヒットになれば当たりです。</li>
+  </ol>
+  <h3>しぼりかた</h3>
+  <p>1回目は 1234 のように、まだ使っていない数字をまとめて試します。ヒット＋ブローの合計を見れば、<b>その4つのうち何個が答えに入っているか</b>が一度に分かります。入っている数が分かってから、位置を動かして確かめていくと手数が減ります。</p>
+  <h3>この画面のボタン</h3>
+  <ul class="keys">
+    <li><b>答え合わせ</b>いま入れた数を試します。</li>
+    <li><b>1つ消す</b>最後に入れた数字を消します。</li>
+    <li><b>全部消す</b>入力中の数字をまとめて消します。</li>
+    <li><b>右上の◯</b>新しい問題を作り直します。押しまちがい防止に、2回押すと切り替わります。</li>
+  </ul>
+</template>
+
 <script src="/play/lib/icons.js"></script>
 <script src="/play/lib/sfx.js"></script>
 <script src="/play/lib/resume.js"></script>
@@ -543,5 +571,6 @@
 <style>:root{--g-strong:#3b5bb5;--g-on:#ffffff;--g-pale:#dee4f7}</style>
 <link rel="stylesheet" href="/play/lib/theme-b.css">
 <script src="/play/lib/icons-auto.js"></script>
+<script src="/play/lib/rules.js"></script>
 </body>
 </html>

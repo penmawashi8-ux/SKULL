@@ -286,6 +286,20 @@
   </div>
 </div>
 
+
+<!-- あそびかた（/play/lib/rules.js が読む） -->
+<template id="rules-body">
+  <p class="goal">3×3のマスに交互に印を置き、タテ・ヨコ・ナナメのどれかに<b>先に3つ並べた</b>ほうが勝ちです。</p>
+  <h3>すすめかた</h3>
+  <ol>
+    <li>○から交互に、空いているマスを押します。</li>
+    <li>先に3つ並べたら勝ち。全部埋まって誰も並べられなければ引き分けです。</li>
+  </ol>
+  <h3>負けない打ち方</h3>
+  <p>手順はいつも同じです。<b>自分が次で3つ並ぶなら、そこへ置いて勝ち。相手が次で3つ並ぶなら、そこをふさぐ。</b>どちらもないときは、中央、次に角を取ります。中央は4本の線に関わり、角は3本、辺はたったの2本です。この順番で打てば、少なくとも負けることはありません。</p>
+  <p class="note">お互いが最善を打つと必ず引き分けになります。それが退屈なら、メニューの「消えるまるばつ」を入れてみてください。</p>
+</template>
+
 <script src="/play/lib/icons.js"></script>
 <script src="/play/lib/sfx.js"></script>
 <script src="/play/lib/peerjs.min.js"></script>
@@ -747,5 +761,6 @@
 <style>:root{--g-strong:#91d491;--g-on:#4a3524;--g-pale:#ddeedd}</style>
 <link rel="stylesheet" href="/play/lib/theme-b.css">
 <script src="/play/lib/icons-auto.js"></script>
+<script src="/play/lib/rules.js"></script>
 </body>
 </html>

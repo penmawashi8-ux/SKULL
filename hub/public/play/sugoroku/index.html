@@ -295,6 +295,31 @@
   </div>
 </div>
 
+
+<!-- あそびかた（/play/lib/rules.js が読む） -->
+<template id="rules-body">
+  <p class="goal">サイコロを振ってコマを進め、いちばん先にゴールへ着いた人が勝ちです。</p>
+  <h3>すすめかた</h3>
+  <ol>
+    <li>順番にサイコロを振り、出た目だけ進みます。</li>
+    <li>止まったマスに指示があれば、そのとおりに動きます。</li>
+    <li>ゴールはぴったりでなくて構いません。通り過ぎる出目でも着きます。</li>
+  </ol>
+  <h3>マスの指示</h3>
+  <ul>
+    <li><b>◯すすむ</b>その数だけ先へ進みます。</li>
+    <li><b>◯もどる</b>その数だけ戻ります。</li>
+    <li><b>1回休み</b>次の自分の番を飛ばします。</li>
+    <li><b>もう1回</b>続けてもう一度振れます。</li>
+    <li><b>ふりだしへ</b>スタートまで戻ります。</li>
+  </ul>
+  <p class="note">マスの配置は毎回変わります。「すすむ」「もどる」で動いた先にまた指示があれば、続けて起きます（4回まで）。</p>
+  <h3>この画面のボタン</h3>
+  <ul class="keys">
+    <li><b>サイコロを振る</b>自分の番に押します。</li>
+  </ul>
+</template>
+
 <script src="/play/lib/icons.js"></script>
 <script src="/play/lib/sfx.js"></script>
 <script src="/play/lib/peerjs.min.js"></script>
@@ -1115,5 +1140,6 @@
 <style>:root{--g-strong:#90d058;--g-on:#4a3524;--g-pale:#e5f1da}</style>
 <link rel="stylesheet" href="/play/lib/theme-b.css">
 <script src="/play/lib/icons-auto.js"></script>
+<script src="/play/lib/rules.js"></script>
 </body>
 </html>

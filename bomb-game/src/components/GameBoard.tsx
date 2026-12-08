@@ -12,6 +12,7 @@ import type { LogEntry } from './ActionLog'
 import type { Player, PlacedDisc } from '../types/game'
 import { asset } from '../lib/asset'
 import { Icon } from './Icon'
+import { RulesSheet } from './RulesSheet'
 
 const PHASE_LABEL: Record<string, string> = {
   place: '配置',
@@ -106,6 +107,8 @@ export function GameBoard({ onGameEnd, onReturnToHub }: Props) {
     lostDisc?: PlacedDisc
   }>({ show: false, type: null, nonce: 0 })
   const [showExitConfirm, setShowExitConfirm] = useState(false)
+  // あそびかた。対局中でも読めるように、ヘッダーの「？」から開く
+  const [showRules, setShowRules] = useState(false)
   const [timeLeft, setTimeLeft] = useState(TURN_TIME_LIMIT_SEC)
   const [showTimeoutToast, setShowTimeoutToast] = useState(false)
   const [emoteCooldown, setEmoteCooldown] = useState(false)
@@ -445,14 +448,24 @@ export function GameBoard({ onGameEnd, onReturnToHub }: Props) {
         <div className="text-xs text-[#5c4733] tracking-widest" style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}>
           {room?.room_code}
         </div>
-        <div>
+        <div className="flex items-center gap-2">
           {highestBid > 0 && (
             <span className="text-[#8a6410] font-bold text-sm" style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}>
               最高 {highestBid}枚
             </span>
           )}
+          <button
+            onClick={() => setShowRules(true)}
+            aria-label="あそびかた"
+            title="あそびかた"
+            className="text-[#5c4733] hover:text-[#4a3524] transition-colors px-1.5 py-1 rounded"
+          >
+            <Icon name="help" size={17} />
+          </button>
         </div>
       </header>
+
+      <RulesSheet open={showRules} onClose={() => setShowRules(false)} />
 
       {/* ── Center: guide text + opponents ── */}
       <div className="flex-1 flex flex-col justify-center px-2 gap-3 min-h-0">

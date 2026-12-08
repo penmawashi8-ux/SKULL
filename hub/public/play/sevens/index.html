@@ -302,6 +302,28 @@
   </div>
 </div>
 
+
+<!-- あそびかた（/play/lib/rules.js が読む） -->
+<template id="rules-body">
+  <p class="goal">場に並んだ札の両どなりへ、手札をつなげて置いていきます。手札を先に全部置いた人が勝ちです。</p>
+  <h3>すすめかた</h3>
+  <ol>
+    <li>4枚の7が場に置かれた状態から始まります。</li>
+    <li>自分の番では、場にある札の<b>すぐ上か、すぐ下の数</b>を、同じマークの列に1枚置きます。ダイヤの7があるなら、置けるのはダイヤの6かダイヤの8です。</li>
+    <li>置ける札がない、または置きたくないときは「パス」。<b>パスは3回まで</b>です。</li>
+    <li>4回目のパスで失格になり、手札は場に開かれます。</li>
+    <li>手札を全部置ければ勝ちです。</li>
+  </ol>
+  <h3>止めるか、出すか</h3>
+  <p>このゲームの駆け引きは<b>「止め」</b>です。6を持ったまま置かずにいると、その列の5から下が誰にも置けなくなり、相手のパスを減らせます。ただし止めすぎると自分の手札が減らず、置き場所が増えた終盤に一気に出されて負けます。自分の手札で<b>端（AやK）に近い札</b>が多いなら、早めに出していくほうが安全です。</p>
+  <h3>この画面のボタン</h3>
+  <ul class="keys">
+    <li><b>手札</b>置けるものが光ります。押すと置きます。</li>
+    <li><b>パス</b>手番を飛ばします。残り回数がボタンに出ています。</li>
+    <li><b>ブレイクスルー</b>パスでためた権利を使い、手札を1枚どこへでも置きます（入れているときだけ）。</li>
+  </ul>
+</template>
+
 <script src="/play/lib/icons.js"></script>
 <script src="/play/lib/sfx.js"></script>
 <script src="/play/lib/peerjs.min.js"></script>
@@ -1258,5 +1280,6 @@
 <style>:root{--g-strong:#3877ca;--g-on:#ffffff;--g-pale:#dae4f1}</style>
 <link rel="stylesheet" href="/play/lib/theme-b.css">
 <script src="/play/lib/icons-auto.js"></script>
+<script src="/play/lib/rules.js"></script>
 </body>
 </html>

@@ -202,6 +202,28 @@
   </div>
 </div>
 
+
+<!-- あそびかた（/play/lib/rules.js が読む） -->
+<template id="rules-body">
+  <p class="goal">行と列に書かれた数字をたよりにマスを塗ります。塗り終わると絵が出てきます。</p>
+  <h3>数字の意味</h3>
+  <p>数字は<b>「続けて塗るマスの数」</b>を、並んでいる順に書いたものです。ヨコの列に「3 1」と書いてあれば、左から順に<b>3マス続けて塗り、1マス以上あけて、1マス塗る</b>という意味です。その列にはそれ以外の塗りはありません。</p>
+  <p>いちばん役に立つのは、列の長さいっぱいの数字です。5マスの列に「5」なら全部塗り。10マスの列に「4 5」なら、4＋すきま1＋5でちょうど10なので、並べ方は1通りしかありません。</p>
+  <h3>すすめかた</h3>
+  <ol>
+    <li>確実に塗れるマスから塗ります。指でなぞると続けて塗れます。</li>
+    <li>塗らないと分かったマスには×を付けます。×があると、残りを数えるのが一気に楽になります。</li>
+    <li>タテとヨコを行き来しながら、確定したところを増やしていきます。</li>
+  </ol>
+  <h3>この画面のボタン</h3>
+  <ul class="keys">
+    <li><b>塗る／×</b>なぞったときに塗るか×を付けるかを切り替えます。</li>
+    <li><b>ヒント</b>まだ塗っていないマスのうち、塗るのが正しい1マスを塗ります。1ゲームに3回まで。</li>
+    <li><b>別の絵</b>同じ大きさで、ちがう絵に変えます。</li>
+  </ul>
+  <p class="note">当てずっぽうは要りません。出てくる絵はすべて、数字だけから答えが1通りに決まることを確かめてあります。</p>
+</template>
+
 <script src="/play/lib/icons.js"></script>
 <script src="/play/lib/sfx.js"></script>
 <script src="/play/lib/resume.js"></script>
@@ -654,5 +676,6 @@
 <style>:root{--g-strong:#8b5e34;--g-on:#ffffff;--g-pale:#ecdcc4}</style>
 <link rel="stylesheet" href="/play/lib/theme-b.css">
 <script src="/play/lib/icons-auto.js"></script>
+<script src="/play/lib/rules.js"></script>
 </body>
 </html>
