@@ -41,6 +41,7 @@ THEME = {
     'spider':     ('#ecd9f0', '#8b45b5'),
     'sudoku':     ('#d5e3f7', '#2f6aca'),
     'mine':       ('#d3e9ee', '#1f7886'),
+    '2048':       ('#f7ddc6', '#b4541f'),
 }
 
 
@@ -257,6 +258,19 @@ def draw(gid, accent):
                 f'stroke="{INK}" stroke-width="4"/>' + lines + spikes
                 + f'<circle cx="44" cy="44" r="8.5" fill="{INK}"/>'
                 + txt(76, 83, '3', 19, A))
+
+    if gid == '2048':
+        # 2×2 のタイル。数が大きいほど濃くなる様子を4枚で見せる。
+        # 枠は 28〜92。1枚 30px、すき間 4px。
+        out = ''
+        tiles = ((28, 28, CARD, '2', INK), (62, 28, '#f0c48a', '4', INK),
+                 (28, 62, A, '8', '#fffaf0'), (62, 62, '#e6d4ae', '', INK))
+        for x, y, bg, n, fg in tiles:
+            out += (f'<rect x="{x}" y="{y}" width="30" height="30" rx="6" fill="{bg}" '
+                    f'stroke="{INK}" stroke-width="3"/>')
+            if n:
+                out += txt(x + 15, y + 21, n, 17, fg)
+        return out
 
     if gid == 'spider':
         # 札を縦に重ねた列。列は2つだけにして、1枚ずつの幅を広く取る。

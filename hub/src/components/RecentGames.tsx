@@ -1,4 +1,5 @@
 // トップページの「最近遊んだゲーム」。
+import { CARD_BG, readable } from '../readable'
 //
 // 前に開いたゲームをブラウザに覚えておいて、次に来たとき一覧を
 // 探し直さずに続きへ入れるようにする。記録が無ければ何も出さないので、
@@ -49,7 +50,7 @@ export default function RecentGames() {
             style={{
               background: `${game.accentColor}1f`,
               border: `1.5px solid ${game.accentColor}55`,
-              color: game.accentColor,
+              color: readable(game.accentColor, CARD_BG),
               textDecoration: 'none',
             }}
           >

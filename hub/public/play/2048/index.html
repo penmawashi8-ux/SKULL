@@ -281,6 +281,8 @@
   const cls = v => v === 0 ? '' : ' v' + (v > 2048 ? 'big' : v);
 
   function render(moved, mergedAt, bornAt) {
+    // 続きから戻ったときに「最高 0」と出ないように、いまの点を下限にする
+    if (score > best) { best = score; saveBest(); }
     for (let i = 0; i < N * N; i++) {
       const d = els[i], v = g[i];
       d.className = 't' + cls(v)
@@ -360,7 +362,13 @@
         g[i] = r.line[j];
       });
     }
-    if (!moved) { g = before; score = beforeScore; return false; }
+    if (!moved) {
+      g = before; score = beforeScore;
+      // 押しても何も動かないとき、ほかの向きにも手が無ければそこで終わり。
+      // ふつうは最後の1マスが埋まった手で気づくが、続きから戻ったときのために見る
+      check();
+      return false;
+    }
     prev = { g: before, score: beforeScore };
     score += gained;
     if (score > best) { best = score; saveBest(); }
