@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs><clipPath id="c-tripeaks"><circle cx="60" cy="60" r="49.8"/></clipPath></defs>
+  <circle cx="62" cy="63" r="52" fill="#4a3524" opacity="0.26"/>
+  <circle cx="60" cy="60" r="52" fill="#d6e8ec" stroke="#4a3524" stroke-width="4.5"/>
+  <rect x="32" y="30" width="16" height="22" rx="3" fill="#fffaf0" stroke="#4a3524" stroke-width="2.5"/><rect x="52" y="30" width="16" height="22" rx="3" fill="#fffaf0" stroke="#4a3524" stroke-width="2.5"/><rect x="72" y="30" width="16" height="22" rx="3" fill="#fffaf0" stroke="#4a3524" stroke-width="2.5"/><rect x="22" y="50" width="16" height="22" rx="3" fill="#fffaf0" stroke="#4a3524" stroke-width="2.5"/><rect x="42" y="50" width="16" height="22" rx="3" fill="#2f6f7f" stroke="#4a3524" stroke-width="2.5"/><rect x="62" y="50" width="16" height="22" rx="3" fill="#fffaf0" stroke="#4a3524" stroke-width="2.5"/><rect x="82" y="50" width="16" height="22" rx="3" fill="#fffaf0" stroke="#4a3524" stroke-width="2.5"/><rect x="52" y="74" width="16" height="22" rx="3" fill="#fffaf0" stroke="#4a3524" stroke-width="2.5"/>
+</svg>

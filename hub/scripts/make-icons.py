@@ -45,6 +45,7 @@ THEME = {
     '15puzzle':   ('#e6ebc9', '#64752a'),
     'picross':    ('#ecdcc4', '#8b5e34'),
     'pyramid':    ('#f3dfc6', '#a6592f'),
+    'tripeaks':   ('#d6e8ec', '#2f6f7f'),
 }
 
 
@@ -329,6 +330,21 @@ def draw(gid, accent):
         # 一番下の真ん中の札に「13」の気配を出す（点2つ）
         out += (f'<circle cx="60" cy="80" r="2.6" fill="{CARD}"/>'
                 f'<circle cx="60" cy="88" r="2.6" fill="{CARD}"/>')
+        return out
+
+    if gid == 'tripeaks':
+        # 3つの峰。上に3枚、下に4枚を少し重ねて置く。
+        out = ''
+        for x in (32, 52, 72):
+            out += (f'<rect x="{x}" y="30" width="16" height="22" rx="3" fill="{CARD}" '
+                    f'stroke="{INK}" stroke-width="2.5"/>')
+        for i, x in enumerate((22, 42, 62, 82)):
+            fill = A if i == 1 else CARD
+            out += (f'<rect x="{x}" y="50" width="16" height="22" rx="3" fill="{fill}" '
+                    f'stroke="{INK}" stroke-width="2.5"/>')
+        # 一番下のめくり札
+        out += (f'<rect x="52" y="74" width="16" height="22" rx="3" fill="{CARD}" '
+                f'stroke="{INK}" stroke-width="2.5"/>')
         return out
 
     if gid == 'spider':
