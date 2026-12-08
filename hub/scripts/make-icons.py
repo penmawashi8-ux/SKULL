@@ -46,6 +46,7 @@ THEME = {
     'picross':    ('#ecdcc4', '#8b5e34'),
     'pyramid':    ('#f3dfc6', '#a6592f'),
     'tripeaks':   ('#d6e8ec', '#2f6f7f'),
+    'blackjack':  ('#d6e8dc', '#1d6b4a'),
 }
 
 
@@ -345,6 +346,14 @@ def draw(gid, accent):
         # 一番下のめくり札
         out += (f'<rect x="52" y="74" width="16" height="22" rx="3" fill="{CARD}" '
                 f'stroke="{INK}" stroke-width="2.5"/>')
+        return out
+
+    if gid == 'blackjack':
+        # A とこの絵札で21。2枚を少し傾けて重ねる。
+        out = card(32, 36, 30, 42, rot=-10,
+                   body=txt(15, 26, 'A', 19, INK))
+        out += card(58, 42, 30, 42, rot=10,
+                    body=txt(15, 26, 'K', 19, A))
         return out
 
     if gid == 'spider':

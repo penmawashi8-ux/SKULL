@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<!-- ゲーム本体（iframe埋め込み用）。SEO上の正規ページは /games/blackjack 側。 -->
+<meta name="robots" content="noindex" />
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+<title>ブラックジャック｜ボドゲ広場</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    font-family: 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
+    background: #e9dcc0; color: #5c4733; min-height: 100dvh;
+    display: flex; flex-direction: column; align-items: center;
+    user-select: none; -webkit-user-select: none; overscroll-behavior: none;
+  }
+  .screen { width: 100%; max-width: 520px; padding: 20px 12px 32px; }
+  .hidden { display: none !important; }
+
+  .menu-title-en { font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase; color: #5c4733; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 6px; }
+  .menu-title-en::before, .menu-title-en::after { content: ''; width: 22px; height: 1px; background: currentColor; opacity: 0.5; }
+  .menu-title { font-size: 28px; font-weight: 900; text-align: center; letter-spacing: 0.1em; margin-bottom: 4px; }
+  .menu-sub { font-size: 12px; color: #5c4733; text-align: center; margin-bottom: 24px; line-height: 1.7; }
+  .section-label { font-size: 11px; font-weight: 700; color: #5c4733; letter-spacing: 0.15em; margin: 18px 0 10px; display: flex; align-items: center; gap: 6px; }
+  .opt-row { display: flex; gap: 8px; }
+  .opt-btn {
+    flex: 1; padding: 13px 6px; border-radius: 14px; border: 2px solid rgba(74, 53, 36, 0.34);
+    background: rgba(74, 53, 36, 0.12); color: #5c4733;
+    font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.15s; font-family: inherit;
+  }
+  .opt-btn .sub { display: block; font-size: 10px; font-weight: 500; margin-top: 3px; }
+  .opt-btn.sel { background: rgba(149, 131, 109, 0.18); border-color: #5c4733; }
+  .opt-btn:active { transform: scale(0.96); }
+
+  .rule-card { background: rgba(74, 53, 36, 0.12); border: 1px solid rgba(74, 53, 36, 0.24); border-radius: 16px; padding: 14px 16px; }
+  .rule-card + .rule-card { margin-top: 10px; }
+  .rule-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .rule-name { font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px; }
+  .rule-desc { font-size: 12px; line-height: 1.75; color: #5c4733; margin-top: 9px; }
+  .toggle { width: 46px; height: 27px; border-radius: 999px; border: none; background: rgba(74, 53, 36, 0.43); position: relative; cursor: pointer; flex-shrink: 0; transition: background 0.18s; }
+  .toggle::after { content: ''; position: absolute; top: 3px; left: 3px; width: 21px; height: 21px; border-radius: 50%; background: #fffaf0; transition: transform 0.18s; }
+  .toggle.on { background: #7a6148; }
+  .toggle.on::after { transform: translateX(19px); }
+
+  .start-btn {
+    width: 100%; margin-top: 26px; padding: 17px; border-radius: 16px; border: none;
+    background: #7a6148; color: #fffaf0;
+    font-size: 17px; font-weight: 900; letter-spacing: 0.08em; cursor: pointer; font-family: inherit;
+    display: flex; align-items: center; justify-content: center; gap: 7px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
+  }
+  .start-btn:active { transform: scale(0.98); }
+
+  .hud { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .hud-item { font-size: 11px; color: #5c4733; }
+  .hud-item b { color: #5c4733; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .hud-spacer { flex: 1; }
+  .icon-btn {
+    width: 34px; height: 34px; border-radius: 11px; border: 1px solid rgba(74, 53, 36, 0.34);
+    background: rgba(74, 53, 36, 0.14); color: #5c4733;
+    font-size: 15px; cursor: pointer; font-family: inherit;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .icon-btn:active { transform: scale(0.94); }
+
+  .banner { min-height: 36px; font-size: 12px; line-height: 1.6; text-align: center; padding: 9px 10px; border-radius: 12px; background: rgba(74, 53, 36, 0.12); color: #5c4733; margin-bottom: 10px; }
+  /* 空でも場所は残す。消すと文が出た瞬間に盤がずれる */
+  .banner:empty { background: transparent; }
+  .banner.good { background: rgba(149, 131, 109, 0.2); }
+  .banner.warn { background: rgba(192, 57, 47, 0.16); }
+
+  .table { background: rgba(74, 53, 36, 0.09); border: 1px solid rgba(74, 53, 36, 0.22);
+    border-radius: 16px; padding: 12px; margin-bottom: 10px; }
+  .side { display: flex; align-items: baseline; gap: 8px; margin-bottom: 6px; }
+  .side-name { font-size: 12px; font-weight: 700; }
+  .side-sum { font-size: 12px; color: #5c4733; font-variant-numeric: tabular-nums; }
+  .hand { display: flex; gap: 5px; min-height: 76px; flex-wrap: wrap; }
+  .hand + .hand { margin-top: 8px; }
+  .hand.now { outline: 2px solid #ce9c31; outline-offset: 4px; border-radius: 8px; }
+  .hand .card { position: relative; width: 50px; height: 70px; font-size: 15px; }
+  .table hr { border: none; border-top: 1px dashed rgba(74, 53, 36, 0.3); margin: 12px 0; }
+  .chips { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+  .chip-btn {
+    padding: 9px 12px; border-radius: 999px; border: 2px solid #4a3524;
+    background: #fffaf0; color: #4a3524; font-size: 13px; font-weight: 800;
+    cursor: pointer; font-family: inherit; font-variant-numeric: tabular-nums;
+  }
+  .chip-btn.sel { background: #ffd277; }
+  .chip-btn:disabled { background: #e0d3b6; color: #6b5338; border-color: rgba(74, 53, 36, 0.4); cursor: default; }
+  .act-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 12px; }
+  .card {
+    position: absolute; border-radius: 7px; background: #fffdf8; color: #3a2a1c;
+    border: 2px solid #4a3524; cursor: pointer; overflow: hidden;
+    display: flex; flex-direction: row; align-items: baseline; justify-content: center; gap: 2px;
+    padding-top: 2px; font-weight: 800; line-height: 1.1;
+    box-shadow: 1px 1px 0 rgba(74, 53, 36, 0.45);
+  }
+  .card .r { font-size: 13px; }
+  .card .s { font-size: 11px; }
+  .card.red { color: #c1352f; }
+  /* まだ取れない札。上に札が乗っている間は押せないことを見せる */
+  .card.locked { filter: brightness(0.86); cursor: default; }
+  .card.sel { outline: 3px solid #ce9c31; outline-offset: -2px; }
+  .card.hintable { outline: 3px solid #51a9ae; outline-offset: -2px; }
+
+  .piles { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
+  .pile { position: relative; }
+  .pile .card { position: relative; }
+  .slot {
+    border-radius: 7px; border: 2px dashed rgba(74, 53, 36, 0.4);
+    background: rgba(74, 53, 36, 0.05);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; color: #5c4733;
+  }
+  .card.back {
+    background: var(--g-pale, #f3dfc6);
+    background-image: repeating-linear-gradient(45deg, var(--g-strong, #a6592f) 0 4px, transparent 4px 9px);
+    color: transparent;
+  }
+  .pile-label { font-size: 10px; color: #5c4733; text-align: center; margin-top: 3px; }
+
+  .pad-row2 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 14px; }
+  .num {
+    padding: 13px 6px; border-radius: 12px; border: 2px solid #4a3524;
+    background: #fffaf0; color: #4a3524;
+    font-size: 13px; font-weight: 800; cursor: pointer; font-family: inherit;
+    display: flex; align-items: center; justify-content: center; gap: 5px; line-height: 1;
+  }
+  .num:disabled { background: #e0d3b6; color: #6b5338; border-color: rgba(74, 53, 36, 0.4); cursor: default; }
+  .num:active:not(:disabled) { transform: scale(0.96); }
+
+  .overlay { position: fixed; inset: 0; background: rgba(245, 233, 204, 0.88); display: flex; align-items: center; justify-content: center; padding: 22px; z-index: 50; }
+  .result { width: 100%; max-width: 330px; background: #e3d6ba; border: 1px solid rgba(74, 53, 36, 0.29); border-radius: 20px; padding: 28px 22px; text-align: center; }
+  .result h2 { font-size: 22px; font-weight: 900; margin-bottom: 8px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .result p { font-size: 13px; color: #5c4733; line-height: 1.8; margin-bottom: 18px; }
+  .result-row { display: flex; gap: 10px; }
+  .result-row button { flex: 1; padding: 13px; border-radius: 13px; border: none; font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  #retry-btn { background: var(--g-strong, #4a3524); color: var(--g-on, #fffaf0); }
+  #menu-btn { background: rgba(74, 53, 36, 0.24); color: #5c4733; }
+  .ic-n { font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+
+<div class="screen" id="menu">
+  <p class="menu-title-en"><span>Blackjack</span></p>
+  <h1 class="menu-title">ブラックジャック</h1>
+  <p class="menu-sub">21を超えずに、親より大きい手を作る<br />トランプの定番。相手はコンピュータです。</p>
+
+  <p class="section-label" data-icon="crown">ブラックジャックの配当</p>
+  <div class="opt-row" id="pay-row">
+    <button class="opt-btn sel" data-pay="1.5" type="button">3対2<span class="sub">ふつう</span></button>
+    <button class="opt-btn" data-pay="1.2" type="button">6対5<span class="sub">からい</span></button>
+    <button class="opt-btn" data-pay="2" type="button">2対1<span class="sub">あまい</span></button>
+  </div>
+
+  <p class="section-label" data-icon="star">ローカルルール</p>
+  <div class="rule-card">
+    <div class="rule-head">
+      <span class="rule-name" data-icon="cpu">親はソフト17で引く</span>
+      <button class="toggle" id="h17-toggle" type="button" role="switch" aria-checked="false" aria-label="親はソフト17で引くの有効・無効"></button>
+    </div>
+    <p class="rule-desc">A を11と数えて17になる手（A+6 など）で、親がもう1枚引きます。入れると親がわずかに強くなります。切ると17で必ず止まります。</p>
+  </div>
+  <div class="rule-card">
+    <div class="rule-head">
+      <span class="rule-name" data-icon="key">保険を使う</span>
+      <button class="toggle" id="ins-toggle" type="button" role="switch" aria-checked="false" aria-label="保険を使うの有効・無効"></button>
+    </div>
+    <p class="rule-desc">親の見えている札が A のとき、賭け金の半分で保険を掛けられます。親がブラックジャックなら2倍で戻りますが、長い目で見ると損な賭けです。</p>
+  </div>
+  <div class="rule-card">
+    <div class="rule-head">
+      <span class="rule-name" data-icon="cards">同じ数字は分けられる</span>
+      <button class="toggle on" id="split-toggle" type="button" role="switch" aria-checked="true" aria-label="同じ数字は分けられるの有効・無効"></button>
+    </div>
+    <p class="rule-desc">最初の2枚が同じ数字なら、2つの手に分けて別々に勝負できます。分けるには同じ額をもう一口賭けます。分けられるのは1回までです。</p>
+  </div>
+
+  <button class="start-btn" id="start-btn" data-icon="play:17" type="button"><span>ゲームスタート</span></button>
+</div>
+
+<div class="screen hidden" id="game">
+  <div class="hud">
+    <span class="hud-item">持ち点 <b id="hud-chips">1000</b></span>
+    <span class="hud-item">賭け <b id="hud-bet">0</b></span>
+    <span class="hud-item">手 <b id="hud-round">0</b></span>
+    <span class="hud-spacer"></span>
+    <button class="icon-btn" id="sfx-btn" title="音" type="button"></button>
+    <button class="icon-btn" id="quit-btn" title="メニューへ" data-icon="close" type="button"></button>
+  </div>
+
+  <div class="banner" id="banner">賭ける点を選んで「配る」を押します</div>
+
+  <div class="table">
+    <div class="side"><span class="side-name">親</span><span class="side-sum" id="d-sum"></span></div>
+    <div class="hand" id="d-hand"></div>
+    <hr />
+    <div class="side"><span class="side-name">あなた</span><span class="side-sum" id="p-sum"></span></div>
+    <div class="hand" id="p-hand"></div>
+    <div class="hand hidden" id="p-hand2"></div>
+  </div>
+
+  <div class="chips" id="bet-row">
+    <button class="chip-btn" data-bet="10" type="button">10</button>
+    <button class="chip-btn sel" data-bet="50" type="button">50</button>
+    <button class="chip-btn" data-bet="100" type="button">100</button>
+    <button class="chip-btn" data-bet="500" type="button">500</button>
+  </div>
+
+  <div class="act-row">
+    <button class="num" id="deal-btn" type="button">配る</button>
+    <button class="num" id="hit-btn" type="button">ヒット</button>
+    <button class="num" id="stand-btn" type="button">スタンド</button>
+    <button class="num" id="dbl-btn" type="button">ダブル</button>
+  </div>
+  <div class="act-row" style="grid-template-columns: repeat(3, 1fr)">
+    <button class="num" id="split-btn" type="button">分ける</button>
+    <button class="num" id="ins-btn" type="button">保険</button>
+    <button class="num" id="noins-btn" type="button">保険なし</button>
+  </div>
+</div>
+
+<div class="overlay hidden" id="overlay">
+  <div class="result">
+    <h2 id="result-title">おしまい</h2>
+    <p id="result-text"></p>
+    <div class="result-row">
+      <button id="retry-btn" type="button">もう一度</button>
+      <button id="menu-btn" type="button">メニューへ</button>
+    </div>
+  </div>
+</div>
+<script src="/play/lib/icons.js"></script>
+<script src="/play/lib/sfx.js"></script>
+<script src="/play/lib/resume.js"></script>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  // アイコンの差し込みは /play/lib/icons-auto.js がまとめて行う。
+
+  const sfx = (n, a) => { try { bgSfx.play(n, a); } catch (e) { /* 音が出ないだけ */ } };
+  function renderSfxBtn() {
+    const off = bgSfx.muted();
+    const b = $('sfx-btn');
+    bgSetIcon(b, off ? 'mute' : 'sound', 17);
+    b.title = off ? '音を出す' : '音を消す';
+  }
+
+  const SUITS = ['♠', '♥', '♦', '♣'];
+  const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+  const suitOf = n => Math.floor(n / 13);
+  const rankOf = n => n % 13;
+  const isRed = n => suitOf(n) === 1 || suitOf(n) === 2;
+
+  const settings = { pay: 1.5, h17: false, insurance: false, split: true };
+  document.querySelectorAll('#pay-row .opt-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#pay-row .opt-btn').forEach(b => b.classList.remove('sel'));
+      btn.classList.add('sel');
+      settings.pay = +btn.dataset.pay;
+    });
+  });
+  function bindToggle(id, key) {
+    $(id).addEventListener('click', () => {
+      settings[key] = !settings[key];
+      $(id).classList.toggle('on', settings[key]);
+      $(id).setAttribute('aria-checked', settings[key] ? 'true' : 'false');
+    });
+  }
+  bindToggle('h17-toggle', 'h17');
+  bindToggle('ins-toggle', 'insurance');
+  bindToggle('split-toggle', 'split');
+
+  // ── 卓の状態 ──
+  // phase: bet（賭ける）/ insure（保険を聞く）/ play（引くか止めるか）/ done（決着）
+  const DECKS = 6;
+  let shoe = [], chips = 1000, bet = 50, round = 0;
+  let dealer = [], hands = [], bets = [], cur = 0;
+  let phase = 'bet', hole = true, insured = 0, over = false;
+  let wins = 0, losses = 0, pushes = 0, blackjacks = 0;
+
+  function newShoe() {
+    shoe = [];
+    for (let d = 0; d < DECKS; d++) for (let i = 0; i < 52; i++) shoe.push(i);
+    for (let i = shoe.length - 1; i > 0; i--) {
+      const j = (Math.random() * (i + 1)) | 0;
+      [shoe[i], shoe[j]] = [shoe[j], shoe[i]];
+    }
+  }
+  function draw() {
+    // 残りが少なくなったら混ぜ直す。本物の卓と同じで、減りきる前に替える
+    if (shoe.length < DECKS * 52 * 0.25) newShoe();
+    return shoe.pop();
+  }
+
+  /** 手の点。A は11で数えて、21を超えるぶんだけ1に戻す。 */
+  function score(h) {
+    let sum = 0, aces = 0;
+    for (const c of h) {
+      const r = rankOf(c);
+      if (r === 0) { aces++; sum += 11; } else sum += Math.min(10, r + 1);
+    }
+    while (sum > 21 && aces) { sum -= 10; aces--; }
+    return sum;
+  }
+  /** A を11と数えたまま21以下に収まっている手（ソフトハンド）か。 */
+  function soft(h) {
+    let sum = 0, aces = 0;
+    for (const c of h) {
+      const r = rankOf(c);
+      if (r === 0) { aces++; sum += 11; } else sum += Math.min(10, r + 1);
+    }
+    let used = aces;
+    while (sum > 21 && used) { sum -= 10; used--; }
+    return used > 0;
+  }
+  const isBJ = h => h.length === 2 && score(h) === 21;
+
+  function cardEl(n, back) {
+    const el = document.createElement('div');
+    el.className = 'card' + (back ? ' back' : (isRed(n) ? ' red' : ''));
+    if (back) { el.setAttribute('aria-label', '伏せ札'); return el; }
+    const r = document.createElement('span');
+    r.className = 'r'; r.textContent = RANKS[rankOf(n)];
+    const s = document.createElement('span');
+    s.className = 's'; s.textContent = SUITS[suitOf(n)];
+    el.append(r, s);
+    el.setAttribute('aria-label', SUITS[suitOf(n)] + RANKS[rankOf(n)]);
+    return el;
+  }
+
+  function fillHand(el, h, hideSecond) {
+    el.innerHTML = '';
+    h.forEach((c, i) => el.appendChild(cardEl(c, hideSecond && i === 1)));
+  }
+
+  function render() {
+    fillHand($('d-hand'), dealer, hole && phase !== 'done');
+    $('d-sum').textContent = !dealer.length ? ''
+      : (hole && phase !== 'done'
+        ? score(dealer.slice(0, 1)) + ' + ?'
+        : score(dealer) + (score(dealer) > 21 ? '（バースト）' : '') + (isBJ(dealer) ? '（BJ）' : ''));
+    fillHand($('p-hand'), hands[0] || []);
+    $('p-hand').classList.toggle('now', phase === 'play' && hands.length > 1 && cur === 0);
+    const two = $('p-hand2');
+    two.classList.toggle('hidden', hands.length < 2);
+    if (hands.length > 1) {
+      fillHand(two, hands[1]);
+      two.classList.toggle('now', phase === 'play' && cur === 1);
+    }
+    $('p-sum').textContent = !hands.length ? ''
+      : hands.map(h => score(h) + (score(h) > 21 ? '（バースト）' : '')).join('  /  ');
+    $('hud-chips').textContent = chips;
+    $('hud-bet').textContent = bets.reduce((a, b) => a + b, 0) + (insured ? '（保険' + insured + '）' : '');
+    $('hud-round').textContent = round;
+
+    const betting = phase === 'bet';
+    document.querySelectorAll('#bet-row .chip-btn').forEach(b => {
+      b.classList.toggle('sel', +b.dataset.bet === bet);
+      b.disabled = !betting || +b.dataset.bet > chips;
+    });
+    $('deal-btn').disabled = !betting || chips < bet;
+    const playing = phase === 'play';
+    const h = hands[cur] || [];
+    $('hit-btn').disabled = !playing;
+    $('stand-btn').disabled = !playing;
+    $('dbl-btn').disabled = !playing || h.length !== 2 || chips < bets[cur];
+    $('split-btn').disabled = !playing || !settings.split || hands.length !== 1
+      || h.length !== 2 || rankOf(h[0]) !== rankOf(h[1]) || chips < bets[0];
+    const insuring = phase === 'insure';
+    $('ins-btn').disabled = !insuring || chips < Math.floor(bets[0] / 2);
+    $('noins-btn').disabled = !insuring;
+  }
+
+  function setBanner(t, tone) {
+    const el = $('banner');
+    el.textContent = t;
+    el.className = 'banner' + (tone ? ' ' + tone : '');
+  }
+
+  document.querySelectorAll('#bet-row .chip-btn').forEach(b => {
+    b.addEventListener('click', () => { bet = +b.dataset.bet; render(); });
+  });
+
+  function startRound() {
+    if (phase !== 'bet' || chips < bet) return;
+    round++;
+    chips -= bet;
+    bets = [bet];
+    hands = [[draw(), draw()]];
+    dealer = [draw(), draw()];
+    cur = 0; hole = true; insured = 0;
+    sfx('flip', 0.6);
+    if (settings.insurance && rankOf(dealer[0]) === 0) {
+      phase = 'insure';
+      setBanner('親の表の札が A です。保険を掛けますか？（賭けの半分）', 'warn');
+      render();
+      return;
+    }
+    afterDeal();
+  }
+
+  function afterDeal() {
+    phase = 'play';
+    if (isBJ(hands[0])) { finish(); return; }
+    if (isBJ(dealer)) { finish(); return; }
+    setBanner('', '');
+    render();
+  }
+
+  function takeInsurance(yes) {
+    if (phase !== 'insure') return;
+    if (yes) {
+      insured = Math.floor(bets[0] / 2);
+      chips -= insured;
+      sfx('pick');
+    }
+    afterDeal();
+  }
+
+  function hit() {
+    if (phase !== 'play') return;
+    hands[cur].push(draw());
+    sfx('place', 0.5);
+    if (score(hands[cur]) >= 21) { next(); return; }
+    setBanner('', '');
+    render();
+  }
+
+  function stand() {
+    if (phase !== 'play') return;
+    sfx('pick', 0.5);
+    next();
+  }
+
+  function dbl() {
+    if (phase !== 'play' || hands[cur].length !== 2 || chips < bets[cur]) return;
+    chips -= bets[cur];
+    bets[cur] *= 2;
+    hands[cur].push(draw());
+    sfx('special', 0.6);
+    setBanner('倍にして1枚だけ引きました', 'good');
+    next();
+  }
+
+  function split() {
+    if ($('split-btn').disabled) return;
+    chips -= bets[0];
+    const h = hands[0];
+    hands = [[h[0], draw()], [h[1], draw()]];
+    bets = [bets[0], bets[0]];
+    cur = 0;
+    sfx('special', 0.6);
+    setBanner('2つの手に分けました。左の手から勝負します', 'good');
+    render();
+  }
+
+  /** いまの手を打ち終えた。次の手があれば移り、なければ親の番。 */
+  function next() {
+    if (cur + 1 < hands.length) {
+      cur++;
+      setBanner('右の手に移ります', 'good');
+      render();
+      return;
+    }
+    finish();
+  }
+
+  function dealerPlay() {
+    hole = false;
+    // 全部バーストしているなら親は引かない。
+    // こちらがブラックジャックのときも、親は伏せ札を見せるだけで引かない
+    if (hands.every(h => score(h) > 21)) return;
+    if (hands.length === 1 && isBJ(hands[0])) return;
+    while (true) {
+      const s = score(dealer);
+      if (s < 17) { dealer.push(draw()); continue; }
+      if (s === 17 && soft(dealer) && settings.h17) { dealer.push(draw()); continue; }
+      break;
+    }
+  }
+
+  function finish() {
+    phase = 'done';
+    dealerPlay();
+    const ds = score(dealer), dbj = isBJ(dealer);
+    let gain = 0;
+    const lines = [];
+    if (insured) {
+      if (dbj) { gain += insured * 3; lines.push('保険が当たり（+' + insured * 2 + '）'); }
+      else lines.push('保険は外れ（-' + insured + '）');
+    }
+    hands.forEach((h, i) => {
+      const ps = score(h), b = bets[i];
+      const name = hands.length > 1 ? (i === 0 ? '左: ' : '右: ') : '';
+      if (ps > 21) { losses++; lines.push(name + 'バーストで負け（-' + b + '）'); return; }
+      if (isBJ(h) && hands.length === 1) {
+        if (dbj) { gain += b; pushes++; lines.push('どちらもブラックジャックで引き分け'); }
+        else {
+          const w = Math.floor(b * settings.pay);
+          gain += b + w; wins++; blackjacks++;
+          lines.push('ブラックジャック！（+' + w + '）');
+        }
+        return;
+      }
+      if (dbj) { losses++; lines.push(name + '親がブラックジャック（-' + b + '）'); return; }
+      if (ds > 21) { gain += b * 2; wins++; lines.push(name + '親がバーストで勝ち（+' + b + '）'); return; }
+      if (ps > ds) { gain += b * 2; wins++; lines.push(name + ps + ' 対 ' + ds + ' で勝ち（+' + b + '）'); return; }
+      if (ps < ds) { losses++; lines.push(name + ps + ' 対 ' + ds + ' で負け（-' + b + '）'); return; }
+      gain += b; pushes++; lines.push(name + ps + ' で引き分け');
+    });
+    chips += gain;
+    const staked = bets.reduce((a, b) => a + b, 0) + insured;
+    const net = gain - staked;
+    sfx(net > 0 ? 'win' : (net < 0 ? 'bad' : 'pick'), 0.7);
+    setBanner(lines.join(' / '), net > 0 ? 'good' : (net < 0 ? 'warn' : ''));
+    render();
+    if (chips < 10) {
+      over = true;
+      resume.clear();
+      $('result-title').innerHTML = bgIcon('bolt', 20) + '持ち点がなくなりました';
+      $('result-text').textContent =
+        round + '手で終わりました。勝ち ' + wins + '・負け ' + losses + '・引き分け ' + pushes
+        + '、ブラックジャック ' + blackjacks + '回。';
+      $('overlay').classList.remove('hidden');
+      return;
+    }
+    phase = 'bet';
+    bets = [];
+    if (bet > chips) bet = [500, 100, 50, 10].find(v => v <= chips) || 10;
+    setTimeout(() => { if (phase === 'bet') render(); }, 0);
+  }
+
+  function quitGame() {
+    over = true;
+    resume.clear();
+    $('result-title').innerHTML = bgIcon('trophy', 20) + 'ここまでの成績';
+    $('result-text').textContent =
+      '持ち点 ' + chips + '（はじめ1000）。' + round + '手で、勝ち ' + wins + '・負け ' + losses
+      + '・引き分け ' + pushes + '、ブラックジャック ' + blackjacks + '回。';
+    $('overlay').classList.remove('hidden');
+  }
+
+  function startGame() {
+    newShoe();
+    chips = 1000; bet = 50; round = 0;
+    dealer = []; hands = []; bets = []; cur = 0;
+    phase = 'bet'; hole = true; insured = 0; over = false;
+    wins = losses = pushes = blackjacks = 0;
+    $('menu').classList.add('hidden');
+    $('game').classList.remove('hidden');
+    $('overlay').classList.add('hidden');
+    setBanner('賭ける点を選んで「配る」を押します', '');
+    render();
+  }
+
+  function backToMenu() {
+    resume.clear();
+    $('game').classList.add('hidden');
+    $('overlay').classList.add('hidden');
+    $('menu').classList.remove('hidden');
+  }
+
+  $('start-btn').addEventListener('click', () => { sfx('flip'); startGame(); });
+  $('retry-btn').addEventListener('click', startGame);
+  $('menu-btn').addEventListener('click', backToMenu);
+  $('quit-btn').addEventListener('click', () => { if (round && !over) quitGame(); else backToMenu(); });
+  $('deal-btn').addEventListener('click', startRound);
+  $('hit-btn').addEventListener('click', hit);
+  $('stand-btn').addEventListener('click', stand);
+  $('dbl-btn').addEventListener('click', dbl);
+  $('split-btn').addEventListener('click', split);
+  $('ins-btn').addEventListener('click', () => takeInsurance(true));
+  $('noins-btn').addEventListener('click', () => takeInsurance(false));
+  $('sfx-btn').addEventListener('click', () => { bgSfx.toggle(); renderSfxBtn(); });
+  renderSfxBtn();
+  document.addEventListener('pointerdown', () => { try { bgSfx.arm(); } catch (e) { /* noop */ } }, { once: true });
+
+  // ── 続きから ──
+  const resume = BodogeResume('blackjack', {
+    snapshot: () => {
+      const playing = !$('game').classList.contains('hidden');
+      if (!playing || over) return null;
+      if (!$('overlay').classList.contains('hidden')) return null;
+      return {
+        pay: settings.pay, h17: settings.h17, insurance: settings.insurance, split: settings.split,
+        shoe, chips, bet, round, dealer, hands, bets, cur, phase, hole, insured,
+        wins, losses, pushes, blackjacks,
+      };
+    },
+    restore: s => {
+      if (!Array.isArray(s.shoe) || typeof s.chips !== 'number') return false;
+      settings.pay = s.pay || 1.5;
+      settings.h17 = !!s.h17;
+      settings.insurance = !!s.insurance;
+      settings.split = s.split !== false;
+      document.querySelectorAll('#pay-row .opt-btn').forEach(el =>
+        el.classList.toggle('sel', +el.dataset.pay === settings.pay));
+      for (const [id, key] of [['h17-toggle', 'h17'], ['ins-toggle', 'insurance'], ['split-toggle', 'split']]) {
+        $(id).classList.toggle('on', settings[key]);
+        $(id).setAttribute('aria-checked', settings[key] ? 'true' : 'false');
+      }
+      shoe = s.shoe.slice(); chips = s.chips; bet = s.bet || 50; round = s.round || 0;
+      dealer = (s.dealer || []).slice();
+      hands = (s.hands || []).map(h => h.slice());
+      bets = (s.bets || []).slice();
+      cur = s.cur || 0; phase = s.phase || 'bet'; hole = s.hole !== false; insured = s.insured || 0;
+      wins = s.wins || 0; losses = s.losses || 0; pushes = s.pushes || 0; blackjacks = s.blackjacks || 0;
+      over = false;
+      try {
+        $('menu').classList.add('hidden');
+        $('game').classList.remove('hidden');
+        $('overlay').classList.add('hidden');
+        setBanner('続きからです', 'good');
+        render();
+      } catch (e) {
+        $('game').classList.add('hidden');
+        $('menu').classList.remove('hidden');
+        return false;
+      }
+      return true;
+    },
+  });
+  resume.watch(1000);
+  resume.restore();
+})();
+</script>
+<!-- 駄菓子屋レトロ: もとの指定を後ろから塗り替える -->
+<style>:root{--g-strong:#1d6b4a;--g-on:#ffffff;--g-pale:#d6e8dc}</style>
+<link rel="stylesheet" href="/play/lib/theme-b.css">
+<script src="/play/lib/icons-auto.js"></script>
+</body>
+</html>
