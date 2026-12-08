@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<!-- ゲーム本体（iframe埋め込み用）。SEO上の正規ページは /games/hitblow 側。 -->
+<meta name="robots" content="noindex" />
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+<title>ヒットアンドブロー｜ボドゲ広場</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    font-family: 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
+    background: #e9dcc0; color: #5c4733; min-height: 100dvh;
+    display: flex; flex-direction: column; align-items: center;
+    user-select: none; -webkit-user-select: none; overscroll-behavior: none;
+  }
+  .screen { width: 100%; max-width: 520px; padding: 20px 12px 32px; }
+  .hidden { display: none !important; }
+
+  .menu-title-en { font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase; color: #5c4733; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 6px; }
+  .menu-title-en::before, .menu-title-en::after { content: ''; width: 22px; height: 1px; background: currentColor; opacity: 0.5; }
+  .menu-title { font-size: 28px; font-weight: 900; text-align: center; letter-spacing: 0.1em; margin-bottom: 4px; }
+  .menu-sub { font-size: 12px; color: #5c4733; text-align: center; margin-bottom: 24px; line-height: 1.7; }
+  .section-label { font-size: 11px; font-weight: 700; color: #5c4733; letter-spacing: 0.15em; margin: 18px 0 10px; display: flex; align-items: center; gap: 6px; }
+  .opt-row { display: flex; gap: 8px; }
+  .opt-btn {
+    flex: 1; padding: 13px 6px; border-radius: 14px; border: 2px solid rgba(74, 53, 36, 0.34);
+    background: rgba(74, 53, 36, 0.12); color: #5c4733;
+    font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.15s; font-family: inherit;
+  }
+  .opt-btn .sub { display: block; font-size: 10px; font-weight: 500; margin-top: 3px; }
+  .opt-btn.sel { background: rgba(149, 131, 109, 0.18); border-color: #5c4733; }
+  .opt-btn:active { transform: scale(0.96); }
+
+  .rule-card { background: rgba(74, 53, 36, 0.12); border: 1px solid rgba(74, 53, 36, 0.24); border-radius: 16px; padding: 14px 16px; }
+  .rule-card + .rule-card { margin-top: 10px; }
+  .rule-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .rule-name { font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px; }
+  .rule-desc { font-size: 12px; line-height: 1.75; color: #5c4733; margin-top: 9px; }
+  .toggle { width: 46px; height: 27px; border-radius: 999px; border: none; background: rgba(74, 53, 36, 0.43); position: relative; cursor: pointer; flex-shrink: 0; transition: background 0.18s; }
+  .toggle::after { content: ''; position: absolute; top: 3px; left: 3px; width: 21px; height: 21px; border-radius: 50%; background: #fffaf0; transition: transform 0.18s; }
+  .toggle.on { background: #7a6148; }
+  .toggle.on::after { transform: translateX(19px); }
+
+  .start-btn {
+    width: 100%; margin-top: 26px; padding: 17px; border-radius: 16px; border: none;
+    background: #7a6148; color: #fffaf0;
+    font-size: 17px; font-weight: 900; letter-spacing: 0.08em; cursor: pointer; font-family: inherit;
+    display: flex; align-items: center; justify-content: center; gap: 7px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
+  }
+  .start-btn:active { transform: scale(0.98); }
+
+  .hud { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .hud-item { font-size: 11px; color: #5c4733; }
+  .hud-item b { color: #5c4733; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .hud-spacer { flex: 1; }
+  .icon-btn {
+    width: 34px; height: 34px; border-radius: 11px; border: 1px solid rgba(74, 53, 36, 0.34);
+    background: rgba(74, 53, 36, 0.14); color: #5c4733;
+    font-size: 15px; cursor: pointer; font-family: inherit;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .icon-btn:active { transform: scale(0.94); }
+
+  .banner { min-height: 36px; font-size: 12px; line-height: 1.6; text-align: center; padding: 9px 10px; border-radius: 12px; background: rgba(74, 53, 36, 0.12); color: #5c4733; margin-bottom: 10px; }
+  /* 空でも場所は残す。消すと文が出た瞬間に盤がずれる */
+  .banner:empty { background: transparent; }
+  .banner.good { background: rgba(149, 131, 109, 0.2); }
+  .banner.warn { background: rgba(192, 57, 47, 0.16); }
+
+  .guess-box { display: flex; gap: 8px; justify-content: center; margin-bottom: 10px; }
+  .slot-d {
+    width: 52px; height: 62px; border-radius: 12px; border: 2px solid #4a3524;
+    background: #fffdf8; color: #4a3524;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Zen Maru Gothic', 'Hiragino Kaku Gothic ProN', sans-serif;
+    font-size: 28px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums;
+  }
+  .slot-d.empty { background: rgba(74, 53, 36, 0.1); border-style: dashed; }
+  .slot-d.now { border-color: #ce9c31; border-width: 3px; }
+
+  .pad { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 10px; }
+  .key {
+    padding: 13px 0; border-radius: 12px; border: 2px solid #4a3524;
+    background: #fffaf0; color: #4a3524;
+    font-size: 17px; font-weight: 800; cursor: pointer; font-family: inherit; line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  /* もう使えないと分かった数字。押せるが、見ただけで済むように色を変える */
+  .key.out { background: #ded0b4; color: #6b5338; }
+  .key.in { background: #e4f0e6; border-color: #1d6b4a; }
+  .key:disabled { background: #e0d3b6; color: #6b5338; border-color: rgba(74, 53, 36, 0.4); cursor: default; }
+  .key:active:not(:disabled) { transform: scale(0.95); }
+
+  .act-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
+
+  .log { display: flex; flex-direction: column-reverse; gap: 6px; }
+  .log-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 12px; border-radius: 10px;
+    background: rgba(255, 250, 240, 0.8); border: 1px solid rgba(74, 53, 36, 0.28);
+    font-size: 13px;
+  }
+  .log-no { font-size: 11px; color: #5c4733; width: 22px; font-variant-numeric: tabular-nums; }
+  .log-num { font-family: 'Zen Maru Gothic', sans-serif; font-weight: 900; font-size: 18px;
+    letter-spacing: 0.22em; font-variant-numeric: tabular-nums; }
+  .log-res { margin-left: auto; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .log-res .h { color: #1d6b4a; }
+  .log-res .b { color: #a6592f; }
+
+  .overlay { position: fixed; inset: 0; background: rgba(245, 233, 204, 0.88); display: flex; align-items: center; justify-content: center; padding: 22px; z-index: 50; }
+  .result { width: 100%; max-width: 330px; background: #e3d6ba; border: 1px solid rgba(74, 53, 36, 0.29); border-radius: 20px; padding: 28px 22px; text-align: center; }
+  .result h2 { font-size: 22px; font-weight: 900; margin-bottom: 8px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .result p { font-size: 13px; color: #5c4733; line-height: 1.8; margin-bottom: 18px; }
+  .result-row { display: flex; gap: 10px; }
+  .result-row button { flex: 1; padding: 13px; border-radius: 13px; border: none; font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  #retry-btn { background: var(--g-strong, #4a3524); color: var(--g-on, #fffaf0); }
+  #menu-btn { background: rgba(74, 53, 36, 0.24); color: #5c4733; }
+  .ic-n { font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+
+<div class="screen" id="menu">
+  <p class="menu-title-en"><span>Hit and Blow</span></p>
+  <h1 class="menu-title">ヒットアンドブロー</h1>
+  <p class="menu-sub">隠された数字を、ヒットとブローの数だけを<br />手がかりに当てる1人用のゲームです。</p>
+
+  <p class="section-label" data-icon="target">桁数</p>
+  <div class="opt-row" id="len-row">
+    <button class="opt-btn" data-len="3" type="button">3桁<span class="sub">やさしい</span></button>
+    <button class="opt-btn sel" data-len="4" type="button">4桁<span class="sub">ふつう</span></button>
+    <button class="opt-btn" data-len="5" type="button">5桁<span class="sub">むずかしい</span></button>
+  </div>
+
+  <p class="section-label" data-icon="star">ローカルルール</p>
+  <div class="rule-card">
+    <div class="rule-head">
+      <span class="rule-name" data-icon="check">同じ数字は使わない</span>
+      <button class="toggle on" id="uniq-toggle" type="button" role="switch" aria-checked="true" aria-label="同じ数字は使わないの有効・無効"></button>
+    </div>
+    <p class="rule-desc">答えに同じ数字が2回出てこないようにします。切ると「1123」のような答えもあり、ぐっと難しくなります。</p>
+  </div>
+  <div class="rule-card">
+    <div class="rule-head">
+      <span class="rule-name" data-icon="clock">回数を決める</span>
+      <button class="toggle on" id="limit-toggle" type="button" role="switch" aria-checked="true" aria-label="回数を決めるの有効・無効"></button>
+    </div>
+    <p class="rule-desc">10回までで当てられなければ負けにします。切ると当たるまで何回でも試せます。</p>
+  </div>
+  <div class="rule-card">
+    <div class="rule-head">
+      <span class="rule-name" data-icon="brain">使えない数字に印</span>
+      <button class="toggle on" id="mark-toggle" type="button" role="switch" aria-checked="true" aria-label="使えない数字に印の有効・無効"></button>
+    </div>
+    <p class="rule-desc">これまでの答え合わせから「答えに入っていないと分かった数字」を暗くします。自分で表を作らなくても進められます。</p>
+  </div>
+
+  <button class="start-btn" id="start-btn" data-icon="play:17" type="button"><span>ゲームスタート</span></button>
+</div>
+
+<div class="screen hidden" id="game">
+  <div class="hud">
+    <span class="hud-item">回数 <b id="hud-tries">0</b></span>
+    <span class="hud-item">のこり <b id="hud-left">10</b></span>
+    <span class="hud-item">最少 <b id="hud-best">—</b></span>
+    <span class="hud-spacer"></span>
+    <button class="icon-btn" id="sfx-btn" title="音" type="button"></button>
+    <button class="icon-btn" id="quit-btn" title="メニューへ" data-icon="close" type="button"></button>
+  </div>
+
+  <div class="banner" id="banner">数字を選んで「答え合わせ」を押します</div>
+
+  <div class="guess-box" id="guess-box"></div>
+
+  <div class="pad" id="pad"></div>
+
+  <div class="act-row">
+    <button class="num" id="ok-btn" data-icon="check" type="button">答え合わせ</button>
+    <button class="num" id="del-btn" data-icon="undo" type="button">1つ消す</button>
+    <button class="num" id="new-btn" data-icon="shuffle" type="button">やり直す</button>
+  </div>
+
+  <div class="log" id="log"></div>
+</div>
+
+<div class="overlay hidden" id="overlay">
+  <div class="result">
+    <h2 id="result-title">当たりました！</h2>
+    <p id="result-text"></p>
+    <div class="result-row">
+      <button id="retry-btn" type="button">もう一度</button>
+      <button id="menu-btn" type="button">メニューへ</button>
+    </div>
+  </div>
+</div>
+<script src="/play/lib/icons.js"></script>
+<script src="/play/lib/sfx.js"></script>
+<script src="/play/lib/resume.js"></script>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  // アイコンの差し込みは /play/lib/icons-auto.js がまとめて行う。
+
+  const sfx = (n, a) => { try { bgSfx.play(n, a); } catch (e) { /* 音が出ないだけ */ } };
+  function renderSfxBtn() {
+    const off = bgSfx.muted();
+    const b = $('sfx-btn');
+    bgSetIcon(b, off ? 'mute' : 'sound', 17);
+    b.title = off ? '音を出す' : '音を消す';
+  }
+
+  const LIMIT = 10;
+  const settings = { len: 4, uniq: true, limit: true, mark: true };
+  const bestKey = () => 'bodoge_hitblow_best' + settings.len + (settings.uniq ? 'u' : 'r');
+
+  document.querySelectorAll('#len-row .opt-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#len-row .opt-btn').forEach(b => b.classList.remove('sel'));
+      btn.classList.add('sel');
+      settings.len = +btn.dataset.len;
+    });
+  });
+  function bindToggle(id, key) {
+    $(id).addEventListener('click', () => {
+      settings[key] = !settings[key];
+      $(id).classList.toggle('on', settings[key]);
+      $(id).setAttribute('aria-checked', settings[key] ? 'true' : 'false');
+    });
+  }
+  bindToggle('uniq-toggle', 'uniq');
+  bindToggle('limit-toggle', 'limit');
+  bindToggle('mark-toggle', 'mark');
+
+  // ── 状態 ──
+  let answer = [], input = [], log = [], over = false, won = false;
+
+  function loadBest() {
+    try { return +localStorage.getItem(bestKey()) || 0; } catch (e) { return 0; }
+  }
+  function saveBest(v) {
+    try { localStorage.setItem(bestKey(), String(v)); } catch (e) { /* 保存できないだけ */ }
+  }
+
+  function makeAnswer() {
+    const a = [];
+    if (settings.uniq) {
+      const pool = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+      for (let i = 0; i < settings.len; i++) {
+        const k = (Math.random() * pool.length) | 0;
+        a.push(pool[k]);
+        pool.splice(k, 1);
+      }
+    } else {
+      for (let i = 0; i < settings.len; i++) a.push((Math.random() * 10) | 0);
+    }
+    return a;
+  }
+
+  /** ヒット（位置も数字も合う）とブロー（数字だけ合う）を数える。 */
+  function judge(guess, ans) {
+    let hit = 0;
+    const restG = [], restA = [];
+    for (let i = 0; i < ans.length; i++) {
+      if (guess[i] === ans[i]) hit++;
+      else { restG.push(guess[i]); restA.push(ans[i]); }
+    }
+    let blow = 0;
+    const used = restA.slice();
+    for (const g of restG) {
+      const k = used.indexOf(g);
+      if (k >= 0) { blow++; used.splice(k, 1); }
+    }
+    return { hit, blow };
+  }
+
+  /**
+   * これまでの答え合わせから、答えに入っていないと決まった数字。
+   * ヒットもブローも0だった回に出ていた数字は、答えのどこにもない。
+   */
+  function deadDigits() {
+    const dead = new Set();
+    for (const r of log) {
+      if (r.hit === 0 && r.blow === 0) for (const d of r.g) dead.add(d);
+    }
+    return dead;
+  }
+  /** 答えに必ず入っていると決まった数字（全部の桁が当たっている回がある場合）。 */
+  function liveDigits() {
+    const live = new Set();
+    for (const r of log) {
+      if (r.hit + r.blow === settings.len) for (const d of r.g) live.add(d);
+    }
+    return live;
+  }
+
+  function render() {
+    const box = $('guess-box');
+    box.innerHTML = '';
+    for (let i = 0; i < settings.len; i++) {
+      const d = document.createElement('div');
+      const has = input[i] !== undefined;
+      d.className = 'slot-d' + (has ? '' : ' empty') + (!has && i === input.length ? ' now' : '');
+      d.textContent = has ? input[i] : '';     // 空の枠は文字を置かない（大きさは箱で決めている）
+      d.setAttribute('aria-label', (i + 1) + '桁目' + (has ? ' ' + input[i] : ' 未入力'));
+      box.appendChild(d);
+    }
+    const pad = $('pad');
+    pad.innerHTML = '';
+    const dead = settings.mark ? deadDigits() : new Set();
+    const live = settings.mark ? liveDigits() : new Set();
+    for (let n = 0; n <= 9; n++) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'key' + (dead.has(n) ? ' out' : (live.has(n) ? ' in' : ''));
+      b.textContent = n;
+      b.disabled = over || input.length >= settings.len
+        || (settings.uniq && input.includes(n));
+      b.addEventListener('click', () => push(n));
+      pad.appendChild(b);
+    }
+    const l = $('log');
+    l.innerHTML = '';
+    log.forEach((r, i) => {
+      const row = document.createElement('div');
+      row.className = 'log-row';
+      const no = document.createElement('span');
+      no.className = 'log-no'; no.textContent = (i + 1) + '.';
+      const num = document.createElement('span');
+      num.className = 'log-num'; num.textContent = r.g.join('');
+      const res = document.createElement('span');
+      res.className = 'log-res';
+      res.innerHTML = '<span class="h">' + r.hit + 'ヒット</span> / <span class="b">'
+        + r.blow + 'ブロー</span>';
+      row.append(no, num, res);
+      l.appendChild(row);
+    });
+    $('hud-tries').textContent = log.length;
+    $('hud-left').textContent = settings.limit ? Math.max(0, LIMIT - log.length) : '∞';
+    const b = loadBest();
+    $('hud-best').textContent = b ? b + '回' : '—';
+    $('ok-btn').disabled = over || input.length !== settings.len;
+    $('del-btn').disabled = over || !input.length;
+  }
+
+  function setBanner(t, tone) {
+    const el = $('banner');
+    el.textContent = t;
+    el.className = 'banner' + (tone ? ' ' + tone : '');
+  }
+
+  function push(n) {
+    if (over || input.length >= settings.len) return;
+    input.push(n);
+    sfx('pick', 0.4);
+    render();
+  }
+
+  function del() {
+    if (over || !input.length) return;
+    input.pop();
+    sfx('undo', 0.4);
+    render();
+  }
+
+  function submit() {
+    if (over || input.length !== settings.len) return;
+    const g = input.slice();
+    const r = judge(g, answer);
+    log.push({ g, hit: r.hit, blow: r.blow });
+    input = [];
+    if (r.hit === settings.len) { finish(true); return; }
+    if (settings.limit && log.length >= LIMIT) { finish(false); return; }
+    sfx(r.hit ? 'found' : 'place', 0.5);
+    setBanner(r.hit + 'ヒット ' + r.blow + 'ブロー'
+      + (r.hit + r.blow === 0 ? '。この数字は全部ちがいます' : ''),
+      r.hit ? 'good' : '');
+    render();
+  }
+
+  function finish(win) {
+    over = true;
+    won = win;
+    resume.clear();
+    if (win) {
+      const b = loadBest();
+      const better = !b || log.length < b;
+      if (better) saveBest(log.length);
+      sfx('win');
+      render();
+      $('result-title').innerHTML = bgIcon('trophy', 20) + '当たりました！';
+      $('result-text').textContent =
+        '答えは ' + answer.join('') + '。' + log.length + '回で当てました。'
+        + (better ? '最少回数を更新しました。' : 'これまでの最少は ' + b + '回です。');
+    } else {
+      sfx('bad');
+      render();
+      $('result-title').innerHTML = bgIcon('bolt', 20) + '当てられませんでした';
+      $('result-text').textContent = '答えは ' + answer.join('') + ' でした。'
+        + '「回数を決める」を切ると、当たるまで何回でも試せます。';
+    }
+    $('overlay').classList.remove('hidden');
+  }
+
+  function startGame() {
+    answer = makeAnswer();
+    input = []; log = []; over = false; won = false;
+    $('menu').classList.add('hidden');
+    $('game').classList.remove('hidden');
+    $('overlay').classList.add('hidden');
+    setBanner(settings.uniq
+      ? '数字を選んで「答え合わせ」を押します（同じ数字は出てきません）'
+      : '数字を選んで「答え合わせ」を押します（同じ数字が2回出ることもあります）', '');
+    render();
+  }
+
+  function backToMenu() {
+    resume.clear();
+    $('game').classList.add('hidden');
+    $('overlay').classList.add('hidden');
+    $('menu').classList.remove('hidden');
+  }
+
+  $('start-btn').addEventListener('click', () => { sfx('flip'); startGame(); });
+  $('retry-btn').addEventListener('click', startGame);
+  $('menu-btn').addEventListener('click', backToMenu);
+  $('quit-btn').addEventListener('click', backToMenu);
+  $('new-btn').addEventListener('click', startGame);
+  $('ok-btn').addEventListener('click', submit);
+  $('del-btn').addEventListener('click', del);
+  document.addEventListener('keydown', e => {
+    if ($('game').classList.contains('hidden')) return;
+    if (e.key >= '0' && e.key <= '9') { push(+e.key); return; }
+    if (e.key === 'Backspace') { e.preventDefault(); del(); return; }
+    if (e.key === 'Enter') { e.preventDefault(); submit(); }
+  });
+  $('sfx-btn').addEventListener('click', () => { bgSfx.toggle(); renderSfxBtn(); });
+  renderSfxBtn();
+  document.addEventListener('pointerdown', () => { try { bgSfx.arm(); } catch (e) { /* noop */ } }, { once: true });
+
+  // ── 続きから ──
+  const resume = BodogeResume('hitblow', {
+    snapshot: () => {
+      const playing = !$('game').classList.contains('hidden');
+      if (!playing || over) return null;
+      if (!$('overlay').classList.contains('hidden')) return null;
+      return {
+        len: settings.len, uniq: settings.uniq, limit: settings.limit, mark: settings.mark,
+        answer, input, log,
+      };
+    },
+    restore: s => {
+      if (!Array.isArray(s.answer) || !s.answer.length) return false;
+      settings.len = s.len || 4;
+      settings.uniq = s.uniq !== false;
+      settings.limit = s.limit !== false;
+      settings.mark = s.mark !== false;
+      document.querySelectorAll('#len-row .opt-btn').forEach(el =>
+        el.classList.toggle('sel', +el.dataset.len === settings.len));
+      for (const [id, key] of [['uniq-toggle', 'uniq'], ['limit-toggle', 'limit'], ['mark-toggle', 'mark']]) {
+        $(id).classList.toggle('on', settings[key]);
+        $(id).setAttribute('aria-checked', settings[key] ? 'true' : 'false');
+      }
+      answer = s.answer.slice();
+      input = Array.isArray(s.input) ? s.input.slice() : [];
+      log = Array.isArray(s.log) ? s.log.map(r => ({ g: r.g.slice(), hit: r.hit, blow: r.blow })) : [];
+      over = false; won = false;
+      try {
+        $('menu').classList.add('hidden');
+        $('game').classList.remove('hidden');
+        $('overlay').classList.add('hidden');
+        setBanner('続きからです', 'good');
+        render();
+      } catch (e) {
+        $('game').classList.add('hidden');
+        $('menu').classList.remove('hidden');
+        return false;
+      }
+      return true;
+    },
+  });
+  resume.watch(1000);
+  resume.restore();
+})();
+</script>
+<!-- 駄菓子屋レトロ: もとの指定を後ろから塗り替える -->
+<style>:root{--g-strong:#3b5bb5;--g-on:#ffffff;--g-pale:#dee4f7}</style>
+<link rel="stylesheet" href="/play/lib/theme-b.css">
+<script src="/play/lib/icons-auto.js"></script>
+</body>
+</html>

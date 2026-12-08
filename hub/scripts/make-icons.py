@@ -48,6 +48,7 @@ THEME = {
     'tripeaks':   ('#d6e8ec', '#2f6f7f'),
     'blackjack':  ('#d6e8dc', '#1d6b4a'),
     'yacht':      ('#f0dcec', '#8a4b7d'),
+    'hitblow':    ('#dee4f7', '#3b5bb5'),
 }
 
 
@@ -371,6 +372,18 @@ def draw(gid, accent):
         five = ((1, 1), (3, 1), (2, 2), (1, 3), (3, 3))
         out = die(26, 30, 38, five, CARD)
         out += die(56, 52, 38, ((2, 2),), A)
+        return out
+
+    if gid == 'hitblow':
+        # 数字の枠が4つ。当たった1つだけ差し色で、ほかは伏せた「?」。
+        out = ''
+        for i, ch in enumerate(('7', '?', '?', '?')):
+            x = 24 + i * 19
+            fill = A if i == 0 else CARD
+            fg = CARD if i == 0 else INK
+            out += (f'<rect x="{x}" y="42" width="17" height="24" rx="3.5" fill="{fill}" '
+                    f'stroke="{INK}" stroke-width="2.5"/>')
+            out += txt(x + 8.5, 60, ch, 15, fg)
         return out
 
     if gid == 'spider':
