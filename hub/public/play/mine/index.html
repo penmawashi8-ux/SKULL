@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<!-- ゲーム本体（iframe埋め込み用）。SEO上の正規ページは /games/mine 側。 -->
+<meta name="robots" content="noindex" />
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+<title>マインスイーパ｜ボドゲ広場</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    font-family: 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
+    background: #e9dcc0; color: #5c4733; min-height: 100dvh;
+    display: flex; flex-direction: column; align-items: center;
+    user-select: none; -webkit-user-select: none;
+  }
+  .screen { width: 100%; max-width: 520px; padding: 20px 12px 32px; }
+  .hidden { display: none !important; }
+
+  .menu-title-en { font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase; color: #5c4733; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 6px; }
+  .menu-title-en::before, .menu-title-en::after { content: ''; width: 22px; height: 1px; background: currentColor; opacity: 0.5; }
+  .menu-title { font-size: 28px; font-weight: 900; text-align: center; letter-spacing: 0.1em; margin-bottom: 4px; }
+  .menu-sub { font-size: 12px; color: #5c4733; text-align: center; margin-bottom: 24px; line-height: 1.7; }
+  .section-label { font-size: 11px; font-weight: 700; color: #5c4733; letter-spacing: 0.15em; margin: 18px 0 10px; display: flex; align-items: center; gap: 6px; }
+  .opt-row { display: flex; gap: 8px; }
+  .opt-btn {
+    flex: 1; padding: 13px 6px; border-radius: 14px; border: 2px solid rgba(74, 53, 36, 0.34);
+    background: rgba(74, 53, 36, 0.12); color: #5c4733;
+    font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.15s; font-family: inherit;
+  }
+  .opt-btn.sel { background: rgba(149, 131, 109, 0.18); border-color: #5c4733; }
+  .opt-btn:active { transform: scale(0.96); }
+
+  .rule-card { background: rgba(74, 53, 36, 0.12); border: 1px solid rgba(74, 53, 36, 0.24); border-radius: 16px; padding: 14px 16px; }
+  .rule-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .rule-name { font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px; }
+  .rule-tag { font-size: 9px; font-weight: 700; color: #5c4733; background: #95836d; border-radius: 999px; padding: 3px 7px; margin-left: 7px; vertical-align: 2px; }
+  .rule-desc { font-size: 12px; line-height: 1.75; color: #5c4733; margin-top: 9px; }
+  .toggle { width: 46px; height: 27px; border-radius: 999px; border: none; background: rgba(74, 53, 36, 0.43); position: relative; cursor: pointer; flex-shrink: 0; transition: background 0.18s; }
+  .toggle::after { content: ''; position: absolute; top: 3px; left: 3px; width: 21px; height: 21px; border-radius: 50%; background: #fff; transition: transform 0.18s; }
+  .toggle.on { background: #95836d; }
+  .toggle.on::after { transform: translateX(19px); }
+
+  .start-btn {
+    width: 100%; margin-top: 26px; padding: 17px; border-radius: 16px; border: none;
+    background: #887761; color: #5c4733;
+    font-size: 17px; font-weight: 900; letter-spacing: 0.08em; cursor: pointer; font-family: inherit;
+    display: flex; align-items: center; justify-content: center; gap: 7px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
+  }
+  .start-btn:active { transform: scale(0.98); }
+
+  .hud { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .hud-item { font-size: 11px; color: #5c4733; }
+  .hud-item b { color: #5c4733; font-size: 13px; font-variant-numeric: tabular-nums; }
+  .hud-spacer { flex: 1; }
+  .icon-btn {
+    width: 34px; height: 34px; border-radius: 11px; border: 1px solid rgba(74, 53, 36, 0.34);
+    background: rgba(74, 53, 36, 0.14); color: #5c4733;
+    font-size: 15px; cursor: pointer; font-family: inherit;
+    display: inline-flex; align-items: center; justify-content: center; gap: 3px;
+  }
+  .icon-btn:disabled { opacity: 0.3; cursor: default; }
+  .icon-btn.on { background: #95836d; border-color: #5c4733; }
+  .icon-btn:active:not(:disabled) { transform: scale(0.94); }
+
+  .banner { font-size: 12px; line-height: 1.6; text-align: center; padding: 9px 10px; border-radius: 12px; background: rgba(74, 53, 36, 0.12); color: #5c4733; margin-bottom: 12px; min-height: 36px; }
+  .banner:empty { display: none; }
+  .banner.good { background: rgba(149, 131, 109, 0.16); }
+  .banner.warn { background: rgba(206, 156, 49, 0.18); }
+
+  .board { display: grid; gap: 2px; width: 100%; background: #4a3524; padding: 2px;
+    border: 3px solid #4a3524; border-radius: 6px; }
+  .c {
+    aspect-ratio: 1; background: #cdbb8e; border: none; cursor: pointer; font-family: inherit;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; line-height: 1; color: #4a3524; padding: 0;
+    /* ふたの立体感。押していないことが見て分かるように、左上を明るく右下を暗く */
+    box-shadow: inset 2px 2px 0 rgba(255, 250, 240, 0.55), inset -2px -2px 0 rgba(74, 53, 36, 0.3);
+  }
+  .c.open { background: #f3e7cd; box-shadow: none; cursor: default; }
+  .c.open.boom { background: #c0392f; }
+  .c.flag { color: #c0392f; }
+  /* 数字の色。1〜8をすべて別の色にする。同じ色だと数えるとき目が滑る */
+  .c.n1 { color: #2f6aca; } .c.n2 { color: #1d7c40; } .c.n3 { color: #c0392f; }
+  .c.n4 { color: #6b3fa0; } .c.n5 { color: #9a5b0c; } .c.n6 { color: #1f7886; }
+  .c.n7 { color: #4a3524; } .c.n8 { color: #7a6148; }
+  .c svg { width: 62%; height: 62%; }
+
+  .pad-row2 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 12px; }
+  .num {
+    padding: 13px 6px; border-radius: 12px; border: 2px solid #4a3524;
+    background: #fffaf0; color: #4a3524;
+    font-size: 13px; font-weight: 800; cursor: pointer; font-family: inherit;
+    display: flex; align-items: center; justify-content: center; gap: 5px; line-height: 1;
+  }
+  .num:active { transform: scale(0.96); }
+  .num.on { background: #ffd277; }
+
+  .overlay { position: fixed; inset: 0; background: rgba(245, 233, 204, 0.88); display: flex; align-items: center; justify-content: center; padding: 22px; z-index: 50; }
+  .result { width: 100%; max-width: 330px; background: #e3d6ba; border: 1px solid rgba(74, 53, 36, 0.29); border-radius: 20px; padding: 28px 22px; text-align: center; }
+  .result h2 { font-size: 22px; font-weight: 900; margin-bottom: 8px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .result p { font-size: 13px; color: #5c4733; line-height: 1.8; margin-bottom: 18px; }
+  .result-row { display: flex; gap: 10px; }
+  .result-row button { flex: 1; padding: 13px; border-radius: 13px; border: none; font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  #retry-btn { background: var(--g-strong, #4a3524); color: var(--g-on, #fffaf0); }
+  #menu-btn { background: rgba(74, 53, 36, 0.24); color: #5c4733; }
+  .ic-n { font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+
+<div class="screen" id="menu">
+  <p class="menu-title-en"><span>Minesweeper</span></p>
+  <h1 class="menu-title">マインスイーパ</h1>
+  <p class="menu-sub">まわりに地雷がいくつあるかの数字をたよりに、<br />地雷を避けて全部開ける定番パズルです。</p>
+
+  <p class="section-label" data-icon="target">広さと地雷の数</p>
+  <div class="opt-row" id="level-row">
+    <button class="opt-btn sel" data-level="easy">9×9<br /><span style="font-size:10px;font-weight:400;">地雷10</span></button>
+    <button class="opt-btn" data-level="normal">12×12<br /><span style="font-size:10px;font-weight:400;">地雷25</span></button>
+    <button class="opt-btn" data-level="hard">14×18<br /><span style="font-size:10px;font-weight:400;">地雷50</span></button>
+  </div>
+
+  <p class="section-label" data-icon="star">ローカルルール</p>
+  <div class="rule-card">
+    <div class="rule-head">
+      <div><span class="rule-name" data-icon="check">はじめの1手は必ず安全</span></div>
+      <button class="toggle on" id="safe-toggle" aria-label="はじめの1手は必ず安全の有効・無効"></button>
+    </div>
+    <p class="rule-desc">
+      最初に押したマスとその周りには地雷を置きません。1手目でいきなり終わることがなくなり、
+      そこから数字が広がるので手がかりもできます。切ると昔ながらの、1手目から運のルールになります。
+    </p>
+  </div>
+  <div class="rule-card" style="margin-top:10px">
+    <div class="rule-head">
+      <div><span class="rule-name" data-icon="bolt">まとめ開き<span class="rule-tag">当サイトオリジナル</span></span></div>
+      <button class="toggle on" id="chord-toggle" aria-label="まとめ開きの有効・無効"></button>
+    </div>
+    <p class="rule-desc">
+      数字のマスをもう一度押すと、まわりに立てた旗がその数字と同じ数だけあるとき、
+      残りをまとめて開きます。旗が間違っていると地雷を踏むので、確信があるときだけ。
+    </p>
+  </div>
+
+  <button class="start-btn" id="start-btn" data-icon="play:17"><span>ゲームスタート</span></button>
+</div>
+
+<div class="screen hidden" id="game">
+  <div class="hud">
+    <span class="hud-item">時間 <b id="hud-time">0:00</b></span>
+    <span class="hud-item">地雷 <b id="hud-mine">0</b></span>
+    <span class="hud-item">のこり <b id="hud-left">0</b></span>
+    <span class="hud-spacer"></span>
+    <button class="icon-btn" id="sfx-btn" title="音"></button>
+    <button class="icon-btn" id="quit-btn" title="メニューへ" data-icon="close"></button>
+  </div>
+
+  <div class="banner" id="banner">どこでもいいので1マス押してみよう</div>
+
+  <div class="board" id="board"></div>
+
+  <div class="pad-row2">
+    <button class="num on" id="mode-btn" data-icon="hand"><span>開く</span></button>
+    <button class="num" id="hint-btn" data-icon="eye">ヒント<span class="ic-n" id="hint-left">3</span></button>
+    <button class="num" id="new-btn" data-icon="shuffle">新しい盤</button>
+  </div>
+</div>
+
+<div class="overlay hidden" id="overlay">
+  <div class="result">
+    <h2 id="result-title">クリア！</h2>
+    <p id="result-text"></p>
+    <div class="result-row">
+      <button id="retry-btn">もう一度</button>
+      <button id="menu-btn">メニューへ</button>
+    </div>
+  </div>
+</div>
+
+<script src="/play/lib/icons.js"></script>
+<script src="/play/lib/sfx.js"></script>
+<script src="/play/lib/resume.js"></script>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  // アイコンの差し込みは /play/lib/icons-auto.js がまとめて行う。
+
+  /** 音。鳴らせない環境でも進行は止めない。 */
+  const sfx = (n, a) => { try { bgSfx.play(n, a); } catch (e) { /* 音が出ないだけ */ } };
+  function renderSfxBtn() {
+    const off = bgSfx.muted();
+    const b = $('sfx-btn');
+    bgSetIcon(b, off ? 'mute' : 'sound', 17);
+    b.title = off ? '音を出す' : '音を消す';
+    b.classList.toggle('off', off);
+  }
+
+  const LEVELS = {
+    easy:   { w: 9,  h: 9,  mines: 10, name: '9×9' },
+    normal: { w: 12, h: 12, mines: 25, name: '12×12' },
+    hard:   { w: 14, h: 18, mines: 50, name: '14×18' },
+  };
+  const settings = { level: 'easy', safe: true, chord: true };
+
+  document.querySelectorAll('#level-row .opt-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#level-row .opt-btn').forEach(b => b.classList.remove('sel'));
+      btn.classList.add('sel');
+      settings.level = btn.dataset.level;
+    });
+  });
+  $('safe-toggle').addEventListener('click', () => {
+    settings.safe = !settings.safe;
+    $('safe-toggle').classList.toggle('on', settings.safe);
+  });
+  $('chord-toggle').addEventListener('click', () => {
+    settings.chord = !settings.chord;
+    $('chord-toggle').classList.toggle('on', settings.chord);
+  });
+
+  // ── 盤の状態 ──
+  // mine: 地雷があるか / open: 開いたか / flag: 旗を立てたか / num: まわりの地雷の数
+  let W = 9, H = 9, MINES = 10;
+  let mine = [], open = [], flag = [], num = [];
+  let placed = false, over = false, won = false, flagMode = false;
+  let hintLeft = 3, startedAt = 0, timer = null;
+  const els = [];
+
+  const idx = (x, y) => y * W + x;
+  function around(i) {
+    const x = i % W, y = (i / W) | 0, out = [];
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      if (!dx && !dy) continue;
+      const nx = x + dx, ny = y + dy;
+      if (nx >= 0 && nx < W && ny >= 0 && ny < H) out.push(idx(nx, ny));
+    }
+    return out;
+  }
+
+  /**
+   * 地雷を置く。最初に押したマスは必ず空ける。
+   * 「はじめの1手は必ず安全」が入っていれば、その周りの8マスも空ける。
+   * こうしないと1手目で終わることがあり、何の手がかりも残らない。
+   */
+  function placeMines(first) {
+    const ban = new Set([first]);
+    if (settings.safe) around(first).forEach(j => ban.add(j));
+    const pool = [];
+    for (let i = 0; i < W * H; i++) if (!ban.has(i)) pool.push(i);
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = (Math.random() * (i + 1)) | 0;
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    mine = new Array(W * H).fill(false);
+    pool.slice(0, Math.min(MINES, pool.length)).forEach(i => { mine[i] = true; });
+    num = mine.map((_, i) => mine[i] ? -1 : around(i).filter(j => mine[j]).length);
+    placed = true;
+  }
+
+  function buildBoard() {
+    const b = $('board');
+    b.style.gridTemplateColumns = 'repeat(' + W + ', 1fr)';
+    b.innerHTML = '';
+    els.length = 0;
+    for (let i = 0; i < W * H; i++) {
+      const c = document.createElement('button');
+      c.className = 'c';
+      c.type = 'button';
+      // 長押しで旗を立てたあと、指を離すと click も飛んでくる。
+      // そのままだと旗を立てた直後に同じマスを開いてしまうので、1回だけ食い止める
+      c.addEventListener('click', () => {
+        if (c.dataset.skip) { delete c.dataset.skip; return; }
+        onTap(i);
+      });
+      // 右クリック・長押しでも旗が立てられるようにする（PC・スマホ両方）
+      c.addEventListener('contextmenu', e => { e.preventDefault(); toggleFlag(i); });
+      let press = null;
+      c.addEventListener('pointerdown', () => {
+        press = setTimeout(() => { press = null; c.dataset.skip = '1'; toggleFlag(i); }, 420);
+      });
+      const cancel = () => { if (press) { clearTimeout(press); press = null; } };
+      c.addEventListener('pointerup', cancel);
+      c.addEventListener('pointerleave', cancel);
+      c.addEventListener('pointercancel', cancel);
+      b.appendChild(c);
+      els.push(c);
+    }
+    // マスの大きさに合わせて文字も変える。盤が広いと小さくなる
+    const size = Math.floor(Math.min(496 / W, 520 / H));
+    b.style.fontSize = Math.max(10, Math.min(20, size - 8)) + 'px';
+    els.forEach(c => { c.style.fontSize = 'inherit'; });
+  }
+
+  function render() {
+    for (let i = 0; i < W * H; i++) {
+      const c = els[i];
+      c.className = 'c' + (open[i] ? ' open' : '') + (flag[i] ? ' flag' : '');
+      if (open[i]) {
+        if (mine[i]) { c.classList.add('boom'); c.innerHTML = bgIcon('bolt', 14); }
+        else if (num[i] > 0) { c.textContent = num[i]; c.classList.add('n' + num[i]); }
+        else c.textContent = '';
+      } else if (flag[i]) {
+        c.innerHTML = bgIcon('flag', 13);
+      } else { c.textContent = ''; }
+    }
+    const flags = flag.filter(Boolean).length;
+    $('hud-mine').textContent = Math.max(0, MINES - flags);
+    $('hud-left').textContent = open.filter((v, i) => !v).length - MINES;
+    $('hint-left').textContent = hintLeft;
+    $('hint-btn').disabled = hintLeft <= 0 || over;
+  }
+
+  /**
+   * 開く／旗の切り替えボタン。
+   * bgSetIcon は中身を丸ごと書き替えるので、アイコンと文字はここで一緒に作る。
+   * （片方ずつ入れると、あとから入れたほうが先のを消してしまう）
+   */
+  function setModeBtn() {
+    const b = $('mode-btn');
+    b.dataset.iconDone = '1';
+    b.innerHTML = bgIcon(flagMode ? 'flag' : 'hand', 15)
+      + '<span>' + (flagMode ? '旗' : '開く') + '</span>';
+  }
+
+  function setBanner(t, tone) {
+    const b = $('banner');
+    b.textContent = t;
+    b.className = 'banner' + (tone ? ' ' + tone : '');
+  }
+
+  function tick() {
+    const s = Math.floor((Date.now() - startedAt) / 1000);
+    $('hud-time').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  }
+
+  /** 0のマスを押したら、つながっている0とその縁をまとめて開く。 */
+  function flood(i) {
+    const stack = [i];
+    while (stack.length) {
+      const k = stack.pop();
+      if (open[k] || flag[k]) continue;
+      open[k] = true;
+      if (num[k] === 0) around(k).forEach(j => { if (!open[j] && !flag[j]) stack.push(j); });
+    }
+  }
+
+  function toggleFlag(i) {
+    if (over || open[i]) return;
+    flag[i] = !flag[i];
+    sfx(flag[i] ? 'pick' : 'undo');
+    render();
+  }
+
+  function onTap(i) {
+    if (over) return;
+    if (flagMode) { toggleFlag(i); return; }
+    if (flag[i]) return;
+    if (!placed) {
+      placeMines(i);
+      startedAt = Date.now();
+      clearInterval(timer);
+      timer = setInterval(tick, 500);
+      setBanner('', '');
+    }
+    if (open[i]) { if (settings.chord) chord(i); return; }
+    if (mine[i]) { boom(i); return; }
+    flood(i);
+    sfx('place');
+    render();
+    checkWin();
+  }
+
+  /** まとめ開き。旗の数がその数字と同じなら、まわりの残りを開く。 */
+  function chord(i) {
+    if (num[i] <= 0) return;
+    const ar = around(i);
+    if (ar.filter(j => flag[j]).length !== num[i]) return;
+    const targets = ar.filter(j => !flag[j] && !open[j]);
+    if (!targets.length) return;
+    const bad = targets.find(j => mine[j]);
+    if (bad !== undefined) { boom(bad); return; }
+    targets.forEach(j => flood(j));
+    sfx('special');
+    render();
+    checkWin();
+  }
+
+  function boom(i) {
+    open[i] = true;
+    over = true;
+    clearInterval(timer);
+    // 残りの地雷も見せる。どこにあったか分からないままだと納得できない
+    for (let k = 0; k < W * H; k++) if (mine[k]) open[k] = true;
+    sfx('bad');
+    render();
+    resume.clear();
+    $('result-title').innerHTML = bgIcon('bolt', 20) + '地雷を踏みました';
+    $('result-text').textContent =
+      '開けたのは ' + open.filter((v, k) => v && !mine[k]).length + ' マス。'
+      + '赤いマスが踏んだ地雷です。';
+    $('overlay').classList.remove('hidden');
+  }
+
+  function checkWin() {
+    for (let i = 0; i < W * H; i++) if (!mine[i] && !open[i]) return;
+    won = true; over = true;
+    clearInterval(timer);
+    for (let i = 0; i < W * H; i++) if (mine[i]) flag[i] = true;
+    sfx('win');
+    render();
+    resume.clear();
+    const s = Math.floor((Date.now() - startedAt) / 1000);
+    $('result-title').innerHTML = bgIcon('trophy', 20) + 'クリア！';
+    $('result-text').textContent =
+      LEVELS[settings.level].name + '（地雷' + MINES + '）を '
+      + Math.floor(s / 60) + '分' + String(s % 60).padStart(2, '0') + '秒 で片付けました。'
+      + 'ヒント ' + (3 - hintLeft) + '回';
+    $('overlay').classList.remove('hidden');
+  }
+
+  /** 安全なマスを1つ開ける。地雷のないマスから選ぶので、ここで負けることはない。 */
+  function onHint() {
+    if (over || hintLeft <= 0) return;
+    if (!placed) { placeMines(((Math.random() * W * H) | 0)); startedAt = Date.now();
+      clearInterval(timer); timer = setInterval(tick, 500); }
+    const safe = [];
+    for (let i = 0; i < W * H; i++) if (!mine[i] && !open[i] && !flag[i]) safe.push(i);
+    if (!safe.length) return;
+    // まわりに数字の手がかりがあるマスを優先する。孤立したマスを開けても進まない
+    const near = safe.filter(i => around(i).some(j => open[j]));
+    const pick = (near.length ? near : safe)[(Math.random() * (near.length || safe.length)) | 0];
+    flood(pick);
+    hintLeft--;
+    sfx('found');
+    setBanner('安全なマスを1つ開けました（のこり' + hintLeft + '回）', 'good');
+    render();
+    checkWin();
+  }
+
+  function startGame() {
+    const L = LEVELS[settings.level] || LEVELS.easy;
+    W = L.w; H = L.h; MINES = L.mines;
+    mine = new Array(W * H).fill(false);
+    open = new Array(W * H).fill(false);
+    flag = new Array(W * H).fill(false);
+    num = new Array(W * H).fill(0);
+    placed = false; over = false; won = false; flagMode = false; hintLeft = 3;
+    $('mode-btn').classList.add('on');
+    setModeBtn();
+    clearInterval(timer);
+    startedAt = Date.now();
+    $('hud-time').textContent = '0:00';
+    buildBoard();
+    $('menu').classList.add('hidden');
+    $('game').classList.remove('hidden');
+    $('overlay').classList.add('hidden');
+    setBanner('どこでもいいので1マス押してみよう', '');
+    render();
+  }
+
+  function backToMenu() {
+    clearInterval(timer);
+    resume.clear();
+    $('game').classList.add('hidden');
+    $('overlay').classList.add('hidden');
+    $('menu').classList.remove('hidden');
+  }
+
+  $('start-btn').addEventListener('click', () => { sfx('deal'); startGame(); });
+  $('retry-btn').addEventListener('click', startGame);
+  $('menu-btn').addEventListener('click', backToMenu);
+  $('quit-btn').addEventListener('click', backToMenu);
+  $('new-btn').addEventListener('click', startGame);
+  $('hint-btn').addEventListener('click', onHint);
+  $('mode-btn').addEventListener('click', () => {
+    flagMode = !flagMode;
+    const b = $('mode-btn');
+    b.classList.toggle('on', !flagMode);
+    setModeBtn();
+    setBanner(flagMode ? '旗モード: 押したマスに旗を立てます' : '', flagMode ? 'good' : '');
+  });
+
+  $('sfx-btn').addEventListener('click', () => { bgSfx.toggle(); renderSfxBtn(); });
+  renderSfxBtn();
+  document.addEventListener('pointerdown', () => { try { bgSfx.arm(); } catch (e) { /* noop */ } }, { once: true });
+
+  // ── 続きから ──
+  const resume = BodogeResume('mine', {
+    snapshot: () => {
+      const playing = !$('game').classList.contains('hidden');
+      if (!playing || over || !placed) return null;
+      if (!$('overlay').classList.contains('hidden')) return null;
+      return {
+        level: settings.level, safe: settings.safe, chord: settings.chord,
+        W, H, MINES, mine, open, flag, num, hintLeft,
+        elapsed: Math.floor((Date.now() - startedAt) / 1000),
+      };
+    },
+    restore: s => {
+      if (!Array.isArray(s.mine) || !s.W || !s.H) return false;
+      if (s.mine.length !== s.W * s.H) return false;
+      settings.level = s.level || 'easy';
+      settings.safe = s.safe !== false;
+      settings.chord = s.chord !== false;
+      document.querySelectorAll('#level-row .opt-btn').forEach(b =>
+        b.classList.toggle('sel', b.dataset.level === settings.level));
+      $('safe-toggle').classList.toggle('on', settings.safe);
+      $('chord-toggle').classList.toggle('on', settings.chord);
+      W = s.W; H = s.H; MINES = s.MINES;
+      mine = s.mine.slice(); open = s.open.slice(); flag = s.flag.slice(); num = s.num.slice();
+      hintLeft = s.hintLeft === undefined ? 3 : s.hintLeft;
+      placed = true; over = false; won = false; flagMode = false;
+      startedAt = Date.now() - (s.elapsed || 0) * 1000;
+      clearInterval(timer);
+      timer = setInterval(tick, 500);
+      tick();
+      try {
+        buildBoard();
+        $('menu').classList.add('hidden');
+        $('game').classList.remove('hidden');
+        $('overlay').classList.add('hidden');
+        setBanner('続きからです', 'good');
+        render();
+      } catch (e) {
+        $('game').classList.add('hidden');
+        $('menu').classList.remove('hidden');
+        return false;
+      }
+      return true;
+    },
+  });
+  resume.watch(1000);
+  resume.restore();
+})();
+</script>
+<!-- 駄菓子屋レトロ: もとの指定を後ろから塗り替える -->
+<style>:root{--g-strong:#1f7886;--g-on:#ffffff;--g-pale:#d3e9ee}</style>
+<link rel="stylesheet" href="/play/lib/theme-b.css">
+<script src="/play/lib/icons-auto.js"></script>
+</body>
+</html>

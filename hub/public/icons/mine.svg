@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs><clipPath id="c-mine"><circle cx="60" cy="60" r="49.8"/></clipPath></defs>
+  <circle cx="62" cy="63" r="52" fill="#4a3524" opacity="0.26"/>
+  <circle cx="60" cy="60" r="52" fill="#d3e9ee" stroke="#4a3524" stroke-width="4.5"/>
+  <rect x="28" y="28" width="64" height="64" rx="5" fill="#fffaf0" stroke="#4a3524" stroke-width="4"/><path d="M28 60h64M60 28v64" stroke="#4a3524" stroke-width="3.5" stroke-linecap="round"/><path d="M44 32.5v23M32.5 44h23M35.9 35.9l16.2 16.2M52.1 35.9 35.9 52.1" stroke="#4a3524" stroke-width="3.5" stroke-linecap="round"/><circle cx="44" cy="44" r="8.5" fill="#4a3524"/><text x="76" y="83" font-family="Zen Maru Gothic, Hiragino Kaku Gothic ProN, sans-serif" font-size="19" font-weight="900" fill="#1f7886" text-anchor="middle">3</text>
+</svg>

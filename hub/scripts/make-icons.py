@@ -39,6 +39,8 @@ THEME = {
     'solitaire':  ('#d6eae3', '#1d7a58'),
     'freecell':   ('#dee4f7', '#3b5bb5'),
     'spider':     ('#ecd9f0', '#8b45b5'),
+    'sudoku':     ('#d5e3f7', '#2f6aca'),
+    'mine':       ('#d3e9ee', '#1f7886'),
 }
 
 
@@ -228,6 +230,33 @@ def draw(gid, accent):
         return (cells + f'<path d="M44 62v6M76 62v6" stroke="{INK}" stroke-width="3.5" '
                 f'stroke-linecap="round"/>'
                 + card(44, 68, 32, 24, body=txt(16, 18, 'A', 17, A)))
+
+    if gid == 'sudoku':
+        # 3×3の枠と数字をいくつか。9×9をそのまま描くと40pxで網目に潰れるので、
+        # ブロック1つぶんを大きく出す。
+        # 枠は 28〜92（64px）。線は3等分の 49.3 と 70.7、
+        # マスの中心は 38.7 / 60 / 81.3、文字の下端はその +7。
+        lines = (f'<path d="M28 49.3h64M28 70.7h64M49.3 28v64M70.7 28v64" '
+                 f'stroke="{INK}" stroke-width="3.5" stroke-linecap="round"/>')
+        return (f'<rect x="28" y="28" width="64" height="64" rx="5" fill="{CARD}" '
+                f'stroke="{INK}" stroke-width="4"/>' + lines
+                + txt(38.7, 46, '5', 17, A)
+                + txt(81.3, 46, '7', 17, INK)
+                + txt(60, 67, '3', 17, INK)
+                + txt(38.7, 88, '1', 17, INK))
+
+    if gid == 'mine':
+        # 2×2の盤。マスの中心は 44 と 76。
+        # 左上に地雷（とげ4本＋丸）、右下に数字。要素は枠・地雷・数字の3つ。
+        lines = (f'<path d="M28 60h64M60 28v64" stroke="{INK}" '
+                 f'stroke-width="3.5" stroke-linecap="round"/>')
+        spikes = (f'<path d="M44 32.5v23M32.5 44h23M35.9 35.9l16.2 16.2'
+                  f'M52.1 35.9 35.9 52.1" stroke="{INK}" stroke-width="3.5" '
+                  f'stroke-linecap="round"/>')
+        return (f'<rect x="28" y="28" width="64" height="64" rx="5" fill="{CARD}" '
+                f'stroke="{INK}" stroke-width="4"/>' + lines + spikes
+                + f'<circle cx="44" cy="44" r="8.5" fill="{INK}"/>'
+                + txt(76, 83, '3', 19, A))
 
     if gid == 'spider':
         # 札を縦に重ねた列。列は2つだけにして、1枚ずつの幅を広く取る。
