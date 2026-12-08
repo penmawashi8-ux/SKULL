@@ -1,0 +1,723 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<!-- ゲーム本体（iframe埋め込み用）。SEO上の正規ページは /games/pyramid 側。 -->
+<meta name="robots" content="noindex" />
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+<title>ピラミッド｜ボドゲ広場</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    font-family: 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
+    background: #e9dcc0; color: #5c4733; min-height: 100dvh;
+    display: flex; flex-direction: column; align-items: center;
+    user-select: none; -webkit-user-select: none; overscroll-behavior: none;
+  }
+  .screen { width: 100%; max-width: 520px; padding: 20px 12px 32px; }
+  .hidden { display: none !important; }
+
+  .menu-title-en { font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase; color: #5c4733; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 6px; }
+  .menu-title-en::before, .menu-title-en::after { content: ''; width: 22px; height: 1px; background: currentColor; opacity: 0.5; }
+  .menu-title { font-size: 28px; font-weight: 900; text-align: center; letter-spacing: 0.1em; margin-bottom: 4px; }
+  .menu-sub { font-size: 12px; color: #5c4733; text-align: center; margin-bottom: 24px; line-height: 1.7; }
+  .section-label { font-size: 11px; font-weight: 700; color: #5c4733; letter-spacing: 0.15em; margin: 18px 0 10px; display: flex; align-items: center; gap: 6px; }
+  .opt-row { display: flex; gap: 8px; }
+  .opt-btn {
+    flex: 1; padding: 13px 6px; border-radius: 14px; border: 2px solid rgba(74, 53, 36, 0.34);
+    background: rgba(74, 53, 36, 0.12); color: #5c4733;
+    font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.15s; font-family: inherit;
+  }
+  .opt-btn .sub { display: block; font-size: 10px; font-weight: 500; margin-top: 3px; }
+  .opt-btn.sel { background: rgba(149, 131, 109, 0.18); border-color: #5c4733; }
+  .opt-btn:active { transform: scale(0.96); }
+
+  .rule-card { background: rgba(74, 53, 36, 0.12); border: 1px solid rgba(74, 53, 36, 0.24); border-radius: 16px; padding: 14px 16px; }
+  .rule-card + .rule-card { margin-top: 10px; }
+  .rule-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .rule-name { font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px; }
+  .rule-desc { font-size: 12px; line-height: 1.75; color: #5c4733; margin-top: 9px; }
+  .toggle { width: 46px; height: 27px; border-radius: 999px; border: none; background: rgba(74, 53, 36, 0.43); position: relative; cursor: pointer; flex-shrink: 0; transition: background 0.18s; }
+  .toggle::after { content: ''; position: absolute; top: 3px; left: 3px; width: 21px; height: 21px; border-radius: 50%; background: #fffaf0; transition: transform 0.18s; }
+  .toggle.on { background: #7a6148; }
+  .toggle.on::after { transform: translateX(19px); }
+
+  .start-btn {
+    width: 100%; margin-top: 26px; padding: 17px; border-radius: 16px; border: none;
+    background: #7a6148; color: #fffaf0;
+    font-size: 17px; font-weight: 900; letter-spacing: 0.08em; cursor: pointer; font-family: inherit;
+    display: flex; align-items: center; justify-content: center; gap: 7px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
+  }
+  .start-btn:active { transform: scale(0.98); }
+
+  .hud { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .hud-item { font-size: 11px; color: #5c4733; }
+  .hud-item b { color: #5c4733; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .hud-spacer { flex: 1; }
+  .icon-btn {
+    width: 34px; height: 34px; border-radius: 11px; border: 1px solid rgba(74, 53, 36, 0.34);
+    background: rgba(74, 53, 36, 0.14); color: #5c4733;
+    font-size: 15px; cursor: pointer; font-family: inherit;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .icon-btn:active { transform: scale(0.94); }
+
+  .banner { min-height: 36px; font-size: 12px; line-height: 1.6; text-align: center; padding: 9px 10px; border-radius: 12px; background: rgba(74, 53, 36, 0.12); color: #5c4733; margin-bottom: 10px; }
+  /* 空でも場所は残す。消すと文が出た瞬間に盤がずれる */
+  .banner:empty { background: transparent; }
+  .banner.good { background: rgba(149, 131, 109, 0.2); }
+  .banner.warn { background: rgba(192, 57, 47, 0.16); }
+
+  .pyramid { position: relative; width: 100%; margin: 0 auto; }
+  .card {
+    position: absolute; border-radius: 7px; background: #fffdf8; color: #3a2a1c;
+    border: 2px solid #4a3524; cursor: pointer; overflow: hidden;
+    display: flex; flex-direction: row; align-items: baseline; justify-content: center; gap: 2px;
+    padding-top: 2px; font-weight: 800; line-height: 1.1;
+    box-shadow: 1px 1px 0 rgba(74, 53, 36, 0.45);
+  }
+  .card .r { font-size: 13px; }
+  .card .s { font-size: 11px; }
+  .card.red { color: #c1352f; }
+  /* まだ取れない札。上に札が乗っている間は押せないことを見せる */
+  .card.locked { filter: brightness(0.86); cursor: default; }
+  .card.sel { outline: 3px solid #ce9c31; outline-offset: -2px; }
+  .card.hintable { outline: 3px solid #51a9ae; outline-offset: -2px; }
+
+  .piles { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
+  .pile { position: relative; }
+  .pile .card { position: relative; }
+  .slot {
+    border-radius: 7px; border: 2px dashed rgba(74, 53, 36, 0.4);
+    background: rgba(74, 53, 36, 0.05);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; color: #5c4733;
+  }
+  .card.back {
+    background: var(--g-pale, #f3dfc6);
+    background-image: repeating-linear-gradient(45deg, var(--g-strong, #a6592f) 0 4px, transparent 4px 9px);
+    color: transparent;
+  }
+  .pile-label { font-size: 10px; color: #5c4733; text-align: center; margin-top: 3px; }
+
+  .pad-row2 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 14px; }
+  .num {
+    padding: 13px 6px; border-radius: 12px; border: 2px solid #4a3524;
+    background: #fffaf0; color: #4a3524;
+    font-size: 13px; font-weight: 800; cursor: pointer; font-family: inherit;
+    display: flex; align-items: center; justify-content: center; gap: 5px; line-height: 1;
+  }
+  .num:disabled { background: #e0d3b6; color: #6b5338; border-color: rgba(74, 53, 36, 0.4); cursor: default; }
+  .num:active:not(:disabled) { transform: scale(0.96); }
+
+  .overlay { position: fixed; inset: 0; background: rgba(245, 233, 204, 0.88); display: flex; align-items: center; justify-content: center; padding: 22px; z-index: 50; }
+  .result { width: 100%; max-width: 330px; background: #e3d6ba; border: 1px solid rgba(74, 53, 36, 0.29); border-radius: 20px; padding: 28px 22px; text-align: center; }
+  .result h2 { font-size: 22px; font-weight: 900; margin-bottom: 8px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .result p { font-size: 13px; color: #5c4733; line-height: 1.8; margin-bottom: 18px; }
+  .result-row { display: flex; gap: 10px; }
+  .result-row button { flex: 1; padding: 13px; border-radius: 13px; border: none; font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  #retry-btn { background: var(--g-strong, #4a3524); color: var(--g-on, #fffaf0); }
+  #menu-btn { background: rgba(74, 53, 36, 0.24); color: #5c4733; }
+  .ic-n { font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+
+<div class="screen" id="menu">
+  <p class="menu-title-en"><span>Pyramid Solitaire</span></p>
+  <h1 class="menu-title">ピラミッド</h1>
+  <p class="menu-sub">合わせて13になる2枚を取り除き、<br />28枚のピラミッドを崩す1人用のトランプです。</p>
+
+  <p class="section-label" data-icon="recycle">山札を配り直せる回数</p>
+  <div class="opt-row" id="pass-row">
+    <button class="opt-btn" data-pass="1" type="button">1回<span class="sub">本来のルール</span></button>
+    <button class="opt-btn sel" data-pass="3" type="button">3回<span class="sub">ふつう</span></button>
+    <button class="opt-btn" data-pass="99" type="button">何回でも<span class="sub">やさしい</span></button>
+  </div>
+
+  <p class="section-label" data-icon="star">ローカルルール</p>
+  <div class="rule-card">
+    <div class="rule-head">
+      <span class="rule-name" data-icon="target">必ず崩せる配りだけ</span>
+      <button class="toggle on" id="solv-toggle" type="button" role="switch" aria-checked="true" aria-label="必ず崩せる配りだけの有効・無効"></button>
+    </div>
+    <p class="rule-desc">配る前に、その並びを最後まで崩せる手順が本当にあるかを確かめます。運だけで詰む配りが来ません。切ると、何も確かめずにそのまま配ります。</p>
+  </div>
+  <div class="rule-card">
+    <div class="rule-head">
+      <span class="rule-name" data-icon="cards">めくった札どうしも組める</span>
+      <button class="toggle" id="waste-toggle" type="button" role="switch" aria-checked="false" aria-label="めくった札どうしも組めるの有効・無効"></button>
+    </div>
+    <p class="rule-desc">めくり札の一番上と、その下の札で13を作れるようにします。本来はピラミッドの札と組むときしか使えません。入れると手が増えます。</p>
+  </div>
+
+  <button class="start-btn" id="start-btn" data-icon="play:17" type="button"><span>ゲームスタート</span></button>
+</div>
+
+<div class="screen hidden" id="game">
+  <div class="hud">
+    <span class="hud-item">のこり <b id="hud-left">28</b></span>
+    <span class="hud-item">山札 <b id="hud-stock">24</b></span>
+    <span class="hud-item">配り直し <b id="hud-pass">3</b></span>
+    <span class="hud-spacer"></span>
+    <button class="icon-btn" id="sfx-btn" title="音" type="button"></button>
+    <button class="icon-btn" id="quit-btn" title="メニューへ" data-icon="close" type="button"></button>
+  </div>
+
+  <div class="banner" id="banner">合わせて13になる2枚を押します（Kは1枚で13）</div>
+
+  <div class="pyramid" id="pyramid"></div>
+
+  <div class="piles">
+    <div>
+      <div class="pile" id="stock-pile"></div>
+      <p class="pile-label">山札</p>
+    </div>
+    <div>
+      <div class="pile" id="waste-pile"></div>
+      <p class="pile-label">めくり札</p>
+    </div>
+  </div>
+
+  <div class="pad-row2">
+    <button class="num" id="undo-btn" data-icon="undo" type="button">もどす</button>
+    <button class="num" id="hint-btn" data-icon="eye" type="button">手を探す</button>
+    <button class="num" id="new-btn" data-icon="shuffle" type="button">配り直す</button>
+  </div>
+</div>
+
+<div class="overlay hidden" id="overlay">
+  <div class="result">
+    <h2 id="result-title">崩せました！</h2>
+    <p id="result-text"></p>
+    <div class="result-row">
+      <button id="retry-btn" type="button">もう一度</button>
+      <button id="menu-btn" type="button">メニューへ</button>
+    </div>
+  </div>
+</div>
+
+<script src="/play/lib/icons.js"></script>
+<script src="/play/lib/sfx.js"></script>
+<script src="/play/lib/resume.js"></script>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  // アイコンの差し込みは /play/lib/icons-auto.js がまとめて行う。
+
+  const sfx = (n, a) => { try { bgSfx.play(n, a); } catch (e) { /* 音が出ないだけ */ } };
+  function renderSfxBtn() {
+    const off = bgSfx.muted();
+    const b = $('sfx-btn');
+    bgSetIcon(b, off ? 'mute' : 'sound', 17);
+    b.title = off ? '音を出す' : '音を消す';
+  }
+
+  // カードは 0〜51。スート = n/13（0♠ 1♥ 2♦ 3♣）、ランク = n%13（0=A …… 12=K）
+  const SUITS = ['♠', '♥', '♦', '♣'];
+  const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+  const suitOf = n => Math.floor(n / 13);
+  const rankOf = n => n % 13;
+  const valOf = n => rankOf(n) + 1;            // A=1 …… K=13
+  const isRed = n => suitOf(n) === 1 || suitOf(n) === 2;
+
+  const settings = { pass: 3, solvable: true, wastePair: false };
+
+  document.querySelectorAll('#pass-row .opt-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#pass-row .opt-btn').forEach(b => b.classList.remove('sel'));
+      btn.classList.add('sel');
+      settings.pass = +btn.dataset.pass;
+    });
+  });
+  function bindToggle(id, key) {
+    $(id).addEventListener('click', () => {
+      settings[key] = !settings[key];
+      $(id).classList.toggle('on', settings[key]);
+      $(id).setAttribute('aria-checked', settings[key] ? 'true' : 'false');
+    });
+  }
+  bindToggle('solv-toggle', 'solvable');
+  bindToggle('waste-toggle', 'wastePair');
+
+  // ── 盤の状態 ──
+  // pyr[28] 置かれている札（取り除いたら null）。0段目が頂点
+  let pyr = [], stock = [], waste = [], passLeft = 0;
+  let sel = null, over = false, startedAt = 0, timer = null;
+  const hist = [];
+
+  // 段と位置から番号へ。r 段目は r+1 枚
+  const idxOf = (r, i) => r * (r + 1) / 2 + i;
+
+  /** その札がいま取れるか（下の2枚が両方なくなっているか）。 */
+  function freeAt(k) {
+    if (pyr[k] === null) return false;
+    let r = 0;
+    while (idxOf(r + 1, 0) <= k) r++;
+    if (r === 6) return true;
+    const i = k - idxOf(r, 0);
+    return pyr[idxOf(r + 1, i)] === null && pyr[idxOf(r + 1, i + 1)] === null;
+  }
+
+  function shuffled() {
+    const d = [];
+    for (let i = 0; i < 52; i++) d.push(i);
+    for (let i = 51; i > 0; i--) {
+      const j = (Math.random() * (i + 1)) | 0;
+      [d[i], d[j]] = [d[j], d[i]];
+    }
+    return d;
+  }
+
+  /**
+   * その配りを最後まで崩せるかどうか。
+   * 総当たりは手数が多すぎて終わらないので、取れる手の中から
+   * 筋の良さそうなものを選ぶ試し打ちを何度も回し、1度でも崩せたら「崩せる」と見る。
+   * 崩せた手順を実際に見つけているので、この判定に嘘はない。
+   */
+  function canClear(deck, passMax, wastePair) {
+    for (let t = 0; t < 320; t++) {
+      const p = deck.slice(0, 28);
+      const st = deck.slice(28).reverse();     // 末尾が一番上
+      const ws = [];
+      let pass = passMax;
+      const free = k => {
+        if (p[k] === null) return false;
+        let r = 0;
+        while (idxOf(r + 1, 0) <= k) r++;
+        if (r === 6) return true;
+        const i = k - idxOf(r, 0);
+        return p[idxOf(r + 1, i)] === null && p[idxOf(r + 1, i + 1)] === null;
+      };
+      for (let step = 0; step < 400; step++) {
+        if (p.every(c => c === null)) return true;
+        const moves = [];
+        const fr = [];
+        for (let k = 0; k < 28; k++) if (free(k)) fr.push(k);
+        for (const k of fr) if (valOf(p[k]) === 13) moves.push({ a: k });
+        for (let x = 0; x < fr.length; x++)
+          for (let y = x + 1; y < fr.length; y++)
+            if (valOf(p[fr[x]]) + valOf(p[fr[y]]) === 13) moves.push({ a: fr[x], b: fr[y] });
+        const w = ws.length ? ws[ws.length - 1] : null;
+        if (w !== null) {
+          if (valOf(w) === 13) moves.push({ w: true });
+          for (const k of fr) if (valOf(p[k]) + valOf(w) === 13) moves.push({ a: k, w: true });
+          if (wastePair && ws.length >= 2 && valOf(ws[ws.length - 2]) + valOf(w) === 13)
+            moves.push({ w: true, w2: true });
+        }
+        if (!moves.length) {
+          if (st.length) { ws.push(st.pop()); continue; }
+          if (pass > 1 && ws.length) {
+            pass--;
+            while (ws.length) st.push(ws.pop());
+            continue;
+          }
+          break;
+        }
+        // たまに引く手も混ぜないと、同じ行き止まりばかり踏む
+        if (st.length && Math.random() < 0.3) { ws.push(st.pop()); continue; }
+        const m = moves[(Math.random() * moves.length) | 0];
+        if (m.a !== undefined) p[m.a] = null;
+        if (m.b !== undefined) p[m.b] = null;
+        if (m.w) { ws.pop(); if (m.w2) ws.pop(); }
+      }
+    }
+    return false;
+  }
+
+  let dealChecked = true;     // 崩せることを確かめられた配りかどうか
+
+  function deal() {
+    let deck = shuffled();
+    dealChecked = true;
+    if (settings.solvable) {
+      // 配り直し1回だと崩せる配りはめったに出ない（50回に1回ほど）。
+      // 見つかるまで配り直すが、待たせすぎないよう1.2秒で切り上げる。
+      // 見つからなかったことは隠さず画面に出す。
+      const until = Date.now() + 1200;
+      dealChecked = false;
+      for (let t = 0; t < 800; t++) {
+        if (canClear(deck, settings.pass, settings.wastePair)) { dealChecked = true; break; }
+        if (Date.now() > until) break;
+        deck = shuffled();
+      }
+    }
+    pyr = deck.slice(0, 28);
+    stock = deck.slice(28).reverse();          // 末尾が一番上
+    waste = [];
+    passLeft = settings.pass;
+  }
+
+  function cardEl(n, cls) {
+    const el = document.createElement('div');
+    el.className = 'card' + (isRed(n) ? ' red' : '') + (cls ? ' ' + cls : '');
+    const r = document.createElement('span');
+    r.className = 'r'; r.textContent = RANKS[rankOf(n)];
+    const s = document.createElement('span');
+    s.className = 's'; s.textContent = SUITS[suitOf(n)];
+    el.append(r, s);
+    el.setAttribute('aria-label', SUITS[suitOf(n)] + RANKS[rankOf(n)]);
+    return el;
+  }
+
+  let CW = 44, CH = 62;
+  function layout() {
+    const w = $('pyramid').clientWidth || 360;
+    CW = Math.max(30, Math.min(56, Math.floor((w - 12) / 7)));
+    CH = Math.round(CW * 1.4);
+    $('pyramid').style.height = (CH + 6 * Math.round(CH * 0.52)) + 'px';
+  }
+
+  function render() {
+    const root = $('pyramid');
+    root.innerHTML = '';
+    const w = root.clientWidth || 360;
+    const step = Math.round(CH * 0.52);
+    for (let r = 0; r < 7; r++) {
+      const rowW = (r + 1) * CW + r * 4;
+      const x0 = (w - rowW) / 2;
+      for (let i = 0; i <= r; i++) {
+        const k = idxOf(r, i);
+        if (pyr[k] === null) continue;
+        const free = freeAt(k);
+        const el = cardEl(pyr[k], (free ? '' : 'locked') + (sel === 'p' + k ? ' sel' : ''));
+        el.style.width = CW + 'px';
+        el.style.height = CH + 'px';
+        el.style.left = Math.round(x0 + i * (CW + 4)) + 'px';
+        el.style.top = (r * step) + 'px';
+        el.style.fontSize = Math.max(10, Math.round(CW * 0.3)) + 'px';
+        el.dataset.k = k;
+        if (free) el.addEventListener('click', () => tapPyr(k));
+        root.appendChild(el);
+      }
+    }
+    // 山札
+    const sp = $('stock-pile');
+    sp.innerHTML = '';
+    const back = document.createElement('div');
+    if (stock.length) {
+      back.className = 'card back';
+      back.setAttribute('aria-label', '山札をめくる');
+    } else {
+      back.className = 'slot';
+      back.textContent = passLeft > 1 ? '↻' : '—';
+    }
+    back.style.width = CW + 'px';
+    back.style.height = CH + 'px';
+    back.style.position = 'relative';
+    back.style.cursor = 'pointer';
+    back.addEventListener('click', drawCard);
+    sp.appendChild(back);
+    // めくり札
+    const wp = $('waste-pile');
+    wp.innerHTML = '';
+    if (waste.length) {
+      const under = waste.length >= 2 ? waste[waste.length - 2] : null;
+      if (under !== null && settings.wastePair) {
+        const u = cardEl(under, sel === 'u' ? 'sel' : '');
+        u.style.width = CW + 'px'; u.style.height = CH + 'px';
+        u.style.position = 'absolute'; u.style.left = '0'; u.style.top = '0';
+        u.style.fontSize = Math.max(10, Math.round(CW * 0.3)) + 'px';
+        u.dataset.pos = 'u';
+        u.addEventListener('click', () => tapUnder());
+        wp.style.position = 'relative';
+        wp.style.width = (CW + 14) + 'px';
+        wp.style.height = CH + 'px';
+        wp.appendChild(u);
+      } else {
+        wp.style.width = CW + 'px';
+        wp.style.height = CH + 'px';
+      }
+      const top = cardEl(waste[waste.length - 1], sel === 'w' ? 'sel' : '');
+      top.style.width = CW + 'px'; top.style.height = CH + 'px';
+      top.style.fontSize = Math.max(10, Math.round(CW * 0.3)) + 'px';
+      if (under !== null && settings.wastePair) {
+        top.style.position = 'absolute';
+        top.style.left = '14px'; top.style.top = '0';
+      } else {
+        top.style.position = 'relative';
+      }
+      top.dataset.pos = 'w';
+      top.addEventListener('click', tapWaste);
+      wp.appendChild(top);
+    } else {
+      const s = document.createElement('div');
+      s.className = 'slot';
+      s.style.width = CW + 'px'; s.style.height = CH + 'px';
+      wp.appendChild(s);
+    }
+    $('hud-left').textContent = pyr.filter(c => c !== null).length;
+    $('hud-stock').textContent = stock.length;
+    $('hud-pass').textContent = passLeft > 50 ? '∞' : Math.max(0, passLeft - 1);
+    $('undo-btn').disabled = !hist.length || over;
+    $('hint-btn').disabled = over;
+  }
+
+  function setBanner(t, tone) {
+    const el = $('banner');
+    el.textContent = t;
+    el.className = 'banner' + (tone ? ' ' + tone : '');
+  }
+
+  function snap() {
+    hist.push({ pyr: pyr.slice(), stock: stock.slice(), waste: waste.slice(), passLeft });
+    if (hist.length > 200) hist.shift();
+  }
+
+  function startTimer() {
+    if (!startedAt) startedAt = Date.now();
+  }
+
+  function removeCards(list) {
+    for (const t of list) {
+      if (t[0] === 'p') pyr[+t.slice(1)] = null;
+      else if (t === 'w') waste.pop();
+      else if (t === 'u') waste.splice(waste.length - 2, 1);
+    }
+  }
+
+  function valAt(t) {
+    if (t[0] === 'p') return valOf(pyr[+t.slice(1)]);
+    if (t === 'w') return valOf(waste[waste.length - 1]);
+    if (t === 'u') return valOf(waste[waste.length - 2]);
+    return 0;
+  }
+
+  function choose(t) {
+    if (over) return;
+    startTimer();
+    if (sel === t) { sel = null; render(); return; }
+    if (valAt(t) === 13) {                       // K は1枚で取れる
+      snap();
+      removeCards([t]);
+      sel = null;
+      sfx('special', 0.6);
+      setBanner('K は1枚で13です', 'good');
+      render();
+      check();
+      return;
+    }
+    if (sel === null) { sel = t; render(); return; }
+    if (valAt(sel) + valAt(t) === 13) {
+      snap();
+      // 取り除く順番で添え字がずれないよう、めくり札は後ろから消す
+      const list = [sel, t].sort((a, b) => (a === 'w' ? 1 : 0) - (b === 'w' ? 1 : 0));
+      removeCards(list);
+      sel = null;
+      sfx('place', 0.6);
+      setBanner('', '');
+      render();
+      check();
+    } else {
+      sel = null;
+      sfx('bad', 0.4);
+      setBanner('合わせて13になりません（' + valAt(t) + ' と選び直し）', 'warn');
+      render();
+    }
+  }
+
+  const tapPyr = k => choose('p' + k);
+  const tapWaste = () => choose('w');
+  const tapUnder = () => { if (settings.wastePair) choose('u'); };
+
+  function drawCard() {
+    if (over) return;
+    startTimer();
+    if (stock.length) {
+      snap();
+      waste.push(stock.pop());
+      sel = null;
+      sfx('flip', 0.5);
+      setBanner('', '');
+      render();
+      check();
+      return;
+    }
+    if (passLeft > 1 && waste.length) {
+      snap();
+      passLeft--;
+      while (waste.length) stock.push(waste.pop());
+      sel = null;
+      sfx('collect', 0.5);
+      setBanner(passLeft > 50 ? '山札を戻しました' : '山札を戻しました（あと' + (passLeft - 1) + '回）', 'good');
+      render();
+      return;
+    }
+    setBanner('山札はもう戻せません', 'warn');
+  }
+
+  /** いま取れる手があるか。あれば1組返す。 */
+  function findMove() {
+    const fr = [];
+    for (let k = 0; k < 28; k++) if (freeAt(k)) fr.push(k);
+    for (const k of fr) if (valOf(pyr[k]) === 13) return ['p' + k];
+    for (let x = 0; x < fr.length; x++)
+      for (let y = x + 1; y < fr.length; y++)
+        if (valOf(pyr[fr[x]]) + valOf(pyr[fr[y]]) === 13) return ['p' + fr[x], 'p' + fr[y]];
+    if (waste.length) {
+      const w = waste[waste.length - 1];
+      if (valOf(w) === 13) return ['w'];
+      for (const k of fr) if (valOf(pyr[k]) + valOf(w) === 13) return ['p' + k, 'w'];
+      if (settings.wastePair && waste.length >= 2
+        && valOf(waste[waste.length - 2]) + valOf(w) === 13) return ['u', 'w'];
+    }
+    return null;
+  }
+
+  function hint() {
+    if (over) return;
+    const m = findMove();
+    if (!m) {
+      setBanner(stock.length || passLeft > 1
+        ? 'いまは取れる組がありません。山札をめくってください'
+        : '取れる組がありません。配り直しましょう', 'warn');
+      return;
+    }
+    sfx('found');
+    setBanner('この2枚で13になります', 'good');
+    render();
+    const marks = [];
+    for (const t of m) {
+      const el = t[0] === 'p'
+        ? $('pyramid').querySelector('[data-k="' + t.slice(1) + '"]')
+        : $('waste-pile').querySelector('[data-pos="' + t + '"]');
+      if (el) marks.push(el);
+    }
+    marks.forEach(el => el.classList.add('hintable'));
+    setTimeout(() => marks.forEach(el => el.classList.remove('hintable')), 1400);
+  }
+
+  function check() {
+    if (pyr.every(c => c === null)) {
+      over = true;
+      resume.clear();
+      sfx('win');
+      render();
+      const s = Math.floor((Date.now() - startedAt) / 1000);
+      $('result-title').innerHTML = bgIcon('trophy', 20) + '崩せました！';
+      $('result-text').textContent =
+        'ピラミッド28枚を ' + Math.floor(s / 60) + '分' + String(s % 60).padStart(2, '0') + '秒 で片付けました。'
+        + '山札に残ったのは ' + (stock.length + waste.length) + '枚です。';
+      $('overlay').classList.remove('hidden');
+      return;
+    }
+    if (!findMove() && !stock.length && passLeft <= 1) {
+      over = true;
+      resume.clear();
+      sfx('bad');
+      render();
+      $('result-title').innerHTML = bgIcon('bolt', 20) + '手がなくなりました';
+      $('result-text').textContent =
+        'ピラミッドに ' + pyr.filter(c => c !== null).length + '枚 残りました。'
+        + '「もどす」で戻って別の取り方を試すこともできます。';
+      $('overlay').classList.remove('hidden');
+    }
+  }
+
+  function undo() {
+    if (!hist.length) return;
+    const s = hist.pop();
+    pyr = s.pyr.slice(); stock = s.stock.slice(); waste = s.waste.slice();
+    passLeft = s.passLeft;
+    sel = null; over = false;
+    $('overlay').classList.add('hidden');
+    sfx('undo');
+    setBanner('1手もどしました', 'good');
+    render();
+  }
+
+  function startGame() {
+    deal();
+    sel = null; over = false; hist.length = 0;
+    startedAt = 0;
+    clearInterval(timer);
+    $('menu').classList.add('hidden');
+    $('game').classList.remove('hidden');
+    $('overlay').classList.add('hidden');
+    layout();
+    setBanner(dealChecked
+      ? '合わせて13になる2枚を押します（Kは1枚で13）'
+      : '崩せる配りが見つからなかったので、そのまま配りました', dealChecked ? '' : 'warn');
+    render();
+  }
+
+  function backToMenu() {
+    clearInterval(timer);
+    resume.clear();
+    $('game').classList.add('hidden');
+    $('overlay').classList.add('hidden');
+    $('menu').classList.remove('hidden');
+  }
+
+  $('start-btn').addEventListener('click', () => { sfx('flip'); startGame(); });
+  $('retry-btn').addEventListener('click', startGame);
+  $('menu-btn').addEventListener('click', backToMenu);
+  $('quit-btn').addEventListener('click', backToMenu);
+  $('new-btn').addEventListener('click', startGame);
+  $('undo-btn').addEventListener('click', undo);
+  $('hint-btn').addEventListener('click', hint);
+  $('sfx-btn').addEventListener('click', () => { bgSfx.toggle(); renderSfxBtn(); });
+  renderSfxBtn();
+  document.addEventListener('pointerdown', () => { try { bgSfx.arm(); } catch (e) { /* noop */ } }, { once: true });
+  window.addEventListener('resize', () => {
+    if ($('game').classList.contains('hidden')) return;
+    layout();
+    render();
+  });
+
+  // ── 続きから ──
+  const resume = BodogeResume('pyramid', {
+    snapshot: () => {
+      const playing = !$('game').classList.contains('hidden');
+      if (!playing || over) return null;
+      if (!$('overlay').classList.contains('hidden')) return null;
+      return {
+        pass: settings.pass, solvable: settings.solvable, wastePair: settings.wastePair,
+        pyr, stock, waste, passLeft,
+        elapsed: startedAt ? Math.floor((Date.now() - startedAt) / 1000) : 0,
+      };
+    },
+    restore: s => {
+      if (!Array.isArray(s.pyr) || s.pyr.length !== 28) return false;
+      settings.pass = s.pass || 3;
+      settings.solvable = s.solvable !== false;
+      settings.wastePair = !!s.wastePair;
+      document.querySelectorAll('#pass-row .opt-btn').forEach(el =>
+        el.classList.toggle('sel', +el.dataset.pass === settings.pass));
+      $('solv-toggle').classList.toggle('on', settings.solvable);
+      $('solv-toggle').setAttribute('aria-checked', settings.solvable ? 'true' : 'false');
+      $('waste-toggle').classList.toggle('on', settings.wastePair);
+      $('waste-toggle').setAttribute('aria-checked', settings.wastePair ? 'true' : 'false');
+      pyr = s.pyr.slice(); stock = s.stock.slice(); waste = s.waste.slice();
+      passLeft = s.passLeft;
+      sel = null; over = false; hist.length = 0;
+      startedAt = Date.now() - (s.elapsed || 0) * 1000;
+      try {
+        $('menu').classList.add('hidden');
+        $('game').classList.remove('hidden');
+        $('overlay').classList.add('hidden');
+        layout();
+        setBanner('続きからです', 'good');
+        render();
+      } catch (e) {
+        $('game').classList.add('hidden');
+        $('menu').classList.remove('hidden');
+        return false;
+      }
+      return true;
+    },
+  });
+  resume.watch(1000);
+  resume.restore();
+})();
+</script>
+<!-- 駄菓子屋レトロ: もとの指定を後ろから塗り替える -->
+<style>:root{--g-strong:#a6592f;--g-on:#ffffff;--g-pale:#f3dfc6}</style>
+<link rel="stylesheet" href="/play/lib/theme-b.css">
+<script src="/play/lib/icons-auto.js"></script>
+</body>
+</html>

@@ -44,6 +44,7 @@ THEME = {
     '2048':       ('#f7ddc6', '#b4541f'),
     '15puzzle':   ('#e6ebc9', '#64752a'),
     'picross':    ('#ecdcc4', '#8b5e34'),
+    'pyramid':    ('#f3dfc6', '#a6592f'),
 }
 
 
@@ -309,6 +310,25 @@ def draw(gid, accent):
                     f'stroke-width="2" opacity="0.65"/>')
         out += (f'<rect x="30" y="30" width="60" height="60" rx="4" fill="none" '
                 f'stroke="{INK}" stroke-width="3.5"/>')
+        return out
+
+    if gid == 'pyramid':
+        # 札を3段に積んだ山。下の段ほど枚数が多い。
+        # 1枚 18×24、段の間は 20px ずらして少し重ねる。
+        out = ''
+        for r in range(3):
+            n = r + 1
+            w = n * 18 + (n - 1) * 3
+            x0 = 60 - w / 2
+            for i in range(n):
+                x = x0 + i * 21
+                y = 32 + r * 20
+                fill = A if (r == 2 and i == 1) else CARD
+                out += (f'<rect x="{x}" y="{y}" width="18" height="24" rx="3" fill="{fill}" '
+                        f'stroke="{INK}" stroke-width="2.5"/>')
+        # 一番下の真ん中の札に「13」の気配を出す（点2つ）
+        out += (f'<circle cx="60" cy="80" r="2.6" fill="{CARD}"/>'
+                f'<circle cx="60" cy="88" r="2.6" fill="{CARD}"/>')
         return out
 
     if gid == 'spider':
