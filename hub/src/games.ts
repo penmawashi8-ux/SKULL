@@ -46,6 +46,8 @@ export function matchGenre(game: Game, genre: Genre): boolean {
   if (genre === 'all') return true
   if (genre === 'bluff') return game.tags.includes('ブラフ')
   if (genre === 'trump') return game.tags.includes('トランプ')
+  // 「1人用」は1人専用のゲームだけ。CPU対戦のゲームはここに出さない
+  // （相手がいなくても遊べるもの全部は /list/hitori に置いてある）
   if (genre === 'solo') return game.tags.includes('1人用')
   return !game.tags.includes('ブラフ') && !game.tags.includes('トランプ') && !game.tags.includes('1人用')
 }
@@ -139,7 +141,7 @@ export const games: Game[] = [
     cardBg: '#d9f0f2',
     players: '1〜2人',
     duration: '約5〜10分',
-    tags: ['トランプ', '記憶力', '1人用', 'オンライン対戦'],
+    tags: ['トランプ', '記憶力', 'CPU対戦', 'オンライン対戦'],
   },
   {
     id: 'reversi',
@@ -154,7 +156,7 @@ export const games: Game[] = [
     cardBg: '#daf1e4',
     players: '1〜2人',
     duration: '約10〜15分',
-    tags: ['ボードゲーム', '戦略', '1人用', 'オンライン対戦'],
+    tags: ['ボードゲーム', '戦略', 'CPU対戦', 'オンライン対戦'],
   },
   {
     id: 'gomoku',
@@ -169,7 +171,7 @@ export const games: Game[] = [
     cardBg: '#f2e6d9',
     players: '1〜2人',
     duration: '約5〜15分',
-    tags: ['ボードゲーム', '戦略', '1人用', 'オンライン対戦'],
+    tags: ['ボードゲーム', '戦略', 'CPU対戦', 'オンライン対戦'],
   },
   {
     id: 'marubatsu',
@@ -184,7 +186,7 @@ export const games: Game[] = [
     cardBg: '#ddeedd',
     players: '1〜2人',
     duration: '約1〜5分',
-    tags: ['定番', '1人用', 'オンライン対戦'],
+    tags: ['定番', 'CPU対戦', 'オンライン対戦'],
   },
   {
     id: 'daifugo',
@@ -199,7 +201,7 @@ export const games: Game[] = [
     cardBg: '#f0dbed',
     players: '1〜4人',
     duration: '約10〜20分',
-    tags: ['トランプ', '定番', '1人用', 'オンライン対戦'],
+    tags: ['トランプ', '定番', 'CPU対戦', 'オンライン対戦'],
   },
   {
     id: 'babanuki',
@@ -214,7 +216,7 @@ export const games: Game[] = [
     cardBg: '#e2dcef',
     players: '1〜4人',
     duration: '約5〜10分',
-    tags: ['トランプ', '定番', '1人用', 'オンライン対戦'],
+    tags: ['トランプ', '定番', 'CPU対戦', 'オンライン対戦'],
   },
   {
     id: 'sevens',
@@ -229,7 +231,7 @@ export const games: Game[] = [
     cardBg: '#dae4f1',
     players: '1〜4人',
     duration: '約5〜15分',
-    tags: ['トランプ', '定番', '1人用', 'オンライン対戦'],
+    tags: ['トランプ', '定番', 'CPU対戦', 'オンライン対戦'],
   },
   {
     id: 'sugoroku',
@@ -244,7 +246,7 @@ export const games: Game[] = [
     cardBg: '#e5f1da',
     players: '1〜4人',
     duration: '約5〜15分',
-    tags: ['すごろく', 'パーティ', '1人用', 'オンライン対戦'],
+    tags: ['すごろく', 'パーティ', 'CPU対戦', 'オンライン対戦'],
   },
   {
     id: 'poko-light',
