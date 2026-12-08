@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "node scripts/build-icons.mjs && node scripts/build-hub-icons.mjs && tsc -b && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.mjs && node scripts/bundle-bomb.mjs && node scripts/mirror-dirs.mjs && node scripts/static-redirects.mjs && node scripts/check-content.mjs",
+    "build": "node scripts/build-icons.mjs && node scripts/build-hub-icons.mjs && tsc -b && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.mjs && node scripts/bundle-bomb.mjs && node scripts/mirror-dirs.mjs && node scripts/static-redirects.mjs && node scripts/check-rules.mjs && node scripts/check-content.mjs",
     "lint": "eslint .",
     "preview": "vite preview",
     "check:content": "node scripts/check-content.mjs",
