@@ -42,6 +42,7 @@ THEME = {
     'sudoku':     ('#d5e3f7', '#2f6aca'),
     'mine':       ('#d3e9ee', '#1f7886'),
     '2048':       ('#f7ddc6', '#b4541f'),
+    '15puzzle':   ('#e6ebc9', '#64752a'),
 }
 
 
@@ -270,6 +271,22 @@ def draw(gid, accent):
                     f'stroke="{INK}" stroke-width="3"/>')
             if n:
                 out += txt(x + 15, y + 21, n, 17, fg)
+        return out
+
+    if gid == '15puzzle':
+        # 2×2 の札。右下だけ空きマスにして、スライドパズルだと分かるようにする。
+        # 枠は 28〜92。1枚 30px、すき間 4px。
+        out = (f'<rect x="24" y="24" width="72" height="72" rx="9" fill="{INK}" '
+               f'opacity="0.18"/>')
+        for x, y, n in ((28, 28, '1'), (62, 28, '2'), (28, 62, '3')):
+            out += (f'<rect x="{x}" y="{y}" width="30" height="30" rx="6" fill="{CARD}" '
+                    f'stroke="{INK}" stroke-width="3"/>')
+            out += txt(x + 15, y + 21, n, 17, INK)
+        # 空きマスと、そこへ動く向きの矢印
+        out += (f'<rect x="62" y="62" width="30" height="30" rx="6" fill="{A}" '
+                f'stroke="{INK}" stroke-width="3"/>')
+        out += (f'<path d="M70 77h14M78 71l6 6-6 6" stroke="{CARD}" stroke-width="3.5" '
+                f'fill="none" stroke-linecap="round" stroke-linejoin="round"/>')
         return out
 
     if gid == 'spider':

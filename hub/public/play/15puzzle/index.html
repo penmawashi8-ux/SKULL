@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<!-- ゲーム本体（iframe埋め込み用）。SEO上の正規ページは /games/15puzzle 側。 -->
+<meta name="robots" content="noindex" />
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+<title>15パズル｜ボドゲ広場</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    font-family: 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
+    background: #e9dcc0; color: #5c4733; min-height: 100dvh;
+    display: flex; flex-direction: column; align-items: center;
+    user-select: none; -webkit-user-select: none; overscroll-behavior: none;
+  }
+  .screen { width: 100%; max-width: 520px; padding: 20px 12px 32px; }
+  .hidden { display: none !important; }
+
+  .menu-title-en { font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase; color: #5c4733; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 6px; }
+  .menu-title-en::before, .menu-title-en::after { content: ''; width: 22px; height: 1px; background: currentColor; opacity: 0.5; }
+  .menu-title { font-size: 28px; font-weight: 900; text-align: center; letter-spacing: 0.1em; margin-bottom: 4px; }
+  .menu-sub { font-size: 12px; color: #5c4733; text-align: center; margin-bottom: 24px; line-height: 1.7; }
+  .section-label { font-size: 11px; font-weight: 700; color: #5c4733; letter-spacing: 0.15em; margin: 18px 0 10px; display: flex; align-items: center; gap: 6px; }
+  .opt-row { display: flex; gap: 8px; }
+  .opt-btn {
+    flex: 1; padding: 13px 6px; border-radius: 14px; border: 2px solid rgba(74, 53, 36, 0.34);
+    background: rgba(74, 53, 36, 0.12); color: #5c4733;
+    font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.15s; font-family: inherit;
+  }
+  .opt-btn .sub { display: block; font-size: 10px; font-weight: 500; margin-top: 3px; }
+  .opt-btn.sel { background: rgba(149, 131, 109, 0.18); border-color: #5c4733; }
+  .opt-btn:active { transform: scale(0.96); }
+
+  .rule-card { background: rgba(74, 53, 36, 0.12); border: 1px solid rgba(74, 53, 36, 0.24); border-radius: 16px; padding: 14px 16px; }
+  .rule-card + .rule-card { margin-top: 10px; }
+  .rule-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .rule-name { font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px; }
+  .rule-desc { font-size: 12px; line-height: 1.75; color: #5c4733; margin-top: 9px; }
+  .toggle { width: 46px; height: 27px; border-radius: 999px; border: none; background: rgba(74, 53, 36, 0.43); position: relative; cursor: pointer; flex-shrink: 0; transition: background 0.18s; }
+  .toggle::after { content: ''; position: absolute; top: 3px; left: 3px; width: 21px; height: 21px; border-radius: 50%; background: #fffaf0; transition: transform 0.18s; }
+  .toggle.on { background: #7a6148; }
+  .toggle.on::after { transform: translateX(19px); }
+
+  .start-btn {
+    width: 100%; margin-top: 26px; padding: 17px; border-radius: 16px; border: none;
+    background: #7a6148; color: #fffaf0;
+    font-size: 17px; font-weight: 900; letter-spacing: 0.08em; cursor: pointer; font-family: inherit;
+    display: flex; align-items: center; justify-content: center; gap: 7px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
+  }
+  .start-btn:active { transform: scale(0.98); }
+
+  .hud { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .hud-item { font-size: 11px; color: #5c4733; }
+  .hud-item b { color: #5c4733; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .hud-spacer { flex: 1; }
+  .icon-btn {
+    width: 34px; height: 34px; border-radius: 11px; border: 1px solid rgba(74, 53, 36, 0.34);
+    background: rgba(74, 53, 36, 0.14); color: #5c4733;
+    font-size: 15px; cursor: pointer; font-family: inherit;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .icon-btn:active { transform: scale(0.94); }
+
+  .banner { font-size: 12px; line-height: 1.6; text-align: center; padding: 9px 10px; border-radius: 12px; background: rgba(74, 53, 36, 0.12); color: #5c4733; margin-bottom: 12px; }
+  .banner:empty { display: none; }
+  .banner.good { background: rgba(149, 131, 109, 0.2); }
+
+  .board {
+    display: grid; gap: 6px; width: 100%; background: #b9a680; padding: 6px;
+    border: 3px solid #4a3524; border-radius: 14px;
+  }
+  .t {
+    aspect-ratio: 1; border-radius: 10px; border: 2px solid #4a3524;
+    background: #fffaf0; color: #4a3524; cursor: pointer; padding: 0;
+    font-family: 'Zen Maru Gothic', 'Hiragino Kaku Gothic ProN', sans-serif;
+    font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: inset 0 -3px 0 rgba(74, 53, 36, 0.16);
+    transition: transform 0.08s;
+  }
+  .t:active { transform: scale(0.96); }
+  /* 空きマス。押せないことが見て分かるように、へこんで見せる */
+  .t.blank { background: #a89367; border-color: rgba(74, 53, 36, 0.5); box-shadow: inset 0 3px 0 rgba(74, 53, 36, 0.22); cursor: default; }
+  /* もう動かさなくていい札。色で「ここは終わり」と分かるようにする */
+  .t.done { background: #dbe3b4; }
+  .t.move { background: #fff3d2; }
+
+  .pad-row2 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 12px; }
+  .num {
+    padding: 13px 6px; border-radius: 12px; border: 2px solid #4a3524;
+    background: #fffaf0; color: #4a3524;
+    font-size: 13px; font-weight: 800; cursor: pointer; font-family: inherit;
+    display: flex; align-items: center; justify-content: center; gap: 5px; line-height: 1;
+  }
+  .num:disabled { background: #e0d3b6; color: #6b5338; border-color: rgba(74, 53, 36, 0.4); cursor: default; }
+  .num:active:not(:disabled) { transform: scale(0.96); }
+
+  .overlay { position: fixed; inset: 0; background: rgba(245, 233, 204, 0.88); display: flex; align-items: center; justify-content: center; padding: 22px; z-index: 50; }
+  .result { width: 100%; max-width: 330px; background: #e3d6ba; border: 1px solid rgba(74, 53, 36, 0.29); border-radius: 20px; padding: 28px 22px; text-align: center; }
+  .result h2 { font-size: 22px; font-weight: 900; margin-bottom: 8px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .result p { font-size: 13px; color: #5c4733; line-height: 1.8; margin-bottom: 18px; }
+  .result-row { display: flex; gap: 10px; }
+  .result-row button { flex: 1; padding: 13px; border-radius: 13px; border: none; font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  #retry-btn { background: var(--g-strong, #4a3524); color: var(--g-on, #fffaf0); }
+  #menu-btn { background: rgba(74, 53, 36, 0.24); color: #5c4733; }
+  .ic-n { font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+
+<div class="screen" id="menu">
+  <p class="menu-title-en"><span>Fifteen Puzzle</span></p>
+  <h1 class="menu-title">15パズル</h1>
+  <p class="menu-sub">ばらばらの札を1マスの空きを使って動かし、<br />番号の順に並べ直す1人用パズルです。</p>
+
+  <p class="section-label" data-icon="target">盤の広さ</p>
+  <div class="opt-row" id="size-row">
+    <button class="opt-btn" data-size="3" type="button">3×3<span class="sub">8パズル</span></button>
+    <button class="opt-btn sel" data-size="4" type="button">4×4<span class="sub">15パズル</span></button>
+    <button class="opt-btn" data-size="5" type="button">5×5<span class="sub">24パズル</span></button>
+  </div>
+
+  <p class="section-label" data-icon="star">ローカルルール</p>
+  <div class="rule-card">
+    <div class="rule-head">
+      <span class="rule-name" data-icon="hand">まとめて動かす</span>
+      <button class="toggle on" id="slide-toggle" type="button" role="switch" aria-checked="true" aria-label="まとめて動かすの有効・無効"></button>
+    </div>
+    <p class="rule-desc">空きマスと同じ列・同じ行にある札を押すと、間の札をまとめて動かします。切ると、空きマスの隣の札しか動かせない本来の操作になります。</p>
+  </div>
+  <div class="rule-card">
+    <div class="rule-head">
+      <span class="rule-name" data-icon="check">そろった札に印</span>
+      <button class="toggle on" id="mark-toggle" type="button" role="switch" aria-checked="true" aria-label="そろった札に印の有効・無効"></button>
+    </div>
+    <p class="rule-desc">正しい位置に収まっている札の色を変えます。上の行から順に固めていく進み具合が見えます。切ると全部同じ色になります。</p>
+  </div>
+
+  <button class="start-btn" id="start-btn" data-icon="play:17" type="button"><span>ゲームスタート</span></button>
+</div>
+
+<div class="screen hidden" id="game">
+  <div class="hud">
+    <span class="hud-item">手数 <b id="hud-moves">0</b></span>
+    <span class="hud-item">時間 <b id="hud-time">0:00</b></span>
+    <span class="hud-item">最少 <b id="hud-best">—</b></span>
+    <span class="hud-spacer"></span>
+    <button class="icon-btn" id="sfx-btn" title="音" type="button"></button>
+    <button class="icon-btn" id="quit-btn" title="メニューへ" data-icon="close" type="button"></button>
+  </div>
+
+  <div class="banner" id="banner">空きマスのとなりの札を押すと動きます</div>
+
+  <div class="board" id="board"></div>
+
+  <div class="pad-row2">
+    <button class="num" id="undo-btn" data-icon="undo" type="button">もどす</button>
+    <button class="num" id="hint-btn" data-icon="eye" type="button">つぎの1手</button>
+    <button class="num" id="new-btn" data-icon="shuffle" type="button">混ぜ直す</button>
+  </div>
+</div>
+
+<div class="overlay hidden" id="overlay">
+  <div class="result">
+    <h2 id="result-title">そろいました！</h2>
+    <p id="result-text"></p>
+    <div class="result-row">
+      <button id="retry-btn" type="button">もう一度</button>
+      <button id="menu-btn" type="button">メニューへ</button>
+    </div>
+  </div>
+</div>
+
+<script src="/play/lib/icons.js"></script>
+<script src="/play/lib/sfx.js"></script>
+<script src="/play/lib/resume.js"></script>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  // アイコンの差し込みは /play/lib/icons-auto.js がまとめて行う。
+
+  /** 音。鳴らせない環境でも進行は止めない。 */
+  const sfx = (n, a) => { try { bgSfx.play(n, a); } catch (e) { /* 音が出ないだけ */ } };
+  function renderSfxBtn() {
+    const off = bgSfx.muted();
+    const b = $('sfx-btn');
+    bgSetIcon(b, off ? 'mute' : 'sound', 17);
+    b.title = off ? '音を出す' : '音を消す';
+  }
+
+  const settings = { size: 4, slide: true, mark: true };
+
+  document.querySelectorAll('#size-row .opt-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#size-row .opt-btn').forEach(b => b.classList.remove('sel'));
+      btn.classList.add('sel');
+      settings.size = +btn.dataset.size;
+    });
+  });
+  function bindToggle(id, key) {
+    $(id).addEventListener('click', () => {
+      settings[key] = !settings[key];
+      $(id).classList.toggle('on', settings[key]);
+      $(id).setAttribute('aria-checked', settings[key] ? 'true' : 'false');
+    });
+  }
+  bindToggle('slide-toggle', 'slide');
+  bindToggle('mark-toggle', 'mark');
+
+  // ── 盤の状態 ──
+  // b[i] に入っている数。0 が空きマス。そろった形は 1,2,…,N*N-1,0
+  let N = 4, b = [], blank = 0;
+  let moves = 0, startedAt = 0, timer = null;
+  let over = false;
+  const hist = [];        // もどす用。動かす前の盤を積む
+  const els = [];
+
+  const bestKey = n => 'bodoge_15puzzle_best' + n;
+  function loadBest(n) {
+    try { return +localStorage.getItem(bestKey(n)) || 0; } catch (e) { return 0; }
+  }
+  function saveBest(n, v) {
+    try { localStorage.setItem(bestKey(n), String(v)); } catch (e) { /* 保存できないだけ */ }
+  }
+
+  const solved = () => {
+    for (let i = 0; i < N * N - 1; i++) if (b[i] !== i + 1) return false;
+    return b[N * N - 1] === 0;
+  };
+
+  /**
+   * 混ぜる。でたらめに並べると半分は解けない並びになるので、
+   * そろった形から正しい手を何百回もかけて戻す。こうすれば必ず解ける。
+   */
+  function shuffle() {
+    b = [];
+    for (let i = 1; i < N * N; i++) b.push(i);
+    b.push(0);
+    blank = N * N - 1;
+    let last = -1;
+    const times = 200 * N;
+    for (let k = 0; k < times; k++) {
+      const cand = neighbors(blank).filter(i => i !== last);
+      const pick = cand[(Math.random() * cand.length) | 0];
+      last = blank;
+      b[blank] = b[pick];
+      b[pick] = 0;
+      blank = pick;
+    }
+    // まれにそろった形に戻ることがある。そのときはもう一度
+    if (solved()) shuffle();
+  }
+
+  function neighbors(i) {
+    const x = i % N, y = (i / N) | 0, out = [];
+    if (x > 0) out.push(i - 1);
+    if (x < N - 1) out.push(i + 1);
+    if (y > 0) out.push(i - N);
+    if (y < N - 1) out.push(i + N);
+    return out;
+  }
+
+  function buildBoard() {
+    const el = $('board');
+    el.style.gridTemplateColumns = 'repeat(' + N + ', 1fr)';
+    el.innerHTML = '';
+    els.length = 0;
+    for (let i = 0; i < N * N; i++) {
+      const t = document.createElement('button');
+      t.className = 't';
+      t.type = 'button';
+      t.addEventListener('click', () => tap(i));
+      el.appendChild(t);
+      els.push(t);
+    }
+    const cell = Math.floor((496 - 12 - (N - 1) * 6) / N);
+    el.style.fontSize = Math.max(15, Math.min(34, Math.floor(cell * 0.44))) + 'px';
+  }
+
+  function render() {
+    for (let i = 0; i < N * N; i++) {
+      const t = els[i], v = b[i];
+      let c = 't';
+      if (!v) c += ' blank';
+      else if (settings.mark && v === i + 1) c += ' done';
+      else if (movable(i)) c += ' move';
+      t.className = c;
+      t.textContent = v ? v : '';
+      t.disabled = !v;
+      t.setAttribute('aria-label', v ? v + 'の札' : '空きマス');
+    }
+    $('hud-moves').textContent = moves;
+    const bst = loadBest(N);
+    $('hud-best').textContent = bst ? bst + '手' : '—';
+    $('undo-btn').disabled = !hist.length || over;
+  }
+
+  /** そのマスを押したら何か動くか。 */
+  function movable(i) {
+    if (!b[i]) return false;
+    const x = i % N, y = (i / N) | 0;
+    const bx = blank % N, by = (blank / N) | 0;
+    if (x === bx || y === by) {
+      // 隣どうしなら常に動く。離れていても、まとめて動かす設定なら動く
+      const dist = Math.abs(x - bx) + Math.abs(y - by);
+      return dist === 1 || settings.slide;
+    }
+    return false;
+  }
+
+  function setBanner(t, tone) {
+    const el = $('banner');
+    el.textContent = t;
+    el.className = 'banner' + (tone ? ' ' + tone : '');
+  }
+
+  function tick() {
+    const s = Math.floor((Date.now() - startedAt) / 1000);
+    $('hud-time').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  }
+
+  /**
+   * 押した札を空きマスのほうへ動かす。間にある札も一緒にずれる。
+   * 動いた札の枚数を返す（0なら何も動いていない）。
+   */
+  function slideTo(i) {
+    const x = i % N, y = (i / N) | 0;
+    const bx = blank % N, by = (blank / N) | 0;
+    if (x !== bx && y !== by) return 0;
+    const step = x === bx ? (y < by ? N : -N) : (x < bx ? 1 : -1);
+    let n = 0;
+    // 空きマスを押した札のほうへ1つずつ寄せていく
+    while (blank !== i) {
+      const from = blank - step;
+      b[blank] = b[from];
+      b[from] = 0;
+      blank = from;
+      n++;
+    }
+    return n;
+  }
+
+  function tap(i) {
+    if (over || !movable(i)) return;
+    if (!startedAt) { startedAt = Date.now(); clearInterval(timer); timer = setInterval(tick, 500); }
+    hist.push({ b: b.slice(), blank, moves });
+    if (hist.length > 200) hist.shift();
+    const n = slideTo(i);
+    if (!n) { hist.pop(); return; }
+    moves += n;
+    sfx('pick', 0.5);
+    setBanner('', '');
+    render();
+    if (solved()) finish();
+  }
+
+  function undo() {
+    if (!hist.length || over) return;
+    const s = hist.pop();
+    b = s.b.slice(); blank = s.blank; moves = s.moves;
+    sfx('undo');
+    setBanner('1手もどしました', 'good');
+    render();
+  }
+
+  /**
+   * つぎの1手。そろっていない札のうち、いちばん先に入れるべき札を
+   * 空きマスの隣から選んで教える。完全な最短手ではなく、進む向きの道しるべ。
+   */
+  function hint() {
+    if (over) return;
+    const cand = neighbors(blank).filter(i => b[i]);
+    // 動かすと正しい位置に入る札があれば、それを勧める
+    let pick = cand.find(i => b[i] === blank + 1);
+    if (pick === undefined) {
+      // 無ければ、正しい位置から遠い札を動かす
+      let far = -1;
+      for (const i of cand) {
+        const goal = b[i] - 1;
+        const d = Math.abs(i % N - goal % N) + Math.abs(((i / N) | 0) - ((goal / N) | 0));
+        const dB = Math.abs(blank % N - goal % N) + Math.abs(((blank / N) | 0) - ((goal / N) | 0));
+        if (dB < d && d > far) { far = d; pick = i; }
+      }
+    }
+    if (pick === undefined) pick = cand[(Math.random() * cand.length) | 0];
+    sfx('found');
+    setBanner(b[pick] + ' の札を空きマスへ動かすと進みます', 'good');
+    els[pick].animate(
+      [{ transform: 'scale(1)' }, { transform: 'scale(1.1)' }, { transform: 'scale(1)' }],
+      { duration: 500, iterations: 2 });
+  }
+
+  function finish() {
+    over = true;
+    clearInterval(timer);
+    resume.clear();
+    const s = Math.floor((Date.now() - startedAt) / 1000);
+    const bst = loadBest(N);
+    const better = !bst || moves < bst;
+    if (better) saveBest(N, moves);
+    sfx('win');
+    render();
+    $('result-title').innerHTML = bgIcon('trophy', 20) + 'そろいました！';
+    $('result-text').textContent =
+      N + '×' + N + ' を ' + moves + '手、'
+      + Math.floor(s / 60) + '分' + String(s % 60).padStart(2, '0') + '秒 で並べ替えました。'
+      + (better ? '最少手数を更新しました。' : 'これまでの最少は ' + bst + '手です。');
+    $('overlay').classList.remove('hidden');
+  }
+
+  function startGame() {
+    N = settings.size;
+    over = false; moves = 0; hist.length = 0;
+    startedAt = 0;
+    clearInterval(timer);
+    $('hud-time').textContent = '0:00';
+    shuffle();
+    buildBoard();
+    $('menu').classList.add('hidden');
+    $('game').classList.remove('hidden');
+    $('overlay').classList.add('hidden');
+    setBanner(settings.slide
+      ? '空きマスと同じ行・列の札を押すと、まとめて動きます'
+      : '空きマスのとなりの札を押すと動きます', '');
+    render();
+  }
+
+  function backToMenu() {
+    clearInterval(timer);
+    resume.clear();
+    $('game').classList.add('hidden');
+    $('overlay').classList.add('hidden');
+    $('menu').classList.remove('hidden');
+  }
+
+  $('start-btn').addEventListener('click', () => { sfx('deal'); startGame(); });
+  $('retry-btn').addEventListener('click', startGame);
+  $('menu-btn').addEventListener('click', backToMenu);
+  $('quit-btn').addEventListener('click', backToMenu);
+  $('new-btn').addEventListener('click', startGame);
+  $('undo-btn').addEventListener('click', undo);
+  $('hint-btn').addEventListener('click', hint);
+
+  // 矢印キーは「その向きにある札を空きマスへ動かす」。
+  // 空きマスを動かす向きと取り違えやすいので、札のほうを基準にする
+  document.addEventListener('keydown', e => {
+    if ($('game').classList.contains('hidden')) return;
+    const d = { ArrowLeft: 1, ArrowRight: -1, ArrowUp: N, ArrowDown: -N }[e.key];
+    if (d === undefined) return;
+    e.preventDefault();
+    const i = blank + d;
+    // 行をまたいで隣に見えるマスを拾わないよう、左右は同じ行に限る
+    if (i < 0 || i >= N * N) return;
+    if ((d === 1 || d === -1) && ((i / N) | 0) !== ((blank / N) | 0)) return;
+    tap(i);
+  });
+
+  $('sfx-btn').addEventListener('click', () => { bgSfx.toggle(); renderSfxBtn(); });
+  renderSfxBtn();
+  document.addEventListener('pointerdown', () => { try { bgSfx.arm(); } catch (e) { /* noop */ } }, { once: true });
+
+  // ── 続きから ──
+  const resume = BodogeResume('15puzzle', {
+    snapshot: () => {
+      const playing = !$('game').classList.contains('hidden');
+      if (!playing || over) return null;
+      if (!$('overlay').classList.contains('hidden')) return null;
+      return {
+        size: N, slide: settings.slide, mark: settings.mark,
+        b, blank, moves, elapsed: startedAt ? Math.floor((Date.now() - startedAt) / 1000) : 0,
+      };
+    },
+    restore: s => {
+      if (!Array.isArray(s.b) || !s.size) return false;
+      if (s.b.length !== s.size * s.size) return false;
+      settings.size = s.size;
+      settings.slide = s.slide !== false;
+      settings.mark = s.mark !== false;
+      document.querySelectorAll('#size-row .opt-btn').forEach(el =>
+        el.classList.toggle('sel', +el.dataset.size === settings.size));
+      $('slide-toggle').classList.toggle('on', settings.slide);
+      $('slide-toggle').setAttribute('aria-checked', settings.slide ? 'true' : 'false');
+      $('mark-toggle').classList.toggle('on', settings.mark);
+      $('mark-toggle').setAttribute('aria-checked', settings.mark ? 'true' : 'false');
+      N = s.size;
+      b = s.b.slice();
+      blank = s.blank;
+      moves = s.moves || 0;
+      over = false; hist.length = 0;
+      startedAt = Date.now() - (s.elapsed || 0) * 1000;
+      clearInterval(timer);
+      timer = setInterval(tick, 500);
+      tick();
+      try {
+        buildBoard();
+        $('menu').classList.add('hidden');
+        $('game').classList.remove('hidden');
+        $('overlay').classList.add('hidden');
+        setBanner('続きからです', 'good');
+        render();
+      } catch (e) {
+        $('game').classList.add('hidden');
+        $('menu').classList.remove('hidden');
+        return false;
+      }
+      return true;
+    },
+  });
+  resume.watch(1000);
+  resume.restore();
+})();
+</script>
+<!-- 駄菓子屋レトロ: もとの指定を後ろから塗り替える -->
+<style>:root{--g-strong:#64752a;--g-on:#ffffff;--g-pale:#e6ebc9}</style>
+<link rel="stylesheet" href="/play/lib/theme-b.css">
+<script src="/play/lib/icons-auto.js"></script>
+</body>
+</html>
