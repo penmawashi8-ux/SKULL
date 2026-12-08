@@ -207,13 +207,8 @@
 (function () {
   'use strict';
   const $ = id => document.getElementById(id);
-  // data-icon のある要素の先頭にアイコンを差す
-  document.querySelectorAll('[data-icon]').forEach(el => {
-    // data-icon="名前" または data-icon="名前:大きさ"
-    const [name, size] = el.dataset.icon.split(':');
-    const px = size ? +size : (el.classList.contains('icon-btn') ? 17 : 14);
-    el.insertAdjacentHTML('afterbegin', bgIcon(name, px));
-  });
+  // アイコンの差し込みは /play/lib/icons-auto.js がまとめて行う。
+  // ここで先に差すと「処理済み」の印が付かず、同じ絵が2つ並ぶ。
 
   // カードは 0〜51 の番号。スート = n/13（0♠ 1♥ 2♦ 3♣）、ランク = n%13（0=A …… 12=K）。
   const SUITS = ['♠', '♥', '♦', '♣'];

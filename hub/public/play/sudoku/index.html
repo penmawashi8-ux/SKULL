@@ -1,0 +1,644 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<!-- ゲーム本体（iframe埋め込み用）。SEO上の正規ページは /games/sudoku 側。 -->
+<meta name="robots" content="noindex" />
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+<title>ナンプレ（数独）｜ボドゲ広場</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    font-family: 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
+    background: #e9dcc0;
+    color: #5c4733;
+    min-height: 100dvh;
+    display: flex; flex-direction: column; align-items: center;
+    user-select: none; -webkit-user-select: none;
+  }
+  .screen { width: 100%; max-width: 520px; padding: 20px 12px 32px; }
+  .hidden { display: none !important; }
+
+  .menu-title-en { font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase; color: #5c4733; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 6px; }
+  .menu-title-en::before, .menu-title-en::after { content: ''; width: 22px; height: 1px; background: currentColor; opacity: 0.5; }
+  .menu-title { font-size: 28px; font-weight: 900; text-align: center; letter-spacing: 0.1em; margin-bottom: 4px; }
+  .menu-sub { font-size: 12px; color: #5c4733; text-align: center; margin-bottom: 24px; line-height: 1.7; }
+  .section-label { font-size: 11px; font-weight: 700; color: #5c4733; letter-spacing: 0.15em; margin: 18px 0 10px; display: flex; align-items: center; gap: 6px; }
+  .opt-row { display: flex; gap: 8px; }
+  .opt-btn {
+    flex: 1; padding: 13px 6px; border-radius: 14px; border: 2px solid rgba(74, 53, 36, 0.34);
+    background: rgba(74, 53, 36, 0.12); color: #5c4733;
+    font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.15s; font-family: inherit;
+  }
+  .opt-btn.sel { background: rgba(149, 131, 109, 0.18); border-color: #5c4733; }
+  .opt-btn:active { transform: scale(0.96); }
+
+  .rule-card { background: rgba(74, 53, 36, 0.12); border: 1px solid rgba(74, 53, 36, 0.24); border-radius: 16px; padding: 14px 16px; }
+  .rule-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .rule-name { font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px; }
+  .rule-desc { font-size: 12px; line-height: 1.75; color: #5c4733; margin-top: 9px; }
+  .toggle { width: 46px; height: 27px; border-radius: 999px; border: none; background: rgba(74, 53, 36, 0.43); position: relative; cursor: pointer; flex-shrink: 0; transition: background 0.18s; }
+  .toggle::after { content: ''; position: absolute; top: 3px; left: 3px; width: 21px; height: 21px; border-radius: 50%; background: #fff; transition: transform 0.18s; }
+  .toggle.on { background: #95836d; }
+  .toggle.on::after { transform: translateX(19px); }
+
+  .start-btn {
+    width: 100%; margin-top: 26px; padding: 17px; border-radius: 16px; border: none;
+    background: #887761; color: #5c4733;
+    font-size: 17px; font-weight: 900; letter-spacing: 0.08em; cursor: pointer; font-family: inherit;
+    display: flex; align-items: center; justify-content: center; gap: 7px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
+  }
+  .start-btn:active { transform: scale(0.98); }
+
+  .hud { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .hud-item { font-size: 11px; color: #5c4733; }
+  .hud-item b { color: #5c4733; font-size: 13px; font-variant-numeric: tabular-nums; }
+  .hud-spacer { flex: 1; }
+  .icon-btn {
+    width: 34px; height: 34px; border-radius: 11px; border: 1px solid rgba(74, 53, 36, 0.34);
+    background: rgba(74, 53, 36, 0.14); color: #5c4733;
+    font-size: 15px; cursor: pointer; font-family: inherit;
+    display: inline-flex; align-items: center; justify-content: center; gap: 3px;
+  }
+  .icon-btn:disabled { opacity: 0.3; cursor: default; }
+  .icon-btn.on { background: #95836d; border-color: #5c4733; }
+  .icon-btn:active:not(:disabled) { transform: scale(0.94); }
+
+  .banner { font-size: 12px; line-height: 1.6; text-align: center; padding: 9px 10px; border-radius: 12px; background: rgba(74, 53, 36, 0.12); color: #5c4733; margin-bottom: 12px; min-height: 36px; }
+  .banner.good { background: rgba(149, 131, 109, 0.16); }
+  .banner.warn { background: rgba(206, 156, 49, 0.18); }
+
+  /* ── 盤 ──
+     3×3のブロックの境を太くしないと、どこが区切りか分からなくなる。
+     外枠と内側で線の太さを変えて、9×9が9つの部屋に分かれて見えるようにする。 */
+  .board {
+    width: 100%; aspect-ratio: 1; display: grid;
+    grid-template-columns: repeat(9, 1fr); grid-template-rows: repeat(9, 1fr);
+    border: 3px solid #4a3524; border-radius: 6px; overflow: hidden;
+    background: #4a3524; gap: 1px;
+  }
+  .cell {
+    background: #f3e7cd; display: flex; align-items: center; justify-content: center;
+    font-size: 20px; font-weight: 700; color: #5c4733; cursor: pointer;
+    position: relative; line-height: 1;
+  }
+  /* ブロックの境。gap の1pxだけでは9本の細い線が等間隔に並ぶだけで、
+     3×3の部屋に分かれて見えない。境のマスだけ影で太い線を描く。
+     枠にすると中身がずれるので、内側の影で描く。 */
+  .cell.b-r { box-shadow: inset -3px 0 0 -1px #4a3524; }
+  .cell.b-b { box-shadow: inset 0 -3px 0 -1px #4a3524; }
+  .cell.b-r.b-b { box-shadow: inset -3px 0 0 -1px #4a3524, inset 0 -3px 0 -1px #4a3524; }
+  .cell.sel.b-r, .cell.sel.b-b, .cell.sel.b-r.b-b { box-shadow: inset 0 0 0 2px #4a3524; }
+  .cell.fixed { color: #4a3524; font-weight: 900; background: #e6d7b4; }
+  .cell.peer { background: #ece0c2; }
+  .cell.peer.fixed { background: #ded0ab; }
+  .cell.same { background: #e0d3ae; }
+  .cell.sel { background: #cdbb8e; box-shadow: inset 0 0 0 2px #4a3524; }
+  .cell.bad { color: #c0392f; }
+  .cell.done { color: #1d7c40; }
+  /* メモ（候補の数字）。3×3に並べて、どの数字を残してあるかを見せる */
+  .memo { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr);
+    width: 100%; height: 100%; font-size: 8px; font-weight: 700; color: #7a6148; }
+  .memo span { display: flex; align-items: center; justify-content: center; }
+
+  .pad { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 12px; }
+  .num {
+    aspect-ratio: 1; border-radius: 12px; border: 2px solid #4a3524;
+    /* 地は不透明にする。半透明だと紙の水玉が透けて、数字の下に点が入る */
+    background: #fffaf0; color: #4a3524;
+    font-size: 20px; font-weight: 800; cursor: pointer; font-family: inherit;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1;
+  }
+  .num:active { transform: scale(0.95); }
+  /* 置けない数字。opacity で薄めると読めなくなるので、地と文字の色で示す
+     （ぶたのしっぽのスイッチで同じ失敗をしている） */
+  .num.full { background: #ece0c2; color: #6b5338; border-color: rgba(74, 53, 36, 0.45); }
+  .num .left { font-size: 9px; font-weight: 700; margin-top: 2px; color: #6b5338; }
+  .pad-row2 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 6px; }
+
+  .overlay { position: fixed; inset: 0; background: rgba(245, 233, 204, 0.88); display: flex; align-items: center; justify-content: center; padding: 22px; z-index: 50; }
+  .result { width: 100%; max-width: 330px; background: #e3d6ba; border: 1px solid rgba(74, 53, 36, 0.29); border-radius: 20px; padding: 28px 22px; text-align: center; }
+  .result h2 { font-size: 22px; font-weight: 900; margin-bottom: 8px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .result p { font-size: 13px; color: #5c4733; line-height: 1.8; margin-bottom: 18px; }
+  .result-row { display: flex; gap: 10px; }
+  .result-row button { flex: 1; padding: 13px; border-radius: 13px; border: none; font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  #retry-btn { background: #887761; color: #5c4733; }
+  #menu-btn { background: rgba(74, 53, 36, 0.24); color: #5c4733; }
+  .ic-n { font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+
+<div class="screen" id="menu">
+  <p class="menu-title-en"><span>Sudoku</span></p>
+  <h1 class="menu-title">ナンプレ</h1>
+  <p class="menu-sub">タテ・ヨコ・3×3のブロックに<br />1〜9を1つずつ入れる定番の数字パズルです。</p>
+
+  <p class="section-label" data-icon="target">むずかしさ</p>
+  <div class="opt-row" id="level-row">
+    <button class="opt-btn" data-level="easy">やさしい<br /><span style="font-size:10px;font-weight:400;">ヒント45</span></button>
+    <button class="opt-btn sel" data-level="normal">ふつう<br /><span style="font-size:10px;font-weight:400;">ヒント36</span></button>
+    <button class="opt-btn" data-level="hard">むずかしい<br /><span style="font-size:10px;font-weight:400;">ヒント30</span></button>
+    <button class="opt-btn" data-level="expert">鬼<br /><span style="font-size:10px;font-weight:400;">ヒント24</span></button>
+  </div>
+
+  <p class="section-label" data-icon="star">ローカルルール</p>
+  <div class="rule-card">
+    <div class="rule-head">
+      <div><span class="rule-name" data-icon="check">まちがいをすぐ知らせる</span></div>
+      <button class="toggle on" id="check-toggle" aria-label="まちがいをすぐ知らせるの有効・無効"></button>
+    </div>
+    <p class="rule-desc">
+      入れた数字がタテ・ヨコ・ブロックのどれかとぶつかったら、その場で赤くします。
+      切ると最後まで教えません。自分で気づく遊び方になります。
+    </p>
+  </div>
+  <div class="rule-card" style="margin-top:10px">
+    <div class="rule-head">
+      <div><span class="rule-name" data-icon="eye">置ける数字だけ光らせる</span></div>
+      <button class="toggle on" id="hint-toggle" aria-label="置ける数字だけ光らせるの有効・無効"></button>
+    </div>
+    <p class="rule-desc">
+      選んだマスに入れられない数字を、下のボタンで薄くします。
+      切ると9つとも同じ見た目になり、自分で確かめることになります。
+    </p>
+  </div>
+
+  <button class="start-btn" id="start-btn" data-icon="play:17"><span>ゲームスタート</span></button>
+</div>
+
+<div class="screen hidden" id="game">
+  <div class="hud">
+    <span class="hud-item">時間 <b id="hud-time">0:00</b></span>
+    <span class="hud-item">ミス <b id="hud-miss">0</b></span>
+    <span class="hud-item">のこり <b id="hud-left">0</b></span>
+    <span class="hud-spacer"></span>
+    <button class="icon-btn" id="sfx-btn" title="音"></button>
+    <button class="icon-btn" id="undo-btn" title="1手もどす" data-icon="undo"></button>
+    <button class="icon-btn" id="quit-btn" title="メニューへ" data-icon="close"></button>
+  </div>
+
+  <div class="banner" id="banner">マスを選んで、下の数字を押そう</div>
+
+  <div class="board" id="board"></div>
+
+  <div class="pad" id="pad"></div>
+  <div class="pad-row2">
+    <button class="num" id="memo-btn" style="font-size:12px">メモ</button>
+    <button class="num" id="erase-btn" style="font-size:12px">けす</button>
+    <button class="num" id="autonote-btn" style="font-size:12px">メモ<br>自動</button>
+    <button class="num" id="hintcell-btn" style="font-size:12px">ヒント<br><span class="left" id="hint-left">3</span></button>
+    <button class="num" id="newgame-btn" style="font-size:12px">新しい<br>問題</button>
+  </div>
+</div>
+
+<div class="overlay hidden" id="overlay">
+  <div class="result">
+    <h2 id="result-title">クリア！</h2>
+    <p id="result-text"></p>
+    <div class="result-row">
+      <button id="retry-btn">もう一度</button>
+      <button id="menu-btn">メニューへ</button>
+    </div>
+  </div>
+</div>
+
+<script src="/play/lib/icons.js"></script>
+<script src="/play/lib/sfx.js"></script>
+<script src="/play/lib/resume.js"></script>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  // アイコンの差し込みは /play/lib/icons-auto.js がまとめて行う。
+  // ここで先に差すと「処理済み」の印が付かず、同じ絵が2つ並ぶ。
+
+  /** 音。鳴らせない環境でも進行は止めない。 */
+  const sfx = (n, a) => { try { bgSfx.play(n, a); } catch (e) { /* 音が出ないだけ */ } };
+  function renderSfxBtn() {
+    const off = bgSfx.muted();
+    const b = $('sfx-btn');
+    bgSetIcon(b, off ? 'mute' : 'sound', 17);
+    b.title = off ? '音を出す' : '音を消す';
+    b.classList.toggle('off', off);
+  }
+
+  // ── 盤の決まりごと ──
+  // マスは 0..80 の通し番号。row = i/9、col = i%9、
+  // ブロック = floor(row/3)*3 + floor(col/3)。
+  const N = 81;
+  const rowOf = i => (i / 9) | 0;
+  const colOf = i => i % 9;
+  const boxOf = i => ((rowOf(i) / 3) | 0) * 3 + ((colOf(i) / 3) | 0);
+
+  // 各マスの「仲間」（同じタテ・ヨコ・ブロックのマス）。毎回数えると遅いので先に作る
+  const PEERS = [];
+  for (let i = 0; i < N; i++) {
+    const s = new Set();
+    for (let j = 0; j < N; j++) {
+      if (j === i) continue;
+      if (rowOf(j) === rowOf(i) || colOf(j) === colOf(i) || boxOf(j) === boxOf(i)) s.add(j);
+    }
+    PEERS.push([...s]);
+  }
+
+  const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+  /** そのマスに n を置けるか。 */
+  const canPut = (g, i, n) => !PEERS[i].some(j => g[j] === n);
+
+  /** 空いているマスを埋めていく。解が1つ見つかった時点で true。 */
+  function fill(g) {
+    const i = g.indexOf(0);
+    if (i < 0) return true;
+    for (const n of shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9])) {
+      if (!canPut(g, i, n)) continue;
+      g[i] = n;
+      if (fill(g)) return true;
+      g[i] = 0;
+    }
+    return false;
+  }
+
+  /**
+   * 解が何通りあるかを数える。2つ見つかった時点で打ち切る。
+   * 問題は「解が1つだけ」でないと、どれが正解か決まらない。
+   * 候補のいちばん少ないマスから埋めると、枝が早く折れて速い。
+   */
+  function countSolutions(g, limit) {
+    let best = -1, bestCand = null;
+    for (let i = 0; i < N; i++) {
+      if (g[i]) continue;
+      const cand = [];
+      for (let n = 1; n <= 9; n++) if (canPut(g, i, n)) cand.push(n);
+      if (!cand.length) return 0;
+      if (!bestCand || cand.length < bestCand.length) { best = i; bestCand = cand; if (cand.length === 1) break; }
+    }
+    if (best < 0) return 1;
+    let total = 0;
+    for (const n of bestCand) {
+      g[best] = n;
+      total += countSolutions(g, limit - total);
+      g[best] = 0;
+      if (total >= limit) break;
+    }
+    return total;
+  }
+
+  /**
+   * 問題を作る。
+   * 完成した盤を作ってから、解が1つのままでいられる範囲でマスを消していく。
+   * 消す順番をばらばらにしておかないと、毎回似た形の問題になる。
+   * 目標の数まで消せないことがあるので、そのときはそこで止める（解は必ず1つ）。
+   */
+  function makePuzzle(givens) {
+    const sol = new Array(N).fill(0);
+    fill(sol);
+    const puz = sol.slice();
+    let left = N;
+    for (const i of shuffle([...Array(N).keys()])) {
+      if (left <= givens) break;
+      const keep = puz[i];
+      puz[i] = 0;
+      if (countSolutions(puz.slice(), 2) !== 1) { puz[i] = keep; continue; }
+      left--;
+    }
+    return { puz, sol };
+  }
+
+  const LEVELS = { easy: 45, normal: 36, hard: 30, expert: 24 };
+  const LEVEL_NAME = { easy: 'やさしい', normal: 'ふつう', hard: 'むずかしい', expert: '鬼' };
+  const settings = { level: 'normal', check: true, hint: true };
+
+  document.querySelectorAll('#level-row .opt-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#level-row .opt-btn').forEach(b => b.classList.remove('sel'));
+      btn.classList.add('sel');
+      settings.level = btn.dataset.level;
+    });
+  });
+  $('check-toggle').addEventListener('click', () => {
+    settings.check = !settings.check;
+    $('check-toggle').classList.toggle('on', settings.check);
+  });
+  $('hint-toggle').addEventListener('click', () => {
+    settings.hint = !settings.hint;
+    $('hint-toggle').classList.toggle('on', settings.hint);
+  });
+
+  // ── ゲームの状態 ──
+  let puz = [], sol = [], grid = [], memo = [], fixed = [];
+  let sel = -1, memoMode = false, miss = 0, hintLeft = 3;
+  let startedAt = 0, timer = null, won = false, history = [];
+  const cells = [];
+
+  function buildBoard() {
+    const b = $('board');
+    b.innerHTML = '';
+    cells.length = 0;
+    for (let i = 0; i < N; i++) {
+      const c = document.createElement('div');
+      c.className = 'cell'
+        + (colOf(i) % 3 === 2 && colOf(i) !== 8 ? ' b-r' : '')
+        + (rowOf(i) % 3 === 2 && rowOf(i) !== 8 ? ' b-b' : '');
+      c.addEventListener('click', () => onCellTap(i));
+      b.appendChild(c);
+      cells.push(c);
+    }
+  }
+
+  function buildPad() {
+    const p = $('pad');
+    p.innerHTML = '';
+    for (let n = 1; n <= 9; n++) {
+      const b = document.createElement('button');
+      b.className = 'num';
+      b.id = 'num-' + n;
+      b.innerHTML = n + '<span class="left" id="left-' + n + '"></span>';
+      b.addEventListener('click', () => onNum(n));
+      p.appendChild(b);
+    }
+  }
+
+  /** いま盤にぶつかっている数字が入っているマスか。 */
+  const isBad = i => grid[i] !== 0 && PEERS[i].some(j => grid[j] === grid[i]);
+
+  function render() {
+    const selN = sel >= 0 ? grid[sel] : 0;
+    for (let i = 0; i < N; i++) {
+      const c = cells[i];
+      const v = grid[i];
+      c.classList.toggle('fixed', fixed[i]);
+      c.classList.toggle('sel', i === sel);
+      c.classList.toggle('peer', sel >= 0 && i !== sel && PEERS[sel].includes(i));
+      c.classList.toggle('same', !!selN && v === selN && i !== sel);
+      c.classList.toggle('bad', settings.check && !fixed[i] && isBad(i));
+      if (v) { c.textContent = v; }
+      else if (memo[i] && memo[i].size) {
+        c.innerHTML = '<div class="memo">' +
+          [1,2,3,4,5,6,7,8,9].map(n => '<span>' + (memo[i].has(n) ? n : '') + '</span>').join('') +
+          '</div>';
+      } else { c.textContent = ''; }
+    }
+    // 数字ボタン: 使い切った数字と、選んだマスに置けない数字を薄くする
+    for (let n = 1; n <= 9; n++) {
+      const used = grid.filter(v => v === n).length;
+      const btn = $('num-' + n);
+      $('left-' + n).textContent = used >= 9 ? '' : (9 - used);
+      const blocked = settings.hint && sel >= 0 && !fixed[sel] && !canPut(grid, sel, n);
+      btn.classList.toggle('full', used >= 9 || blocked);
+    }
+    const left = grid.filter(v => v === 0).length;
+    $('hud-left').textContent = left;
+    $('hud-miss').textContent = miss;
+    $('hint-left').textContent = hintLeft;
+    $('undo-btn').disabled = !history.length;
+    $('hintcell-btn').disabled = hintLeft <= 0 || won;
+  }
+
+  function setBanner(t, tone) {
+    const b = $('banner');
+    b.textContent = t;
+    b.className = 'banner' + (tone ? ' ' + tone : '');
+  }
+
+  function tick() {
+    const s = Math.floor((Date.now() - startedAt) / 1000);
+    $('hud-time').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  }
+
+  function onCellTap(i) {
+    if (won) return;
+    sel = i;
+    sfx('pick');
+    render();
+  }
+
+  function push() {
+    // 1手ぶんの控え。メモは Set なので配列にしてから持つ
+    history.push({ grid: grid.slice(), memo: memo.map(m => m ? [...m] : []), miss });
+    if (history.length > 200) history.shift();
+  }
+
+  function onNum(n) {
+    if (won || sel < 0 || fixed[sel]) return;
+    push();
+    if (memoMode) {
+      if (!memo[sel]) memo[sel] = new Set();
+      if (memo[sel].has(n)) memo[sel].delete(n); else memo[sel].add(n);
+      grid[sel] = 0;
+      sfx('pick');
+    } else {
+      grid[sel] = grid[sel] === n ? 0 : n;
+      memo[sel] = new Set();
+      if (grid[sel]) {
+        // 入れた数字が仲間とぶつかっていたらミス。知らせない設定でも数は数える
+        if (isBad(sel)) { miss++; sfx('bad'); setBanner('その数字はぶつかっています', 'warn'); }
+        else {
+          sfx('place');
+          // 入れたぶんを、同じタテ・ヨコ・ブロックのメモから消す
+          for (const j of PEERS[sel]) if (memo[j]) memo[j].delete(grid[sel]);
+          setBanner('', '');
+        }
+      } else { sfx('undo'); }
+    }
+    render();
+    checkWin();
+  }
+
+  function onErase() {
+    if (won || sel < 0 || fixed[sel]) return;
+    push();
+    grid[sel] = 0;
+    memo[sel] = new Set();
+    sfx('undo');
+    render();
+  }
+
+  function onUndo() {
+    if (!history.length) return;
+    const h = history.pop();
+    grid = h.grid.slice();
+    memo = h.memo.map(a => new Set(a));
+    miss = h.miss;
+    won = false;
+    sfx('undo');
+    render();
+  }
+
+  /** いま入れられる数字を、空きマス全部にメモとして書き込む。 */
+  function onAutoNote() {
+    if (won) return;
+    push();
+    for (let i = 0; i < N; i++) {
+      if (grid[i]) continue;
+      const s = new Set();
+      for (let n = 1; n <= 9; n++) if (canPut(grid, i, n)) s.add(n);
+      memo[i] = s;
+    }
+    sfx('special');
+    setBanner('入れられる数字をメモしました', 'good');
+    render();
+  }
+
+  /** 1マスだけ答えを出す。回数は決まっている。 */
+  function onHintCell() {
+    if (won || hintLeft <= 0) return;
+    const empty = [];
+    for (let i = 0; i < N; i++) if (!grid[i] || grid[i] !== sol[i]) empty.push(i);
+    if (!empty.length) return;
+    // 選んでいるマスが空ならそこ、でなければ適当な1マス
+    const i = (sel >= 0 && !fixed[sel] && grid[sel] !== sol[sel]) ? sel : empty[(Math.random() * empty.length) | 0];
+    push();
+    grid[i] = sol[i];
+    memo[i] = new Set();
+    for (const j of PEERS[i]) if (memo[j]) memo[j].delete(grid[i]);
+    hintLeft--;
+    sel = i;
+    sfx('found');
+    setBanner('1マスだけ開けました（のこり' + hintLeft + '回）', 'good');
+    render();
+    checkWin();
+  }
+
+  function checkWin() {
+    if (grid.some((v, i) => v !== sol[i])) return;
+    won = true;
+    clearInterval(timer);
+    const s = Math.floor((Date.now() - startedAt) / 1000);
+    const time = Math.floor(s / 60) + '分' + String(s % 60).padStart(2, '0') + '秒';
+    sfx('win');
+    resume.clear();
+    $('result-title').innerHTML = bgIcon('trophy', 20) + 'クリア！';
+    $('result-text').textContent =
+      LEVEL_NAME[settings.level] + 'を ' + time + ' で解きました。'
+      + 'ミス ' + miss + '回 / ヒント ' + (3 - hintLeft) + '回';
+    $('overlay').classList.remove('hidden');
+  }
+
+  function startGame(keep) {
+    const givens = LEVELS[settings.level] || 36;
+    if (!keep) {
+      const made = makePuzzle(givens);
+      puz = made.puz; sol = made.sol;
+    }
+    grid = puz.slice();
+    fixed = puz.map(v => v !== 0);
+    memo = new Array(N).fill(null).map(() => new Set());
+    sel = -1; miss = 0; hintLeft = 3; won = false; history = []; memoMode = false;
+    $('memo-btn').classList.remove('on');
+    startedAt = Date.now();
+    clearInterval(timer);
+    timer = setInterval(tick, 500);
+    tick();
+    $('menu').classList.add('hidden');
+    $('game').classList.remove('hidden');
+    $('overlay').classList.add('hidden');
+    setBanner('マスを選んで、下の数字を押そう', '');
+    render();
+  }
+
+  function backToMenu() {
+    clearInterval(timer);
+    resume.clear();
+    $('game').classList.add('hidden');
+    $('overlay').classList.add('hidden');
+    $('menu').classList.remove('hidden');
+  }
+
+  $('start-btn').addEventListener('click', () => { sfx('deal'); startGame(false); });
+  $('retry-btn').addEventListener('click', () => startGame(false));
+  $('menu-btn').addEventListener('click', backToMenu);
+  $('quit-btn').addEventListener('click', backToMenu);
+  $('undo-btn').addEventListener('click', onUndo);
+  $('erase-btn').addEventListener('click', onErase);
+  $('autonote-btn').addEventListener('click', onAutoNote);
+  $('hintcell-btn').addEventListener('click', onHintCell);
+  $('newgame-btn').addEventListener('click', () => startGame(false));
+  $('memo-btn').addEventListener('click', () => {
+    memoMode = !memoMode;
+    $('memo-btn').classList.toggle('on', memoMode);
+    setBanner(memoMode ? 'メモモード: 押した数字を小さく書き込みます' : '', memoMode ? 'good' : '');
+  });
+  // キーボードでも遊べるようにする（PCで開いた人向け）
+  document.addEventListener('keydown', e => {
+    if ($('game').classList.contains('hidden')) return;
+    if (e.key >= '1' && e.key <= '9') { onNum(+e.key); return; }
+    if (e.key === 'Backspace' || e.key === 'Delete' || e.key === '0') { onErase(); return; }
+    if (sel < 0) return;
+    const d = { ArrowUp: -9, ArrowDown: 9, ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    if (d === undefined) return;
+    e.preventDefault();
+    const nx = sel + d;
+    if (nx < 0 || nx >= N) return;
+    if ((d === -1 && colOf(sel) === 0) || (d === 1 && colOf(sel) === 8)) return;
+    sel = nx; render();
+  });
+
+  $('sfx-btn').addEventListener('click', () => { bgSfx.toggle(); renderSfxBtn(); });
+  renderSfxBtn();
+  document.addEventListener('pointerdown', () => { try { bgSfx.arm(); } catch (e) { /* noop */ } }, { once: true });
+
+  buildBoard();
+  buildPad();
+
+  // ── 続きから ──
+  const resume = BodogeResume('sudoku', {
+    snapshot: () => {
+      const playing = !$('game').classList.contains('hidden');
+      if (!playing || won) return null;
+      if (!$('overlay').classList.contains('hidden')) return null;
+      return {
+        level: settings.level, check: settings.check, hint: settings.hint,
+        puz, sol, grid, memo: memo.map(m => [...m]), miss, hintLeft,
+        elapsed: Math.floor((Date.now() - startedAt) / 1000),
+      };
+    },
+    restore: s => {
+      if (!Array.isArray(s.puz) || s.puz.length !== N) return false;
+      if (!Array.isArray(s.sol) || s.sol.length !== N) return false;
+      if (!Array.isArray(s.grid) || s.grid.length !== N) return false;
+      settings.level = s.level || 'normal';
+      settings.check = s.check !== false;
+      settings.hint = s.hint !== false;
+      document.querySelectorAll('#level-row .opt-btn').forEach(b =>
+        b.classList.toggle('sel', b.dataset.level === settings.level));
+      $('check-toggle').classList.toggle('on', settings.check);
+      $('hint-toggle').classList.toggle('on', settings.hint);
+      puz = s.puz.slice(); sol = s.sol.slice(); grid = s.grid.slice();
+      fixed = puz.map(v => v !== 0);
+      memo = (s.memo || []).map(a => new Set(a || []));
+      while (memo.length < N) memo.push(new Set());
+      miss = s.miss || 0; hintLeft = s.hintLeft === undefined ? 3 : s.hintLeft;
+      sel = -1; won = false; history = []; memoMode = false;
+      startedAt = Date.now() - (s.elapsed || 0) * 1000;
+      clearInterval(timer);
+      timer = setInterval(tick, 500);
+      tick();
+      try {
+        $('menu').classList.add('hidden');
+        $('game').classList.remove('hidden');
+        $('overlay').classList.add('hidden');
+        setBanner('続きからです', 'good');
+        render();
+      } catch (e) {
+        $('game').classList.add('hidden');
+        $('menu').classList.remove('hidden');
+        return false;
+      }
+      return true;
+    },
+  });
+  resume.watch(1000);
+  resume.restore();
+})();
+</script>
+<!-- 駄菓子屋レトロ: もとの指定を後ろから塗り替える -->
+<style>:root{--g-strong:#2f6aca;--g-on:#ffffff;--g-pale:#d5e3f7}</style>
+<link rel="stylesheet" href="/play/lib/theme-b.css">
+<script src="/play/lib/icons-auto.js"></script>
+</body>
+</html>
