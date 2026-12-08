@@ -1,4 +1,5 @@
 import type { Player, PlayerColor, GameState, PlacedDisc } from '../types/game'
+import { safeName } from './ngName'
 
 export function generateRoomCode(): string {
   if (Math.random() < 0.5) {
@@ -19,7 +20,8 @@ export function getInitialPlayerState(
   isCpu: boolean
 ) {
   return {
-    player_name: name,
+    // 下ネタの名前はここで落とす。保存にも画面にも出さない
+    player_name: safeName(name),
     player_color: color,
     seat_order: seatOrder,
     is_cpu: isCpu,

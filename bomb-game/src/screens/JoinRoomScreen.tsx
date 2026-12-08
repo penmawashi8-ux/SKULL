@@ -1,6 +1,7 @@
 import { useState, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useGameStore } from '../store/gameStore'
+import { nameError } from '../lib/ngName'
 
 const RANDOM_NAMES = ['騎士', '魔法使い', '盗賊', '詩人', '商人', '旅人', '冒険者', '忍者', '吟遊詩人', '錬金術師']
 
@@ -25,7 +26,11 @@ export function JoinRoomScreen() {
     setCode(cleaned.slice(0, 6))
   }
 
+  // 下ネタの名前は、ほかの人の画面にそのまま出てしまうので入力の時点で止める
+  const nameNg = nameError(name)
+
   async function handleJoin() {
+    if (nameNg) return
     if (code.length !== 6 || joiningRef.current || isSubmitting || isLoading) return
     joiningRef.current = true
     setIsSubmitting(true)
@@ -117,6 +122,12 @@ export function JoinRoomScreen() {
           </div>
         </div>
 
+        {nameNg && (
+          <p className="text-[#d53439] text-sm text-center" style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}>
+            {nameNg}
+          </p>
+        )}
+
         {error && (
           <p
             className="text-[#d53439] text-sm text-center bg-[rgba(213,52,57,0.30)] border border-[rgba(213,52,57,0.20)] rounded-xl py-3 px-4"
@@ -134,7 +145,7 @@ export function JoinRoomScreen() {
       >
         <button
           onClick={handleJoin}
-          disabled={isLoading || isSubmitting || !isReady}
+          disabled={isLoading || isSubmitting || !isReady || !!nameNg}
           className="w-full py-4 rounded-2xl text-[#4a3524] text-xl font-bold disabled:opacity-40 active:scale-[0.97] transition-transform"
           style={{
             background: '#d53439',

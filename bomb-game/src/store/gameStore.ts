@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import type { RealtimeChannel } from '@supabase/supabase-js'
 import { supabase, getSessionId } from '../lib/supabase'
 import { generateRoomCode, getInitialPlayerState, getWinner } from '../lib/gameEngine'
+import { safeName } from '../lib/ngName'
 import { cpuDecidePlace, cpuDecideBidOrFold, cpuDecideFlipTarget } from '../lib/cpuAI'
 import { clearCpuGame, saveCpuGame, type CpuSnapshot } from '../lib/cpuSave'
 import type { Room, Player, GameState, PlacedDisc, DiscType, PlayerColor, EmoteType } from '../types/game'
@@ -23,6 +24,15 @@ function getNextActivePlayer(
     if (!skipIds.includes(candidate.id)) return candidate
   }
   return null
+}
+
+/**
+ * 保存されている名前を、画面に出す前に通す。
+ * この決まりを入れる前に作られた部屋には、まだ古い名前が残っているため。
+ */
+function cleanNames<T extends { player_name: string }>(list: T[] | null | undefined): T[] {
+  return (list ?? []).map(p =>
+    p.player_name === safeName(p.player_name) ? p : { ...p, player_name: safeName(p.player_name) })
 }
 
 function getNextPlayerWithHand(players: Player[], currentPlayerId: string): Player | null {
@@ -800,7 +810,7 @@ export const useGameStore = create<StoreState>()((set, get) => {
           .single()
         if (playerErr) throw playerErr
 
-        set({ room, players: [player], _myPlayerId: player.id, isLoading: false })
+        set({ room, players: cleanNames([player]), _myPlayerId: player.id, isLoading: false })
         return roomCode
       } catch (e) {
         set({ error: (e as any)?.message ?? String(e), isLoading: false })
@@ -828,7 +838,7 @@ export const useGameStore = create<StoreState>()((set, get) => {
         // Rejoin if session already has a player in this room
         const rejoining = existing.find(p => p.session_id === sessionId)
         if (rejoining) {
-          set({ room, players: existing, _myPlayerId: rejoining.id, isLoading: false })
+          set({ room, players: cleanNames(existing), _myPlayerId: rejoining.id, isLoading: false })
           return
         }
 
@@ -843,7 +853,7 @@ export const useGameStore = create<StoreState>()((set, get) => {
           .single()
         if (playerErr) throw playerErr
 
-        set({ room, players: [...existing, player], _myPlayerId: player.id, isLoading: false })
+        set({ room, players: cleanNames([...existing, player]), _myPlayerId: player.id, isLoading: false })
       } catch (e) {
         set({ error: (e as any)?.message ?? String(e), isLoading: false })
         throw e
@@ -1328,7 +1338,7 @@ export const useGameStore = create<StoreState>()((set, get) => {
         if (!data || data.length === 0) return
         // 別ルームへ移動済みの場合は古いフェッチ結果を捨てる
         if (get().room?.id !== roomId) return
-        set({ players: data })
+        set({ players: cleanNames(data) })
       })
 
       const channel = supabase
@@ -1342,7 +1352,7 @@ export const useGameStore = create<StoreState>()((set, get) => {
             if (newRoom.status === 'finished') {
               supabase.from('players').select().eq('room_id', roomId).then(({ data }) => {
                 if (!data || get().room?.id !== roomId) return
-                set({ players: data })
+                set({ players: cleanNames(data) })
               })
             }
           }

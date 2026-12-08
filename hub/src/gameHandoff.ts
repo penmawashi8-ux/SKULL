@@ -24,6 +24,8 @@
 // ゲーム側が未対応なら何も返ってこないので、リンクは今までどおりになる。
 
 /** iframe に「今だれ？」と聞くときの合図。ゲーム側と揃えること。 */
+import { safeName } from './ngName'
+
 const ASK = 'bodoge:whoami'
 /** iframe が答えてくるときの合図。 */
 const TELL = 'bodoge:session'
@@ -144,7 +146,9 @@ export function handoffUrl(url: string, handoff: Handoff | null): string {
     base = new URL(moved.pathname + moved.search, base)
   }
   if (handoff.sessionId) base.searchParams.set('sid', handoff.sessionId)
-  if (handoff.name) base.searchParams.set('name', handoff.name)
+  // ゲーム側でも弾いているが、別タブへ渡す前にもう一度通しておく
+  const name = safeName(handoff.name, '')
+  if (name) base.searchParams.set('name', name)
   if (handoff.state) base.searchParams.set('hs', handoff.state)
   return base.toString()
 }

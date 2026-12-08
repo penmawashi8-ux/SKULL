@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useGameStore } from '../store/gameStore'
+import { nameError } from '../lib/ngName'
 
 const RANDOM_NAMES = ['騎士', '魔法使い', '盗賊', '詩人', '商人', '旅人', '冒険者', '忍者', '吟遊詩人', '錬金術師']
 
@@ -20,7 +21,11 @@ export function CpuSetupScreen() {
   const [difficulty, setDifficulty] = useState('normal')
   const [isSubmitting, setIsSubmitting] = useState(false)
 
+  // 下ネタの名前は、ほかの人の画面にそのまま出てしまうので入力の時点で止める
+  const nameNg = nameError(name)
+
   async function handleStart() {
+    if (nameNg) return
     if (isSubmitting || isLoading) return
     setIsSubmitting(true)
     try {
@@ -154,6 +159,12 @@ export function CpuSetupScreen() {
           </div>
         </div>
 
+        {nameNg && (
+          <p className="text-[#d53439] text-sm text-center" style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}>
+            {nameNg}
+          </p>
+        )}
+
         {error && (
           <p className="text-[#d53439] text-sm text-center" style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}>
             {error}
@@ -168,7 +179,7 @@ export function CpuSetupScreen() {
       >
         <button
           onClick={handleStart}
-          disabled={isLoading || isSubmitting}
+          disabled={isLoading || isSubmitting || !!nameNg}
           className="w-full py-4 rounded-2xl text-[#fffaf0] text-xl font-bold disabled:opacity-40 active:scale-[0.97] transition-transform"
           style={{
             background: '#d53439',
