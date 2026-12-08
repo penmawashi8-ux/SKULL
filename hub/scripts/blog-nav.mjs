@@ -28,6 +28,7 @@ const ARTICLES = [
   ['/blog/pageone-rules.html', 'ページワンのルール'],
   ['/blog/trump-games-guide.html', 'トランプゲームの選び方'],
   ['/blog/free-online-boardgames.html', '無料で遊べるボードゲーム'],
+  ['/blog/hitori-himatsubushi-game.html', 'ひとりの暇つぶしゲーム14選'],
 ]
 
 const INFO = [

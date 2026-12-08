@@ -20,6 +20,7 @@ const FOOTER_ARTICLES = [
   { href: '/blog/pageone-rules.html', label: 'ページワンのルール' },
   { href: '/blog/trump-games-guide.html', label: 'トランプゲームの選び方' },
   { href: '/blog/free-online-boardgames.html', label: '無料で遊べるボードゲーム' },
+  { href: '/blog/hitori-himatsubushi-game.html', label: 'ひとりの暇つぶしゲーム14選' },
 ]
 
 const INFO_LINKS = [
