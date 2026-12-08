@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<!-- ゲーム本体（iframe埋め込み用）。SEO上の正規ページは /games/2048 側。 -->
+<meta name="robots" content="noindex" />
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+<title>2048｜ボドゲ広場</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    font-family: 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
+    background: #e9dcc0; color: #5c4733; min-height: 100dvh;
+    display: flex; flex-direction: column; align-items: center;
+    user-select: none; -webkit-user-select: none;
+    overscroll-behavior: none; touch-action: manipulation;
+  }
+  .screen { width: 100%; max-width: 520px; padding: 20px 12px 32px; }
+  .hidden { display: none !important; }
+
+  .menu-title-en { font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase; color: #5c4733; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 6px; }
+  .menu-title-en::before, .menu-title-en::after { content: ''; width: 22px; height: 1px; background: currentColor; opacity: 0.5; }
+  .menu-title { font-size: 28px; font-weight: 900; text-align: center; letter-spacing: 0.1em; margin-bottom: 4px; }
+  .menu-sub { font-size: 12px; color: #5c4733; text-align: center; margin-bottom: 24px; line-height: 1.7; }
+  .section-label { font-size: 11px; font-weight: 700; color: #5c4733; letter-spacing: 0.15em; margin: 18px 0 10px; display: flex; align-items: center; gap: 6px; }
+  .opt-row { display: flex; gap: 8px; }
+  .opt-btn {
+    flex: 1; padding: 13px 6px; border-radius: 14px; border: 2px solid rgba(74, 53, 36, 0.34);
+    background: rgba(74, 53, 36, 0.12); color: #5c4733;
+    font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.15s; font-family: inherit;
+  }
+  .opt-btn .sub { display: block; font-size: 10px; font-weight: 500; margin-top: 3px; }
+  .opt-btn.sel { background: rgba(149, 131, 109, 0.18); border-color: #5c4733; }
+  .opt-btn:active { transform: scale(0.96); }
+
+  .rule-card { background: rgba(74, 53, 36, 0.12); border: 1px solid rgba(74, 53, 36, 0.24); border-radius: 16px; padding: 14px 16px; }
+  .rule-card + .rule-card { margin-top: 10px; }
+  .rule-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .rule-name { font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px; }
+  .rule-tag { font-size: 9px; font-weight: 700; color: #fffaf0; background: #7a6148; border-radius: 999px; padding: 3px 7px; margin-left: 7px; vertical-align: 2px; }
+  .rule-desc { font-size: 12px; line-height: 1.75; color: #5c4733; margin-top: 9px; }
+  .toggle { width: 46px; height: 27px; border-radius: 999px; border: none; background: rgba(74, 53, 36, 0.43); position: relative; cursor: pointer; flex-shrink: 0; transition: background 0.18s; }
+  .toggle::after { content: ''; position: absolute; top: 3px; left: 3px; width: 21px; height: 21px; border-radius: 50%; background: #fffaf0; transition: transform 0.18s; }
+  .toggle.on { background: #7a6148; }
+  .toggle.on::after { transform: translateX(19px); }
+
+  .start-btn {
+    width: 100%; margin-top: 26px; padding: 17px; border-radius: 16px; border: none;
+    background: #7a6148; color: #fffaf0;
+    font-size: 17px; font-weight: 900; letter-spacing: 0.08em; cursor: pointer; font-family: inherit;
+    display: flex; align-items: center; justify-content: center; gap: 7px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
+  }
+  .start-btn:active { transform: scale(0.98); }
+
+  .hud { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .hud-item { font-size: 11px; color: #5c4733; }
+  .hud-item b { color: #5c4733; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .hud-spacer { flex: 1; }
+  .icon-btn {
+    width: 34px; height: 34px; border-radius: 11px; border: 1px solid rgba(74, 53, 36, 0.34);
+    background: rgba(74, 53, 36, 0.14); color: #5c4733;
+    font-size: 15px; cursor: pointer; font-family: inherit;
+    display: inline-flex; align-items: center; justify-content: center; gap: 3px;
+  }
+  .icon-btn:disabled { opacity: 0.3; cursor: default; }
+  .icon-btn:active:not(:disabled) { transform: scale(0.94); }
+
+  .banner { font-size: 12px; line-height: 1.6; text-align: center; padding: 9px 10px; border-radius: 12px; background: rgba(74, 53, 36, 0.12); color: #5c4733; margin-bottom: 12px; }
+  .banner:empty { display: none; }
+  .banner.good { background: rgba(149, 131, 109, 0.2); }
+
+  .board {
+    display: grid; gap: 8px; width: 100%; background: #b9a680; padding: 8px;
+    border: 3px solid #4a3524; border-radius: 14px; touch-action: none;
+  }
+  .t {
+    aspect-ratio: 1; border-radius: 9px; background: rgba(74, 53, 36, 0.16);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Zen Maru Gothic', 'Hiragino Kaku Gothic ProN', sans-serif;
+    font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums;
+    color: #5c4733;
+  }
+  /* 数が大きくなるほど濃くする。文字の色は地の明るさで決め、
+     どの段でも 4.5:1 を超えるようにしてある */
+  .t.v2    { background: #f3e7cd; color: #4a3524; }
+  .t.v4    { background: #ecd9b4; color: #4a3524; }
+  .t.v8    { background: #f0c48a; color: #4a3524; }
+  .t.v16   { background: #e8a861; color: #4a3524; }
+  .t.v32   { background: #e08a46; color: #4a3524; }
+  .t.v64   { background: #c25a22; color: #fffaf0; }
+  .t.v128  { background: #ab4420; color: #fffaf0; }
+  .t.v256  { background: #9c3a2e; color: #fffaf0; }
+  .t.v512  { background: #8b3360; color: #fffaf0; }
+  .t.v1024 { background: #6b3b86; color: #fffaf0; }
+  .t.v2048 { background: #4a3524; color: #ffd277; }
+  .t.vbig  { background: #2f2217; color: #ffd277; }
+  .t.pop { animation: pop 0.16s ease-out; }
+  .t.merged { animation: merge 0.2s ease-out; }
+  @keyframes pop { from { transform: scale(0.4); } to { transform: scale(1); } }
+  @keyframes merge { 0% { transform: scale(1); } 45% { transform: scale(1.14); } 100% { transform: scale(1); } }
+  @media (prefers-reduced-motion: reduce) {
+    .t.pop, .t.merged { animation: none; }
+  }
+
+  .pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 12px; width: 200px; margin-left: auto; margin-right: auto; }
+  .dir {
+    padding: 13px 0; border-radius: 12px; border: 2px solid #4a3524;
+    background: #fffaf0; color: #4a3524;
+    font-size: 17px; font-weight: 900; cursor: pointer; font-family: inherit; line-height: 1;
+  }
+  .dir:active { transform: scale(0.96); }
+  .pad .sp { visibility: hidden; }
+
+  .pad-row2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 12px; }
+  .num {
+    padding: 13px 6px; border-radius: 12px; border: 2px solid #4a3524;
+    background: #fffaf0; color: #4a3524;
+    font-size: 13px; font-weight: 800; cursor: pointer; font-family: inherit;
+    display: flex; align-items: center; justify-content: center; gap: 5px; line-height: 1;
+  }
+  .num:disabled { background: #e0d3b6; color: #6b5338; border-color: rgba(74, 53, 36, 0.4); cursor: default; }
+  .num:active:not(:disabled) { transform: scale(0.96); }
+
+  .overlay { position: fixed; inset: 0; background: rgba(245, 233, 204, 0.88); display: flex; align-items: center; justify-content: center; padding: 22px; z-index: 50; }
+  .result { width: 100%; max-width: 330px; background: #e3d6ba; border: 1px solid rgba(74, 53, 36, 0.29); border-radius: 20px; padding: 28px 22px; text-align: center; }
+  .result h2 { font-size: 22px; font-weight: 900; margin-bottom: 8px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .result p { font-size: 13px; color: #5c4733; line-height: 1.8; margin-bottom: 18px; }
+  .result-row { display: flex; gap: 10px; }
+  .result-row button { flex: 1; padding: 13px; border-radius: 13px; border: none; font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  #retry-btn { background: var(--g-strong, #4a3524); color: var(--g-on, #fffaf0); }
+  #menu-btn { background: rgba(74, 53, 36, 0.24); color: #5c4733; }
+  #keep-btn { background: rgba(74, 53, 36, 0.24); color: #5c4733; }
+  .ic-n { font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+
+<div class="screen" id="menu">
+  <p class="menu-title-en"><span>2048</span></p>
+  <h1 class="menu-title">2048</h1>
+  <p class="menu-sub">同じ数どうしをぶつけて1つにまとめ、<br />2048のマスを作る1人用パズルです。</p>
+
+  <p class="section-label" data-icon="target">盤の広さ</p>
+  <div class="opt-row" id="size-row">
+    <button class="opt-btn" data-size="3" type="button">3×3<span class="sub">かなり難しい</span></button>
+    <button class="opt-btn sel" data-size="4" type="button">4×4<span class="sub">ふつう</span></button>
+    <button class="opt-btn" data-size="5" type="button">5×5<span class="sub">やさしい</span></button>
+  </div>
+
+  <p class="section-label" data-icon="star">ローカルルール</p>
+  <div class="rule-card">
+    <div class="rule-head">
+      <span class="rule-name" data-icon="undo">1手もどす<span class="rule-tag">3回まで</span></span>
+      <button class="toggle on" id="undo-toggle" type="button" role="switch" aria-checked="true" aria-label="1手もどすの有効・無効"></button>
+    </div>
+    <p class="rule-desc">動かしたあとに1手だけ戻せます。1ゲーム3回まで。切ると取り消しなしの本来のルールです。</p>
+  </div>
+  <div class="rule-card">
+    <div class="rule-head">
+      <span class="rule-name" data-icon="dice">4は出てこない</span>
+      <button class="toggle" id="only2-toggle" type="button" role="switch" aria-checked="false" aria-label="4は出てこないの有効・無効"></button>
+    </div>
+    <p class="rule-desc">新しく出てくるマスを2だけにします。ふつうは10回に1回ほど4が混ざり、置き場所の計算が狂います。入れると読みやすくなるぶん、手数は増えます。</p>
+  </div>
+
+  <button class="start-btn" id="start-btn" data-icon="play:17" type="button"><span>ゲームスタート</span></button>
+</div>
+
+<div class="screen hidden" id="game">
+  <div class="hud">
+    <span class="hud-item">スコア <b id="hud-score">0</b></span>
+    <span class="hud-item">最高 <b id="hud-best">0</b></span>
+    <span class="hud-spacer"></span>
+    <button class="icon-btn" id="sfx-btn" title="音" type="button"></button>
+    <button class="icon-btn" id="quit-btn" title="メニューへ" data-icon="close" type="button"></button>
+  </div>
+
+  <div class="banner" id="banner">スワイプか矢印キー、下のボタンで動かします</div>
+
+  <div class="board" id="board"></div>
+
+  <div class="pad">
+    <span class="dir sp" aria-hidden="true"></span>
+    <button class="dir" id="dir-up" type="button" aria-label="上へ寄せる">↑</button>
+    <span class="dir sp" aria-hidden="true"></span>
+    <button class="dir" id="dir-left" type="button" aria-label="左へ寄せる">←</button>
+    <button class="dir" id="dir-down" type="button" aria-label="下へ寄せる">↓</button>
+    <button class="dir" id="dir-right" type="button" aria-label="右へ寄せる">→</button>
+  </div>
+
+  <div class="pad-row2">
+    <button class="num" id="undo-btn" data-icon="undo" type="button">もどす<span class="ic-n" id="undo-left">3</span></button>
+    <button class="num" id="new-btn" data-icon="shuffle" type="button">やり直す</button>
+  </div>
+</div>
+
+<div class="overlay hidden" id="overlay">
+  <div class="result">
+    <h2 id="result-title">クリア！</h2>
+    <p id="result-text"></p>
+    <div class="result-row">
+      <button id="keep-btn" class="hidden" type="button">このまま続ける</button>
+      <button id="retry-btn" type="button">もう一度</button>
+      <button id="menu-btn" type="button">メニューへ</button>
+    </div>
+  </div>
+</div>
+
+<script src="/play/lib/icons.js"></script>
+<script src="/play/lib/sfx.js"></script>
+<script src="/play/lib/resume.js"></script>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  // アイコンの差し込みは /play/lib/icons-auto.js がまとめて行う。
+
+  /** 音。鳴らせない環境でも進行は止めない。 */
+  const sfx = (n, a) => { try { bgSfx.play(n, a); } catch (e) { /* 音が出ないだけ */ } };
+  function renderSfxBtn() {
+    const off = bgSfx.muted();
+    const b = $('sfx-btn');
+    bgSetIcon(b, off ? 'mute' : 'sound', 17);
+    b.title = off ? '音を出す' : '音を消す';
+  }
+
+  const BEST_KEY = 'bodoge_2048_best';
+  const settings = { size: 4, undo: true, only2: false };
+
+  document.querySelectorAll('#size-row .opt-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#size-row .opt-btn').forEach(b => b.classList.remove('sel'));
+      btn.classList.add('sel');
+      settings.size = +btn.dataset.size;
+    });
+  });
+  function bindToggle(id, key) {
+    $(id).addEventListener('click', () => {
+      settings[key] = !settings[key];
+      $(id).classList.toggle('on', settings[key]);
+      $(id).setAttribute('aria-checked', settings[key] ? 'true' : 'false');
+    });
+  }
+  bindToggle('undo-toggle', 'undo');
+  bindToggle('only2-toggle', 'only2');
+
+  // ── 盤の状態 ──
+  let N = 4;                 // 1辺のマス数
+  let g = [];                // 盤。0は空き
+  let score = 0, best = 0;
+  let over = false, won = false, keepGoing = false;
+  let undoLeft = 3, prev = null;   // prev: 1手前の {g, score}
+  const els = [];
+
+  function loadBest() {
+    try { best = +localStorage.getItem(BEST_KEY) || 0; } catch (e) { best = 0; }
+  }
+  function saveBest() {
+    try { localStorage.setItem(BEST_KEY, String(best)); } catch (e) { /* 保存できないだけ */ }
+  }
+
+  function buildBoard() {
+    const b = $('board');
+    b.style.gridTemplateColumns = 'repeat(' + N + ', 1fr)';
+    b.innerHTML = '';
+    els.length = 0;
+    for (let i = 0; i < N * N; i++) {
+      const d = document.createElement('div');
+      d.className = 't';
+      b.appendChild(d);
+      els.push(d);
+    }
+    // マスが小さいほど文字も小さく。4桁でもはみ出さない大きさにする
+    const cell = Math.floor((Math.min(496, 520) - 16 - (N - 1) * 8) / N);
+    b.style.fontSize = Math.max(14, Math.min(34, Math.floor(cell * 0.42))) + 'px';
+  }
+
+  const cls = v => v === 0 ? '' : ' v' + (v > 2048 ? 'big' : v);
+
+  function render(moved, mergedAt, bornAt) {
+    for (let i = 0; i < N * N; i++) {
+      const d = els[i], v = g[i];
+      d.className = 't' + cls(v)
+        + (mergedAt && mergedAt.has(i) ? ' merged' : '')
+        + (bornAt === i ? ' pop' : '');
+      d.textContent = v ? v : '';
+      // 4桁は1割ほど詰める。マスの幅を超えると読めなくなる
+      d.style.fontSize = v >= 1000 ? '0.78em' : (v >= 100 ? '0.9em' : '');
+    }
+    $('hud-score').textContent = score;
+    $('hud-best').textContent = best;
+    $('undo-left').textContent = undoLeft;
+    $('undo-btn').disabled = !settings.undo || undoLeft <= 0 || !prev || over;
+  }
+
+  function setBanner(t, tone) {
+    const b = $('banner');
+    b.textContent = t;
+    b.className = 'banner' + (tone ? ' ' + tone : '');
+  }
+
+  function empties() {
+    const out = [];
+    for (let i = 0; i < N * N; i++) if (!g[i]) out.push(i);
+    return out;
+  }
+
+  /** 空きマスに1つ置く。置いた場所を返す。 */
+  function spawn() {
+    const e = empties();
+    if (!e.length) return -1;
+    const i = e[(Math.random() * e.length) | 0];
+    g[i] = (!settings.only2 && Math.random() < 0.1) ? 4 : 2;
+    return i;
+  }
+
+  /** 1列を手前に寄せてまとめる。戻り値は {line, gained, merged}。 */
+  function squash(line) {
+    const v = line.filter(x => x);
+    const out = [];
+    const merged = [];
+    let gained = 0;
+    for (let i = 0; i < v.length; i++) {
+      if (i + 1 < v.length && v[i] === v[i + 1]) {
+        out.push(v[i] * 2);
+        merged.push(out.length - 1);
+        gained += v[i] * 2;
+        i++;                     // 1度まとめた札は、同じ手でもう1度まとまらない
+      } else {
+        out.push(v[i]);
+      }
+    }
+    while (out.length < line.length) out.push(0);
+    return { line: out, gained, merged };
+  }
+
+  /** dir: 0=左 1=上 2=右 3=下。動いたかどうかを返す。 */
+  function move(dir) {
+    if (over) return false;
+    const before = g.slice(), beforeScore = score;
+    const mergedAt = new Set();
+    let moved = false, gained = 0;
+    for (let k = 0; k < N; k++) {
+      // 取り出す順番だけを変えて、まとめる処理は1つで済ませる
+      const idx = [];
+      for (let j = 0; j < N; j++) {
+        if (dir === 0) idx.push(k * N + j);
+        else if (dir === 2) idx.push(k * N + (N - 1 - j));
+        else if (dir === 1) idx.push(j * N + k);
+        else idx.push((N - 1 - j) * N + k);
+      }
+      const r = squash(idx.map(i => g[i]));
+      gained += r.gained;
+      r.merged.forEach(j => mergedAt.add(idx[j]));
+      idx.forEach((i, j) => {
+        if (g[i] !== r.line[j]) moved = true;
+        g[i] = r.line[j];
+      });
+    }
+    if (!moved) { g = before; score = beforeScore; return false; }
+    prev = { g: before, score: beforeScore };
+    score += gained;
+    if (score > best) { best = score; saveBest(); }
+    const born = spawn();
+    sfx(gained ? 'place' : 'pick', gained ? Math.min(1, 0.6 + gained / 2048) : 0.5);
+    render(true, mergedAt, born);
+    setBanner('', '');
+    check();
+    return true;
+  }
+
+  function canMove() {
+    for (let i = 0; i < N * N; i++) {
+      if (!g[i]) return true;
+      const x = i % N, y = (i / N) | 0;
+      if (x + 1 < N && g[i] === g[i + 1]) return true;
+      if (y + 1 < N && g[i] === g[i + N]) return true;
+    }
+    return false;
+  }
+
+  function check() {
+    if (!won && !keepGoing && g.some(v => v >= 2048)) {
+      won = true;
+      sfx('win');
+      resume.clear();
+      $('result-title').innerHTML = bgIcon('trophy', 20) + '2048 を作りました！';
+      $('result-text').textContent =
+        'スコア ' + score + '。ここでやめても勝ちですし、'
+        + 'このまま続けて 4096 を目指すこともできます。';
+      $('keep-btn').classList.remove('hidden');
+      $('overlay').classList.remove('hidden');
+      return;
+    }
+    if (!canMove()) {
+      over = true;
+      sfx('bad');
+      resume.clear();
+      const max = Math.max.apply(null, g);
+      $('result-title').innerHTML = bgIcon('bolt', 20) + '動かせる手がありません';
+      $('result-text').textContent =
+        'スコア ' + score + '、いちばん大きいマスは ' + max + ' でした。'
+        + (best > score ? '最高記録は ' + best + ' です。' : '最高記録を更新しました。');
+      $('keep-btn').classList.add('hidden');
+      $('overlay').classList.remove('hidden');
+    }
+  }
+
+  function undo() {
+    if (!settings.undo || !prev || undoLeft <= 0 || over) return;
+    g = prev.g.slice();
+    score = prev.score;
+    prev = null;
+    undoLeft--;
+    sfx('undo');
+    setBanner('1手もどしました（のこり' + undoLeft + '回）', 'good');
+    render();
+  }
+
+  function startGame() {
+    N = settings.size;
+    g = new Array(N * N).fill(0);
+    score = 0; over = false; won = false; keepGoing = false;
+    undoLeft = 3; prev = null;
+    loadBest();
+    buildBoard();
+    spawn(); spawn();
+    $('menu').classList.add('hidden');
+    $('game').classList.remove('hidden');
+    $('overlay').classList.add('hidden');
+    $('keep-btn').classList.add('hidden');
+    setBanner('スワイプか矢印キー、下のボタンで動かします', '');
+    render();
+  }
+
+  function backToMenu() {
+    resume.clear();
+    $('game').classList.add('hidden');
+    $('overlay').classList.add('hidden');
+    $('menu').classList.remove('hidden');
+  }
+
+  $('start-btn').addEventListener('click', () => { sfx('deal'); startGame(); });
+  $('retry-btn').addEventListener('click', startGame);
+  $('menu-btn').addEventListener('click', backToMenu);
+  $('quit-btn').addEventListener('click', backToMenu);
+  $('new-btn').addEventListener('click', startGame);
+  $('undo-btn').addEventListener('click', undo);
+  $('keep-btn').addEventListener('click', () => {
+    keepGoing = true;
+    $('overlay').classList.add('hidden');
+    setBanner('このまま続けます。次は 4096', 'good');
+  });
+  $('dir-left').addEventListener('click', () => move(0));
+  $('dir-up').addEventListener('click', () => move(1));
+  $('dir-right').addEventListener('click', () => move(2));
+  $('dir-down').addEventListener('click', () => move(3));
+
+  const KEYS = {
+    ArrowLeft: 0, ArrowUp: 1, ArrowRight: 2, ArrowDown: 3,
+    a: 0, w: 1, d: 2, s: 3, h: 0, k: 1, l: 2, j: 3,
+  };
+  document.addEventListener('keydown', e => {
+    if ($('game').classList.contains('hidden')) return;
+    if (e.key === 'z' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); undo(); return; }
+    const d = KEYS[e.key];
+    if (d === undefined) return;
+    e.preventDefault();
+    move(d);
+  });
+
+  // 盤の上をなぞって動かす。ごく短い動きは手ぶれなので捨てる
+  let sx = 0, sy = 0, tracking = false;
+  const bd = $('board');
+  bd.addEventListener('pointerdown', e => { tracking = true; sx = e.clientX; sy = e.clientY; });
+  bd.addEventListener('pointerup', e => {
+    if (!tracking) return;
+    tracking = false;
+    const dx = e.clientX - sx, dy = e.clientY - sy;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+    move(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 2 : 0) : (dy > 0 ? 3 : 1));
+  });
+  bd.addEventListener('pointercancel', () => { tracking = false; });
+
+  $('sfx-btn').addEventListener('click', () => { bgSfx.toggle(); renderSfxBtn(); });
+  renderSfxBtn();
+  loadBest();
+  document.addEventListener('pointerdown', () => { try { bgSfx.arm(); } catch (e) { /* noop */ } }, { once: true });
+
+  // ── 続きから ──
+  const resume = BodogeResume('2048', {
+    snapshot: () => {
+      const playing = !$('game').classList.contains('hidden');
+      if (!playing || over) return null;
+      if (!$('overlay').classList.contains('hidden')) return null;
+      return {
+        size: N, undo: settings.undo, only2: settings.only2,
+        g, score, undoLeft, keepGoing, won,
+      };
+    },
+    restore: s => {
+      if (!Array.isArray(s.g) || !s.size) return false;
+      if (s.g.length !== s.size * s.size) return false;
+      settings.size = s.size;
+      settings.undo = s.undo !== false;
+      settings.only2 = !!s.only2;
+      document.querySelectorAll('#size-row .opt-btn').forEach(b =>
+        b.classList.toggle('sel', +b.dataset.size === settings.size));
+      $('undo-toggle').classList.toggle('on', settings.undo);
+      $('undo-toggle').setAttribute('aria-checked', settings.undo ? 'true' : 'false');
+      $('only2-toggle').classList.toggle('on', settings.only2);
+      $('only2-toggle').setAttribute('aria-checked', settings.only2 ? 'true' : 'false');
+      N = s.size;
+      g = s.g.slice();
+      score = s.score || 0;
+      undoLeft = s.undoLeft === undefined ? 3 : s.undoLeft;
+      keepGoing = !!s.keepGoing; won = !!s.won;
+      over = false; prev = null;
+      loadBest();
+      try {
+        buildBoard();
+        $('menu').classList.add('hidden');
+        $('game').classList.remove('hidden');
+        $('overlay').classList.add('hidden');
+        setBanner('続きからです', 'good');
+        render();
+      } catch (e) {
+        $('game').classList.add('hidden');
+        $('menu').classList.remove('hidden');
+        return false;
+      }
+      return true;
+    },
+  });
+  resume.watch(1000);
+  resume.restore();
+})();
+</script>
+<!-- 駄菓子屋レトロ: もとの指定を後ろから塗り替える -->
+<style>:root{--g-strong:#b4541f;--g-on:#ffffff;--g-pale:#f7ddc6}</style>
+<link rel="stylesheet" href="/play/lib/theme-b.css">
+<script src="/play/lib/icons-auto.js"></script>
+</body>
+</html>
