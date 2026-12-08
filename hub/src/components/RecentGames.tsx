@@ -50,7 +50,9 @@ export default function RecentGames() {
             style={{
               background: `${game.accentColor}1f`,
               border: `1.5px solid ${game.accentColor}55`,
-              color: readable(game.accentColor, CARD_BG),
+              // 地はゲームごとの差し色を薄めたもので、記事の地よりわずかに濃い。
+              // 基準ちょうどで作ると 4.48 のように足りなくなるので、少し余裕を取る
+              color: readable(game.accentColor, CARD_BG, 4.7),
               textDecoration: 'none',
             }}
           >

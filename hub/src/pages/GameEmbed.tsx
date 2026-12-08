@@ -250,6 +250,64 @@ export default function GameEmbed({ gameId }: { gameId: string }) {
           </div>
         </section>
 
+        {/* ── 早見表（あるゲームだけ） ── */}
+        {game.table && (
+          <section style={{ marginTop: '36px' }}>
+            <h2 style={{ fontSize: '18px', fontWeight: 700, borderLeft: `3px solid ${accent}`, paddingLeft: '12px', marginBottom: '8px' }}>
+              {game.table.title}
+            </h2>
+            {game.table.lead && (
+              <p style={{ fontSize: '12px', color: '#5c4733', lineHeight: 1.8, marginBottom: '14px' }}>
+                {game.table.lead}
+              </p>
+            )}
+            {/* 横に長い表はスマホで切れるので、表だけ横に動かせるようにする */}
+            <div style={{ overflowX: 'auto', borderRadius: '12px', border: '1px solid rgba(74, 53, 36, 0.22)' }}>
+              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12.5px', minWidth: '320px' }}>
+                <thead>
+                  <tr>
+                    {game.table.head.map((h, i) => (
+                      <th
+                        key={i}
+                        scope="col"
+                        style={{
+                          background: accentText, color: onAccent, fontWeight: 700,
+                          padding: '9px 8px', textAlign: 'left', whiteSpace: 'nowrap',
+                        }}
+                      >
+                        {h}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {game.table.rows.map((row, i) => (
+                    <tr key={i} style={{ background: i % 2 ? 'rgba(74, 53, 36, 0.07)' : 'rgba(255, 250, 240, 0.7)' }}>
+                      {row.map((cell, j) => (
+                        <td
+                          key={j}
+                          style={{
+                            padding: '9px 8px', color: '#4a3524', lineHeight: 1.7,
+                            fontWeight: j === 0 ? 700 : 400,
+                            borderTop: '1px solid rgba(74, 53, 36, 0.18)',
+                          }}
+                        >
+                          {cell}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            {game.table.note && (
+              <p style={{ fontSize: '12px', color: '#5c4733', lineHeight: 1.8, marginTop: '12px' }}>
+                {game.table.note}
+              </p>
+            )}
+          </section>
+        )}
+
         {/* ── Tips ── */}
         <section style={{ marginTop: '36px' }}>
           <h2 style={{ fontSize: '18px', fontWeight: 700, borderLeft: `3px solid ${accent}`, paddingLeft: '12px', marginBottom: '8px' }}>
