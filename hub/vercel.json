@@ -67,7 +67,7 @@
   ],
   "rewrites": [
     {
-      "source": "/games/:id(bomb|pig-tail|keiba|page-one|coup|poko-light|shinkei|reversi|gomoku|marubatsu|sugoroku|daifugo|babanuki|sevens|sudoku|mine|2048|15puzzle|picross|pyramid|tripeaks|blackjack|solitaire|freecell|spider)",
+      "source": "/games/:id(bomb|pig-tail|keiba|page-one|coup|poko-light|shinkei|reversi|gomoku|marubatsu|sugoroku|daifugo|babanuki|sevens|sudoku|mine|2048|15puzzle|picross|pyramid|tripeaks|blackjack|yacht|solitaire|freecell|spider)",
       "destination": "/games/:id.html"
     },
     {

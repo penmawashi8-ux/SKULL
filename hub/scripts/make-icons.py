@@ -47,6 +47,7 @@ THEME = {
     'pyramid':    ('#f3dfc6', '#a6592f'),
     'tripeaks':   ('#d6e8ec', '#2f6f7f'),
     'blackjack':  ('#d6e8dc', '#1d6b4a'),
+    'yacht':      ('#f0dcec', '#8a4b7d'),
 }
 
 
@@ -354,6 +355,22 @@ def draw(gid, accent):
                    body=txt(15, 26, 'A', 19, INK))
         out += card(58, 42, 30, 42, rot=10,
                     body=txt(15, 26, 'K', 19, A))
+        return out
+
+    if gid == 'yacht':
+        # サイコロ2個。5の目と、差し色で塗った1の目。
+        def die(x, y, size, pips, bg):
+            o = (f'<rect x="{x}" y="{y}" width="{size}" height="{size}" rx="7" fill="{bg}" '
+                 f'stroke="{INK}" stroke-width="3"/>')
+            dot = INK if bg != A else CARD
+            step = size / 4
+            for px, py in pips:
+                o += (f'<circle cx="{x + step * px}" cy="{y + step * py}" r="{size * 0.09}" '
+                      f'fill="{dot}"/>')
+            return o
+        five = ((1, 1), (3, 1), (2, 2), (1, 3), (3, 3))
+        out = die(26, 30, 38, five, CARD)
+        out += die(56, 52, 38, ((2, 2),), A)
         return out
 
     if gid == 'spider':

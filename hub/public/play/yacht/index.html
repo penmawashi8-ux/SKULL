@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<!-- ゲーム本体（iframe埋め込み用）。SEO上の正規ページは /games/yacht 側。 -->
+<meta name="robots" content="noindex" />
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+<title>ヤッツィー｜ボドゲ広場</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    font-family: 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
+    background: #e9dcc0; color: #5c4733; min-height: 100dvh;
+    display: flex; flex-direction: column; align-items: center;
+    user-select: none; -webkit-user-select: none; overscroll-behavior: none;
+  }
+  .screen { width: 100%; max-width: 520px; padding: 20px 12px 32px; }
+  .hidden { display: none !important; }
+
+  .menu-title-en { font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase; color: #5c4733; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 6px; }
+  .menu-title-en::before, .menu-title-en::after { content: ''; width: 22px; height: 1px; background: currentColor; opacity: 0.5; }
+  .menu-title { font-size: 28px; font-weight: 900; text-align: center; letter-spacing: 0.1em; margin-bottom: 4px; }
+  .menu-sub { font-size: 12px; color: #5c4733; text-align: center; margin-bottom: 24px; line-height: 1.7; }
+  .section-label { font-size: 11px; font-weight: 700; color: #5c4733; letter-spacing: 0.15em; margin: 18px 0 10px; display: flex; align-items: center; gap: 6px; }
+  .opt-row { display: flex; gap: 8px; }
+  .opt-btn {
+    flex: 1; padding: 13px 6px; border-radius: 14px; border: 2px solid rgba(74, 53, 36, 0.34);
+    background: rgba(74, 53, 36, 0.12); color: #5c4733;
+    font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.15s; font-family: inherit;
+  }
+  .opt-btn .sub { display: block; font-size: 10px; font-weight: 500; margin-top: 3px; }
+  .opt-btn.sel { background: rgba(149, 131, 109, 0.18); border-color: #5c4733; }
+  .opt-btn:active { transform: scale(0.96); }
+
+  .rule-card { background: rgba(74, 53, 36, 0.12); border: 1px solid rgba(74, 53, 36, 0.24); border-radius: 16px; padding: 14px 16px; }
+  .rule-card + .rule-card { margin-top: 10px; }
+  .rule-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .rule-name { font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px; }
+  .rule-desc { font-size: 12px; line-height: 1.75; color: #5c4733; margin-top: 9px; }
+  .toggle { width: 46px; height: 27px; border-radius: 999px; border: none; background: rgba(74, 53, 36, 0.43); position: relative; cursor: pointer; flex-shrink: 0; transition: background 0.18s; }
+  .toggle::after { content: ''; position: absolute; top: 3px; left: 3px; width: 21px; height: 21px; border-radius: 50%; background: #fffaf0; transition: transform 0.18s; }
+  .toggle.on { background: #7a6148; }
+  .toggle.on::after { transform: translateX(19px); }
+
+  .start-btn {
+    width: 100%; margin-top: 26px; padding: 17px; border-radius: 16px; border: none;
+    background: #7a6148; color: #fffaf0;
+    font-size: 17px; font-weight: 900; letter-spacing: 0.08em; cursor: pointer; font-family: inherit;
+    display: flex; align-items: center; justify-content: center; gap: 7px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
+  }
+  .start-btn:active { transform: scale(0.98); }
+
+  .hud { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .hud-item { font-size: 11px; color: #5c4733; }
+  .hud-item b { color: #5c4733; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .hud-spacer { flex: 1; }
+  .icon-btn {
+    width: 34px; height: 34px; border-radius: 11px; border: 1px solid rgba(74, 53, 36, 0.34);
+    background: rgba(74, 53, 36, 0.14); color: #5c4733;
+    font-size: 15px; cursor: pointer; font-family: inherit;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .icon-btn:active { transform: scale(0.94); }
+
+  .banner { min-height: 36px; font-size: 12px; line-height: 1.6; text-align: center; padding: 9px 10px; border-radius: 12px; background: rgba(74, 53, 36, 0.12); color: #5c4733; margin-bottom: 10px; }
+  /* 空でも場所は残す。消すと文が出た瞬間に盤がずれる */
+  .banner:empty { background: transparent; }
+  .banner.good { background: rgba(149, 131, 109, 0.2); }
+  .banner.warn { background: rgba(192, 57, 47, 0.16); }
+
+  .dice { display: flex; gap: 8px; justify-content: center; margin-bottom: 10px; }
+  .die {
+    width: 54px; height: 54px; border-radius: 12px; border: 2px solid #4a3524;
+    background: #fffdf8; cursor: pointer; padding: 6px; position: relative;
+    display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr);
+    box-shadow: 1px 2px 0 rgba(74, 53, 36, 0.4);
+  }
+  .die i { display: block; width: 9px; height: 9px; border-radius: 50%; background: #4a3524;
+    align-self: center; justify-self: center; }
+  /* 取っておくサイコロ。押した札が分かるよう、色と枠を変える */
+  .die.hold { background: #ffd277; border-width: 3px; box-shadow: none; transform: translateY(2px); }
+  .die.rolling { animation: shake 0.3s ease-in-out; }
+  @keyframes shake {
+    0%, 100% { transform: translateY(0) rotate(0); }
+    30% { transform: translateY(-6px) rotate(-8deg); }
+    70% { transform: translateY(-3px) rotate(7deg); }
+  }
+  @media (prefers-reduced-motion: reduce) { .die.rolling { animation: none; } }
+  .hold-label { font-size: 10px; text-align: center; color: #5c4733; margin-bottom: 10px; min-height: 14px; }
+
+  .act-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 12px; }
+  .sheet { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .cat {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 9px 10px; border-radius: 10px; border: 2px solid rgba(74, 53, 36, 0.3);
+    background: rgba(255, 250, 240, 0.8); color: #4a3524;
+    font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; text-align: left;
+  }
+  .cat b { font-variant-numeric: tabular-nums; font-size: 13px; }
+  /* まだ書いていない欄。いまの出目で入る点を薄い字で見せる */
+  .cat .pre { color: #6b5338; font-weight: 700; }
+  .cat.done { background: rgba(74, 53, 36, 0.14); border-style: dashed; cursor: default; color: #4a3524; }
+  .cat.best { border-color: #1d6b4a; background: #e4f0e6; }
+  .sum-row { display: flex; gap: 10px; justify-content: space-between; margin: 10px 2px 0;
+    font-size: 12px; color: #5c4733; }
+  .sum-row b { font-variant-numeric: tabular-nums; font-size: 13px; }
+
+  .overlay { position: fixed; inset: 0; background: rgba(245, 233, 204, 0.88); display: flex; align-items: center; justify-content: center; padding: 22px; z-index: 50; }
+  .result { width: 100%; max-width: 330px; background: #e3d6ba; border: 1px solid rgba(74, 53, 36, 0.29); border-radius: 20px; padding: 28px 22px; text-align: center; }
+  .result h2 { font-size: 22px; font-weight: 900; margin-bottom: 8px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .result p { font-size: 13px; color: #5c4733; line-height: 1.8; margin-bottom: 18px; }
+  .result-row { display: flex; gap: 10px; }
+  .result-row button { flex: 1; padding: 13px; border-radius: 13px; border: none; font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  #retry-btn { background: var(--g-strong, #4a3524); color: var(--g-on, #fffaf0); }
+  #menu-btn { background: rgba(74, 53, 36, 0.24); color: #5c4733; }
+  .ic-n { font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+
+<div class="screen" id="menu">
+  <p class="menu-title-en"><span>Yacht Dice</span></p>
+  <h1 class="menu-title">ヤッツィー</h1>
+  <p class="menu-sub">サイコロ5個を3回まで振り直して、<br />13個の役を埋めていく1人用のゲームです。</p>
+
+  <p class="section-label" data-icon="dice">振り直せる回数</p>
+  <div class="opt-row" id="roll-row">
+    <button class="opt-btn" data-roll="2" type="button">2回<span class="sub">からい</span></button>
+    <button class="opt-btn sel" data-roll="3" type="button">3回<span class="sub">ふつう</span></button>
+    <button class="opt-btn" data-roll="4" type="button">4回<span class="sub">あまい</span></button>
+  </div>
+
+  <p class="section-label" data-icon="star">ローカルルール</p>
+  <div class="rule-card">
+    <div class="rule-head">
+      <span class="rule-name" data-icon="crown">上段ボーナス</span>
+      <button class="toggle on" id="bonus-toggle" type="button" role="switch" aria-checked="true" aria-label="上段ボーナスの有効・無効"></button>
+    </div>
+    <p class="rule-desc">1〜6の欄の合計が63点以上なら35点を足します。どの目も3個ずつそろえると、ちょうど63点です。</p>
+  </div>
+  <div class="rule-card">
+    <div class="rule-head">
+      <span class="rule-name" data-icon="bolt">2回目のヤッツィーは100点</span>
+      <button class="toggle on" id="again-toggle" type="button" role="switch" aria-checked="true" aria-label="2回目のヤッツィーは100点の有効・無効"></button>
+    </div>
+    <p class="rule-desc">ヤッツィー（5個そろい）を1度決めたあと、もう一度5個そろえると、別の欄に書いても100点が加算されます。切ると加算はありません。</p>
+  </div>
+  <div class="rule-card">
+    <div class="rule-head">
+      <span class="rule-name" data-icon="eye">入る点を先に見せる</span>
+      <button class="toggle on" id="pre-toggle" type="button" role="switch" aria-checked="true" aria-label="入る点を先に見せるの有効・無効"></button>
+    </div>
+    <p class="rule-desc">いまの出目で各欄に入る点を、書き込む前に薄く表示します。切ると自分で数えることになります。</p>
+  </div>
+
+  <button class="start-btn" id="start-btn" data-icon="play:17" type="button"><span>ゲームスタート</span></button>
+</div>
+
+<div class="screen hidden" id="game">
+  <div class="hud">
+    <span class="hud-item">合計 <b id="hud-total">0</b></span>
+    <span class="hud-item">のこり <b id="hud-left">13</b></span>
+    <span class="hud-item">最高 <b id="hud-best">—</b></span>
+    <span class="hud-spacer"></span>
+    <button class="icon-btn" id="sfx-btn" title="音" type="button"></button>
+    <button class="icon-btn" id="quit-btn" title="メニューへ" data-icon="close" type="button"></button>
+  </div>
+
+  <div class="banner" id="banner">「ふる」を押してサイコロを振ります</div>
+
+  <div class="dice" id="dice"></div>
+  <p class="hold-label" id="hold-label">残したいサイコロを押すと、その目はそのままになります</p>
+
+  <div class="act-row" style="grid-template-columns: 2fr 1fr">
+    <button class="num" id="roll-btn" data-icon="dice" type="button">ふる<span class="ic-n" id="roll-left">3</span></button>
+    <button class="num" id="new-btn" data-icon="shuffle" type="button">やり直す</button>
+  </div>
+
+  <div class="sum-row">
+    <span>上段 <b id="sum-up">0</b> / 63</span>
+    <span>ボーナス <b id="sum-bonus">0</b></span>
+    <span>下段 <b id="sum-low">0</b></span>
+  </div>
+
+  <div class="sheet" id="sheet"></div>
+</div>
+
+<div class="overlay hidden" id="overlay">
+  <div class="result">
+    <h2 id="result-title">おしまい</h2>
+    <p id="result-text"></p>
+    <div class="result-row">
+      <button id="retry-btn" type="button">もう一度</button>
+      <button id="menu-btn" type="button">メニューへ</button>
+    </div>
+  </div>
+</div>
+<script src="/play/lib/icons.js"></script>
+<script src="/play/lib/sfx.js"></script>
+<script src="/play/lib/resume.js"></script>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  // アイコンの差し込みは /play/lib/icons-auto.js がまとめて行う。
+
+  const sfx = (n, a) => { try { bgSfx.play(n, a); } catch (e) { /* 音が出ないだけ */ } };
+  function renderSfxBtn() {
+    const off = bgSfx.muted();
+    const b = $('sfx-btn');
+    bgSetIcon(b, off ? 'mute' : 'sound', 17);
+    b.title = off ? '音を出す' : '音を消す';
+  }
+
+  const BEST_KEY = 'bodoge_yacht_best';
+  const settings = { rolls: 3, bonus: true, again: true, preview: true };
+
+  document.querySelectorAll('#roll-row .opt-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#roll-row .opt-btn').forEach(b => b.classList.remove('sel'));
+      btn.classList.add('sel');
+      settings.rolls = +btn.dataset.roll;
+    });
+  });
+  function bindToggle(id, key) {
+    $(id).addEventListener('click', () => {
+      settings[key] = !settings[key];
+      $(id).classList.toggle('on', settings[key]);
+      $(id).setAttribute('aria-checked', settings[key] ? 'true' : 'false');
+    });
+  }
+  bindToggle('bonus-toggle', 'bonus');
+  bindToggle('again-toggle', 'again');
+  bindToggle('pre-toggle', 'preview');
+
+  // ── 役 ──
+  // 上段は「その目の合計」。下段は形で決まる。
+  const count = d => {
+    const c = [0, 0, 0, 0, 0, 0, 0];
+    for (const v of d) c[v]++;
+    return c;
+  };
+  const sum = d => d.reduce((a, b) => a + b, 0);
+  const hasRun = (d, n) => {
+    const u = [...new Set(d)].sort((a, b) => a - b);
+    let run = 1, best = 1;
+    for (let i = 1; i < u.length; i++) {
+      if (u[i] === u[i - 1] + 1) run++; else run = 1;
+      if (run > best) best = run;
+    }
+    return best >= n;
+  };
+  const CATS = [
+    { id: 'c1', name: '1の目', up: true, calc: d => count(d)[1] * 1 },
+    { id: 'c2', name: '2の目', up: true, calc: d => count(d)[2] * 2 },
+    { id: 'c3', name: '3の目', up: true, calc: d => count(d)[3] * 3 },
+    { id: 'c4', name: '4の目', up: true, calc: d => count(d)[4] * 4 },
+    { id: 'c5', name: '5の目', up: true, calc: d => count(d)[5] * 5 },
+    { id: 'c6', name: '6の目', up: true, calc: d => count(d)[6] * 6 },
+    { id: 'k3', name: '3つぞろい', calc: d => count(d).some(n => n >= 3) ? sum(d) : 0 },
+    { id: 'k4', name: '4つぞろい', calc: d => count(d).some(n => n >= 4) ? sum(d) : 0 },
+    { id: 'fh', name: 'フルハウス', calc: d => {
+      const c = count(d);
+      const three = c.some(n => n === 3), two = c.some(n => n === 2), five = c.some(n => n === 5);
+      return (three && two) || five ? 25 : 0;
+    } },
+    { id: 'ss', name: '小さい並び', calc: d => hasRun(d, 4) ? 30 : 0 },
+    { id: 'ls', name: '大きい並び', calc: d => hasRun(d, 5) ? 40 : 0 },
+    { id: 'yz', name: 'ヤッツィー', calc: d => count(d).some(n => n === 5) ? 50 : 0 },
+    { id: 'ch', name: 'チャンス', calc: d => sum(d) },
+  ];
+
+  // ── 状態 ──
+  let dice = [1, 1, 1, 1, 1], hold = [false, false, false, false, false];
+  let rollsLeft = 3, filled = {}, extra = 0, yzDone = false;
+  let turn = 0, over = false, rolled = false;
+
+  function loadBest() {
+    try { return +localStorage.getItem(BEST_KEY) || 0; } catch (e) { return 0; }
+  }
+  function saveBest(v) {
+    try { localStorage.setItem(BEST_KEY, String(v)); } catch (e) { /* 保存できないだけ */ }
+  }
+
+  const upSum = () => CATS.filter(c => c.up).reduce((a, c) => a + (filled[c.id] || 0), 0);
+  const bonus = () => (settings.bonus && upSum() >= 63 ? 35 : 0);
+  const lowSum = () => CATS.filter(c => !c.up).reduce((a, c) => a + (filled[c.id] || 0), 0);
+  const total = () => upSum() + bonus() + lowSum() + extra;
+
+  // サイコロの目の位置。1〜6の並びは本物と同じにする
+  const PIPS = {
+    1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8],
+  };
+
+  function renderDice(anim) {
+    const root = $('dice');
+    root.innerHTML = '';
+    dice.forEach((v, i) => {
+      const el = document.createElement('button');
+      el.type = 'button';
+      el.className = 'die' + (hold[i] ? ' hold' : '') + (anim && !hold[i] ? ' rolling' : '');
+      el.setAttribute('aria-label', v + 'の目' + (hold[i] ? '（残す）' : ''));
+      el.setAttribute('aria-pressed', hold[i] ? 'true' : 'false');
+      for (let k = 0; k < 9; k++) {
+        const s = document.createElement('span');
+        if (PIPS[v].includes(k)) {
+          const dot = document.createElement('i');
+          s.appendChild(dot);
+        }
+        s.style.display = 'flex';
+        s.style.alignItems = 'center';
+        s.style.justifyContent = 'center';
+        el.appendChild(s);
+      }
+      el.addEventListener('click', () => toggleHold(i));
+      root.appendChild(el);
+    });
+  }
+
+  function render(anim) {
+    renderDice(anim);
+    const sheet = $('sheet');
+    sheet.innerHTML = '';
+    for (const c of CATS) {
+      const el = document.createElement('button');
+      el.type = 'button';
+      const done = filled[c.id] !== undefined;
+      el.className = 'cat' + (done ? ' done' : '');
+      const name = document.createElement('span');
+      name.textContent = c.name;
+      const val = document.createElement('b');
+      if (done) {
+        val.textContent = filled[c.id];
+      } else if (rolled && settings.preview) {
+        val.className = 'pre';
+        val.textContent = c.calc(dice);
+      } else {
+        val.textContent = '—';
+      }
+      el.append(name, val);
+      el.disabled = done || !rolled || over;
+      if (!done && rolled) el.addEventListener('click', () => write(c));
+      sheet.appendChild(el);
+    }
+    $('sum-up').textContent = upSum();
+    $('sum-bonus').textContent = bonus() + (extra ? ' +' + extra : '');
+    $('sum-low').textContent = lowSum();
+    $('hud-total').textContent = total();
+    $('hud-left').textContent = 13 - Object.keys(filled).length;
+    const b = loadBest();
+    $('hud-best').textContent = b ? b : '—';
+    $('roll-left').textContent = rollsLeft;
+    $('roll-btn').disabled = rollsLeft <= 0 || over;
+    $('hold-label').textContent = rolled
+      ? '残したいサイコロを押すと、その目はそのままになります'
+      : '「ふる」を押してサイコロを振ります';
+  }
+
+  function setBanner(t, tone) {
+    const el = $('banner');
+    el.textContent = t;
+    el.className = 'banner' + (tone ? ' ' + tone : '');
+  }
+
+  function toggleHold(i) {
+    if (!rolled || over) return;
+    hold[i] = !hold[i];
+    sfx('pick', 0.4);
+    render();
+  }
+
+  function roll() {
+    if (rollsLeft <= 0 || over) return;
+    for (let i = 0; i < 5; i++) if (!hold[i] || !rolled) dice[i] = 1 + ((Math.random() * 6) | 0);
+    rollsLeft--;
+    rolled = true;
+    sfx('flip', 0.6);
+    setBanner(rollsLeft > 0
+      ? '残すサイコロを押して、もう一度ふれます（のこり' + rollsLeft + '回）'
+      : '振り直しはここまで。書き込む欄を選んでください', '');
+    render(true);
+  }
+
+  function write(c) {
+    if (filled[c.id] !== undefined || !rolled || over) return;
+    const v = c.calc(dice);
+    // 2回目以降のヤッツィーは、どの欄に書いても加算する
+    const isYz = count(dice).some(n => n === 5);
+    if (isYz && yzDone && settings.again) { extra += 100; }
+    if (c.id === 'yz' && v === 50) yzDone = true;
+    filled[c.id] = v;
+    turn++;
+    sfx(v > 0 ? 'place' : 'undo', 0.6);
+    const left = 13 - Object.keys(filled).length;
+    setBanner(c.name + ' に ' + v + '点' + (v === 0 ? '（0点で消化）' : '')
+      + (isYz && yzDone && settings.again && c.id !== 'yz' ? ' ＋ヤッツィー加点100' : ''),
+      v > 0 ? 'good' : 'warn');
+    if (!left) { finish(); return; }
+    rollsLeft = settings.rolls;
+    hold = [false, false, false, false, false];
+    rolled = false;
+    render();
+  }
+
+  function finish() {
+    over = true;
+    resume.clear();
+    const t = total();
+    const b = loadBest();
+    const better = t > b;
+    if (better) saveBest(t);
+    sfx('win');
+    render();
+    $('result-title').innerHTML = bgIcon('trophy', 20) + '合計 ' + t + '点';
+    $('result-text').textContent =
+      '上段 ' + upSum() + '（ボーナス ' + bonus() + '）、下段 ' + lowSum() + '点'
+      + (extra ? '、ヤッツィー加点 ' + extra + '点' : '') + '。'
+      + (better ? '最高記録を更新しました。' : 'これまでの最高は ' + b + '点です。');
+    $('overlay').classList.remove('hidden');
+  }
+
+  function startGame() {
+    dice = [1, 1, 1, 1, 1];
+    hold = [false, false, false, false, false];
+    rollsLeft = settings.rolls;
+    filled = {}; extra = 0; yzDone = false; turn = 0; over = false; rolled = false;
+    $('menu').classList.add('hidden');
+    $('game').classList.remove('hidden');
+    $('overlay').classList.add('hidden');
+    setBanner('「ふる」を押してサイコロを振ります', '');
+    render();
+  }
+
+  function backToMenu() {
+    resume.clear();
+    $('game').classList.add('hidden');
+    $('overlay').classList.add('hidden');
+    $('menu').classList.remove('hidden');
+  }
+
+  $('start-btn').addEventListener('click', () => { sfx('flip'); startGame(); });
+  $('retry-btn').addEventListener('click', startGame);
+  $('menu-btn').addEventListener('click', backToMenu);
+  $('quit-btn').addEventListener('click', backToMenu);
+  $('new-btn').addEventListener('click', startGame);
+  $('roll-btn').addEventListener('click', roll);
+  $('sfx-btn').addEventListener('click', () => { bgSfx.toggle(); renderSfxBtn(); });
+  renderSfxBtn();
+  document.addEventListener('pointerdown', () => { try { bgSfx.arm(); } catch (e) { /* noop */ } }, { once: true });
+
+  // ── 続きから ──
+  const resume = BodogeResume('yacht', {
+    snapshot: () => {
+      const playing = !$('game').classList.contains('hidden');
+      if (!playing || over) return null;
+      if (!$('overlay').classList.contains('hidden')) return null;
+      return {
+        rolls: settings.rolls, bonus: settings.bonus, again: settings.again,
+        preview: settings.preview,
+        dice, hold, rollsLeft, filled, extra, yzDone, turn, rolled,
+      };
+    },
+    restore: s => {
+      if (!Array.isArray(s.dice) || s.dice.length !== 5 || typeof s.filled !== 'object') return false;
+      settings.rolls = s.rolls || 3;
+      settings.bonus = s.bonus !== false;
+      settings.again = s.again !== false;
+      settings.preview = s.preview !== false;
+      document.querySelectorAll('#roll-row .opt-btn').forEach(el =>
+        el.classList.toggle('sel', +el.dataset.roll === settings.rolls));
+      for (const [id, key] of [['bonus-toggle', 'bonus'], ['again-toggle', 'again'], ['pre-toggle', 'preview']]) {
+        $(id).classList.toggle('on', settings[key]);
+        $(id).setAttribute('aria-checked', settings[key] ? 'true' : 'false');
+      }
+      dice = s.dice.slice();
+      hold = Array.isArray(s.hold) && s.hold.length === 5 ? s.hold.slice() : [false, false, false, false, false];
+      rollsLeft = s.rollsLeft === undefined ? settings.rolls : s.rollsLeft;
+      filled = Object.assign({}, s.filled);
+      extra = s.extra || 0; yzDone = !!s.yzDone; turn = s.turn || 0;
+      rolled = !!s.rolled; over = false;
+      try {
+        $('menu').classList.add('hidden');
+        $('game').classList.remove('hidden');
+        $('overlay').classList.add('hidden');
+        setBanner('続きからです', 'good');
+        render();
+      } catch (e) {
+        $('game').classList.add('hidden');
+        $('menu').classList.remove('hidden');
+        return false;
+      }
+      return true;
+    },
+  });
+  resume.watch(1000);
+  resume.restore();
+})();
+</script>
+<!-- 駄菓子屋レトロ: もとの指定を後ろから塗り替える -->
+<style>:root{--g-strong:#8a4b7d;--g-on:#ffffff;--g-pale:#f0dcec}</style>
+<link rel="stylesheet" href="/play/lib/theme-b.css">
+<script src="/play/lib/icons-auto.js"></script>
+</body>
+</html>
