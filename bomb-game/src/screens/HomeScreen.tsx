@@ -6,6 +6,9 @@ import { asset } from '../lib/asset'
 import { loadCpuGame } from '../lib/cpuSave'
 import { useGameStore } from '../store/gameStore'
 
+// 環境変数が無いビルドでも、ハブへ戻れるようにしておく
+const HUB_URL = import.meta.env.VITE_BOARD_GAME_HUB_URL || 'https://boardgamecat.com'
+
 // Deterministic floating card data (no Math.random in render)
 export function HomeScreen() {
   const navigate = useNavigate()
@@ -97,6 +100,16 @@ export function HomeScreen() {
         >
           3〜6人 • スマートフォン対応
         </p>
+
+        {/* ボドゲ広場へ。記事の中（iframe）で開かれていても親ごと移動させたいので _top */}
+        <a
+          href={HUB_URL}
+          target="_top"
+          className="text-[#5c4733] text-xs underline underline-offset-4"
+          style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}
+        >
+          ← ボドゲ広場へもどる
+        </a>
       </div>
     </div>
   )

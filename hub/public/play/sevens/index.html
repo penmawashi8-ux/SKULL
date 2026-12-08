@@ -207,6 +207,12 @@
   .r-btn { padding: 13px; border-radius: 999px; border: none; font-size: 14px; font-weight: 800; cursor: pointer; font-family: inherit; }
   .r-btn.primary { background: rgba(82, 127, 173, 0.9); color: #5c4733; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28); }
   .r-btn.ghost { background: rgba(74, 53, 36, 0.17); color: #5c4733; border: 1px solid rgba(74, 53, 36, 0.34); }
+  .home-link {
+    display: block; margin: 20px auto 0; text-align: center;
+    font-size: 12px; color: #5c4733; text-decoration: underline;
+    text-underline-offset: 3px; padding: 8px;
+  }
+  .home-link:active { opacity: 0.6; }
 </style>
 </head>
 <body>
@@ -258,6 +264,10 @@
   <p class="online-note" style="margin-top:8px;">※パスは3回まで。4回目のパスで失格になり、手札は場に開かれます（失格カードの隣には置けません）。</p>
 
   <button class="start-btn" id="start-btn" data-icon="play:17"><span>ゲームスタート</span></button>
+
+  <!-- 直接このページを開いた人が、ハブへ戻れるようにする。
+       記事の中（iframe）で開かれているときは、親のページごと移動させたいので _top -->
+  <a class="home-link" href="/" target="_top">← ボドゲ広場へもどる</a>
 </div>
 
 <!-- ── ゲーム画面 ── -->

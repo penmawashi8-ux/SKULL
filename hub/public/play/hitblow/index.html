@@ -64,6 +64,8 @@
     display: inline-flex; align-items: center; justify-content: center;
   }
   .icon-btn:active { transform: scale(0.94); }
+  /* 「新しい問題」を1度押したところ。もう一度押すまで作り直さない */
+  .icon-btn.armed { background: #ffd277; border-color: #4a3524; }
 
   .banner { min-height: 36px; font-size: 12px; line-height: 1.6; text-align: center; padding: 9px 10px; border-radius: 12px; background: rgba(74, 53, 36, 0.12); color: #5c4733; margin-bottom: 10px; }
   /* 空でも場所は残す。消すと文が出た瞬間に盤がずれる */
@@ -120,6 +122,12 @@
   #retry-btn { background: var(--g-strong, #4a3524); color: var(--g-on, #fffaf0); }
   #menu-btn { background: rgba(74, 53, 36, 0.24); color: #5c4733; }
   .ic-n { font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .home-link {
+    display: block; margin: 20px auto 0; text-align: center;
+    font-size: 12px; color: #5c4733; text-decoration: underline;
+    text-underline-offset: 3px; padding: 8px;
+  }
+  .home-link:active { opacity: 0.6; }
 </style>
 </head>
 <body>
@@ -160,6 +168,10 @@
   </div>
 
   <button class="start-btn" id="start-btn" data-icon="play:17" type="button"><span>ゲームスタート</span></button>
+
+  <!-- 直接このページを開いた人が、ハブへ戻れるようにする。
+       記事の中（iframe）で開かれているときは、親のページごと移動させたいので _top -->
+  <a class="home-link" href="/" target="_top">← ボドゲ広場へもどる</a>
 </div>
 
 <div class="screen hidden" id="game">
@@ -168,6 +180,7 @@
     <span class="hud-item">のこり <b id="hud-left">10</b></span>
     <span class="hud-item">最少 <b id="hud-best">—</b></span>
     <span class="hud-spacer"></span>
+    <button class="icon-btn" id="new-btn" title="新しい問題" data-icon="shuffle" type="button"></button>
     <button class="icon-btn" id="sfx-btn" title="音" type="button"></button>
     <button class="icon-btn" id="quit-btn" title="メニューへ" data-icon="close" type="button"></button>
   </div>
@@ -181,7 +194,7 @@
   <div class="act-row">
     <button class="num" id="ok-btn" data-icon="check" type="button">答え合わせ</button>
     <button class="num" id="del-btn" data-icon="undo" type="button">1つ消す</button>
-    <button class="num" id="new-btn" data-icon="shuffle" type="button">やり直す</button>
+    <button class="num" id="clear-btn" data-icon="close" type="button">全部消す</button>
   </div>
 
   <div class="log" id="log"></div>
@@ -345,6 +358,7 @@
     $('hud-best').textContent = b ? b + '回' : '—';
     $('ok-btn').disabled = over || input.length !== settings.len;
     $('del-btn').disabled = over || !input.length;
+    $('clear-btn').disabled = over || !input.length;
   }
 
   function setBanner(t, tone) {
@@ -353,8 +367,41 @@
     el.className = 'banner' + (tone ? ' ' + tone : '');
   }
 
+  /** 入力をまとめて消す。1桁ずつ消すより速い */
+  function clearAll() {
+    if (over || !input.length) return;
+    input = [];
+    disarmNew();
+    sfx('undo', 0.5);
+    setBanner('入力を全部消しました', '');
+    render();
+  }
+
+  // ── 「新しい問題」は2度押し ──
+  // 考えている途中で押してしまうと、それまでの推理が消える。
+  // 画面の上に離して置いたうえで、1度目は確認だけにする
+  let newArmed = 0;
+  function disarmNew() {
+    if (!newArmed) return;
+    newArmed = 0;
+    $('new-btn').classList.remove('armed');
+  }
+  function onNew() {
+    if (newArmed && Date.now() - newArmed < 5000) { disarmNew(); startGame(); return; }
+    newArmed = Date.now();
+    $('new-btn').classList.add('armed');
+    setBanner('もう一度押すと、新しい問題になります', 'warn');
+    setTimeout(() => {
+      if (newArmed && Date.now() - newArmed >= 4900) {
+        disarmNew();
+        setBanner('', '');
+      }
+    }, 5000);
+  }
+
   function push(n) {
     if (over || input.length >= settings.len) return;
+    disarmNew();
     input.push(n);
     sfx('pick', 0.4);
     render();
@@ -362,6 +409,7 @@
 
   function del() {
     if (over || !input.length) return;
+    disarmNew();
     input.pop();
     sfx('undo', 0.4);
     render();
@@ -369,6 +417,7 @@
 
   function submit() {
     if (over || input.length !== settings.len) return;
+    disarmNew();
     const g = input.slice();
     const r = judge(g, answer);
     log.push({ g, hit: r.hit, blow: r.blow });
@@ -407,6 +456,7 @@
   }
 
   function startGame() {
+    disarmNew();
     answer = makeAnswer();
     input = []; log = []; over = false; won = false;
     $('menu').classList.add('hidden');
@@ -429,13 +479,15 @@
   $('retry-btn').addEventListener('click', startGame);
   $('menu-btn').addEventListener('click', backToMenu);
   $('quit-btn').addEventListener('click', backToMenu);
-  $('new-btn').addEventListener('click', startGame);
+  $('new-btn').addEventListener('click', onNew);
+  $('clear-btn').addEventListener('click', clearAll);
   $('ok-btn').addEventListener('click', submit);
   $('del-btn').addEventListener('click', del);
   document.addEventListener('keydown', e => {
     if ($('game').classList.contains('hidden')) return;
     if (e.key >= '0' && e.key <= '9') { push(+e.key); return; }
     if (e.key === 'Backspace') { e.preventDefault(); del(); return; }
+    if (e.key === 'Escape') { e.preventDefault(); clearAll(); return; }
     if (e.key === 'Enter') { e.preventDefault(); submit(); }
   });
   $('sfx-btn').addEventListener('click', () => { bgSfx.toggle(); renderSfxBtn(); });

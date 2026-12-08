@@ -126,6 +126,12 @@
   .ic-n { font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; }
   .slot svg { opacity: 0.55; }
   .result h2 { display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .home-link {
+    display: block; margin: 20px auto 0; text-align: center;
+    font-size: 12px; color: #5c4733; text-decoration: underline;
+    text-underline-offset: 3px; padding: 8px;
+  }
+  .home-link:active { opacity: 0.6; }
 </style>
 </head>
 <body>
@@ -158,6 +164,10 @@
   </div>
 
   <button class="start-btn" id="start-btn" data-icon="play:17"><span>ゲームスタート</span></button>
+
+  <!-- 直接このページを開いた人が、ハブへ戻れるようにする。
+       記事の中（iframe）で開かれているときは、親のページごと移動させたいので _top -->
+  <a class="home-link" href="/" target="_top">← ボドゲ広場へもどる</a>
 </div>
 
 <!-- ── ゲーム画面 ── -->
