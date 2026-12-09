@@ -1,0 +1,4 @@
+# ショート動画の中間ファイル（フレーム・録画・wav）
+shorts/*/build/
+shorts/*/.venv/
+__pycache__/
