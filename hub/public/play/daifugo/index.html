@@ -331,7 +331,7 @@
 
   <p class="section-label" data-icon="tools">自分だけのルールを作る</p>
   <div class="custom-box">
-    <p class="custom-note">「どの数字を」「どう出したとき」「何が起きる」かを選んで追加。効果は2つまで重ねられ、同じ数字に条件違いのルールをいくつも載せられます。組み込みルールより優先。作ったルールは端末に保存され、オンラインでは部屋を作った人のルールが全員に適用されます。</p>
+    <p class="custom-note">「どの数字を」「どう出したとき」「何が起きる」かを選んで追加。効果は3つまで重ねられ、同じ数字に条件違いのルールをいくつも載せられます。条件は枚数（1枚・2枚・3枚・4枚ちょうど／2枚以上）、マーク（赤だけ・黒だけ）、革命中かどうか、手札の残り、場が流れた直後から選べます。組み込みルールより優先。作ったルールは端末に保存され、オンラインでは部屋を作った人のルールが全員に適用されます。</p>
     <div class="custom-form">
       <select id="cr-rank" class="cr-sel" aria-label="対象の数字"></select>
       <select id="cr-when" class="cr-sel" aria-label="発動する条件"></select>
@@ -340,7 +340,10 @@
       <select id="cr-effect" class="cr-sel" aria-label="起きること"></select>
     </div>
     <div class="custom-form cr-row2">
-      <select id="cr-effect2" class="cr-sel" aria-label="重ねる効果"></select>
+      <select id="cr-effect2" class="cr-sel" aria-label="重ねる効果（2つ目）"></select>
+    </div>
+    <div class="custom-form cr-row2">
+      <select id="cr-effect3" class="cr-sel" aria-label="重ねる効果（3つ目）"></select>
     </div>
     <button id="cr-add" class="cr-add">このルールを追加</button>
     <div class="custom-list" id="custom-list"></div>
@@ -527,6 +530,9 @@
     { key: 'even', label: '偶数しか出せなくする', icon: '' },
     { key: 'odd', label: '奇数しか出せなくする', icon: '' },
     { key: 'noface', label: 'J・Q・Kを出せなくする', icon: '' },
+    { key: 'wild', label: 'どんな場にも勝てる', icon: '' },
+    { key: 'again', label: '流さずにもう一度出せる', icon: '' },
+    { key: 'showhigh', label: '次の人が最強の札を見せる', icon: '' },
   ];
 
   // 効果が出る条件。「いつ発動するか」を数字とは別に選べる。
@@ -536,6 +542,11 @@
     { key: 'always', label: 'いつでも' },
     { key: 'single', label: '1枚で出したときだけ' },
     { key: 'multi', label: '2枚以上で出したときだけ' },
+    { key: 'pair', label: 'ちょうど2枚で出したときだけ' },
+    { key: 'three', label: 'ちょうど3枚で出したときだけ' },
+    { key: 'four', label: 'ちょうど4枚で出したときだけ' },
+    { key: 'red', label: '赤いマーク（♥♦）だけで出したときだけ' },
+    { key: 'black', label: '黒いマーク（♠♣）だけで出したときだけ' },
     { key: 'rev', label: '強さが逆転しているときだけ' },
     { key: 'norev', label: '逆転していないときだけ' },
     { key: 'pinch', label: '自分の手札が残り3枚以下のときだけ' },
@@ -559,7 +570,7 @@
   // 以前は1つの数字に1つの効果しか持てなかった（{ rank, effect }）。
   // 古い形も読めるように、読み込み時に新しい形へ直す。
   const CUSTOM_KEY = 'daifugo_custom_rules';
-  const MAX_EFFECTS = 2;
+  const MAX_EFFECTS = 3;
   function normalizeCustom(c) {
     if (!c || typeof c.rank !== 'number' || c.rank < 0 || c.rank > 12) return null;
     const raw = Array.isArray(c.effects) ? c.effects : (c.effect ? [c.effect] : []);
@@ -596,12 +607,19 @@
   /**
    * 条件を満たしているか。
    * @param when WHENS のキー
-   * @param info { count: 出した枚数, flipped: 強さが逆転中, left: 出したあとの手札枚数, lead: 場が流れた直後 }
+   * @param info { count: 出した枚数, flipped: 強さが逆転中, left: 出したあとの手札枚数,
+   *               lead: 場が流れた直後, suits: 出した札のマーク（ジョーカーを除く） }
    */
   function whenOk(when, info) {
     switch (when) {
       case 'single': return info.count === 1;
       case 'multi': return info.count >= 2;
+      case 'pair': return info.count === 2;
+      case 'three': return info.count === 3;
+      case 'four': return info.count === 4;
+      // マークの条件。ジョーカーだけの役には効かせない（マークが無いため）
+      case 'red': return !!(info.suits && info.suits.length) && info.suits.every(x => x === 1 || x === 2);
+      case 'black': return !!(info.suits && info.suits.length) && info.suits.every(x => x === 0 || x === 3);
       case 'rev': return info.flipped;
       case 'norev': return !info.flipped;
       case 'pinch': return info.left <= 3;
@@ -674,6 +692,7 @@
     const effOpts = EFFECTS.map(e => '<option value="' + e.key + '">' + e.label + '</option>').join('');
     $('cr-effect').innerHTML = effOpts;
     $('cr-effect2').innerHTML = '<option value="">（効果を重ねない）</option>' + effOpts;
+    $('cr-effect3').innerHTML = '<option value="">（効果を重ねない）</option>' + effOpts;
     renderCustomList();
   }
   function renderCustomList() {
@@ -696,7 +715,7 @@
   $('cr-add').addEventListener('click', () => {
     const rank = parseInt($('cr-rank').value, 10);
     const when = $('cr-when').value;
-    const effects = [$('cr-effect').value, $('cr-effect2').value]
+    const effects = [$('cr-effect').value, $('cr-effect2').value, $('cr-effect3').value]
       .filter((e, i, a) => e && a.indexOf(e) === i);
     const rule = normalizeCustom({ rank, effects, when });
     if (!rule) return;
@@ -861,6 +880,20 @@
 
   const effMin = cards => Math.min(...cards.filter(c => !isJoker(c)).map(c => eff(c % 13)));
 
+  /**
+   * 自作ルールの条件を見るための、その役の情報。
+   * doPlay でも同じ形を作る。食い違うと「出せたのに効果が出ない」が起きる。
+   */
+  function playInfo(cards, p) {
+    return {
+      count: p.count,
+      flipped: flipped(),
+      left: Math.max(0, (hands[current] || []).length - cards.length),
+      lead: !field,
+      suits: suitsOf(cards),
+    };
+  }
+
   function canPlay(cards) {
     const p = parsePlay(cards);
     if (!p) return false;
@@ -871,6 +904,9 @@
     // 砂嵐: 3を3枚そろえたら、場に何が出ていても出せる。
     // しばりも数字しばりも飛び越えるので、いちばん先に見る
     if (isSandstorm(cards)) return true;
+    // 自作ルールの「どんな場にも勝てる」。砂嵐と同じ扱い
+    if (p.type === 'set' && !p.jokerOnly
+        && effectsFor(p.rank, playInfo(cards, p)).includes('wild')) return true;
     // 止め受付中: 4の2枚出し（4止め）か、3の3枚出し（砂嵐）だけ出せる
     if (stopWindow) {
       return stopWindow.cut4ok && p.type === 'set' && p.rank === R4 && p.count === 2
@@ -1412,7 +1448,8 @@
     }
     // 効果は「どの数字か」だけでなく「どう出したか」でも変わる。
     // 自作ルールの条件（1枚のときだけ・逆転中だけ…）をここで判定する。
-    const effInfo = { count: pr.count, flipped: flipped(), left: hands[p].length, lead: !prevField };
+    const effInfo = { count: pr.count, flipped: flipped(), left: hands[p].length,
+      lead: !prevField, suits: suitsOf(cards) };
     // 効果の一覧と、効果ごとの「枚数」「もとの数字」。
     // 組（同じ数字）はこれまでどおり、その数字の効果が出た枚数ぶん効く。
     // 階段は「階段でも効果」が入っているときだけ、中に入っている数字を
@@ -1478,6 +1515,17 @@
       if (effs.includes(k) && !rankLock) {
         rankLock = k;
         add(RANK_LOCKS[k].label + '！場が流れるまで続く');
+      }
+    }
+    // 次の人の最強札を開いて見せる（強見せタイプ）
+    if (effs.includes('showhigh')) {
+      const to = nextActive(p);
+      if (to >= 0 && to !== p && hands[to] && hands[to].length) {
+        const top = hands[to].slice().sort((x, y) =>
+          (isJoker(y) ? 99 : eff(y % 13)) - (isJoker(x) ? 99 : eff(x % 13)))[0];
+        const f = cardFace(top);
+        add(names[to] + 'のいちばん強い札は ' + f.txt + f.suit + '！');
+        tone = tone || 'steal';
       }
     }
     if (bindSuits && rules.bind && !tone) add('しばり発生！');
@@ -1650,6 +1698,13 @@
       busy = false;
       renderAll();
       maybeCpu();
+      return;
+    }
+    // 流さずにもう一度出せる（自作ルール）。場はそのまま、手番だけ自分に戻る。
+    // 出し切った人には効かせない
+    if (effs.includes('again') && !out) {
+      current = p;
+      startTurn('もう一度出せる！');
       return;
     }
     // 飛ばし（5飛びタイプ）
