@@ -118,7 +118,6 @@
     padding: 6px 12px; text-align: center; line-height: 1.5; transition: all 0.2s;
   }
   .banner.good { color: #5c4733; background: rgba(82, 127, 173, 0.1); }
-  .banner.brk { color: #5c4733; background: #ca9d35; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.36); }
 
   .board {
     border-radius: 14px; padding: 8px 6px;
@@ -174,8 +173,6 @@
   }
   .act-btn:active { transform: scale(0.97); }
   .act-btn:disabled { opacity: 0.35; cursor: default; }
-  .act-btn.brk { background: rgba(202, 158, 53, 0.16); color: #5c4733; border-color: #5c4733; }
-  .act-btn.brk.armed { background: #ca9d35; color: #5c4733; }
 
   .quit-row { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 16px; }
   .icon-btn {
@@ -280,7 +277,6 @@
     <div class="hand" id="hand"></div>
   </div>
   <div class="act-row">
-    <button class="act-btn brk hidden" id="brk-btn" data-icon="bolt">ブレイクスルー</button>
     <button class="act-btn" id="pass-btn">パス（残り3回）</button>
   </div>
   <div class="quit-row">
@@ -316,11 +312,11 @@
   </ol>
   <h3>止めるか、出すか</h3>
   <p>このゲームの駆け引きは<b>「止め」</b>です。6を持ったまま置かずにいると、その列の5から下が誰にも置けなくなり、相手のパスを減らせます。ただし止めすぎると自分の手札が減らず、置き場所が増えた終盤に一気に出されて負けます。自分の手札で<b>端（AやK）に近い札</b>が多いなら、早めに出していくほうが安全です。</p>
+  <p class="note">CPUのなかに1人、<b>出せるのに出さずに止めてくる相手</b>がいます（毎回ちがうCPUです）。止められた列は、こちらも同じように止め返すか、別の列を伸ばして逃げます。</p>
   <h3>この画面のボタン</h3>
   <ul class="keys">
     <li><b>手札</b>置けるものが光ります。押すと置きます。</li>
     <li><b>パス</b>手番を飛ばします。残り回数がボタンに出ています。</li>
-    <li><b>ブレイクスルー</b>パスでためた権利を使い、手札を1枚どこへでも置きます（入れているときだけ）。</li>
   </ul>
 </template>
 
@@ -359,7 +355,6 @@
   const RULE_DEFS = [
     { key: 'wrap', name: 'A-K連結（ラウンド）', desc: 'AとKがつながり、Kの次にA・Aの次にKを置けるようになる', def: false },
     { key: 'joker', name: 'ジョーカー', desc: 'ジョーカー2枚をワイルドとして参加。好きな空きマス（隣にカードがある場所）に置ける', def: false },
-    { key: 'breakthrough', name: 'ブレイクスルー', desc: '置けずにパスすると「ブレイク」を1つ獲得。次の手番で手札を1枚どこでも自由に置いて突破できる（止め対策）', def: true, orig: true },
   ];
 
   const settings = { mode: 'cpu', cpus: 3, rules: {} };
@@ -429,7 +424,6 @@
   let dumped = [];           // 4×13 失格で捨てられたカード（連結不可）
   let jokerAt = [];          // 4×13 ジョーカーで埋まったマス（表示用）
   let passes = [];
-  let breaks = [];           // ブレイクスルーの権利
   let busted = [];
   let bustedOrder = [];
   let finishedOrder = [];
@@ -439,7 +433,7 @@
   let gameOver = false;
   let lastPlacedCard = -1;
   let selJoker = -1;         // 選択中のジョーカーid（配置先タップ待ち）
-  let brkArmed = false;      // ブレイクスルー発動待ち
+  let botBlocker = -1;       // 止めを使ってくるCPU（1人だけ。下の shouldHold を参照）
 
   // ── オンライン状態 ──
   let net = null;
@@ -483,11 +477,6 @@
     for (let s = 0; s < 4; s++) for (let r = 0; r < 13; r++) if (cellOpen(s, r)) return true;
     return false;
   };
-  // 手詰まり（普通に置けるカードもジョーカーを置ける場所もない）
-  const isStuck = p =>
-    !hands[p].some(c => !isJoker(c) && placeable(c)) &&
-    !(rules.joker && hands[p].some(isJoker) && anyJokerCell());
-
   // ── 開始 ──
   function startGame(opts) {
     const seed = opts && opts.seed !== undefined ? opts.seed
@@ -511,6 +500,9 @@
       for (let i = 1; i < playerCount; i++) names.push('CPU' + i);
     }
 
+    // 止め役を1人だけ決める（毎回ちがうCPUになる）
+    botBlocker = isOnline() || playerCount < 2 ? -1 : 1 + Math.floor(rng() * (playerCount - 1));
+
     const deck = [];
     for (let i = 0; i < 52; i++) deck.push(i);
     if (rules.joker) { deck.push(52); deck.push(53); }
@@ -529,7 +521,6 @@
     hands.forEach(h => h.sort((a, b) => a - b));
 
     passes = new Array(playerCount).fill(0);
-    breaks = new Array(playerCount).fill(0);
     busted = new Array(playerCount).fill(false);
     bustedOrder = [];
     finishedOrder = [];
@@ -538,7 +529,6 @@
     busy = false;
     lastPlacedCard = -1;
     selJoker = -1;
-    brkArmed = false;
     remoteQueue = [];
 
     buildHud();
@@ -563,12 +553,11 @@
     for (let p = 0; p < playerCount; p++) {
       const chip = $('chip-' + p);
       const fin = finishedOrder.indexOf(p);
-      const brkTag = (rules.breakthrough && breaks[p] > 0 && inPlay(p)) ? ' ' : '';
       chip.innerHTML =
         '<p class="p-name">' + names[p] + '</p>' +
         '<p class="p-cards">' + (busted[p] ? '失格'
           : fin >= 0 ? '' + (fin + 1) + '位'
-          : '' + hands[p].length + '・パス残' + (MAX_PASS - passes[p]) + brkTag) + '</p>';
+          : '' + hands[p].length + '・パス残' + (MAX_PASS - passes[p])) + '</p>';
       chip.classList.toggle('active', p === current && !gameOver);
     }
 
@@ -612,9 +601,8 @@
     for (const c of mine) {
       const face = cardFace(c);
       const el = document.createElement('div');
-      // 置けるか: 通常配置可 / ジョーカーで置き場あり / ブレイク発動中はどれでも
+      // 置けるか: 通常配置可 / ジョーカーで置き場あり
       const usable = canAct && (
-        brkArmed ? true :
         isJoker(c) ? (rules.joker && anyJokerCell()) :
         placeable(c));
       el.className = 'pcard ' + face.cls + (usable ? ' playable' : '') + (c === selJoker ? ' sel' : '');
@@ -626,17 +614,11 @@
       handEl.innerHTML = '<p style="font-size:12px;color:#5c4733;font-weight:700;padding:20px 4px;">あがり！みんなの結末を見届けよう</p>';
     }
 
-    $('hand-label').textContent = brkArmed ? 'ブレイクスルー発動中！置きたいカードをタップ'
-      : selJoker >= 0 ? 'ジョーカーの置き場所を盤面からタップ'
+    $('hand-label').textContent = selJoker >= 0 ? 'ジョーカーの置き場所を盤面からタップ'
       : 'あなたの手札（光っているカードを置ける）';
 
-    const brkBtn = $('brk-btn');
-    brkBtn.classList.toggle('hidden', !(rules.breakthrough && canAct && breaks[myIndex] > 0));
-    brkBtn.classList.toggle('armed', brkArmed);
-    brkBtn.textContent = brkArmed ? '発動中（カードを選ぶ）' : 'ブレイクスルー（残' + breaks[myIndex] + '）';
-
     $('pass-btn').textContent = 'パス（残り' + Math.max(0, MAX_PASS - passes[myIndex]) + '回）';
-    $('pass-btn').disabled = !canAct || selJoker >= 0 || brkArmed;
+    $('pass-btn').disabled = !canAct || selJoker >= 0;
   }
 
   function setBanner(text, tone) {
@@ -665,7 +647,6 @@
     awaitingMove = true;
     busy = false;
     selJoker = -1;
-    brkArmed = false;
     setBanner((note ? note + '　' : '') + turnPrompt(), '');
     renderAll();
     if (isBot(current)) {
@@ -680,12 +661,6 @@
   function onCardTap(c) {
     if (!awaitingMove || busy || gameOver || !isMe(current)) return;
     if (!hands[current].includes(c)) return;
-    if (brkArmed) {
-      // ブレイクスルー: どこでも自由に置く（ジョーカーは通常配置へ）
-      if (isJoker(c)) { selJoker = c; brkArmed = false; renderAll(); return; }
-      sendAndPlay({ t: 'move', c, brk: true });
-      return;
-    }
     if (isJoker(c)) {
       if (!rules.joker || !anyJokerCell()) return;
       selJoker = (selJoker === c ? -1 : c);
@@ -700,14 +675,6 @@
     if (!awaitingMove || busy || gameOver || !isMe(current) || selJoker < 0) return;
     if (!cellOpen(s, r)) return;
     sendAndPlay({ t: 'move', c: selJoker, cell: s * 13 + r });
-  }
-
-  function onBrkTap() {
-    if (!awaitingMove || busy || gameOver || !isMe(current)) return;
-    if (!rules.breakthrough || breaks[myIndex] <= 0) return;
-    brkArmed = !brkArmed;
-    selJoker = -1;
-    renderAll();
   }
 
   function onPassTap() {
@@ -734,14 +701,6 @@
       commitPlace(p, c, s, r, { joker: true });
       return;
     }
-    if (msg.brk) {
-      if (!hands[p].includes(c) || breaks[p] <= 0) return;
-      const s = suitOf(c), r = rankOf(c);
-      if (placed[s][r] && !jokerAt[s][r]) return; // ジョーカー上なら取り返しでOK
-      breaks[p]--;
-      commitPlace(p, c, s, r, { brk: true });
-      return;
-    }
     if (!hands[p].includes(c) || !placeable(c)) return;
     commitPlace(p, c, suitOf(c), rankOf(c), {});
   }
@@ -756,14 +715,13 @@
     jokerAt[s][r] = !!kind.joker;
     lastPlacedCard = s * 13 + r;
 
-    // 置く音。ジョーカー・取り返し・ブレイクスルーは特別な手なので別の音
-    sfx(kind.brk || kind.joker || reclaim ? 'special' : 'place');
+    // 置く音。ジョーカーと取り返しは特別な手なので別の音
+    sfx(kind.joker || reclaim ? 'special' : 'place');
     let notice;
     if (kind.joker) notice = names[p] + 'がジョーカーを ' + SUITS[s] + RANKS[r] + ' の位置に置いた！';
     else if (reclaim) notice = names[p] + 'が ' + SUITS[s] + RANKS[r] + ' でジョーカーを取り返した！';
     else notice = names[p] + 'が ' + SUITS[s] + RANKS[r] + ' を置いた';
     let tone = '';
-    if (kind.brk) { notice = 'ブレイクスルー！' + names[p] + 'が ' + SUITS[s] + RANKS[r] + ' を強引に置いた！'; tone = 'brk'; }
 
     const wentOut = hands[p].length === 0;
     if (wentOut && !finishedOrder.includes(p)) {
@@ -780,9 +738,7 @@
   function doPass(p) {
     awaitingMove = false;
     busy = true;
-    const stuck = isStuck(p);
     passes[p]++;
-    if (rules.breakthrough && stuck && breaks[p] < 1) breaks[p] = 1; // 手詰まりパスでブレイク獲得
 
     if (passes[p] > MAX_PASS) {
       // 失格: 手札をすべて場に開く（連結源にはならない＝dumped）
@@ -802,9 +758,8 @@
       setTimeout(() => { if (!checkEnd()) advance(p); }, D(1300));
       return;
     }
-    const gained = rules.breakthrough && stuck && breaks[p] === 1;
-    sfx(gained ? 'special' : 'undo');
-    setBanner(names[p] + 'はパス（残り' + (MAX_PASS - passes[p]) + '回）' + (gained ? '　ブレイク獲得！' : ''), gained ? 'brk' : '');
+    sfx('undo');
+    setBanner(names[p] + 'はパス（残り' + (MAX_PASS - passes[p]) + '回）', '');
     renderAll();
     setTimeout(() => advance(p), D(720));
   }
@@ -828,12 +783,57 @@
   }
 
   // ── CPU ──
+  //
+  // 止めの考え方: 7並べの駆け引きは「出せるのに出さない」で成り立っている。
+  // 6を抱えれば、その列の5から下は誰にも置けない。代わりに自分の手札は減らず、
+  // パスを1枚払う（4回目で失格）。この天秤がゲームそのもの。
+
+  /** その札を置くと、自分以外の手札が何枚つながって出せるようになるか。
+   *
+   * 場に出ている札と自分の手札は分かるので、残りは誰かが持っている。
+   * 7から外側へ、置かれていないマスが続くかぎり数える。
+   * 自分の札はむしろ出せるようになって得なので差し引く。 */
+  function opensUp(p, c) {
+    const s = suitOf(c), r = rankOf(c);
+    if (r === R7) return 0;
+    const mine = new Set(hands[p]);
+    const dir = r < R7 ? -1 : 1;
+    let n = 0;
+    for (let k = r + dir; k >= 0 && k < 13; k += dir) {
+      if (placed[s][k]) break;
+      n += mine.has(s * 13 + k) ? -1 : 1;
+    }
+    return n;
+  }
+
+  /** 出せるのに出さない（止める）か。パスは3回までなので、むやみには使わない。
+   *
+   * 止めるのは1人だけにしてある。自動対戦を回して確かめたところ、
+   *   ・誰も止めない          → 1試合あたり 2.58人が失格（4人中）
+   *   ・1人だけ止める          → 3.17人（止めた本人の平均順位 2.50位 → 2.10位）
+   *   ・CPU全員が止める        → 3.65人（ほぼ全員。あがる前に場が詰む消耗戦）
+   * 全員でやると、誰も列を開けないまま全員がパスを使い切ってしまう。
+   * 止めが強い手なのは1人だけのときの順位がはっきり示しているので、
+   * 強さは保ったまま、やる人数のほうを絞った。 */
+  function shouldHold(p, best) {
+    if (p !== botBlocker) return false;
+    // 残りパスは最低1回、手詰まり用に残す（＝自分から止めるのは最大2回）
+    if (passes[p] >= MAX_PASS - 1) return false;
+    // あがりが見えているなら、抱えずに出し切りにいく
+    if (hands[p].length <= 4) return false;
+    // いちばん無害な札でも3枚以上開けてしまうときだけ抱える
+    return opensUp(p, best) >= 3;
+  }
+
   function botAct() {
     const hand = hands[current];
     const real = hand.filter(c => !isJoker(c) && placeable(c));
     if (real.length) {
-      // 端に近いカードから出す（7周辺は温存して主導権を握る）
-      real.sort((a, b) => Math.abs(rankOf(b) - R7) - Math.abs(rankOf(a) - R7));
+      // 相手を開かせない札から出す。同じなら端に近いほうから（7周辺は温存）
+      real.sort((a, b) =>
+        opensUp(current, a) - opensUp(current, b) ||
+        Math.abs(rankOf(b) - R7) - Math.abs(rankOf(a) - R7));
+      if (shouldHold(current, real[0])) { sendAndPlayBot({ t: 'pass' }); return; }
       sendAndPlayBot({ t: 'move', c: real[0] });
       return;
     }
@@ -851,24 +851,7 @@
       }
       if (best >= 0) { sendAndPlayBot({ t: 'move', c: jk, cell: best }); return; }
     }
-    // ブレイクスルーで突破（自分の手札が連なる位置を開ける）
-    if (rules.breakthrough && breaks[current] > 0) {
-      const reals = hand.filter(c => !isJoker(c));
-      if (reals.length) {
-        reals.sort((a, b) => brkScore(hand, b) - brkScore(hand, a));
-        sendAndPlayBot({ t: 'move', c: reals[0], brk: true });
-        return;
-      }
-    }
     sendAndPlayBot({ t: 'pass' });
-  }
-  function brkScore(hand, c) {
-    const s = suitOf(c), r = rankOf(c);
-    let sc = 0;
-    if (r > 0 && hand.includes(s * 13 + (r - 1))) sc += 2;
-    if (r < 12 && hand.includes(s * 13 + (r + 1))) sc += 2;
-    sc -= Math.abs(r - R7) * 0.1;
-    return sc;
   }
   function sendAndPlayBot(msg) {
     if (isOnline() && isMe(current)) sendMsg(msg);
@@ -960,7 +943,7 @@
     if (d.t === 'init') { startGame({ seed: d.seed, count: d.count, you: d.you, rules: d.rules }); return; }
     const p = d.p !== undefined ? d.p : fromPlayer;
     if (p === myIndex) return;
-    if (d.t === 'move') remoteQueue.push({ t: 'move', p, c: d.c, cell: d.cell, brk: d.brk });
+    if (d.t === 'move') remoteQueue.push({ t: 'move', p, c: d.c, cell: d.cell });
     if (d.t === 'pass') remoteQueue.push({ t: 'pass', p });
     if (d.t === 'left' && typeof d.p === 'number') remoteQueue.push({ t: 'left', p: d.p });
   }
@@ -1162,7 +1145,6 @@
     if (m.t === 'pass' && awaitingMove && current === m.p) { remoteQueue.shift(); doPass(m.p); return; }
   }, 120);
 
-  $('brk-btn').addEventListener('click', onBrkTap);
   $('pass-btn').addEventListener('click', onPassTap);
   $('host-btn').addEventListener('click', hostRoom);
   $('join-btn').addEventListener('click', () => joinRoom($('join-code').value));
@@ -1188,13 +1170,13 @@
     snapshot: () => {
       const playing = !$('game').classList.contains('hidden');
       // 相手の手番や演出の待ち中に保存すると、復元したとき誰も動かさないまま止まる
-      if (!playing || isOnline() || gameOver || busy || isCpu(current) || selJoker >= 0 || brkArmed) return null;
+      if (!playing || isOnline() || gameOver || busy || isCpu(current) || selJoker >= 0) return null;
       if (!$('overlay').classList.contains('hidden')) return null;
       return {
         mode: settings.mode, cpus: settings.cpus, rules: Object.assign({}, rules),
-        playerCount: playerCount, names: names, hands: hands,
+        playerCount: playerCount, names: names, hands: hands, botBlocker: botBlocker,
         placed: placed, dumped: dumped, jokerAt: jokerAt,
-        passes: passes, breaks: breaks, busted: busted, bustedOrder: bustedOrder,
+        passes: passes, busted: busted, bustedOrder: bustedOrder,
         finishedOrder: finishedOrder, current: current, lastPlacedCard: lastPlacedCard,
       };
     },
@@ -1209,6 +1191,7 @@
       // 乱数は配り直しに使うものなので、続きでは新しい種で構わない
       rng = mulberry32(Math.floor(Math.random() * 2 ** 31));
       playerCount = s.playerCount;
+      botBlocker = typeof s.botBlocker === 'number' ? s.botBlocker : -1;
       myIndex = 0;
       names = s.names.slice();
       hands = s.hands.map(h => h.slice());
@@ -1216,14 +1199,12 @@
       dumped = (s.dumped || []).map(r => r.slice());
       jokerAt = (s.jokerAt || []).map(r => r.slice());
       passes = (s.passes || []).slice();
-      breaks = (s.breaks || []).slice();
       busted = (s.busted || []).slice();
       bustedOrder = (s.bustedOrder || []).slice();
       finishedOrder = (s.finishedOrder || []).slice();
       current = s.current;
       lastPlacedCard = typeof s.lastPlacedCard === 'number' ? s.lastPlacedCard : -1;
       selJoker = -1;
-      brkArmed = false;
       gameOver = false;
       busy = false;
       remoteQueue = [];

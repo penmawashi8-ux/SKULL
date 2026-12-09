@@ -223,7 +223,7 @@ export const games: Game[] = [
     name: '7並べ',
     nameEn: 'SEVENS',
     symbol: 'SV',
-    description: '7から順にカードをつなげて置いていく定番トランプ。パスは3回まで。A-K連結・ジョーカー・オリジナルの「ブレイクスルー」を選択制で搭載。最大4人のオンライン対戦対応。',
+    description: '7から順にカードをつなげて置いていく定番トランプ。パスは3回まで。CPUも「出せるのに出さない」止めを使ってきます。A-K連結・ジョーカーを選択制で搭載。最大4人のオンライン対戦対応。',
     status: 'available',
     url: '/play/sevens/',
     accentColor: '#3877ca',
