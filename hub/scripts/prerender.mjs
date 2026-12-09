@@ -6,7 +6,7 @@
 //   dist/index.html                … トップページ（本文注入済みで上書き）
 //   dist/games/<id>.html           … 各ゲームページ
 //   dist/about.html ほか静的ページ  … vercel.json の rewrites で拡張子なしURLに対応
-import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -41,7 +41,7 @@ function stripAdsense(html) {
   )
 }
 
-function buildPage({ path, title, description, jsonLd, noindex = false, ads = true }) {
+function buildPage({ path, title, description, jsonLd, noindex = false, ads = true, image }) {
   const body = render(path)
   const url = `${ORIGIN}${path}`
   let out = template
@@ -91,6 +91,23 @@ function buildPage({ path, title, description, jsonLd, noindex = false, ads = tr
     `<meta name="twitter:description" content="${escapeAttr(description)}" />`,
     'twitter:description',
   )
+  // 共有カードの絵。ゲームと一覧はそのページ用のものがある（public/og/）。
+  // 無ければサイト共通の og-image.png のまま。
+  if (image && existsSync(resolve(dist, image.replace(/^\//, '')))) {
+    const abs = `${ORIGIN}${image}`
+    out = replaceOrThrow(
+      out,
+      /<meta property="og:image" content="[^"]*"\s*\/?>/,
+      `<meta property="og:image" content="${abs}" />`,
+      'og:image',
+    )
+    out = replaceOrThrow(
+      out,
+      /<meta name="twitter:image" content="[^"]*"\s*\/?>/,
+      `<meta name="twitter:image" content="${abs}" />`,
+      'twitter:image',
+    )
+  }
   // トップページ用のJSON-LDをルート固有のものに差し替え
   out = replaceOrThrow(
     out,
@@ -184,7 +201,7 @@ for (const [id, game] of Object.entries(GAME_CONTENT)) {
   }
   writeFileSync(
     resolve(dist, `games/${id}.html`),
-    buildPage({ path, title, description, jsonLd, noindex: NOINDEX_GAMES.has(id) }),
+    buildPage({ path, title, description, jsonLd, noindex: NOINDEX_GAMES.has(id), image: `/og/${id}.png` }),
   )
   console.log(`prerender: ${path} -> dist/games/${id}.html`)
 }
@@ -233,6 +250,7 @@ const LIST_PAGES = [
   ...GAME_LISTS.map(list => ({
     path: `/list/${list.slug}`,
     file: `list/${list.slug}.html`,
+    slug: list.slug,
     title: list.title,
     description: list.description,
     items: gamesInList(list),
@@ -266,7 +284,8 @@ for (const page of LIST_PAGES) {
   }
   writeFileSync(
     resolve(dist, page.file),
-    buildPage({ path: page.path, title: page.title, description: page.description, jsonLd }),
+    buildPage({ path: page.path, title: page.title, description: page.description, jsonLd,
+      image: page.slug ? `/og/list-${page.slug}.png` : undefined }),
   )
   console.log(`prerender: ${page.path} -> dist/${page.file} (${page.items.length}種)`)
 }

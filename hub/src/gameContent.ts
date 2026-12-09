@@ -109,6 +109,8 @@ const FREE = { label: '料金', value: '無料（登録不要）' }
 export const GAME_CONTENT: Record<string, GameContent> = {
   bomb: {
     name: 'BOMB',
+    seoTitle: 'BOMBを無料でオンライン対戦｜1〜6人のブラフ心理戦 - ボドゲ広場',
+    seoDescription: 'ブラフと心理戦のカードゲーム BOMB を登録不要・インストール不要で無料プレイ。りんごを何枚めくれるかを宣言し、爆弾を踏まずにめくりきれば勝ち。CPU相手に1人でも、ルームコードで友達と最大6人でも遊べます。伏せた札と宣言だけで読み合う、短時間で濃い1戦。',
     nameEn: 'BOMB',
     // 本体に同梱している（/play/bomb/）。hub/scripts/bundle-bomb.mjs を参照。
     // 別オリジンではなくなったので、別タブで開いたときの引き継ぎも不要。
@@ -273,6 +275,8 @@ export const GAME_CONTENT: Record<string, GameContent> = {
 
   keiba: {
     name: 'バーチャル競馬',
+    seoTitle: 'バーチャル競馬を無料でプレイ｜単勝・複勝の馬券ゲーム - ボドゲ広場',
+    seoDescription: '馬券を買ってレースを見守るバーチャル競馬を、登録不要・インストール不要で無料プレイ。8頭立てのレースが自動で何度も開催され、受付60秒のあいだに単勝・複勝を購入できます。オッズはみんなの購入額で動くパリミュチュエル方式。現金は一切関わりません。',
     nameEn: 'VIRTUAL KEIBA',
     url: 'https://gamekeiba.boardgamecat.com',
     accent: '#59a678',
@@ -438,6 +442,8 @@ export const GAME_CONTENT: Record<string, GameContent> = {
 
   coup: {
     name: '謀略',
+    seoTitle: '謀略を無料でオンライン対戦｜1〜6人のブラフ推理ゲーム - ボドゲ広場',
+    seoDescription: '持っていないキャラクターのふりをして相手の影響力を削るブラフゲーム「謀略」を、登録不要・インストール不要で無料プレイ。将軍・刺客・海賊・忍者・女王の5種を使い、嘘を見抜くチャレンジで読み合います。CPU相手に1人でも、ルームで友達と最大6人でも遊べます。',
     nameEn: 'BORYAKU',
     url: 'https://bouryaku.boardgamecat.com',
     accent: '#59a675',
@@ -520,6 +526,8 @@ export const GAME_CONTENT: Record<string, GameContent> = {
 
   shinkei: {
     name: '神経衰弱',
+    seoTitle: '神経衰弱を無料で対戦｜CPUの記憶力3段階・泥棒セブン - ボドゲ広場',
+    seoDescription: '神経衰弱（ペア集め）を登録不要・インストール不要で無料プレイ。CPUの記憶力を わすれんぼ・ふつう・エリート から選べるので、子どもから大人まで歯ごたえを調整できます。7のペアで相手の獲得ペアを奪える「泥棒セブン」つき。2人対戦・オンライン対戦にも対応。',
     nameEn: 'CONCENTRATION',
     url: '/play/shinkei/',
     accent: '#53a9ac',
@@ -600,6 +608,8 @@ export const GAME_CONTENT: Record<string, GameContent> = {
 
   reversi: {
     name: 'リバーシ',
+    seoTitle: 'リバーシ（オセロ）を無料で対戦｜CPU3段階・おかわりマス - ボドゲ広場',
+    seoDescription: 'リバーシを登録不要・インストール不要で無料プレイ。CPUは よわい・ふつう・つよい の3段階で、置ける場所には印が出るので初めてでも迷いません。星マスに置くともう1手打てるローカルルール「おかわりマス」つき。2人対戦・オンライン対戦にも対応しています。',
     nameEn: 'REVERSI',
     url: '/play/reversi/',
     accent: '#93af50',
@@ -680,6 +690,8 @@ export const GAME_CONTENT: Record<string, GameContent> = {
 
   gomoku: {
     name: '五目並べ',
+    seoTitle: '五目並べを無料で対戦｜CPU3段階・2人対戦・オンライン対応 - ボドゲ広場',
+    seoDescription: '五目並べを登録不要・インストール不要で無料プレイ。CPUは よわい・ふつう・つよい の3段階、同じ端末で2人対戦、離れた友達とのオンライン対戦にも対応。相手の石を1つ消せるローカルルール「クラッシュマス」を入れると、負け筋からの大逆転も狙えます。スマホでもすぐ遊べます。',
     nameEn: 'GOMOKU',
     url: '/play/gomoku/',
     accent: '#ce9c31',
@@ -759,6 +771,8 @@ export const GAME_CONTENT: Record<string, GameContent> = {
 
   marubatsu: {
     name: 'まるばつ',
+    seoTitle: 'まるばつを無料で対戦｜引き分けなしの「消えるまるばつ」 - ボドゲ広場',
+    seoDescription: 'まるばつを登録不要・インストール不要で無料プレイ。1回1〜5分、CPUは3段階。普通に遊ぶと引き分けばかりになるゲームですが、置けるのは1人3個までで4個目を置くと最初のマークが消える「消えるまるばつ」を入れると、決着のつく読み合いに変わります。2人対戦・オンライン対戦にも対応。',
     nameEn: 'TIC-TAC-TOE',
     url: '/play/marubatsu/',
     accent: '#a6597d',
@@ -989,6 +1003,8 @@ export const GAME_CONTENT: Record<string, GameContent> = {
 
   babanuki: {
     name: 'ババ抜き',
+    seoTitle: 'ババ抜きを無料でオンライン対戦｜1〜4人・にせジョーカー - ボドゲ広場',
+    seoDescription: 'ババ抜きを登録不要・インストール不要で無料プレイ。CPU1〜3人を相手に1人でも、離れた友達と最大4人でも遊べます。本物とニセモノのジョーカーが2枚入り、最後まで誰が負けか分からない「にせジョーカー」つき。スマホでもすぐ始められます。',
     nameEn: 'OLD MAID',
     url: '/play/babanuki/',
     accent: '#887661',
@@ -1070,6 +1086,8 @@ export const GAME_CONTENT: Record<string, GameContent> = {
 
   sevens: {
     name: '7並べ',
+    seoTitle: '7並べを無料でオンライン対戦｜1〜4人・ブレイクスルー - ボドゲ広場',
+    seoDescription: '7並べを登録不要・インストール不要で無料プレイ。CPU1〜3人を相手に1人でも、最大4人のオンライン対戦でも遊べます。パスは3回まで、4回目で失格。A-K連結・ジョーカー・止められたぶんを突破できる「ブレイクスルー」を、それぞれオン・オフできます。',
     nameEn: 'SEVENS',
     url: '/play/sevens/',
     accent: '#527fad',
@@ -1150,6 +1168,8 @@ export const GAME_CONTENT: Record<string, GameContent> = {
 
   sugoroku: {
     name: 'すごろく',
+    seoTitle: 'すごろくを無料でオンライン対戦｜2〜4人・ドッスンで大逆転 - ボドゲ広場',
+    seoDescription: 'すごろくを登録不要・インストール不要で無料プレイ。CPU1〜3人、同じ端末で2〜4人、離れた友達とのオンライン対戦に対応。マスの配置は毎回変わり、相手のいるマスにぴったり止まると3マス吹き飛ばせる「ドッスン」で先行逃げ切りを許しません。',
     nameEn: 'SUGOROKU',
     url: '/play/sugoroku/',
     accent: '#59a679',

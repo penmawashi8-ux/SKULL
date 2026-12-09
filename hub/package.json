@@ -10,6 +10,7 @@
     "preview": "vite preview",
     "check:content": "node scripts/check-content.mjs",
     "icons:build": "node scripts/build-icons.mjs",
+    "og:build": "node scripts/dump-og-data.mjs && python3.12 scripts/make-og.py",
     "blog:sync": "node scripts/blog-nav.mjs && node scripts/blog-breadcrumb.mjs",
     "icons:hub": "node scripts/build-hub-icons.mjs"
   },
