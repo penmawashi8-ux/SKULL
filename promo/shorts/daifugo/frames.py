@@ -310,32 +310,97 @@ def make_bg():
     return im
 
 
-CAPS = [
-    (4.85, 7.55, ["♦3を持つ人から", "スタート"]),
-    (7.70, 9.00, ["革命＋9リバース＋2桁封じ", "同時に発動"]),
-    (9.05, 11.30, ["7渡し→スチール", "→7捨て→9戻し"]),
-    (11.40, 16.30, ["8切り・10飛び・しばり", "誰の番か わからなくなる"]),
-    (16.40, 19.40, ["自分の番が", "終わらない"]),
-    (19.60, 21.20, ["あがり", "2位でフィニッシュ"]),
-    (21.30, 24.20, ["クイーンボンバー", "宣言した数字が全員から消える"]),
-    (24.40, 28.60, ["ここまで ぜんぶ", "1回の対戦"]),
+# ── 見どころの切り出し ──────────────────────────────────
+#
+# 対戦をまるごと早送りすると何が起きたか読めない。面白いところだけ抜いて
+# ゆっくり流し、決定的な瞬間で止める。
+#
+#   on      その見どころの「決め」になる帯。ここで静止する
+#   before  その帯が出る何秒前から使うか
+#   after   その帯が出てから何秒ぶん続けるか
+#   speed   再生速度（0.45 なら 45%）
+#   hold    静止させておく秒数
+#
+# 帯は 0.1 秒で次に書き換わることがあり、秒数を直接書くと録画し直すたびに
+# ずれる。文字列で指すことで、何度撮り直しても同じ瞬間で止まる。
+HIGHLIGHTS = [
+    dict(on="♦3を持つ", before=0.00, after=2.40, speed=1.0, hold=0.5,
+         cap=["①ダイヤの3スタート", "♦3を持っている人から始まる"]),
+    dict(on="革命！", before=1.35, after=0.35, speed=1.0, hold=1.2,
+         cap=["②1枚で3つ同時", "革命・9リバース・2桁封じ"]),
+    dict(on="を奪った", before=2.40, after=2.60, speed=1.6, hold=0.9,
+         cap=["③効果が数珠つなぎ", "7渡し→スチール→7捨て→9戻し"]),
+    dict(on="奇数しばり", before=3.95, after=0.70, speed=1.5, hold=1.0,
+         cap=["④自分の番が終わらない", "K飛び→10捨て→10飛び→5飛び"]),
+    dict(on="あなたがあがり", before=1.05, after=0.45, speed=1.0, hold=0.9,
+         cap=["⑤あがり", "2位でフィニッシュ"]),
+    dict(on="全員の手札から", before=1.30, after=0.60, speed=1.0, hold=1.1,
+         cap=["⑥クイーンボンバー", "宣言した数字が全員から消える"]),
 ]
+
+
+def banner_log():
+    """banners.json を「最初の帯から何秒後か」に直して返す。"""
+    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "banners.json")
+    log = json.load(open(p))["log"]
+    base = log[0][0]
+    return [((ms - base) / 1000.0, t) for ms, t in log]
+
+
+def highlight_cuts():
+    """HIGHLIGHTS に g0（頭）/ gf（静止）/ g1（尻）を入れて返す。"""
+    log = banner_log()
+    out = []
+    for h in HIGHLIGHTS:
+        hit = [i for i, (_, t) in enumerate(log) if h["on"] in t]
+        if not hit:
+            raise SystemExit("帯が見つからない: %s" % h["on"])
+        i = hit[0]
+        gs = log[i][0]
+        # 帯の見張りは 40ms おきなので、記録された時刻は実際より少し遅い。
+        # 一番短い帯でも rush=3 なら 0.28 秒あるので、記録された頭の
+        # 少し後ろで止めれば必ずその帯が出ている。
+        out.append(dict(h, g0=max(0.0, gs - h["before"]),
+                        gf=gs + 0.10, g1=gs + h["after"]))
+    return out
+
+
+def highlight_spans():
+    """各ハイライトが見どころパートの何秒目から何秒目かを返す。"""
+    out, t = [], 0.0
+    for h in highlight_cuts():
+        dur = (h["g1"] - h["g0"]) / h["speed"] + h["hold"]
+        out.append((t, t + dur))
+        t += dur
+    return out
+
+
+def reel_len():
+    return highlight_spans()[-1][1]
+
+
+def fit(d, s, size, limit=990):
+    """横幅に収まるまで1段ずつ小さくする"""
+    while size > 24:
+        font = f(size)
+        a = d.textbbox((0, 0), s, font=font)
+        if a[2] - a[0] <= limit:
+            return font
+        size -= 3
+    return f(size)
 
 
 def make_caps(out):
     p = os.path.join(out, "cap")
     os.makedirs(p, exist_ok=True)
-    for i, (a, b, lines) in enumerate(CAPS):
+    for i, h in enumerate(HIGHLIGHTS):
         im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-        big = f(76) if len(lines) == 1 else f(66)
-        small = f(58)
-        ys = [205] if len(lines) == 1 else [150, 250]
-        for j, ln in enumerate(lines):
-            fo = big if j == 0 else small
-            d = ImageDraw.Draw(im)
-            center(d, ln, ys[j], fo, fill=INK if j else STRONG, pop=POP)
+        d = ImageDraw.Draw(im)
+        for j, ln in enumerate(h["cap"]):
+            center(d, ln, (150, 250)[j], fit(d, ln, 72 if j == 0 else 58),
+                   fill=INK if j else STRONG, pop=POP)
         im.save(os.path.join(p, "%02d.png" % i))
-    print("  cap    %3d" % len(CAPS))
+    print("  cap    %3d" % len(HIGHLIGHTS))
 
 
 def main():

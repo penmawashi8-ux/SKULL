@@ -7,20 +7,24 @@
 ビート入り、ルール一覧（28.7-33.7秒）でそのまま押し切り、エンドカードで
 ジャーンと止める。gamekeiba の bgm.py と同じ作り方。
 """
+import os
 import sys
 import wave
 
 import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from frames import highlight_cuts, highlight_spans, reel_len  # noqa: E402
 
 SR = 44100
 BPM = 132
 BEAT = 60 / BPM
 BAR = BEAT * 4
 
-PLAY_IN = 4.7       # 対戦パートの頭（ビート開始）
-WALL_IN = 28.7      # ルール一覧
-END_IN = 33.7       # エンドカード
-TOTAL = 37.9
+PLAY_IN = 4.7                     # 見どころパートの頭（ビート開始）
+WALL_IN = PLAY_IN + reel_len()    # ルール一覧
+END_IN = WALL_IN + 5.0            # エンドカード
+TOTAL = END_IN + 4.2
 
 # C-G-Am-F（明るいループ）。(ベースのMIDI, コード構成音)
 PROG = [
@@ -175,15 +179,20 @@ def main():
     x = rng.uniform(-1, 1, n)
     mix.add(0, (x - lowpass(x, 2200)) * np.linspace(0, 1, n) ** 2.5, 0.22)
 
-    # 場面の切れ目と見せ場
+    # 場面の切れ目
     for at in (2.3, WALL_IN):
         mix.add(at - 0.3, whoosh(rng), 0.5)
     mix.add(2.3, pling(79), 0.5)                 # 「44」が出る
     mix.add(3.3, pling(84), 0.45)
     mix.add(4.15, pling(88), 0.5)                # 「ぜんぶONにして、1戦。」
-    mix.add(7.9, thud(), 0.9)                    # 革命
-    mix.add(19.5, ding(), 0.55)                  # あがり
-    mix.add(32.35, thud(), 1.0)                  # 「44種、全部入り」の判
+    mix.add(WALL_IN + 3.65, thud(), 1.0)         # 「44種、全部入り」の判
+
+    # 見どころの切り替わりと、止まる瞬間
+    for i, ((a, b), h) in enumerate(zip(highlight_spans(), highlight_cuts())):
+        mix.add(PLAY_IN + a, pling(79 + (i % 3) * 4), 0.33)
+        stop = PLAY_IN + a + (h["gf"] - h["g0"]) / h["speed"]
+        mix.add(stop, ding() if h["cap"][0].startswith("⑤") else thud(),
+                0.5 if h["cap"][0].startswith("⑤") else 0.8)
 
     # エンドカード：クラッシュ＋Cでジャーン
     mix.add(END_IN, crash(rng), 0.3)

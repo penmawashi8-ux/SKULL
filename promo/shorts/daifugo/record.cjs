@@ -19,7 +19,8 @@ const RULES = [
 const OUT = process.env.OUT || 'build/take';
 const PORT = process.env.PORT || '8891';
 const SEED = process.env.SEED || '11';
-const SECONDS = Number(process.env.SECONDS || 23);
+const RUSH = process.env.RUSH || '3';   // 自動対戦の速さ。小さいほどゆっくり
+const SECONDS = Number(process.env.SECONDS || 75);
 
 (async () => {
   const browser = await chromium.launch();
@@ -44,8 +45,21 @@ const SECONDS = Number(process.env.SECONDS || 23);
   });
   const page = await ctx.newPage();
   const url = `http://localhost:${PORT}/play/daifugo/index.html`
-    + `?rules=${RULES}&autoplay=1&seed=${SEED}`;
+    + `?rules=${RULES}&autoplay=1&rush=${RUSH}&seed=${SEED}`;
   await page.goto(url, { waitUntil: 'load' });
+
+  // 録画の時計とページの時計のずれは実行ごとに変わる。合わせるために、
+  // 始める直前に画面を真っ黒にして目印を残す。compose.py がこの黒い
+  // フレームを探して、何秒ぶんずれているかを割り出す。
+  const markAt = await page.evaluate(() => new Promise((res) => {
+    const t = performance.now() - window.__t0;
+    const el = document.createElement('div');
+    el.style.cssText = 'position:fixed;inset:0;background:#000;z-index:2147483647';
+    document.body.appendChild(el);
+    setTimeout(() => { el.remove(); res(t); }, 160);
+  }));
+  await page.waitForTimeout(300);
+
   const clickAt = await page.evaluate(() => performance.now() - window.__t0);
   await page.click('#start-btn');
   await page.waitForTimeout(SECONDS * 1000);
@@ -54,6 +68,7 @@ const SECONDS = Number(process.env.SECONDS || 23);
   await browser.close();
 
   fs.writeFileSync(path.join(__dirname, 'banners.json'),
-    JSON.stringify({ seed: SEED, clickAt, log }, null, 1));
-  console.log(`recorded seed=${SEED} / banners=${log.length} -> ${OUT}`);
+    JSON.stringify({ seed: SEED, rush: RUSH, markAt, clickAt, log }, null, 1));
+  console.log(`recorded seed=${SEED} / banners=${log.length}`
+    + ` / mark=${markAt.toFixed(0)}ms -> ${OUT}`);
 })();
