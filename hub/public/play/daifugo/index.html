@@ -281,7 +281,7 @@
 <div class="screen" id="menu">
   <p class="menu-title-en"><span>Daifugo</span></p>
   <h1 class="menu-title">大富豪</h1>
-  <p class="menu-sub">強いカードで場を制し、いちばん早く手札を出し切れ！<br />ローカルルールは全43種。下のリストで1つずつ選べます。</p>
+  <p class="menu-sub">強いカードで場を制し、いちばん早く手札を出し切れ！<br />ローカルルールは全44種。下のリストで1つずつ選べます。</p>
 
   <p class="section-label" data-icon="gamepad">あそびかた</p>
   <div class="opt-row" id="mode-row">
@@ -326,7 +326,7 @@
     <button class="opt-btn sel" data-jokers="2">2枚</button>
   </div>
 
-  <p class="section-label" data-icon="star">ローカルルール43種（タップで切り替え）</p>
+  <p class="section-label" data-icon="star">ローカルルール44種（タップで切り替え）</p>
   <div class="rules-list" id="rules-list"></div>
 
   <p class="section-label" data-icon="tools">自分だけのルールを作る</p>
@@ -437,7 +437,8 @@
     odd:    { label: '奇数しばり',  ok: r => FACE[r] % 2 === 1 },
     noface: { label: '2桁封じ',     ok: r => r !== RJ && r !== RQ && r !== RK },
   };
-  const SPADE3 = 0; // ♠3のカードid
+  const SPADE3 = 0;  // ♠3のカードid
+  const DIA3 = 26;   // ♦3のカードid（始まりの人を決める札）
   const MAX_ONLINE = 4;
   const TITLES = {
     2: ['大富豪', '大貧民'],
@@ -494,6 +495,7 @@
     { key: 'even4', name: '偶数しばり', desc: '4を出すと、場が流れるまで偶数（4・6・8・10・Q・2）とジョーカーしか出せない', def: false },
     { key: 'odd5', name: '奇数しばり', desc: '5を出すと、場が流れるまで奇数（3・5・7・9・J・K・A）とジョーカーしか出せない', def: false },
     { key: 'noface6', name: '2桁封じ', desc: '6を出すと、場が流れるまで J・Q・K が出せなくなる', def: false },
+    { key: 'dia3start', name: 'ダイヤの3スタート', desc: '最初の1手は、♦3を持っている人が♦3を含めて出さなければならない（始まりが♦3の人からなのは、この設定に関わらず常にそう）', def: false },
     { key: 'sandstorm', name: '砂嵐', desc: '3を3枚そろえて出すと、場に何が出ていても勝てる。しばりも場流しも無視して割り込める', def: false },
     { key: 'assassin', name: '暗殺', desc: '最強の2に3の単騎をぶつけて勝てる（革命中は3に2で勝てる）', def: false },
     { key: 'rensen', name: '連戦モード（3ラウンド・CPU戦）', desc: '3ラウンド戦い、順位ポイントの合計で総合優勝を決める（CPU対戦のみ）', def: false, cpuOnly: true },
@@ -757,6 +759,7 @@
   let elevenBack = false;    // 11バック（場が流れるまで）
   let bindSuits = null;      // しばり中のマーク集合（場が流れるまで）
   let rankLock = null;       // 数字のしばり 'even'|'odd'|'noface'（場が流れるまで）
+  let roundStarted = false;  // その局の1手目がもう出たか（ダイヤの3スタート用）
   let passedNow = new Set(); // この場でパスした人（場が流れるまで）。上の札に出す
   let seenRank = [];         // 場に出た/消えた数字の枚数。CPUの宣言の判断に使う（公開情報だけ）
   let finishedOrder = [];
@@ -861,6 +864,10 @@
   function canPlay(cards) {
     const p = parsePlay(cards);
     if (!p) return false;
+    // ダイヤの3スタート: 局の1手目は♦3を含めて出す。
+    // 砂嵐より先に見る。1手目の縛りは砂嵐でも破れない
+    if (rules.dia3start && !roundStarted && !field
+        && (hands[current] || []).includes(DIA3) && !cards.includes(DIA3)) return false;
     // 砂嵐: 3を3枚そろえたら、場に何が出ていても出せる。
     // しばりも数字しばりも飛び越えるので、いちばん先に見る
     if (isSandstorm(cards)) return true;
@@ -965,8 +972,9 @@
     // 貢ぎ（カード交換）: 2戦目以降、大貧民⇔大富豪でカードを交換
     if (session && session.round > 1 && rules.tribute) doTribute();
 
-    const D3 = 26; // ♦3を持っている人が先頭
-    current = Math.max(0, hands.findIndex(h => h.includes(D3)));
+    // ♦3を持っている人が先頭。これはローカルルールに関係なく常にそう
+    current = Math.max(0, hands.findIndex(h => h.includes(DIA3)));
+    roundStarted = false;
     field = null;
     lastPlayer = -1;
     revolution = false;
@@ -995,7 +1003,8 @@
     $('overlay').classList.add('hidden');
     const roundTag = session ? '【第' + session.round + '戦／全' + session.total + '戦】' : '';
     const tributeTag = (session && session.round > 1 && rules.tribute && session.daifugo >= 0) ? ' 貢ぎでカード交換ずみ' : '';
-    setBanner(roundTag + '♦3を持つ ' + names[current] + ' からスタート！' + tributeTag + '　' + turnPrompt(), '');
+    const d3tag = rules.dia3start ? '♦3から出してください。' : '';
+    setBanner(roundTag + '♦3を持つ ' + names[current] + ' からスタート！' + d3tag + tributeTag + '　' + turnPrompt(), '');
     maybeCpu();
   }
 
@@ -1377,6 +1386,7 @@
       const a = suitsOf(cards), b = suitsOf(prevField.cards);
       if (a.length === b.length && a.every((s, i) => s === b[i])) bindSuits = a;
     }
+    roundStarted = true;
     for (const c of cards) if (!isJoker(c)) seenRank[c % 13] = (seenRank[c % 13] || 0) + 1;
     // 誰かが出したら、それまでのパスは数え直し。この遊びではパスは
     // 縛りではなく、次の回りでまた出せる。消しておかないと「全員パス」の
@@ -1904,6 +1914,10 @@
       // ジョーカー2枚出し: 2枚場で手詰まりのときの最後の手
       if (rules.joker2 && jokers.length >= 2 && field.count === 2 && hand.length <= 4) cands.push(jokers.slice(0, 2));
     }
+    // ダイヤの3スタート: 1手目は♦3の1枚出しも候補に入れる。
+    // 同じ数字をまとめて出す候補しか作っていないので、3を複数持っていると
+    // 「♦3だけ出す」が選べなくなる
+    if (rules.dia3start && !roundStarted && !field && hand.includes(DIA3)) cands.push([DIA3]);
     // 砂嵐は場の枚数に関係なく出せるので、どの分岐でも候補に入れる
     if (!stopWindow && field && rules.sandstorm && groups[R3] && groups[R3].length >= 3) {
       cands.push(groups[R3].slice(0, 3));
@@ -2422,6 +2436,7 @@
         field: field, current: current, lastPlayer: lastPlayer,
         revolution: revolution, direction: direction, elevenBack: elevenBack,
         bindSuits: bindSuits ? [...bindSuits] : null, rankLock: rankLock,
+        roundStarted: roundStarted,
         finishedOrder: finishedOrder, foulOrder: foulOrder, demotedOrder: demotedOrder,
         session: session,
       };
@@ -2452,6 +2467,8 @@
       // resume.js がその例外を飲み込むので、エラーも出ないまま盤が白くなる
       bindSuits = Array.isArray(s.bindSuits) ? s.bindSuits.slice() : null;
       rankLock = RANK_LOCKS[s.rankLock] ? s.rankLock : null;
+      // 古い保存には無い。場に札が出ているなら、1手目はもう済んでいる
+      roundStarted = s.roundStarted !== undefined ? !!s.roundStarted : !!s.field;
       finishedOrder = (s.finishedOrder || []).slice();
       foulOrder = (s.foulOrder || []).slice();
       demotedOrder = (s.demotedOrder || []).slice();
