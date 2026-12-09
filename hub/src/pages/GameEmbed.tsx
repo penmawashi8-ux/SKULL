@@ -43,6 +43,32 @@ export default function GameEmbed({ gameId }: { gameId: string }) {
   const [handoff, setHandoff] = useState<Handoff | null>(null)
   const gameOrigin = game ? externalOrigin(game.url) : null
 
+  // 枠の高さを、中のゲームが必要とする高さに合わせる。
+  //
+  // 68dvh 固定にしていたらスマホで 450px 前後にしかならず、盤の下が切れていた。
+  // 切れたぶんは枠の中をスクロールすれば見えるが、ページ側のスクロールと
+  // 取り合いになって指で触ると画面全体が動く。実測で21ゲーム中15ゲームが
+  // はみ出していたので、ゲーム側（/play/lib/fit.js）に高さを教えてもらう。
+  //
+  // 教えてもらえないゲーム（BOMB や別ドメインのもの）は、枠の高さいっぱいに
+  // 自分を組む作りなので、はみ出す代わりに窮屈になる。こちらは既定値を
+  // 上げて対応する。86dvh ならスマホでも 600px 前後は取れる。
+  const [frameHeight, setFrameHeight] = useState<number | null>(null)
+
+  useEffect(() => {
+    const onMessage = (e: MessageEvent) => {
+      const data = e.data as { type?: string; height?: unknown } | null
+      if (!data || data.type !== 'bodoge:height') return
+      // 別のiframeや拡張機能からの同名のメッセージを拾わないよう、送り主を確かめる
+      if (!frameRef.current || e.source !== frameRef.current.contentWindow) return
+      const h = Number(data.height)
+      if (!Number.isFinite(h)) return
+      setFrameHeight(Math.round(Math.min(1000, Math.max(360, h))))
+    }
+    window.addEventListener('message', onMessage)
+    return () => window.removeEventListener('message', onMessage)
+  }, [])
+
   useEffect(() => {
     if (!gameOrigin) return
     const stopListening = listenForHandoff(gameOrigin, setHandoff)
@@ -173,7 +199,13 @@ export default function GameEmbed({ gameId }: { gameId: string }) {
             ref={frameRef}
             src={game.url}
             title={`${game.name}をプレイ`}
-            style={{ display: 'block', width: '100%', height: '68dvh', minHeight: '440px', border: 'none' }}
+            style={{
+              display: 'block',
+              width: '100%',
+              border: 'none',
+              height: frameHeight ? `${frameHeight}px` : 'min(86dvh, 760px)',
+              minHeight: frameHeight ? undefined : '440px',
+            }}
             allow="fullscreen"
           />
         </div>

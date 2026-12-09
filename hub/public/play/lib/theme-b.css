@@ -265,3 +265,10 @@ body {
   justify-content: center;
   gap: 7px;
 }
+
+/* ── 記事ページの iframe の中（/play/lib/fit.js が html に in-frame を付ける）──
+ * 枠の高さは fit.js が中身に合わせて親に伝える。ここでは、枠が縦に短いことを
+ * 前提に、遊ぶ画面の上下の余白だけ詰めておく。
+ * 単独で開いたときは in-frame が付かないので、見た目は変わらない。 */
+html.in-frame body { min-height: 0; }
+html.in-frame .screen { padding-top: 10px; padding-bottom: 16px; }
