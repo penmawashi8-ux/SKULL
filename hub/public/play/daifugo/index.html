@@ -281,7 +281,7 @@
 <div class="screen" id="menu">
   <p class="menu-title-en"><span>Daifugo</span></p>
   <h1 class="menu-title">大富豪</h1>
-  <p class="menu-sub">強いカードで場を制し、いちばん早く手札を出し切れ！<br />ローカルルールは下のリストで自由に選べます。</p>
+  <p class="menu-sub">強いカードで場を制し、いちばん早く手札を出し切れ！<br />ローカルルールは全42種。下のリストで1つずつ選べます。</p>
 
   <p class="section-label" data-icon="gamepad">あそびかた</p>
   <div class="opt-row" id="mode-row">
@@ -326,7 +326,7 @@
     <button class="opt-btn sel" data-jokers="2">2枚</button>
   </div>
 
-  <p class="section-label" data-icon="star">ローカルルール（タップで切り替え）</p>
+  <p class="section-label" data-icon="star">ローカルルール42種（タップで切り替え）</p>
   <div class="rules-list" id="rules-list"></div>
 
   <p class="section-label" data-icon="tools">自分だけのルールを作る</p>
@@ -428,7 +428,15 @@
   const JOKER1 = 52;
   const SUITS = ['♠', '♥', '♦', '♣'];
   const RANKS = ['3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A', '2'];
-  const R4 = 1, R5 = 2, R6 = 3, R7 = 4, R8 = 5, R9 = 6, R10 = 7, RJ = 8, RQ = 9, RK = 10, R2 = 12;
+  const R3 = 0, R4 = 1, R5 = 2, R6 = 3, R7 = 4, R8 = 5, R9 = 6, R10 = 7, RJ = 8, RQ = 9, RK = 10, RA = 11, R2 = 12;
+  // 数字そのもの。偶数しばり・奇数しばりの判定に使う（A=1、J=11、Q=12、K=13）
+  const FACE = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 1, 2];
+  // 数字の出せる・出せないを決めるしばり。場が流れるまで続く
+  const RANK_LOCKS = {
+    even:   { label: '偶数しばり',  ok: r => FACE[r] % 2 === 0 },
+    odd:    { label: '奇数しばり',  ok: r => FACE[r] % 2 === 1 },
+    noface: { label: '2桁封じ',     ok: r => r !== RJ && r !== RQ && r !== RK },
+  };
   const SPADE3 = 0; // ♠3のカードid
   const MAX_ONLINE = 4;
   const TITLES = {
@@ -470,6 +478,23 @@
     { key: 'stairseff', name: '階段でも効果', desc: '階段の中に8やJなどが入っていたら、その効果も出る（8切り・Jバック・7渡しなど）。上がり禁止の判定も同じように見る', def: false, need: 'stairs' },
     { key: 'bindstairs', name: '階段しばり', desc: '階段にもしばりがかかる。同じマークの階段が続いたら、場が流れるまでそのマークしか出せない', def: false, need: 'bind' },
     { key: 'joker2', name: 'ジョーカー2枚出し', desc: 'ジョーカー2枚を最強の2枚組として出せる。♠3返しは単騎にしか効かないので、これを返す手はない', def: false },
+    // ── ここから下は、場を流す・飛ばす・逆回りといった仕掛けを
+    //    別の数字に付け替えたもの。地方によってどの数字が働くかが違う ──
+    { key: 'cut4', name: '4切り', desc: '4を出すと場が流れて、続けて自分から出せる（8切りの4版）', def: false },
+    { key: 'cutQ', name: 'Q切り', desc: 'Qを出すと場が流れて、続けて自分から出せる', def: false },
+    { key: 'cutA', name: '次期エース（A切り）', desc: 'Aを出すと場が流れて、次も自分から出せる', def: false },
+    { key: 'skip10', name: '10飛び', desc: '10を出した枚数だけ、次のプレイヤーを飛ばす', def: false },
+    { key: 'skipK', name: 'K飛び', desc: 'Kを出した枚数だけ、次のプレイヤーを飛ばす', def: false },
+    { key: 'revQ', name: 'Qリバース', desc: 'Qを出すと手番の回り順が逆になる', def: false },
+    { key: 'revK', name: 'Kリバース', desc: 'Kを出すと手番の回り順が逆になる', def: false },
+    { key: 'back2', name: '2バック', desc: '2を出すと、場が流れるまで強さが逆転する（Jバックの2版）', def: false },
+    { key: 'drop7', name: '7付け', desc: '7を出した枚数だけ、手札から選んだカードを捨てられる', def: false },
+    { key: 'giveback9', name: '9戻し', desc: '9を出した枚数だけ、手札から選んだカードを前の人に渡す（7渡しの逆回り）', def: false, orig: true },
+    { key: 'bind5', name: '5しばり', desc: '5を出すと、場が流れるまでそのマークしか出せなくなる', def: false },
+    { key: 'even4', name: '偶数しばり', desc: '4を出すと、場が流れるまで偶数（4・6・8・10・Q・2）とジョーカーしか出せない', def: false },
+    { key: 'odd5', name: '奇数しばり', desc: '5を出すと、場が流れるまで奇数（3・5・7・9・J・K・A）とジョーカーしか出せない', def: false },
+    { key: 'noface6', name: '2桁封じ', desc: '6を出すと、場が流れるまで J・Q・K が出せなくなる', def: false },
+    { key: 'assassin', name: '暗殺', desc: '最強の2に3の単騎をぶつけて勝てる（革命中は3に2で勝てる）', def: false },
     { key: 'rensen', name: '連戦モード（3ラウンド・CPU戦）', desc: '3ラウンド戦い、順位ポイントの合計で総合優勝を決める（CPU対戦のみ）', def: false, cpuOnly: true },
     { key: 'miyako', name: '都落ち', desc: '前回の大富豪が今回1位を逃した瞬間、即・大貧民に転落（連戦モード時）', def: false, cpuOnly: true, need: 'rensen' },
     { key: 'tribute', name: 'カード交換（貢ぎ）', desc: '2戦目以降、大貧民は最強札を大富豪へ、大富豪は不要札を大貧民へ渡す（連戦モード時）', def: false, cpuOnly: true, need: 'rensen' },
@@ -488,6 +513,7 @@
     { key: 'reverse', label: '回り順を逆にする', icon: '' },
     { key: 'back', label: '場が流れるまで強さ逆転', icon: '' },
     { key: 'give', label: '次の人にカードを渡す', icon: '' },
+    { key: 'giveback', label: '前の人にカードを渡す', icon: '' },
     { key: 'drop', label: 'カードを捨てる', icon: '' },
     { key: 'steal', label: '相手から1枚奪う', icon: '' },
     { key: 'bind', label: '出したマークにしばる', icon: '' },
@@ -495,6 +521,9 @@
     { key: 'swap', label: '次の人と手札を交換', icon: '' },
     { key: 'foul', label: '上がると反則負けになる', icon: '' },
     { key: 'bomb', label: '数字を宣言して全員に捨てさせる', icon: '' },
+    { key: 'even', label: '偶数しか出せなくする', icon: '' },
+    { key: 'odd', label: '奇数しか出せなくする', icon: '' },
+    { key: 'noface', label: 'J・Q・Kを出せなくする', icon: '' },
   ];
 
   // 効果が出る条件。「いつ発動するか」を数字とは別に選べる。
@@ -511,10 +540,16 @@
   ];
   const WHEN_LABEL = k => (WHENS.find(w => w.key === k) || {}).label || k;
   // 相手を待たせる効果。順番に1つずつ処理する
-  const INTERACTIVE = ['steal', 'give', 'drop', 'bomb'];
+  const INTERACTIVE = ['steal', 'give', 'giveback', 'drop', 'bomb'];
   const EFFECT_LABEL = k => (EFFECTS.find(e => e.key === k) || {}).label || k;
   // 組み込みトグル → ランク→効果
-  const BUILTIN_EFFECT = { cut8: [R8, 'cut'], skip5: [R5, 'skip'], rev9: [R9, 'reverse'], rev6: [R6, 'reverse'], back11: [RJ, 'back'], back13: [RK, 'back'], give7: [R7, 'give'], drop10: [R10, 'drop'], steal: [R7, 'steal'], qbomb: [RQ, 'bomb'] };
+  const BUILTIN_EFFECT = { cut8: [R8, 'cut'], skip5: [R5, 'skip'], rev9: [R9, 'reverse'], rev6: [R6, 'reverse'], back11: [RJ, 'back'], back13: [RK, 'back'], give7: [R7, 'give'], drop10: [R10, 'drop'], steal: [R7, 'steal'], qbomb: [RQ, 'bomb'],
+    // あとから足したローカルルール。同じ仕掛けを別の数字に付け替えただけのものが多い
+    cut4: [R4, 'cut'], cutQ: [RQ, 'cut'], cutA: [RA, 'cut'],
+    skip10: [R10, 'skip'], skipK: [RK, 'skip'],
+    revQ: [RQ, 'reverse'], revK: [RK, 'reverse'], back2: [R2, 'back'],
+    drop7: [R7, 'drop'], giveback9: [R9, 'giveback'], bind5: [R5, 'bind'],
+    even4: [R4, 'even'], odd5: [R5, 'odd'], noface6: [R6, 'noface'] };
 
   // 自作ルール（localStorageに保存）
   //   { rank: 0-12, effects: ['cut','skip'], when: 'always' }
@@ -720,6 +755,7 @@
   let direction = 1;         // 手番の回り順（9リバースで反転）
   let elevenBack = false;    // 11バック（場が流れるまで）
   let bindSuits = null;      // しばり中のマーク集合（場が流れるまで）
+  let rankLock = null;       // 数字のしばり 'even'|'odd'|'noface'（場が流れるまで）
   let passedNow = new Set(); // この場でパスした人（場が流れるまで）。上の札に出す
   let seenRank = [];         // 場に出た/消えた数字の枚数。CPUの宣言の判断に使う（公開情報だけ）
   let finishedOrder = [];
@@ -727,7 +763,9 @@
   let demotedOrder = [];     // 都落ちで最下位に転落した人（連戦モード）
   let disconnected = [];
   let session = null;        // 連戦モード: { round, total, pts:[], daifugo, hinmin, done }
-  let pending = null;        // { kind:'steal'|'give'|'drop', n, ctx }
+  let pending = null;        // { kind:'steal'|'give'|'giveback'|'drop', n, ctx }
+  // カードを選んで渡す／捨てる系。扱いが同じなのでまとめて見る
+  const GIVE_KINDS = ['give', 'giveback', 'drop'];
   let stopWindow = null;     // 4止め受付中: { by, asked:[] }（8切りを止められる間）
   let selected = new Set();
   let jokerCount = 2;      // この対戦で使うジョーカーの枚数
@@ -831,6 +869,11 @@
       const ok = cards.every(c => isJoker(c) || bindSuits.includes(Math.floor(c / 13)));
       if (!ok) return false;
     }
+    // 数字のしばり（偶数しばり・奇数しばり・2桁封じ）。ジョーカーは自由
+    if (field && rankLock && RANK_LOCKS[rankLock]) {
+      const ok = cards.every(c => isJoker(c) || RANK_LOCKS[rankLock].ok(c % 13));
+      if (!ok) return false;
+    }
     if (!field) return true;
     // スペ3返し
     if (field.jokerOnly) {
@@ -840,6 +883,11 @@
     if (p.type !== field.type || p.count !== field.count) return false;
     if (p.type === 'set') {
       if (p.jokerOnly) return true;
+      // 暗殺: いちばん強い数字に、いちばん弱い数字をぶつけられる。
+      // 平時は 2 に 3、強さが逆転しているときは 3 に 2。1枚出しのときだけ
+      if (rules.assassin && p.count === 1 && field.count === 1
+          && !field.jokerOnly && eff(field.rank) > eff(p.rank)
+          && field.rank === (flipped() ? R3 : R2) && p.rank === (flipped() ? R2 : R3)) return true;
       return eff(p.rank) > eff(field.rank);
     }
     return effMin(cards) > effMin(field.cards);
@@ -920,6 +968,7 @@
     direction = 1;
     elevenBack = false;
     bindSuits = null;
+    rankLock = null;
     passedNow.clear();
     seenRank = new Array(13).fill(0);
     finishedOrder = [];
@@ -983,6 +1032,7 @@
     if (revolution) badges += '<span class="sbadge rev">革命中</span>';
     if (elevenBack) badges += '<span class="sbadge back">Jバック中</span>';
     if (bindSuits) badges += '<span class="sbadge bind">' + bindSuits.map(s => SUITS[s]).join('') + 'しばり</span>';
+    if (rankLock && RANK_LOCKS[rankLock]) badges += '<span class="sbadge bind">' + RANK_LOCKS[rankLock].label + '</span>';
     badges += '</span>';
     f.innerHTML = badges;
     if (!field) {
@@ -1114,7 +1164,7 @@
     }
     if (pending && isMe(current) && pending.kind !== 'steal') {
       // 7渡し / 10捨て: 指定枚数を選んで確定
-      playBtn.textContent = (pending.kind === 'give' ? '渡す' : '捨てる') + '（' + selected.size + '/' + pending.n + '）';
+      playBtn.textContent = (pending.kind === 'drop' ? '捨てる' : '渡す') + '（' + selected.size + '/' + pending.n + '）';
       playBtn.disabled = selected.size !== pending.n || ![...selected].every(c => hands[myIndex].includes(c));
       passBtn.disabled = true;
       return;
@@ -1195,6 +1245,16 @@
     return from;
   }
 
+  /** 回り順をさかのぼって、まだ遊んでいる前の人を返す（9戻し用）。 */
+  function prevActive(from) {
+    let i = from;
+    for (let g = 0; g < playerCount * 2; g++) {
+      i = (i - direction + playerCount * 2) % playerCount;
+      if (active(i)) return i;
+    }
+    return from;
+  }
+
   function effectiveLeader() {
     if (lastPlayer < 0) return current;
     return active(lastPlayer) ? lastPlayer : nextActive(lastPlayer);
@@ -1227,6 +1287,7 @@
     lastPlayer = -1;
     elevenBack = false;
     bindSuits = null;
+    rankLock = null;
     passedNow.clear();
     stopWindow = null;
   }
@@ -1363,6 +1424,13 @@
         tone = tone || 'steal';
       }
     }
+    // 数字のしばり（偶数しばり・奇数しばり・2桁封じ）
+    for (const k of ['even', 'odd', 'noface']) {
+      if (effs.includes(k) && !rankLock) {
+        rankLock = k;
+        add(RANK_LOCKS[k].label + '！場が流れるまで続く');
+      }
+    }
     if (bindSuits && rules.bind && !tone) add('しばり発生！');
 
     const out = hands[p].length === 0;
@@ -1451,11 +1519,12 @@
         if (isBot(p)) scheduleBot(() => botBomb(p), AUTOPLAY ? 250 : 1100);
         return;
       }
-      if ((e === 'give' || e === 'drop') && hands[p].length > 0) {
-        const word = e === 'give' ? '渡し' : '捨て';
+      if ((e === 'give' || e === 'giveback' || e === 'drop') && hands[p].length > 0) {
+        const word = e === 'drop' ? '捨て' : e === 'giveback' ? '戻し' : '渡し';
+        const what = e === 'drop' ? '捨てる' : e === 'giveback' ? '前の人に渡す' : '次の人に渡す';
         pending = { kind: e, n: Math.min(nOf(e), hands[p].length), ctx };
         setBanner(isMe(p)
-          ? '' + RANKS[rOf(e)] + word + '！' + (e === 'give' ? '次の人に渡す' : '捨てる') + 'カードを' + pending.n + '枚選ぼう'
+          ? '' + RANKS[rOf(e)] + word + '！' + what + 'カードを' + pending.n + '枚選ぼう'
           : '' + RANKS[rOf(e)] + word + '！' + names[p] + 'が選んでいます…', 'steal');
         busy = false;
         renderAll();
@@ -1628,7 +1697,7 @@
   }
 
   function resolveGiveDrop(p, cards) {
-    if (!pending || (pending.kind !== 'give' && pending.kind !== 'drop') || gameOver || p !== current) return;
+    if (!pending || !GIVE_KINDS.includes(pending.kind) || gameOver || p !== current) return;
     if (cards.length !== pending.n || !cards.every(c => hands[p].includes(c))) return;
     const kind = pending.kind;
     const ctx = pending.ctx;
@@ -1636,8 +1705,8 @@
     busy = true;
     sfx('flip');
     hands[p] = hands[p].filter(c => !cards.includes(c));
-    if (kind === 'give') {
-      const to = nextActive(p);
+    if (kind === 'give' || kind === 'giveback') {
+      const to = kind === 'giveback' ? prevActive(p) : nextActive(p);
       hands[to].push(...cards);
       hands[to].sort((a, b) => a - b);
       setBanner('' + names[p] + 'が' + names[to] + 'にカードを' + cards.length + '枚渡した！', 'steal');
@@ -1864,7 +1933,7 @@
   }
 
   function botGiveDrop(p) {
-    if (gameOver || !pending || (pending.kind !== 'give' && pending.kind !== 'drop') || current !== p) return;
+    if (gameOver || !pending || !GIVE_KINDS.includes(pending.kind) || current !== p) return;
     if (busy) { scheduleBot(() => botGiveDrop(p), 60); return; }
     // いちばん弱いカードから渡す/捨てる
     const sorted = hands[p].slice().sort((a, b) =>
@@ -1878,7 +1947,7 @@
   $('play-btn').addEventListener('click', () => {
     if (gameOver || busy || !isMe(current)) return;
     const cards = [...selected];
-    if (pending && (pending.kind === 'give' || pending.kind === 'drop')) {
+    if (pending && GIVE_KINDS.includes(pending.kind)) {
       if (cards.length !== pending.n) return;
       if (isOnline()) sendMsg({ t: pending.kind, cards });
       resolveGiveDrop(current, cards);
@@ -2243,7 +2312,7 @@
     if (m.t === 'play' && current === m.p && !pending) { remoteQueue.shift(); doPlay(m.p, m.cards); return; }
     if (m.t === 'pass' && current === m.p && !pending) { remoteQueue.shift(); doPass(m.p); return; }
     if (m.t === 'steal' && current === m.p && pending && pending.kind === 'steal') { remoteQueue.shift(); resolveSteal(m.p, m.target); return; }
-    if ((m.t === 'give' || m.t === 'drop') && current === m.p && pending && pending.kind === m.t) { remoteQueue.shift(); resolveGiveDrop(m.p, m.cards); return; }
+    if (GIVE_KINDS.includes(m.t) && current === m.p && pending && pending.kind === m.t) { remoteQueue.shift(); resolveGiveDrop(m.p, m.cards); return; }
     if (m.t === 'bomb' && current === m.p && pending && pending.kind === 'bomb') { remoteQueue.shift(); resolveBomb(m.p, m.ranks); return; }
   }, 120);
 
@@ -2291,7 +2360,7 @@
         custom: customRules, playerCount: playerCount, names: names, hands: hands,
         field: field, current: current, lastPlayer: lastPlayer,
         revolution: revolution, direction: direction, elevenBack: elevenBack,
-        bindSuits: bindSuits ? [...bindSuits] : null,
+        bindSuits: bindSuits ? [...bindSuits] : null, rankLock: rankLock,
         finishedOrder: finishedOrder, foulOrder: foulOrder, demotedOrder: demotedOrder,
         session: session,
       };
@@ -2321,6 +2390,7 @@
       // 場の札の表示は map を使う）。Set で戻すとどちらも無くて例外になり、
       // resume.js がその例外を飲み込むので、エラーも出ないまま盤が白くなる
       bindSuits = Array.isArray(s.bindSuits) ? s.bindSuits.slice() : null;
+      rankLock = RANK_LOCKS[s.rankLock] ? s.rankLock : null;
       finishedOrder = (s.finishedOrder || []).slice();
       foulOrder = (s.foulOrder || []).slice();
       demotedOrder = (s.demotedOrder || []).slice();
