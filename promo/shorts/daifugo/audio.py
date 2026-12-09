@@ -14,17 +14,20 @@ import wave
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from frames import highlight_cuts, highlight_spans, reel_len  # noqa: E402
+from frames import scene_clips  # noqa: E402
 
 SR = 44100
 BPM = 132
 BEAT = 60 / BPM
 BAR = BEAT * 4
 
-PLAY_IN = 4.7                     # 見どころパートの頭（ビート開始）
-WALL_IN = PLAY_IN + reel_len()    # ルール一覧
-END_IN = WALL_IN + 5.0            # エンドカード
-TOTAL = END_IN + 4.2
+TAKES = sys.argv[2] if len(sys.argv) > 2 else "build/take"
+CLIPS = scene_clips(TAKES)
+
+PLAY_IN = 4.7                                     # 見どころパートの頭
+WALL_IN = PLAY_IN + sum(c["dur"] for c in CLIPS)  # ルール一覧
+END_IN = WALL_IN + 4.5                            # エンドカード
+TOTAL = END_IN + 3.8
 
 # C-G-Am-F（明るいループ）。(ベースのMIDI, コード構成音)
 PROG = [
@@ -185,14 +188,16 @@ def main():
     mix.add(2.3, pling(79), 0.5)                 # 「44」が出る
     mix.add(3.3, pling(84), 0.45)
     mix.add(4.15, pling(88), 0.5)                # 「ぜんぶONにして、1戦。」
-    mix.add(WALL_IN + 3.65, thud(), 1.0)         # 「44種、全部入り」の判
+    mix.add(WALL_IN + 2.95, thud(), 1.0)         # 「44種、全部入り」の判
 
-    # 見どころの切り替わりと、止まる瞬間
-    for i, ((a, b), h) in enumerate(zip(highlight_spans(), highlight_cuts())):
-        mix.add(PLAY_IN + a, pling(79 + (i % 3) * 4), 0.33)
-        stop = PLAY_IN + a + (h["gf"] - h["g0"]) / h["speed"]
-        mix.add(stop, ding() if h["cap"][0].startswith("⑤") else thud(),
-                0.5 if h["cap"][0].startswith("⑤") else 0.8)
+    # 場面の頭でひと押し、決まった瞬間にひと撃ち
+    t = PLAY_IN
+    for i, c in enumerate(CLIPS):
+        mix.add(t, pling(79 + (i % 3) * 4), 0.33)
+        hit = t + (c["played"] - c["start"]) / c["pre_speed"] \
+            + (c["freeze"] - c["played"])
+        mix.add(hit, thud(), 0.85)
+        t += c["dur"]
 
     # エンドカード：クラッシュ＋Cでジャーン
     mix.add(END_IN, crash(rng), 0.3)

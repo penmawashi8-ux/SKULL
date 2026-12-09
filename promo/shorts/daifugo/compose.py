@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """ショート動画を組み立てる（ffmpeg）。
 
-  python3 compose.py <作業ディレクトリ> <実機録画.webm> <出力.mp4> [音声.wav]
+  python3 compose.py <作業ディレクトリ> <録画ディレクトリ> <出力.mp4> [音声.wav]
 
 作業ディレクトリは frames.py が書き出したもの（bg.png / cap / seq）。
+録画ディレクトリは record.cjs が場面ごとに書き出した webm 置き場。
 """
-import json
 import os
 import subprocess
 import sys
@@ -14,14 +14,11 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 FPS = 30
 W, H = 1080, 1920
-
-# 録画の頭がどれだけ切れるかは実行ごとに変わる。first_banner() が
-# 同期用の黒フレームからその差を測り、記録の秒を映像の秒に直す。
 CROP = "crop=540:585:0:0"             # 録画の下の余白を落とす
 GAME_H = 1170
 GAME_Y = 330
 
-from frames import highlight_cuts, highlight_spans, reel_len  # noqa: E402
+from frames import scene_clips, reel_len, PLAY_IN  # noqa: E402
 
 VIDEO = ["-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20",
          "-preset", "medium", "-r", str(FPS)]
@@ -39,77 +36,48 @@ def seq(work, name, out):
          *VIDEO, out])
 
 
-def banners():
-    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "banners.json")
-    return json.load(open(p))
+def reel(work, takes, out):
+    """場面ごとの録画を、1本の見どころ映像につなぐ。
 
-
-def first_banner(webm):
-    """banners.json の最初の帯が、映像の何秒目にあたるかを割り出す。
-
-    録画の頭がどれだけ切れるかは実行ごとに変わるので、record.cjs が
-    開始直前に入れた「真っ黒な1瞬」を映像から探して基準にする。
+    各場面は「盤面を見せる → 札を選んで出す → 結果で静止 → 少し続ける」。
+    静止を入れるのは、効果が出た瞬間の帯が一瞬で次に書き換わる場面がある
+    ため。止める位置は「出す」を押した時刻（banners.json）から決める。
     """
-    b = banners()
-    num, den = subprocess.run(
-        ["ffprobe", "-v", "error", "-select_streams", "v:0",
-         "-show_entries", "stream=avg_frame_rate", "-of", "csv=p=0", webm],
-        capture_output=True, text=True).stdout.strip().split("/")
-    fps = float(num) / float(den)
-    raw = subprocess.run(
-        ["ffmpeg", "-v", "error", "-t", "8", "-i", webm,
-         "-vf", "scale=1:1,format=gray", "-f", "rawvideo", "-"],
-        capture_output=True).stdout
-    dark = [i for i, v in enumerate(raw) if v < 40]
-    if not dark:
-        sys.exit("同期用の黒いフレームが見つからない。record.cjs を回し直す")
-    mark_video = dark[0] / fps - 0.5 / fps
-    lag = b["markAt"] / 1000.0 - mark_video
-    return b["log"][0][0] / 1000.0 - lag
-
-
-def reel(work, webm, out):
-    """見どころだけを、ゆっくり＋決定的な瞬間で静止、の形につなぐ。
-
-    帯が 0.1 秒で次に書き換わる場面があり、速度を落としただけでは読めない。
-    そこで各ハイライトは「寄っていく → gf で止める → 続き」の3つに割る。
-    """
-    base = first_banner(webm)
-    cuts = highlight_cuts()
+    clips = scene_clips(takes)
     freezes = []
-    for i, h in enumerate(cuts):
+    for i, c in enumerate(clips):
         fp = os.path.join(work, "freeze%d.png" % i)
-        run(["ffmpeg", "-v", "error", "-y", "-ss", "%.3f" % (base + h["gf"]),
-             "-i", webm, "-frames:v", "1", fp])
+        run(["ffmpeg", "-v", "error", "-y", "-ss", "%.3f" % c["freeze"],
+             "-i", c["video"], "-frames:v", "1", fp])
         freezes.append(fp)
 
-    args = ["ffmpeg", "-v", "error", "-y", "-i", webm]
-    for i, h in enumerate(cuts):
-        args += ["-loop", "1", "-framerate", str(FPS), "-t", "%.3f" % h["hold"],
+    args = ["ffmpeg", "-v", "error", "-y"]
+    for c in clips:
+        args += ["-i", c["video"]]
+    for i, c in enumerate(clips):
+        args += ["-loop", "1", "-framerate", str(FPS), "-t", "%.3f" % c["hold"],
                  "-i", freezes[i]]
 
-    n = len(cuts)
-    outs = ["m%d" % i for i in range(2 * n)]
-    fc = ["[0:v]split=%d%s" % (2 * n, "".join("[s%d]" % i for i in range(2 * n)))]
-    chain = []
-    for i, h in enumerate(cuts):
-        k = 1.0 / h["speed"]
-        for j, (a, b) in enumerate(((h["g0"], h["gf"]), (h["gf"], h["g1"]))):
-            tag = outs[2 * i + j]
-            fc.append("[s%d]trim=start=%.3f:end=%.3f,setpts=(PTS-STARTPTS)*%.5f,"
-                      "fps=%d,setsar=1[%s]"
-                      % (2 * i + j, base + a, base + b, k, FPS, tag))
-        fc.append("[%d:v]fps=%d,setsar=1[h%d]" % (i + 1, FPS, i))
-        chain += ["[%s]" % outs[2 * i], "[h%d]" % i, "[%s]" % outs[2 * i + 1]]
+    n = len(clips)
+    fc, chain = [], []
+    for i, c in enumerate(clips):
+        parts = ((c["start"], c["played"], 1.0 / c["pre_speed"]),
+                 (c["played"], c["freeze"], 1.0),
+                 (c["freeze"], c["end"], 1.0))
+        for j, (a, b, k) in enumerate(parts):
+            fc.append("[%d:v]trim=start=%.3f:end=%.3f,setpts=(PTS-STARTPTS)*%.5f,"
+                      "fps=%d,setsar=1[m%d_%d]" % (i, a, b, k, FPS, i, j))
+        fc.append("[%d:v]fps=%d,setsar=1[h%d]" % (n + i, FPS, i))
+        chain += ["[m%d_0]" % i, "[m%d_1]" % i, "[h%d]" % i, "[m%d_2]" % i]
     fc.append("%sconcat=n=%d:v=1:a=0,%s,scale=%d:%d:flags=lanczos[reel]"
-              % ("".join(chain), 3 * n, CROP, W, GAME_H))
+              % ("".join(chain), 4 * n, CROP, W, GAME_H))
     args += ["-filter_complex", ";".join(fc), "-map", "[reel]", *VIDEO, out]
     run(args)
 
 
-def play(work, reel_mp4, out):
+def play(work, reel_mp4, takes, out):
     """見どころの映像に、下敷きとテロップを重ねる。"""
-    total = reel_len()
+    total = reel_len(takes)
     caps = sorted(os.listdir(os.path.join(work, "cap")))
     args = ["ffmpeg", "-v", "error", "-y",
             "-loop", "1", "-framerate", str(FPS), "-t", "%.3f" % total,
@@ -118,19 +86,20 @@ def play(work, reel_mp4, out):
     for c in caps:
         args += ["-i", os.path.join(work, "cap", c)]
     fc = ["[0:v][1:v]overlay=0:%d:shortest=1[v0]" % GAME_Y]
-    last = "v0"
-    for i, (a, b) in enumerate(highlight_spans()):
+    last, t = "v0", 0.0
+    for i, c in enumerate(scene_clips(takes)):
         tag = "v%d" % (i + 1)
         fc.append("[%s][%d:v]overlay=0:0:enable='between(t,%.2f,%.2f)'[%s]"
-                  % (last, i + 2, a + 0.02, b - 0.02, tag))
+                  % (last, i + 2, t + 0.02, t + c["dur"] - 0.02, tag))
         last = tag
+        t += c["dur"]
     args += ["-filter_complex", ";".join(fc), "-map", "[%s]" % last,
              "-t", "%.3f" % total, *VIDEO, out]
     run(args)
 
 
 def main():
-    work, webm, out = sys.argv[1], sys.argv[2], sys.argv[3]
+    work, takes, out = sys.argv[1], sys.argv[2], sys.argv[3]
     wav = sys.argv[4] if len(sys.argv) > 4 else None
     tmp = os.path.join(work, "parts")
     os.makedirs(tmp, exist_ok=True)
@@ -140,9 +109,9 @@ def main():
         seq(work, name, p)
         parts.append(p)
     r = os.path.join(tmp, "reel.mp4")
-    reel(work, webm, r)
+    reel(work, takes, r)
     p = os.path.join(tmp, "play.mp4")
-    play(work, r, p)
+    play(work, r, takes, p)
     parts.append(p)
     for name in ("wall", "end"):
         p = os.path.join(tmp, name + ".mp4")
@@ -160,8 +129,9 @@ def main():
     if wav:
         # YouTube は -14 LUFS あたりを基準に音量をそろえるので、そこへ合わせる
         run(["ffmpeg", "-v", "error", "-y", "-i", silent, "-i", wav,
-             "-af", "loudnorm=I=-14:TP=-1.5:LRA=11",
-             "-c:v", "copy", "-c:a", "aac", "-b:a", "160k",
+             # loudnorm は内部で 192kHz になるので、48kHz に戻してから渡す
+             "-af", "loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000",
+             "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-ar", "48000",
              "-shortest", "-movflags", "+faststart", out])
     else:
         run(["ffmpeg", "-v", "error", "-y", "-i", silent,

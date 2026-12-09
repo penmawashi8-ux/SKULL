@@ -818,10 +818,7 @@
   const isCpu = p => settings.mode === 'cpu' && p !== 0;
   const isMe = p => (isOnline() ? p === myIndex : p === 0 && settings.mode === 'cpu');
   const AUTOPLAY = urlParams.get('autoplay') === '1';
-  // 自動対戦は既定で12倍速。rush を下げるとその分ゆっくり進む（録画用）
-  const RUSH = Math.min(12, Math.max(1, Number(urlParams.get('rush')) || 12));
-  const D = ms => AUTOPLAY ? Math.max(15, Math.floor(ms / RUSH)) : ms;
-  const BOT_WAIT = Math.round(250 * 12 / RUSH);
+  const D = ms => AUTOPLAY ? Math.max(15, Math.floor(ms / 12)) : ms;
   const isBot = p => isCpu(p) || (AUTOPLAY && isMe(p));
   const active = p => hands[p] && hands[p].length > 0 && !disconnected[p];
   const canStealFrom = p => active(p) && hands[p].length >= 2;
@@ -1606,7 +1603,7 @@
           : 'スチール！' + names[p] + 'が奪う相手を選んでいます…', 'steal');
         busy = false;
         renderAll();
-        if (isBot(p)) scheduleBot(() => botSteal(p), AUTOPLAY ? BOT_WAIT : 950);
+        if (isBot(p)) scheduleBot(() => botSteal(p), AUTOPLAY ? 250 : 950);
         return;
       }
       if (e === 'bomb') {
@@ -1616,7 +1613,7 @@
           : 'クイーンボンバー！' + names[p] + 'が数字を選んでいます…', 'steal');
         busy = false;
         renderAll();
-        if (isBot(p)) scheduleBot(() => botBomb(p), AUTOPLAY ? BOT_WAIT : 1100);
+        if (isBot(p)) scheduleBot(() => botBomb(p), AUTOPLAY ? 250 : 1100);
         return;
       }
       if ((e === 'give' || e === 'giveback' || e === 'drop') && hands[p].length > 0) {
@@ -1628,7 +1625,7 @@
           : '' + RANKS[rOf(e)] + word + '！' + names[p] + 'が選んでいます…', 'steal');
         busy = false;
         renderAll();
-        if (isBot(p)) scheduleBot(() => botGiveDrop(p), AUTOPLAY ? BOT_WAIT : 950);
+        if (isBot(p)) scheduleBot(() => botGiveDrop(p), AUTOPLAY ? 250 : 950);
         return;
       }
     }
@@ -1905,7 +1902,7 @@
 
   function maybeCpu() {
     if (gameOver || !isBot(current) || pending) return;
-    scheduleBot(cpuMove, AUTOPLAY ? BOT_WAIT : 1000);
+    scheduleBot(cpuMove, AUTOPLAY ? 250 : 1000);
   }
 
   // ── CPU ──

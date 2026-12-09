@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 大富豪のショート動画（1080x1920 / 約33秒）を作り直す。
+# 大富豪のショート動画（1080x1920 / 約37秒）を作り直す。
 #
 #   ./build.sh [作業ディレクトリ]
 #
@@ -24,22 +24,23 @@ if [ ! -f "$PUBLIC/play/daifugo/index.html" ]; then
 fi
 mkdir -p "$WORK"
 
-# 1. ゲームをそのまま配って、全ルールONの1戦を録画する（seed=11 固定）。
+# 1. ゲームをそのまま配って、見どころの盤面を1場面ずつ録画する。
 #    ビルド後の dist ではなく public で足りる（/play/ は素のまま配られる）
 python3 -m http.server "$PORT" --directory "$PUBLIC" >/dev/null 2>&1 &
 SRV=$!
 trap 'kill "$SRV" 2>/dev/null || true' EXIT
 sleep 2
 rm -rf "$WORK/take"
+"$PY" scenes.py
 OUT="$WORK/take" PORT="$PORT" node record.cjs
 
 # 2. 前後のカード・ルール一覧・背景・テロップ（PIL）
 "$PY" frames.py "$WORK"
 
 # 3. BGM（numpy で合成。音源ファイルは使わない）
-"$PY" audio.py "$WORK/bgm.wav"
+"$PY" audio.py "$WORK/bgm.wav" "$WORK/take"
 
-# 4. 見どころを抜いてつなぎ、全部を合成
-"$PY" compose.py "$WORK" "$WORK"/take/*.webm daifugo-short.mp4 "$WORK/bgm.wav"
+# 4. 場面をつなぎ、全部を合成
+"$PY" compose.py "$WORK" "$WORK/take" daifugo-short.mp4 "$WORK/bgm.wav"
 cp "$WORK/seq/count/0068.png" cover.png
 echo "done: daifugo-short.mp4"

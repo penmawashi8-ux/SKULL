@@ -14,6 +14,7 @@
 import json
 import math
 import os
+import subprocess
 import sys
 
 from PIL import Image, ImageDraw, ImageFont
@@ -312,71 +313,92 @@ def make_bg():
 
 # ── 見どころの切り出し ──────────────────────────────────
 #
-# 対戦をまるごと早送りすると何が起きたか読めない。面白いところだけ抜いて
-# ゆっくり流し、決定的な瞬間で止める。
+# 砂嵐・暗殺・スペ3返し・4止め・ジョーカー2枚出しは特定の手札がそろわないと
+# 発動しない。scenes.py が組んだ盤面を record.cjs が1場面ずつ録画するので、
+# ここではその録画のどこを使うかだけを決める。
 #
-#   on      その見どころの「決め」になる帯。ここで静止する
-#   before  その帯が出る何秒前から使うか
-#   after   その帯が出てから何秒ぶん続けるか
-#   speed   再生速度（0.45 なら 45%）
-#   hold    静止させておく秒数
-#
-# 帯は 0.1 秒で次に書き換わることがあり、秒数を直接書くと録画し直すたびに
-# ずれる。文字列で指すことで、何度撮り直しても同じ瞬間で止まる。
-HIGHLIGHTS = [
-    dict(on="♦3を持つ", before=0.00, after=2.40, speed=1.0, hold=0.5,
-         cap=["①ダイヤの3スタート", "♦3を持っている人から始まる"]),
-    dict(on="革命！", before=1.35, after=0.35, speed=1.0, hold=1.2,
-         cap=["②1枚で3つ同時", "革命・9リバース・2桁封じ"]),
-    dict(on="を奪った", before=2.40, after=2.60, speed=1.6, hold=0.9,
-         cap=["③効果が数珠つなぎ", "7渡し→スチール→7捨て→9戻し"]),
-    dict(on="奇数しばり", before=3.95, after=0.70, speed=1.5, hold=1.0,
-         cap=["④自分の番が終わらない", "K飛び→10捨て→10飛び→5飛び"]),
-    dict(on="あなたがあがり", before=1.05, after=0.45, speed=1.0, hold=0.9,
-         cap=["⑤あがり", "2位でフィニッシュ"]),
-    dict(on="全員の手札から", before=1.30, after=0.60, speed=1.0, hold=1.1,
-         cap=["⑥クイーンボンバー", "宣言した数字が全員から消える"]),
-]
+# 各場面は「盤面を見せる → 札を選んで出す → 結果で静止 → 少し続ける」。
+# 止める位置は「出す」を押した時刻から決めるので、撮り直してもずれない。
+
+LEAD_IN = 0.20        # 同期用の黒が消えてから使い始めるまで
+PRE_SPEED = 1.50      # 札を選んでいるところ（情報が薄い）は少し早送り
+FREEZE_LAG = 0.60     # 「出す」から、最低でもこれだけは進めてから止める
+FREEZE_AFTER = 0.35   # 決まり手の帯が出てから、止めるまで
+FREEZE_HOLD = 0.90    # 止めておく秒数
+PLAY_IN = 4.7         # フック＋44種カードの長さ
 
 
-def banner_log():
-    """banners.json を「最初の帯から何秒後か」に直して返す。"""
+def scenes():
+    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "scenes.json")
+    return json.load(open(p))
+
+
+def takes():
     p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "banners.json")
-    log = json.load(open(p))["log"]
-    base = log[0][0]
-    return [((ms - base) / 1000.0, t) for ms, t in log]
+    return json.load(open(p))["scenes"]
 
 
-def highlight_cuts():
-    """HIGHLIGHTS に g0（頭）/ gf（静止）/ g1（尻）を入れて返す。"""
-    log = banner_log()
+def _freeze_lag(tk):
+    """どこで止めるか。帯の出る時刻は場面ごとに違うので録画の記録から決める。
+
+    戻り値は (止めるまでの秒, 後ろに足す秒)。
+    場が流れる役は、流れると同時に場が空になってしまうので、その手前
+    ——札が場に乗っている一瞬——で止めて、帯はそのあと動きの中で見せる。
+    """
+    after = [e for e in tk["log"] if e[0] > tk["playAt"]]
+    if not after:
+        return FREEZE_LAG, 0.0
+    first = after[0][0] - tk["playAt"]
+    if "場が流れた" in after[0][1]:
+        return max(FREEZE_LAG, first / 1000.0 - 0.20), 0.55
+    lag = max(FREEZE_LAG, first / 1000.0 + FREEZE_AFTER)
+    if len(after) > 1:                      # 次の帯に変わる前に止める
+        lag = min(lag, max(FREEZE_LAG, (after[1][0] - tk["playAt"]) / 1000.0 - 0.10))
+    return lag, 0.0
+
+
+def _black(video):
+    """同期用に入れた真っ黒な1瞬が、映像の何秒目にあるか。"""
+    num, den = subprocess.run(
+        ["ffprobe", "-v", "error", "-select_streams", "v:0",
+         "-show_entries", "stream=avg_frame_rate", "-of", "csv=p=0", video],
+        capture_output=True, text=True).stdout.strip().split("/")
+    fps = float(num) / float(den)
+    raw = subprocess.run(
+        ["ffmpeg", "-v", "error", "-t", "8", "-i", video,
+         "-vf", "scale=1:1,format=gray", "-f", "rawvideo", "-"],
+        capture_output=True).stdout
+    dark = [i for i, v in enumerate(raw) if v < 40]
+    if not dark:
+        raise SystemExit("%s: 同期用の黒が見つからない" % video)
+    return (dark[-1] + 1) / fps, fps
+
+
+def scene_clips(take_dir):
+    """各場面について、録画のどこを使い、どこで止めるかを返す。"""
     out = []
-    for h in HIGHLIGHTS:
-        hit = [i for i, (_, t) in enumerate(log) if h["on"] in t]
-        if not hit:
-            raise SystemExit("帯が見つからない: %s" % h["on"])
-        i = hit[0]
-        gs = log[i][0]
-        # 帯の見張りは 40ms おきなので、記録された時刻は実際より少し遅い。
-        # 一番短い帯でも rush=3 なら 0.28 秒あるので、記録された頭の
-        # 少し後ろで止めれば必ずその帯が出ている。
-        out.append(dict(h, g0=max(0.0, gs - h["before"]),
-                        gf=gs + 0.10, g1=gs + h["after"]))
+    for sc, tk in zip(scenes(), takes()):
+        video = os.path.join(take_dir, tk["video"])
+        black, _ = _black(video)
+        # 映像の秒 = ページの秒 − lag
+        lag = tk["markAt"] / 1000.0 - black
+        played = tk["playAt"] / 1000.0 - lag
+        lag_play, tail = _freeze_lag(tk)
+        freeze = played + lag_play
+        start = black + LEAD_IN
+        end = freeze + sc["hold"] + tail
+        out.append({
+            "key": sc["key"], "cap": sc["cap"], "video": video,
+            "start": start, "played": played, "freeze": freeze, "end": end,
+            "hold": FREEZE_HOLD, "pre_speed": PRE_SPEED,
+            "dur": ((played - start) / PRE_SPEED + (end - played)
+                    + FREEZE_HOLD),
+        })
     return out
 
 
-def highlight_spans():
-    """各ハイライトが見どころパートの何秒目から何秒目かを返す。"""
-    out, t = [], 0.0
-    for h in highlight_cuts():
-        dur = (h["g1"] - h["g0"]) / h["speed"] + h["hold"]
-        out.append((t, t + dur))
-        t += dur
-    return out
-
-
-def reel_len():
-    return highlight_spans()[-1][1]
+def reel_len(take_dir):
+    return sum(c["dur"] for c in scene_clips(take_dir))
 
 
 def fit(d, s, size, limit=990):
@@ -393,14 +415,14 @@ def fit(d, s, size, limit=990):
 def make_caps(out):
     p = os.path.join(out, "cap")
     os.makedirs(p, exist_ok=True)
-    for i, h in enumerate(HIGHLIGHTS):
+    for i, sc in enumerate(scenes()):
         im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         d = ImageDraw.Draw(im)
-        for j, ln in enumerate(h["cap"]):
-            center(d, ln, (150, 250)[j], fit(d, ln, 72 if j == 0 else 58),
+        for j, ln in enumerate(sc["cap"]):
+            center(d, ln, (150, 250)[j], fit(d, ln, 72 if j == 0 else 54),
                    fill=INK if j else STRONG, pop=POP)
         im.save(os.path.join(p, "%02d.png" % i))
-    print("  cap    %3d" % len(HIGHLIGHTS))
+    print("  cap    %3d" % len(scenes()))
 
 
 def main():
@@ -412,8 +434,8 @@ def main():
     make_caps(out)
     save_seq("intro", seq_intro(), out)
     save_seq("count", seq_count(), out)
-    save_seq("wall", seq_wall(names), out)
-    save_seq("end", seq_end(), out)
+    save_seq("wall", seq_wall(names, 4.5), out)
+    save_seq("end", seq_end(3.8), out)
 
 
 if __name__ == "__main__":
