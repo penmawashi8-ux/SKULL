@@ -281,7 +281,7 @@
 <div class="screen" id="menu">
   <p class="menu-title-en"><span>Daifugo</span></p>
   <h1 class="menu-title">大富豪</h1>
-  <p class="menu-sub">強いカードで場を制し、いちばん早く手札を出し切れ！<br />ローカルルールは全42種。下のリストで1つずつ選べます。</p>
+  <p class="menu-sub">強いカードで場を制し、いちばん早く手札を出し切れ！<br />ローカルルールは全43種。下のリストで1つずつ選べます。</p>
 
   <p class="section-label" data-icon="gamepad">あそびかた</p>
   <div class="opt-row" id="mode-row">
@@ -326,7 +326,7 @@
     <button class="opt-btn sel" data-jokers="2">2枚</button>
   </div>
 
-  <p class="section-label" data-icon="star">ローカルルール42種（タップで切り替え）</p>
+  <p class="section-label" data-icon="star">ローカルルール43種（タップで切り替え）</p>
   <div class="rules-list" id="rules-list"></div>
 
   <p class="section-label" data-icon="tools">自分だけのルールを作る</p>
@@ -494,6 +494,7 @@
     { key: 'even4', name: '偶数しばり', desc: '4を出すと、場が流れるまで偶数（4・6・8・10・Q・2）とジョーカーしか出せない', def: false },
     { key: 'odd5', name: '奇数しばり', desc: '5を出すと、場が流れるまで奇数（3・5・7・9・J・K・A）とジョーカーしか出せない', def: false },
     { key: 'noface6', name: '2桁封じ', desc: '6を出すと、場が流れるまで J・Q・K が出せなくなる', def: false },
+    { key: 'sandstorm', name: '砂嵐', desc: '3を3枚そろえて出すと、場に何が出ていても勝てる。しばりも場流しも無視して割り込める', def: false },
     { key: 'assassin', name: '暗殺', desc: '最強の2に3の単騎をぶつけて勝てる（革命中は3に2で勝てる）', def: false },
     { key: 'rensen', name: '連戦モード（3ラウンド・CPU戦）', desc: '3ラウンド戦い、順位ポイントの合計で総合優勝を決める（CPU対戦のみ）', def: false, cpuOnly: true },
     { key: 'miyako', name: '都落ち', desc: '前回の大富豪が今回1位を逃した瞬間、即・大貧民に転落（連戦モード時）', def: false, cpuOnly: true, need: 'rensen' },
@@ -860,9 +861,13 @@
   function canPlay(cards) {
     const p = parsePlay(cards);
     if (!p) return false;
-    // 4止め受付中: 4の2枚出し（ジョーカー不可）だけ出せる
+    // 砂嵐: 3を3枚そろえたら、場に何が出ていても出せる。
+    // しばりも数字しばりも飛び越えるので、いちばん先に見る
+    if (isSandstorm(cards)) return true;
+    // 止め受付中: 4の2枚出し（4止め）か、3の3枚出し（砂嵐）だけ出せる
     if (stopWindow) {
-      return p.type === 'set' && p.rank === R4 && p.count === 2 && cards.every(c => !isJoker(c));
+      return stopWindow.cut4ok && p.type === 'set' && p.rank === R4 && p.count === 2
+        && cards.every(c => !isJoker(c));
     }
     // しばり: 場が開いている間は指定マーク以外出せない（ジョーカーは自由）
     if (field && bindSuits) {
@@ -1066,6 +1071,24 @@
     const jokers = hand.filter(isJoker);
     const groups = {};
     for (const c of hand) if (!isJoker(c)) (groups[c % 13] ||= []).push(c);
+    // 止め受付中は、出せるのは止めの役だけ。
+    // ここを通さないと下の sizes が場の枚数（8の1枚切りなら1枚）に
+    // 縛られるため、4の2枚出しが候補にすら並ばず、人は4止めを使えなかった
+    // （CPU は cpuCandidates で別に候補を作っていたので気づきにくかった）。
+    if (stopWindow) {
+      const stops = [];
+      if (stopWindow.cut4ok && groups[R4]) {
+        for (let i = 0; i < groups[R4].length; i++)
+          for (let j = i + 1; j < groups[R4].length; j++) stops.push([groups[R4][i], groups[R4][j]]);
+      }
+      if (rules.sandstorm && groups[R3] && groups[R3].length >= 3) {
+        const t = groups[R3];
+        for (let i = 0; i < t.length; i++)
+          for (let j = i + 1; j < t.length; j++)
+            for (let k = j + 1; k < t.length; k++) stops.push([t[i], t[j], t[k]]);
+      }
+      return stops.filter(canPlay);
+    }
     const sizes = field ? [field.count] : [1, 2, 3, 4];
     // 同じ数字の組。どの1枚を使っても成立するので、組み合わせを全部見る。
     // ここを「先頭からn枚」で済ませると、同じ数字が複数あるとき
@@ -1097,6 +1120,13 @@
     for (const n of sizes) {
       for (const cards of combos(jokers, n))
         if (cards.length && canPlay(cards)) out.push(cards);
+    }
+    // 砂嵐。場の枚数に関係なく出せるので、ここで別に足す
+    if (rules.sandstorm && !stopWindow) {
+      const threes = hand.filter(c => !isJoker(c) && c % 13 === R3);
+      if (threes.length >= 3) {
+        for (const cards of combos(threes, 3)) out.push(cards);
+      }
     }
     // 階段。同じマークの連続
     if (rules.stairs) {
@@ -1293,7 +1323,10 @@
   }
 
   // 4止め: 8切りを止められる（4を2枚持つ）次の人を探す。全員に機会が回ったら -1
-  const canStop = i => hands[i].filter(c => !isJoker(c) && c % 13 === R4).length >= 2;
+  // 止めに入れる人。4止めは4を2枚、砂嵐は3を3枚
+  const hasN = (i, r, n) => hands[i].filter(c => !isJoker(c) && c % 13 === r).length >= n;
+  const canStop = i => (stopWindow && stopWindow.cut4ok && hasN(i, R4, 2))
+    || (rules.sandstorm && hasN(i, R3, 3));
   function nextStopper(from) {
     let i = from;
     for (let g = 0; g < playerCount; g++) {
@@ -1304,16 +1337,21 @@
     }
     return -1;
   }
-  // 誰も4止めしなかった: 8切り成立。8を出した人（あがっていれば次の人）が親
+  // 誰も止めなかった: 場流し成立。出した人（あがっていれば次の人）が親
   function resolveCut8() {
     const by = stopWindow.by;
+    const label = stopWindow.label || '8切り';
     clearField();
     current = active(by) ? by : nextActive(by);
-    setBanner('8切り成立！場が流れた。' + turnPrompt(), 'good');
+    setBanner(label + '成立！場が流れた。' + turnPrompt(), 'good');
     busy = false;
     renderAll();
     maybeCpu();
   }
+
+  /** 砂嵐の役か。ジョーカーを混ぜない3のスリーカードだけ。 */
+  const isSandstorm = cards => rules.sandstorm && cards.length === 3
+    && cards.every(c => !isJoker(c) && c % 13 === R3);
 
   const suitsOf = cards => [...new Set(cards.filter(c => !isJoker(c)).map(c => Math.floor(c / 13)))].sort();
 
@@ -1325,7 +1363,8 @@
     sfx('place');
 
     const prevField = field;
-    const stopping = !!stopWindow; // 4止め（8切りを止めた）
+    const stopping = !!stopWindow; // 場流しを止めた（4止め or 砂嵐）
+    const sandStop = stopping && isSandstorm(cards);
     stopWindow = null;
     const spade3Used = !!(prevField && prevField.jokerOnly && cards.length === 1 && cards[0] === SPADE3);
 
@@ -1478,7 +1517,7 @@
       if (remain.length <= 1) { endGame(remain[0]); return; }
 
       // 効果は複数つくことがあるので、相手を待たせるものは順番待ちの列にして1つずつ処理する
-      const ctx = { pr, out, p, spade3Used, stopping, effs, effN, effR,
+      const ctx = { pr, out, p, spade3Used, stopping, sandStop, effs, effN, effR,
         queue: effs.filter(e => INTERACTIVE.includes(e)) };
       runQueue(ctx);
     }, D(900));
@@ -1536,28 +1575,45 @@
   }
 
   function afterEffects(ctx) {
-    const { pr, out, p, spade3Used, stopping } = ctx;
+    const { pr, out, p, spade3Used, stopping, sandStop } = ctx;
     const effs = ctx.effs || [];
     const nOf = e => (ctx.effN && ctx.effN[e] !== undefined) ? ctx.effN[e] : pr.count;
     const rOf = e => (ctx.effR && ctx.effR[e] !== undefined) ? ctx.effR[e] : pr.rank;
-    // 4止め成立: 8切りを止めた人が場を流して親になる
-    if (stopping) {
-      clearField();
-      current = out ? nextActive(p) : p;
-      setBanner('4止め！8切りを止めた！場が流れた。' + turnPrompt(), 'good');
+    // 砂嵐で止めた: 場は流れず、出した3のスリーカードがそのまま場に残る。
+    // 次の人は、それを越える3枚組を出すか、また砂嵐で割り込むことになる
+    if (sandStop) {
+      current = nextActive(p);
+      setBanner('砂嵐！場流しを止めた！' + turnPrompt(), 'rev');
       busy = false;
       renderAll();
       maybeCpu();
       return;
     }
-    // 8の1枚切り + 4止めあり: すぐには流さず、4の2枚出しで止められる機会を順番に回す
-    // 4止めで止められるのは「8の1枚切り」。階段の中の8も1枚なので同じ扱い
-    if (effs.includes('cut') && rOf('cut') === R8 && nOf('cut') === 1 && rules.stop4 && !spade3Used) {
-      stopWindow = { by: p, asked: [] };
-      const s = nextStopper(p);
-      if (s >= 0) {
-        current = s;
-        setBanner('8切り！4を2枚出せば止められる…' + turnPrompt(), 'good');
+    // 4止め成立: 場流しを止めた人が場を流して親になる
+    if (stopping) {
+      clearField();
+      current = out ? nextActive(p) : p;
+      setBanner('4止め！場流しを止めた！場が流れた。' + turnPrompt(), 'good');
+      busy = false;
+      renderAll();
+      maybeCpu();
+      return;
+    }
+    // すぐには流さず、止められる機会を順番に回す場合。
+    //   4止め … 止められるのは「8の1枚切り」だけ。階段の中の8も1枚なので同じ扱い
+    //   砂嵐 … どの場流しでも、3を3枚持っていれば割り込める
+    const willCut = spade3Used || effs.includes('cut');
+    const cut4ok = effs.includes('cut') && rOf('cut') === R8 && nOf('cut') === 1
+      && rules.stop4 && !spade3Used;
+    if (willCut && (cut4ok || rules.sandstorm)) {
+      const cutName = spade3Used ? '♠3返し' : RANKS[rOf('cut')] + '切り';
+      stopWindow = { by: p, asked: [], cut4ok, label: cutName };
+      const st = nextStopper(p);
+      if (st >= 0) {
+        current = st;
+        const how = cut4ok && rules.sandstorm ? '4を2枚か3を3枚出せば止められる'
+          : cut4ok ? '4を2枚出せば止められる' : '3を3枚出せば止められる';
+        setBanner(cutName + '！' + how + '…' + turnPrompt(), 'good');
         busy = false;
         renderAll();
         maybeCpu();
@@ -1829,7 +1885,8 @@
     const jokers = hand.filter(isJoker);
     const cands = [];
     if (stopWindow) {
-      if (groups[R4] && groups[R4].length >= 2) cands.push(groups[R4].slice(0, 2));
+      if (stopWindow.cut4ok && groups[R4] && groups[R4].length >= 2) cands.push(groups[R4].slice(0, 2));
+      if (rules.sandstorm && groups[R3] && groups[R3].length >= 3) cands.push(groups[R3].slice(0, 3));
     } else if (!field) {
       for (const r in groups) cands.push(groups[r].slice(0, 4));
       for (const s of stairsCandidates(hand)) cands.push(s);
@@ -1846,6 +1903,10 @@
       if (jokers.length && field.count === 1 && hand.length <= 3) cands.push([jokers[0]]);
       // ジョーカー2枚出し: 2枚場で手詰まりのときの最後の手
       if (rules.joker2 && jokers.length >= 2 && field.count === 2 && hand.length <= 4) cands.push(jokers.slice(0, 2));
+    }
+    // 砂嵐は場の枚数に関係なく出せるので、どの分岐でも候補に入れる
+    if (!stopWindow && field && rules.sandstorm && groups[R3] && groups[R3].length >= 3) {
+      cands.push(groups[R3].slice(0, 3));
     }
     const legal = cands.filter(canPlay);
     // 反則あがりを避ける。手札を出し切る手で、禁止されている数字なら選ばない。
