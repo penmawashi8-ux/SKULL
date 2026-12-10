@@ -1071,10 +1071,15 @@
     });
     const winner = order[0] !== undefined ? order[0] : bustRanked[0];
     const meWon = isMe(winner);
+    // 全員が失格した試合では、誰もあがっていない。
+    // 最後まで残った人が1位なので、そう書く（「勝ち」とは書かない）
+    const noFinish = order.length === 0;
     sfx(meWon ? 'win' : 'collect');
     const onRules = RULE_DEFS.filter(d => rules[d.key]).map(d => d.name.replace(/（.*）/, '')).join('・');
     $('result-emoji').textContent = meWon ? '' : '';
-    $('result-title').textContent = meWon ? 'あなたの勝ち！' : names[winner] + 'の勝ち！';
+    $('result-title').textContent = noFinish
+      ? (meWon ? 'あなたが最後まで残った！' : names[winner] + 'が最後まで残った')
+      : (meWon ? 'あなたの勝ち！' : names[winner] + 'の勝ち！');
     $('result-detail').textContent = lines.join('\n') +
       '\n採用ルール: ' + (onRules || 'なし') +
       (isOnline() && net && !net.isHost ? '\n※部屋を作った人が「もう一度」を押すと再戦できます' : '');
