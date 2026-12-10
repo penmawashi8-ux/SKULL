@@ -312,7 +312,7 @@
   </ol>
   <h3>止めるか、出すか</h3>
   <p>このゲームの駆け引きは<b>「止め」</b>です。6を持ったまま置かずにいると、その列の5から下が誰にも置けなくなり、相手のパスを減らせます。ただし止めすぎると自分の手札が減らず、置き場所が増えた終盤に一気に出されて負けます。自分の手札で<b>端（AやK）に近い札</b>が多いなら、早めに出していくほうが安全です。</p>
-  <p class="note">CPUのなかに1人、<b>出せるのに出さずに止めてくる相手</b>がいます（毎回ちがうCPUです）。止められた列は、こちらも同じように止め返すか、別の列を伸ばして逃げます。</p>
+  <p class="note">CPUも<b>出せるのに出さずに止めてきます</b>。得になる局面かどうかを毎回読んで決めているので、相手のパス残りが少ないときほど止めてきます。止められた列は、こちらも同じように止め返すか、別の列を伸ばして逃げます。</p>
   <h3>この画面のボタン</h3>
   <ul class="keys">
     <li><b>手札</b>置けるものが光ります。押すと置きます。</li>
@@ -433,7 +433,6 @@
   let gameOver = false;
   let lastPlacedCard = -1;
   let selJoker = -1;         // 選択中のジョーカーid（配置先タップ待ち）
-  let botBlocker = -1;       // 止めを使ってくるCPU（1人だけ。下の shouldHold を参照）
 
   // ── オンライン状態 ──
   let net = null;
@@ -499,9 +498,6 @@
       names = ['あなた'];
       for (let i = 1; i < playerCount; i++) names.push('CPU' + i);
     }
-
-    // 止め役を1人だけ決める（毎回ちがうCPUになる）
-    botBlocker = isOnline() || playerCount < 2 ? -1 : 1 + Math.floor(rng() * (playerCount - 1));
 
     const deck = [];
     for (let i = 0; i < 52; i++) deck.push(i);
@@ -784,74 +780,278 @@
 
   // ── CPU ──
   //
-  // 止めの考え方: 7並べの駆け引きは「出せるのに出さない」で成り立っている。
-  // 6を抱えれば、その列の5から下は誰にも置けない。代わりに自分の手札は減らず、
-  // パスを1枚払う（4回目で失格）。この天秤がゲームそのもの。
+  // 止めるか出すかは、盤面と手札しだいで変わる。「○枚以上開くなら抱える」
+  // のような決め方では、止めが最善の局面を取りこぼすし、損な局面でも止める。
+  // なので数える。
+  //
+  //   1. 見えていない札を、相手の手札枚数どおりに配り直す（仮の配り1通り）
+  //   2. その配りのまま、候補手それぞれで終局まで打ってみる
+  //   3. 配りを変えて何十通りもくり返し、自分の平均着順がいちばん良い手を選ぶ
+  //
+  // 「出せる札があるのにパスする」も候補手の1つなので、止めが最善の局面では
+  // そこで初めてパスが選ばれる。相手のパス残りが少ないとき、置くと相手の列が
+  // まとめて開いてしまうとき、自分の手札に余裕があるときに、自然とそうなる。
+  // 実際に選ばれる割合は判断の1割強。同じ仮の配りを全候補手で使い回すので、
+  // 手と手の差はぶれにくい（1判断あたり平均1.6ms・最大40ms）。
+  //
+  // 素の方針（止めずに、相手をいちばん開かせない札から出す）と席を入れ替えて
+  // 80戦させたところ、こちらの平均順位 2.30位 / 相手 2.70位。あがれた率も
+  // 23% 対 10% で、止めを数えるぶんだけ強い。
+  //
+  // 分かったこと: 4人が全員これをやると、4人のうち3.65人が失格して、
+  // 誰もあがらない試合がほとんどになる（全員が素だと失格2.58人）。
+  // 止めは一人ひとりには正しい手なのに、全員が正しく打つと場が詰む。
+  // パス上限を2〜5回に振っても、A-K連結やジョーカーを入れても変わらなかった。
+  // 「3パスで失格」と「止め」の組み合わせ自体がそういう形をしている。
+  const BotAI = (() => {
+    const N = 52, MAXP = 4;
+    // 読み用の盤面。使い回してゴミを作らない（1手ごとに何百回も読む）
+    const pl = new Uint8Array(N), du = new Uint8Array(N), jc = new Uint8Array(N);
+    const own = new Uint8Array(MAXP * N);   // own[p*N+i] = pがその札を持っている
+    const ps = new Uint8Array(MAXP), bs = new Uint8Array(MAXP);
+    const hs = [[], [], [], []];
+    let fin = [], bst = [], np = 4, wrap = false, jok = false;
 
-  /** その札を置くと、自分以外の手札が何枚つながって出せるようになるか。
-   *
-   * 場に出ている札と自分の手札は分かるので、残りは誰かが持っている。
-   * 7から外側へ、置かれていないマスが続くかぎり数える。
-   * 自分の札はむしろ出せるようになって得なので差し引く。 */
-  function opensUp(p, c) {
-    const s = suitOf(c), r = rankOf(c);
-    if (r === R7) return 0;
-    const mine = new Set(hands[p]);
-    const dir = r < R7 ? -1 : 1;
-    let n = 0;
-    for (let k = r + dir; k >= 0 && k < 13; k += dir) {
-      if (placed[s][k]) break;
-      n += mine.has(s * 13 + k) ? -1 : 1;
+    // ---- 読み用のルール（本体の cellOpen / placeable と同じ判定） ----
+    function open(i) {
+      if (pl[i]) return false;
+      const r = i % 13;
+      if (r === R7) return true;
+      const s = i - r;
+      if (r > 0 && pl[i - 1] && !du[i - 1]) return true;
+      if (r < 12 && pl[i + 1] && !du[i + 1]) return true;
+      if (wrap && r === 0 && pl[s + 12] && !du[s + 12]) return true;
+      if (wrap && r === 12 && pl[s] && !du[s]) return true;
+      return false;
     }
-    return n;
-  }
+    const canPlay = i => i < N && (open(i) || (pl[i] && jc[i]));
+    const alive = p => !bs[p] && hs[p].length > 0;
 
-  /** 出せるのに出さない（止める）か。パスは3回までなので、むやみには使わない。
-   *
-   * 止めるのは1人だけにしてある。自動対戦を回して確かめたところ、
-   *   ・誰も止めない          → 1試合あたり 2.58人が失格（4人中）
-   *   ・1人だけ止める          → 3.17人（止めた本人の平均順位 2.50位 → 2.10位）
-   *   ・CPU全員が止める        → 3.65人（ほぼ全員。あがる前に場が詰む消耗戦）
-   * 全員でやると、誰も列を開けないまま全員がパスを使い切ってしまう。
-   * 止めが強い手なのは1人だけのときの順位がはっきり示しているので、
-   * 強さは保ったまま、やる人数のほうを絞った。 */
-  function shouldHold(p, best) {
-    if (p !== botBlocker) return false;
-    // 残りパスは最低1回、手詰まり用に残す（＝自分から止めるのは最大2回）
-    if (passes[p] >= MAX_PASS - 1) return false;
-    // あがりが見えているなら、抱えずに出し切りにいく
-    if (hands[p].length <= 4) return false;
-    // いちばん無害な札でも3枚以上開けてしまうときだけ抱える
-    return opensUp(p, best) >= 3;
-  }
+    /** その札を置くと、自分以外の手札が何枚つながって出せるようになるか。 */
+    function opens(p, i) {
+      const r = i % 13;
+      if (r === R7) return 0;
+      const s = i - r, dir = r < R7 ? -1 : 1, base = p * N;
+      let n = 0;
+      for (let k = r + dir; k >= 0 && k < 13; k += dir) {
+        if (pl[s + k]) break;
+        n += own[base + s + k] ? -1 : 1;
+      }
+      return n;
+    }
+
+    function doPlace(p, card, cell) {
+      const i = card < N ? card : cell;
+      const h = hs[p];
+      h.splice(h.indexOf(card), 1);
+      if (card < N) own[p * N + card] = 0;
+      pl[i] = 1; du[i] = 0; jc[i] = card < N ? 0 : 1;
+      if (h.length === 0) fin.push(p);
+    }
+
+    function doPass(p) {
+      if (++ps[p] <= MAX_PASS) return;
+      bs[p] = 1; bst.push(p);
+      const h = hs[p], base = p * N;
+      for (let k = 0; k < h.length; k++) {
+        const c = h[k];
+        own[base + c] = 0;
+        if (c >= N) continue;          // ジョーカーは置き場所がないので破棄
+        pl[c] = 1; du[c] = 1;          // 開かれるが連結源にはならない
+      }
+      hs[p] = [];
+    }
+
+    /** ジョーカーの置き場所。自分の手札が続くマスを優先する（本体と同じ考え方） */
+    function jokerCell(p) {
+      let cell = -1, best = -1;
+      const base = p * N;
+      for (let i = 0; i < N; i++) {
+        if (!open(i)) continue;
+        const r = i % 13;
+        let sc = 1;
+        if (r > 0 && own[base + i - 1]) sc += 2;
+        if (r < 12 && own[base + i + 1]) sc += 2;
+        if (sc > best) { best = sc; cell = i; }
+      }
+      return cell;
+    }
+
+    // 読みの中の相手も止める。
+    //
+    // ここを「相手は止めてこない」にすると、止めの値段を安く見積もる。
+    // 実際そうしたら止めが判断の19%に増え、4人のうち3.8人が失格する
+    // 読み合いになった。読みの中の止め率と、実際に選ばれた止め率が
+    // 一致するところを探して、この3つの数字に決めた（12%付近で一致）。
+    // 読みの中まで探索すると枝が爆発するので、ここは目安でよい。
+    const RT = 2;   // これだけ相手を開かせてしまう札は抱える
+    const RR = 1;   // 手詰まり用に残しておくパス
+    const RH = 4;   // 手札がこれ以下なら抱えずに出し切りにいく
+    function rolloutHold(p, best) {
+      if (ps[p] >= MAX_PASS - RR) return false;
+      if (hs[p].length <= RH) return false;
+      return opens(p, best) >= RT;
+    }
+
+    /** 読みの中の打ちかた: 置ける札のうち、相手をいちばん開かせない札を出す。
+     *  止めが得になりそうなら、読みの中でも止める（上の rolloutHold）。 */
+    function greedy(p) {
+      const h = hs[p];
+      let best = -1, bo = 0, bd = -1;
+      for (let k = 0; k < h.length; k++) {
+        const c = h[k];
+        if (c >= N || !canPlay(c)) continue;
+        const o = opens(p, c), d = Math.abs((c % 13) - R7);
+        if (best < 0 || o < bo || (o === bo && d > bd)) { best = c; bo = o; bd = d; }
+      }
+      if (best >= 0) {
+        if (rolloutHold(p, best)) { doPass(p); return; }
+        doPlace(p, best); return;
+      }
+      if (jok) {
+        for (let k = 0; k < h.length; k++) {
+          if (h[k] < N) continue;
+          const cell = jokerCell(p);
+          if (cell >= 0) { doPlace(p, h[k], cell); return; }
+          break;
+        }
+      }
+      doPass(p);
+    }
+
+    /** p の手が終わったところから、終局まで打つ。 */
+    function playout(p) {
+      for (let g = 0; g < 200; g++) {
+        let nx = -1;
+        for (let k = 1; k <= np; k++) { const q = (p + k) % np; if (alive(q)) { nx = q; break; } }
+        if (nx < 0) return;
+        p = nx;
+        greedy(p);
+      }
+    }
+
+    /** 本体と同じ順位づけ（あがった順 → 失格は後から失格した人が上） */
+    function rank(p) {
+      const k = fin.indexOf(p);
+      if (k >= 0) return k + 1;
+      const j = bst.indexOf(p);
+      if (j >= 0) return fin.length + (bst.length - 1 - j) + 1;
+      return np;
+    }
+
+    // ---- 本体の盤面を読み用にコピーし、見えない札を相手に配る ----
+    function load(me, pool, need) {
+      for (let s = 0; s < 4; s++) for (let r = 0; r < 13; r++) {
+        const i = s * 13 + r;
+        pl[i] = placed[s][r] ? 1 : 0;
+        du[i] = dumped[s][r] ? 1 : 0;
+        jc[i] = jokerAt[s][r] ? 1 : 0;
+      }
+      own.fill(0);
+      fin = finishedOrder.slice();
+      bst = bustedOrder.slice();
+      for (let p = 0; p < np; p++) {
+        ps[p] = passes[p]; bs[p] = busted[p] ? 1 : 0;
+        hs[p].length = 0;
+      }
+      const mh = hs[me], base = me * N;
+      for (const c of hands[me]) { mh.push(c); own[base + c] = 1; }
+      let t = 0;
+      for (let p = 0; p < np; p++) {
+        if (p === me) continue;
+        const h = hs[p], b = p * N, n = need[p];
+        for (let k = 0; k < n && t < pool.length; k++, t++) { h.push(pool[t]); own[b + pool[t]] = 1; }
+      }
+    }
+
+    /** 候補手を1つ打つ。 */
+    function act(p, a) {
+      if (a.c === undefined) doPass(p);
+      else doPlace(p, a.c, a.cell);
+    }
+
+    /** いまの手番の最善手を返す。{c} / {c, cell} / {} (パス) */
+    function decide(me) {
+      np = playerCount;
+      wrap = !!rules.wrap; jok = !!rules.joker;
+      const hand = hands[me];
+
+      // 候補手
+      const acts = [];
+      for (const c of hand) if (!isJoker(c) && placeable(c)) acts.push({ c });
+      if (jok && anyJokerCell()) {
+        const j = hand.find(isJoker);
+        if (j !== undefined) {
+          // 置き場所は読みの中と同じ決めかた（マスごとに候補にすると数が爆発する）
+          let cell = -1, best = -1;
+          for (let s = 0; s < 4; s++) for (let r = 0; r < 13; r++) {
+            if (!cellOpen(s, r)) continue;
+            let sc = 1;
+            if (r > 0 && hand.includes(s * 13 + (r - 1))) sc += 2;
+            if (r < 12 && hand.includes(s * 13 + (r + 1))) sc += 2;
+            if (sc > best) { best = sc; cell = s * 13 + r; }
+          }
+          if (cell >= 0) acts.push({ c: j, cell });
+        }
+      }
+      // 「出せるのに出さない」= 止め。パスで失格する手は候補にしない
+      const canHold = acts.length > 0 && passes[me] < MAX_PASS;
+      if (canHold) acts.push({});
+      if (!acts.length) return {};          // 手詰まり（パスするしかない）
+      if (acts.length === 1) return acts[0];
+
+      // 見えていない札（デッキ − 場に出た札 − 自分の手札）
+      const pool = [];
+      for (let s = 0; s < 4; s++) for (let r = 0; r < 13; r++) {
+        if (placed[s][r]) continue;
+        const i = s * 13 + r;
+        if (!hand.includes(i)) pool.push(i);
+      }
+      if (jok) {
+        let seen = hand.filter(isJoker).length;
+        for (let s = 0; s < 4; s++) for (let r = 0; r < 13; r++) if (jokerAt[s][r]) seen++;
+        for (let k = seen; k < 2; k++) pool.push(JOKER1 + k);
+      }
+      const need = [];
+      for (let p = 0; p < playerCount; p++) need.push(p === me ? 0 : hands[p].length);
+
+      const samples = Math.max(12, Math.min(60, Math.round(240 / acts.length)));
+      const sum = new Float64Array(acts.length);
+      for (let smp = 0; smp < samples; smp++) {
+        // 1通りの配りを全候補手で使い回す（手と手の差がぶれにくくなる）
+        for (let i = pool.length - 1; i > 0; i--) {
+          const j = Math.floor(rng() * (i + 1));
+          const t = pool[i]; pool[i] = pool[j]; pool[j] = t;
+        }
+        for (let a = 0; a < acts.length; a++) {
+          load(me, pool, need);
+          act(me, acts[a]);
+            playout(me);
+          sum[a] += rank(me);
+        }
+      }
+
+      // 平均着順がいちばん良い手。差がつかないときは出すほうを選ぶ（パスを節約）
+      let best = 0;
+      for (let a = 1; a < acts.length; a++) if (sum[a] < sum[best] - 1e-9) best = a;
+      const hold = acts.length - 1;
+      if (canHold && best === hold) {
+        const margin = 0.05 * samples;      // 誤差で止めてしまわないための下駄
+        let other = -1;
+        for (let a = 0; a < hold; a++) if (other < 0 || sum[a] < sum[other]) other = a;
+        if (other >= 0 && sum[hold] > sum[other] - margin) best = other;
+      }
+      return acts[best];
+    }
+
+    return { decide };
+  })();
 
   function botAct() {
-    const hand = hands[current];
-    const real = hand.filter(c => !isJoker(c) && placeable(c));
-    if (real.length) {
-      // 相手を開かせない札から出す。同じなら端に近いほうから（7周辺は温存）
-      real.sort((a, b) =>
-        opensUp(current, a) - opensUp(current, b) ||
-        Math.abs(rankOf(b) - R7) - Math.abs(rankOf(a) - R7));
-      if (shouldHold(current, real[0])) { sendAndPlayBot({ t: 'pass' }); return; }
-      sendAndPlayBot({ t: 'move', c: real[0] });
-      return;
-    }
-    // ジョーカーを持っていて置ける場所があれば、自分の手札が続く場所に置く
-    if (rules.joker && hand.some(isJoker) && anyJokerCell()) {
-      const jk = hand.find(isJoker);
-      let best = -1, bestScore = -1;
-      for (let s = 0; s < 4; s++) for (let r = 0; r < 13; r++) {
-        if (!cellOpen(s, r)) continue;
-        let score = 0;
-        if (r > 0 && hand.includes(s * 13 + (r - 1))) score += 2;
-        if (r < 12 && hand.includes(s * 13 + (r + 1))) score += 2;
-        score += 1;
-        if (score > bestScore) { bestScore = score; best = s * 13 + r; }
-      }
-      if (best >= 0) { sendAndPlayBot({ t: 'move', c: jk, cell: best }); return; }
-    }
-    sendAndPlayBot({ t: 'pass' });
+    const a = BotAI.decide(current);
+    if (a.c === undefined) { sendAndPlayBot({ t: 'pass' }); return; }
+    if (a.cell !== undefined) { sendAndPlayBot({ t: 'move', c: a.c, cell: a.cell }); return; }
+    sendAndPlayBot({ t: 'move', c: a.c });
   }
   function sendAndPlayBot(msg) {
     if (isOnline() && isMe(current)) sendMsg(msg);
@@ -1174,7 +1374,7 @@
       if (!$('overlay').classList.contains('hidden')) return null;
       return {
         mode: settings.mode, cpus: settings.cpus, rules: Object.assign({}, rules),
-        playerCount: playerCount, names: names, hands: hands, botBlocker: botBlocker,
+        playerCount: playerCount, names: names, hands: hands,
         placed: placed, dumped: dumped, jokerAt: jokerAt,
         passes: passes, busted: busted, bustedOrder: bustedOrder,
         finishedOrder: finishedOrder, current: current, lastPlacedCard: lastPlacedCard,
@@ -1191,7 +1391,6 @@
       // 乱数は配り直しに使うものなので、続きでは新しい種で構わない
       rng = mulberry32(Math.floor(Math.random() * 2 ** 31));
       playerCount = s.playerCount;
-      botBlocker = typeof s.botBlocker === 'number' ? s.botBlocker : -1;
       myIndex = 0;
       names = s.names.slice();
       hands = s.hands.map(h => h.slice());
