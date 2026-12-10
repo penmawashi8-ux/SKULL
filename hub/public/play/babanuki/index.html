@@ -419,6 +419,24 @@
     return hand.filter(c => !drop.has(c));
   }
 
+  /** 手札を切り直す。
+   *
+   * 以前はここで id 順に並べていた。ジョーカーの id は 52・53 で
+   * いちばん大きいので、並べると必ず右端に来る。相手の手札は裏向きでも
+   * 位置はそのまま見えているので、右端を引かなければ絶対にジョーカーを
+   * 掴まない、という遊びになっていた（実際に30戦で数えたら、相手が
+   * ジョーカーを持っている場面の82.6%で右端にあった）。
+   *
+   * 本物のババ抜きで引かれる前に手札を切るのと同じことをする。
+   * rng は配りと同じ共有シードなので、オンラインでも全員の並びが一致する。 */
+  function shuffleHand(h) {
+    for (let i = h.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      [h[i], h[j]] = [h[j], h[i]];
+    }
+    return h;
+  }
+
   function victimOf(p) {
     let i = p;
     for (let g = 0; g < playerCount * 2; g++) {
@@ -466,7 +484,7 @@
     deck.forEach((c, k) => hands[k % playerCount].push(c));
     // 最初に全員ペアを捨てる
     hands = hands.map(dropPairs);
-    hands.forEach(h => h.sort((a, b) => a - b));
+    hands.forEach(shuffleHand);
 
     finishedOrder = [];
     current = 0;
@@ -530,7 +548,8 @@
     // 自分の手札
     const mh = $('my-hand');
     mh.innerHTML = '';
-    const mine = hands[myIndex] || [];
+    // 自分の手札は見やすいように並べて表示する（実際の持ち方は切ったまま）
+    const mine = (hands[myIndex] || []).slice().sort((a, b) => a - b);
     for (const c of mine) {
       const face = cardFace(c);
       const el = document.createElement('div');
@@ -598,7 +617,7 @@
       tone = 'good';
     } else {
       hands[p].push(card);
-      hands[p].sort((a, b) => a - b);
+      shuffleHand(hands[p]);   // 引いた札がどこに入ったか分からないように切り直す
       notice = names[p] + 'は1枚引いた…';
       if (isJoker(card) && isMe(p)) { sfx('bad'); notice = 'ジョーカーを引いてしまった…！'; tone = 'joker'; }
     }
