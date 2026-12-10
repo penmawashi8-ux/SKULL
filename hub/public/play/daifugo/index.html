@@ -298,6 +298,16 @@
     </div>
   </div>
 
+  <div id="level-block">
+    <p class="section-label" data-icon="cpu">CPUの強さ</p>
+    <div class="opt-row" id="level-row">
+      <button class="opt-btn" data-level="1">よわい</button>
+      <button class="opt-btn sel" data-level="2">ふつう</button>
+      <button class="opt-btn" data-level="3">つよい</button>
+    </div>
+    <p class="online-note" style="margin:6px 0 0;">「つよい」は<b>ジョーカーを温存</b>し、相手があと2枚になったら<b>返されない役</b>で止めにきます。反則あがりを入れているときは、その数字を終盤までに処分してきます。</p>
+  </div>
+
   <div id="online-block" class="hidden">
     <p class="section-label" data-icon="globe">オンライン対戦</p>
     <div class="online-box">
@@ -506,7 +516,7 @@
     { key: 'tribute', name: 'カード交換（貢ぎ）', desc: '2戦目以降、大貧民は最強札を大富豪へ、大富豪は不要札を大貧民へ渡す（連戦モード時）', def: false, cpuOnly: true, need: 'rensen' },
   ];
 
-  const settings = { mode: 'cpu', cpus: 3, jokers: 2, rules: {} };
+  const settings = { mode: 'cpu', cpus: 3, jokers: 2, level: 2, rules: {} };
   RULE_DEFS.forEach(r => { settings.rules[r.key] = r.def; });
   const rules = settings.rules;
 
@@ -676,6 +686,16 @@
     });
   }
 
+  // 「続きから」で戻したとき、メニューの選択状態も戻す
+  function syncMenuButtons() {
+    document.querySelectorAll('#cpu-count-row .opt-btn').forEach(b => {
+      b.classList.toggle('sel', parseInt(b.dataset.cpus, 10) === settings.cpus);
+    });
+    document.querySelectorAll('#level-row .opt-btn').forEach(b => {
+      b.classList.toggle('sel', parseInt(b.dataset.level, 10) === settings.level);
+    });
+  }
+
   function syncRuleToggles() {
     for (const def of RULE_DEFS) {
       const el = $('rule-' + def.key);
@@ -734,6 +754,7 @@
       btn.classList.add('sel');
       settings.mode = btn.dataset.mode;
       $('cpu-count-block').classList.toggle('hidden', settings.mode !== 'cpu');
+      $('level-block').classList.toggle('hidden', settings.mode !== 'cpu');
       $('online-block').classList.toggle('hidden', settings.mode !== 'online');
       $('start-btn').classList.toggle('hidden', settings.mode === 'online');
       buildRulesList(); // CPU戦のみのルール（連戦など）の有効・無効を切り替え
@@ -744,6 +765,13 @@
       document.querySelectorAll('#joker-row .opt-btn').forEach(b => b.classList.remove('sel'));
       btn.classList.add('sel');
       settings.jokers = parseInt(btn.dataset.jokers, 10);
+    });
+  });
+  document.querySelectorAll('#level-row .opt-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#level-row .opt-btn').forEach(b => b.classList.remove('sel'));
+      btn.classList.add('sel');
+      settings.level = parseInt(btn.dataset.level, 10);
     });
   });
   document.querySelectorAll('#cpu-count-row .opt-btn').forEach(btn => {
@@ -1984,6 +2012,92 @@
     return safe.length ? safe : legal;
   }
 
+  // ── CPUの強さ ──
+  //
+  // よわい  出せる役からでたらめに選ぶ
+  // ふつう  半分は最善手、半分は適当（ただしジョーカーは無駄打ちしない）
+  // つよい  弱い役から出す＋終盤の処分＋ジョーカー温存＋上がりそうな相手を止める
+  //
+  // つよいに「点数をつけて選び直す」形も試した。札の強さを使う損として
+  // 引く、手札の形が崩れる損を引く、8切りや7渡しの値打ちを足す、親のときは
+  // 枚数の多い役から出す——どれも総当たりで測ったが、ふつうに勝てなかった。
+  // 「弱い役から出す」は大富豪では理にかなっていて、崩すと弱くなる。
+  // 本物の読み（配り直して終局まで打つ）は、44種のローカルルールを別に
+  // もう一度実装することになり、取り違えればそのぶん弱くなるので入れていない。
+  // なので、いまのCPUを頂点に据えて、下の2段のほうを実際に雑にしてある。
+
+  /** まだ誰かが持っている枚数（数字ごと）。場に出た札と自分の手札を4枚から引く。 */
+  function outstanding(p) {
+    const mine = {};
+    for (const c of hands[p]) if (!isJoker(c)) mine[c % 13] = (mine[c % 13] || 0) + 1;
+    const byRank = new Array(13);
+    for (let r = 0; r < 13; r++) byRank[r] = Math.max(0, 4 - (seenRank[r] || 0) - (mine[r] || 0));
+    return byRank;
+  }
+
+  /** その役を返せる数字が、まだ何種類残っているか。0 なら誰にも返されない。
+   *
+   *  ジョーカーは数えない。数えると、2枚とも場に出るまで「返されない手」が
+   *  一つも無いことになり、この判定がまったく働かなくなる。小さい場に
+   *  ジョーカーを切ってくる相手はまれなので、無視してよい。
+   *  階段は組み合わせが読みきれないので、返されうるものとして扱う。 */
+  function beatCount(cards, byRank) {
+    const pr = parsePlay(cards);
+    if (!pr || pr.type !== 'set' || pr.jokerOnly) return 99;
+    let n = 0;
+    for (let r = 0; r < 13; r++) if (eff(r) > eff(pr.rank) && byRank[r] >= pr.count) n++;
+    return n;
+  }
+
+  /** 強さごとの並べ替え。
+   *  lv2 までは「弱い役から出す」だけ。lv3 で終盤の処分とジョーカー温存が付く。 */
+  function sortFor(cands, lv) {
+    const left = hands[current].length;
+    // 終盤は「上がれない数字」を先に処分する。2やジョーカーを最後まで抱えると、
+    // 残りがそれだけになって反則で自滅する
+    const shed = cards => (left > cards.length && foulRank(cards)) ? 0 : 1;
+    const jk = cards => cards.filter(isJoker).length;
+    cands.sort((a, b) =>
+      (lv >= 3 && left <= 6 ? shed(a) - shed(b) : 0)
+      || effMinOrJoker(a) - effMinOrJoker(b)
+      // ジョーカーは温存する。これが無いと、階段の抜けをジョーカーで
+      // 埋める手が「同じ強さ」として選ばれ、序盤からジョーカーが消える
+      || (lv >= 3 ? jk(a) - jk(b) : 0)
+      // 強さが同じなら枚数が多いほうを出す。これが無いと、階段は
+      // いちばん下の札を1枚出す手と必ず引き分けて、順番で負けるので、
+      // CPUは階段を一度も出せなかった（入れても動かないルールだった）
+      || b.length - a.length);
+    return cands;
+  }
+
+  /** つよい。 */
+  function cpuBest(cands) {
+    sortFor(cands, 3);
+    // 誰かがあと2枚以下。弱い役を出すとそのまま上がられるので、返されない手を選ぶ
+    let danger = false;
+    for (let i = 0; i < playerCount; i++) {
+      if (i === current || !active(i)) continue;
+      if (hands[i].length <= 2) danger = true;
+    }
+    if (danger && field) {
+      const byRank = outstanding(current);
+      const safe = cands.filter(c => beatCount(c, byRank) === 0);
+      if (safe.length) return safe[0];   // 返されない手のうち、いちばん弱いもの
+    }
+    return cands[0];
+  }
+
+  /** ふつう。半分は最善手、半分は適当に選ぶ。
+   *  ただしジョーカーは、他に出せる役があるうちは使わない
+   *  （序盤に3へジョーカーを切るような、壊れて見える手を避ける）。 */
+  function cpuNormal(cands) {
+    sortFor(cands, 2);
+    if (rng() < 0.5) return cands[0];
+    const ok = cands.filter(c => !c.some(isJoker));
+    const pool = ok.length ? ok : cands;
+    return pool[Math.floor(rng() * pool.length)];
+  }
+
   function cpuMove() {
     if (gameOver) return;
     if (!isBot(current)) return;
@@ -1991,22 +2105,9 @@
     if (busy || pending) { scheduleBot(cpuMove, 60); return; }
     const cands = cpuCandidates();
     if (cands.length) {
-      // 弱い役から出すのが基本。ただし終盤は「上がれない数字」を先に処分する。
-      // 2やジョーカーを最後まで抱えると、残りがそれだけになって反則で自滅する。
-      const left = hands[current].length;
-      const shed = cards => (left > cards.length && foulRank(cards)) ? 0 : 1;
-      const jk = cards => cards.filter(isJoker).length;
-      cands.sort((a, b) =>
-        (left <= 6 ? shed(a) - shed(b) : 0)
-        || effMinOrJoker(a) - effMinOrJoker(b)
-        // ジョーカーは温存する。これが無いと、階段の抜けをジョーカーで
-        // 埋める手が「同じ強さ」として選ばれ、序盤からジョーカーが消える
-        || jk(a) - jk(b)
-        // 強さが同じなら枚数が多いほうを出す。これが無いと、階段は
-        // いちばん下の札を1枚出す手と必ず引き分けて、順番で負けるので、
-        // CPUは階段を一度も出せなかった（入れても動かないルールだった）
-        || b.length - a.length);
-      const play = cands[0];
+      // よわいは、出せる役からでたらめに選ぶ（反則あがりは cpuCandidates が外している）
+      const play = settings.level <= 1 ? cands[Math.floor(rng() * cands.length)]
+        : settings.level >= 3 ? cpuBest(cands) : cpuNormal(cands);
       if (isOnline() && isMe(current)) sendMsg({ t: 'play', cards: play });
       doPlay(current, play);
     } else {
@@ -2486,7 +2587,7 @@
       if (!playing || isOnline() || gameOver || busy || isCpu(current) || pending || stopWindow || botTimer) return null;
       if (!$('overlay').classList.contains('hidden')) return null;
       return {
-        mode: settings.mode, cpus: settings.cpus, rules: Object.assign({}, rules),
+        mode: settings.mode, cpus: settings.cpus, level: settings.level, rules: Object.assign({}, rules),
         custom: customRules, playerCount: playerCount, names: names, hands: hands,
         field: field, current: current, lastPlayer: lastPlayer,
         revolution: revolution, direction: direction, elevenBack: elevenBack,
@@ -2501,6 +2602,9 @@
       if (s.mode === 'online') return false;
       settings.mode = s.mode;
       settings.cpus = s.cpus;
+      // 古い保存には無い。既定の「ふつう」で続ける
+      settings.level = (s.level === 1 || s.level === 3) ? s.level : 2;
+      syncMenuButtons();
       for (const def of RULE_DEFS) rules[def.key] = !!(s.rules || {})[def.key];
       syncRuleToggles();
       if (Array.isArray(s.custom)) customRules = s.custom;
