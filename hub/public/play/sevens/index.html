@@ -235,6 +235,16 @@
     </div>
   </div>
 
+  <div id="level-block">
+    <p class="section-label" data-icon="cpu">CPUの強さ</p>
+    <div class="opt-row" id="level-row">
+      <button class="opt-btn" data-level="1">よわい</button>
+      <button class="opt-btn sel" data-level="2">ふつう</button>
+      <button class="opt-btn" data-level="3">つよい</button>
+    </div>
+    <p class="online-note" style="margin:6px 0 0;">「つよい」だけが<b>止め</b>（出せるのに出さずに列をふさぐ手）を使ってきます。</p>
+  </div>
+
   <div id="online-block" class="hidden">
     <p class="section-label" data-icon="globe">オンライン対戦</p>
     <div class="online-box">
@@ -312,7 +322,7 @@
   </ol>
   <h3>止めるか、出すか</h3>
   <p>このゲームの駆け引きは<b>「止め」</b>です。6を持ったまま置かずにいると、その列の5から下が誰にも置けなくなり、相手のパスを減らせます。ただし止めすぎると自分の手札が減らず、置き場所が増えた終盤に一気に出されて負けます。自分の手札で<b>端（AやK）に近い札</b>が多いなら、早めに出していくほうが安全です。</p>
-  <p class="note">CPUも<b>出せるのに出さずに止めてきます</b>。得になる局面かどうかを毎回読んで決めているので、相手のパス残りが少ないときほど止めてきます。止められた列は、こちらも同じように止め返すか、別の列を伸ばして逃げます。</p>
+  <p class="note">CPUの強さを「<b>つよい</b>」にすると、CPUも<b>出せるのに出さずに止めてきます</b>。得になる局面かどうかを毎回読んで決めているので、相手のパス残りが少ないときほど止めてきます。止められた列は、こちらも同じように止め返すか、別の列を伸ばして逃げます。「ふつう」は読みますが止めてはきません。「よわい」は端の札から出していくだけです。</p>
   <h3>この画面のボタン</h3>
   <ul class="keys">
     <li><b>手札</b>置けるものが光ります。押すと置きます。</li>
@@ -357,7 +367,7 @@
     { key: 'joker', name: 'ジョーカー', desc: 'ジョーカー2枚をワイルドとして参加。好きな空きマス（隣にカードがある場所）に置ける', def: false },
   ];
 
-  const settings = { mode: 'cpu', cpus: 3, rules: {} };
+  const settings = { mode: 'cpu', cpus: 3, level: 2, rules: {} };
   RULE_DEFS.forEach(r => { settings.rules[r.key] = r.def; });
   const rules = settings.rules;
 
@@ -392,6 +402,7 @@
       btn.classList.add('sel');
       settings.mode = btn.dataset.mode;
       $('cpu-count-block').classList.toggle('hidden', settings.mode !== 'cpu');
+      $('level-block').classList.toggle('hidden', settings.mode !== 'cpu');
       $('online-block').classList.toggle('hidden', settings.mode !== 'online');
       $('start-btn').classList.toggle('hidden', settings.mode === 'online');
     });
@@ -403,6 +414,26 @@
       settings.cpus = parseInt(btn.dataset.cpus, 10);
     });
   });
+  document.querySelectorAll('#level-row .opt-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#level-row .opt-btn').forEach(b => b.classList.remove('sel'));
+      btn.classList.add('sel');
+      settings.level = parseInt(btn.dataset.level, 10);
+    });
+  });
+
+  /** 設定をメニューのボタンに反映する（続きから復元したあと、メニューに
+   *  もどったときに表示と中身が食い違わないように） */
+  function syncMenu() {
+    const pick = (sel, val) => document.querySelectorAll(sel).forEach(b => {
+      b.classList.toggle('sel', b.dataset[val.key] === String(val.v));
+    });
+    pick('#mode-row .opt-btn', { key: 'mode', v: settings.mode });
+    pick('#cpu-count-row .opt-btn', { key: 'cpus', v: settings.cpus });
+    pick('#level-row .opt-btn', { key: 'level', v: settings.level });
+    $('cpu-count-block').classList.toggle('hidden', settings.mode !== 'cpu');
+    $('level-block').classList.toggle('hidden', settings.mode !== 'cpu');
+  }
 
   function mulberry32(seed) {
     let a = seed >>> 0;
@@ -888,6 +919,7 @@
     const RR = 1;   // 手詰まり用に残しておくパス
     const RH = 4;   // 手札がこれ以下なら抱えずに出し切りにいく
     function rolloutHold(p, best) {
+      if (settings.level < 3) return false;   // 止めないCPUを、止める相手として読まない
       if (ps[p] >= MAX_PASS - RR) return false;
       if (hs[p].length <= RH) return false;
       return opens(p, best) >= RT;
@@ -971,31 +1003,50 @@
     }
 
     /** いまの手番の最善手を返す。{c} / {c, cell} / {} (パス) */
+    /** 盤面からジョーカーの置き場所を選ぶ。自分の手札が続くマスを優先する。 */
+    function liveJokerAct(hand) {
+      if (!jok || !anyJokerCell()) return null;
+      const j = hand.find(isJoker);
+      if (j === undefined) return null;
+      // 読みの中と同じ決めかた（マスごとに候補手にすると数が爆発する）
+      let cell = -1, best = -1;
+      for (let s = 0; s < 4; s++) for (let r = 0; r < 13; r++) {
+        if (!cellOpen(s, r)) continue;
+        let sc = 1;
+        if (r > 0 && hand.includes(s * 13 + (r - 1))) sc += 2;
+        if (r < 12 && hand.includes(s * 13 + (r + 1))) sc += 2;
+        if (sc > best) { best = sc; cell = s * 13 + r; }
+      }
+      return cell >= 0 ? { c: j, cell } : null;
+    }
+
+    /** よわい: 読まない。端（A・K）に近い札から出して、止めない。
+     *  端の札は手前が全部出るまで置けないので、先に出しておくのは理にかなっている。
+     *  相手が何を持っているかは考えないので、相手の列をまとめて開けてしまう。 */
+    function plain(me) {
+      const hand = hands[me];
+      const real = hand.filter(c => !isJoker(c) && placeable(c));
+      if (real.length) {
+        real.sort((a, b) => Math.abs(rankOf(b) - R7) - Math.abs(rankOf(a) - R7));
+        return { c: real[0] };
+      }
+      return liveJokerAct(hand) || {};
+    }
+
     function decide(me) {
       np = playerCount;
       wrap = !!rules.wrap; jok = !!rules.joker;
+      if (settings.level <= 1) return plain(me);
       const hand = hands[me];
 
       // 候補手
       const acts = [];
       for (const c of hand) if (!isJoker(c) && placeable(c)) acts.push({ c });
-      if (jok && anyJokerCell()) {
-        const j = hand.find(isJoker);
-        if (j !== undefined) {
-          // 置き場所は読みの中と同じ決めかた（マスごとに候補にすると数が爆発する）
-          let cell = -1, best = -1;
-          for (let s = 0; s < 4; s++) for (let r = 0; r < 13; r++) {
-            if (!cellOpen(s, r)) continue;
-            let sc = 1;
-            if (r > 0 && hand.includes(s * 13 + (r - 1))) sc += 2;
-            if (r < 12 && hand.includes(s * 13 + (r + 1))) sc += 2;
-            if (sc > best) { best = sc; cell = s * 13 + r; }
-          }
-          if (cell >= 0) acts.push({ c: j, cell });
-        }
-      }
-      // 「出せるのに出さない」= 止め。パスで失格する手は候補にしない
-      const canHold = acts.length > 0 && passes[me] < MAX_PASS;
+      const jkAct = liveJokerAct(hand);
+      if (jkAct) acts.push(jkAct);
+      // 「出せるのに出さない」= 止め。「つよい」だけが使う。
+      // パスで失格する手は候補にしない
+      const canHold = settings.level >= 3 && acts.length > 0 && passes[me] < MAX_PASS;
       if (canHold) acts.push({});
       if (!acts.length) return {};          // 手詰まり（パスするしかない）
       if (acts.length === 1) return acts[0];
@@ -1378,7 +1429,8 @@
       if (!playing || isOnline() || gameOver || busy || isCpu(current) || selJoker >= 0) return null;
       if (!$('overlay').classList.contains('hidden')) return null;
       return {
-        mode: settings.mode, cpus: settings.cpus, rules: Object.assign({}, rules),
+        mode: settings.mode, cpus: settings.cpus, level: settings.level,
+        rules: Object.assign({}, rules),
         playerCount: playerCount, names: names, hands: hands,
         placed: placed, dumped: dumped, jokerAt: jokerAt,
         passes: passes, busted: busted, bustedOrder: bustedOrder,
@@ -1391,8 +1443,10 @@
       if (s.mode === 'online') return false;
       settings.mode = s.mode;
       settings.cpus = s.cpus;
+      settings.level = s.level === 1 || s.level === 3 ? s.level : 2;
       for (const def of RULE_DEFS) rules[def.key] = !!(s.rules || {})[def.key];
       syncRuleToggles();
+      syncMenu();
       // 乱数は配り直しに使うものなので、続きでは新しい種で構わない
       rng = mulberry32(Math.floor(Math.random() * 2 ** 31));
       playerCount = s.playerCount;
