@@ -101,28 +101,18 @@
   }
   .cell.lit { filter: brightness(1.07); }
 
-  /* 押したときに何が置かれるかを、盤のすぐ下に出しておく。
-     押すたびに ばつ → ねこ と変わる作りだと、ばつを消そうとしたもう1回で
-     ねこが置かれてしまう。何を置くかは、こちらで決めてもらう */
-  .mode-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
-  .mode-btn {
-    padding: 11px 6px; border-radius: 13px; border: 2.5px solid #4a3524;
-    background: #fffaf0; color: #4a3524; font-family: inherit;
-    font-size: 13px; font-weight: 800; cursor: pointer;
-    display: flex; align-items: center; justify-content: center; gap: 7px; line-height: 1;
-    box-shadow: 2px 2px 0 rgba(74, 53, 36, 0.32);
-  }
-  .mode-btn.on { background: var(--g-pale, #f6dae6); box-shadow: 3px 3px 0 #4a3524; transform: translate(-1px, -1px); }
-  .mode-btn:active { transform: translate(1px, 1px); box-shadow: 0 0 0 #4a3524; }
-  .mode-btn .ic { width: 20px; height: 20px; display: block; color: #4a3524; flex-shrink: 0; }
-  /* ボタンの中のばつ印。盤のものと同じ形にそろえる */
-  .mode-btn .xm { position: relative; width: 20px; height: 20px; flex-shrink: 0; }
-  .mode-btn .xm::before, .mode-btn .xm::after {
-    content: ''; position: absolute; top: 9px; left: 2px; width: 16px; height: 2.5px;
+  /* 押し方の覚え書き。盤のすぐ下に、印そのものと一緒に出しておく */
+  .legend { display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 10px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: #4a3524; }
+  .legend .ic { width: 19px; height: 19px; display: block; color: #4a3524; }
+  /* 盤のばつと同じ形。文字の × は線が細く、盤のものと違って見える */
+  .legend .xm { position: relative; width: 19px; height: 19px; }
+  .legend .xm::before, .legend .xm::after {
+    content: ''; position: absolute; top: 8.5px; left: 2px; width: 15px; height: 2.5px;
     background: #4a3524; border-radius: 2px;
   }
-  .mode-btn .xm::before { transform: rotate(45deg); }
-  .mode-btn .xm::after { transform: rotate(-45deg); }
+  .legend .xm::before { transform: rotate(45deg); }
+  .legend .xm::after { transform: rotate(-45deg); }
   .pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 12px; }
   .num {
     padding: 11px 4px; border-radius: 12px; border: 2px solid #4a3524;
@@ -227,14 +217,14 @@
     <button class="icon-btn" id="quit-btn" title="メニューへ" data-icon="close"></button>
   </div>
 
-  <div class="banner" id="banner">マスを押すと ばつ → ねこ → から の順に変わります</div>
+  <div class="banner" id="banner">1回押すと ばつ、2回続けて押すと ねこ です</div>
 
   <div class="board" id="board"></div>
 
-  <div class="mode-row" id="mode-row">
-    <button class="mode-btn on" data-mode="cat" aria-pressed="true"><svg class="ic" aria-hidden="true"><use href="#neko-mark"></use></svg><span>ねこを置く</span></button>
-    <button class="mode-btn" data-mode="x" aria-pressed="false"><span class="xm" aria-hidden="true"></span><span>ばつを付ける</span></button>
-  </div>
+  <p class="legend">
+    <span><span class="xm" aria-hidden="true"></span>1回押す</span>
+    <span><svg class="ic" aria-hidden="true"><use href="#neko-mark"></use></svg>2回続けて押す</span>
+  </p>
 
   <div class="pad">
     <button class="num" id="hint-btn">ヒント<span class="left" id="hint-left">3</span></button>
@@ -260,8 +250,8 @@
   <p class="goal">色で区切られた盤に、ねこを置いていきます。タテの1列・ヨコの1列・ひとつの色の区画、それぞれにねこがちょうど1ぴきずつ。さらに、ねこどうしはタテ・ヨコ・ななめのどれでも隣り合えません。7×7なら7ひき置ければ完成です。</p>
   <h3>すすめかた</h3>
   <ol>
-    <li>盤の下で「ねこを置く」か「ばつを付ける」を選びます。マスを押すと、選んだほうが置かれます。同じマスをもう一度押せば消えます。ばつは「ここには置けない」という自分用の目印です。</li>
-    <li>長押し（パソコンなら右クリック）すると、選んでいないほうの印を置けます。切り替えに戻らなくても、片手のまま両方使えます。</li>
+    <li>マスを1回押すと、ばつが付きます。もう一度押せば消えます。ばつは「ここには置けない」という自分用の目印です。</li>
+    <li>ねこを置くときは、同じマスを2回続けて押します（パソコンなら右クリックでも置けます）。ねこの上で2回押すと消えます。置くものを選び直す手間がないぶん、ばつを並べながらねこを置けます。</li>
     <li>指を滑らせると、通ったマスにばつをまとめてつけられます。ばつの上から滑らせると、こんどはまとめて消えます。</li>
     <li>濃いばつは自分で付けたもの、薄いばつはゲームが付けたものです。薄いほうは、いま置いてあるねこから届くマス、つまり置けないマスを示しているだけなので、ねこを動かせば勝手に引き直されます。</li>
     <li>タテ・ヨコ・色がぶつかったねこには、赤い丸がつきます。</li>
@@ -273,7 +263,6 @@
   <p>逆向きも効きます。ある区画の置けるマスが1つの行に並んでいたら、その行の「ほかの色のマス」は全部消せます。その区画のねこが、その行を必ず使うからです。この消し込みを繰り返すと、置けるマスが1つだけ残る行・列・区画が出てきます。</p>
   <h3>この画面のボタン</h3>
   <ul class="keys">
-    <li><b>ねこを置く／ばつを付ける</b>マスを押したときに、どちらが置かれるかを決めます。</li>
     <li><b>ヒント</b>まだ置いていないねこを1ぴきだけ置きます。1ゲームに3回まで。</li>
     <li><b>ぜんぶ消す</b>盤のねことばつを全部消して、最初の状態に戻します。問題は変わりません。</li>
     <li><b>新しい問題</b>同じ大きさで、別の問題を作り直します。</li>
@@ -810,25 +799,32 @@
   }
 
   /**
-   * 1マス押したとき。選んでいる印を置く。
-   * 置いたものをもう一度押せば消える。それだけ。
+   * 押したときの決まり。
    *
-   *   ねこを置く: から → ねこ / ばつ → ねこ / ねこ → から
-   *   ばつを付ける: から → ばつ / ばつ → から / ねこ → から
+   *   1回押す      … ばつの付け外し（から ⇄ ばつ）。ねこには触らない
+   *   2回続けて押す … ねこの置き外し（ねこ ⇄ それ以外）
    *
    * もとは押すたびに から → ばつ → ねこ → から と回していた。
-   * そうすると、付けたばつを消すための2回目の指で、ねこが置かれてしまう。
-   * 置くつもりのないねこが置かれるのを、どうやっても避けられなかった。
+   * そうすると、付けたばつを消すための2回目の指で、置くつもりのない
+   * ねこが必ず1回置かれる。1回の押しに3つの状態を載せている限り
+   * 避けられないので、ねこは2回続けて押したときだけにした。
    */
-  function tapCell(i, kind) {
-    if (won) return;
-    const was = st[i];
-    const now = kind === 'cat' ? (was === 1 ? 0 : 1) : (was === 0 ? 2 : 0);
-    if (now === was) return;
+  function markTap(i) {
+    if (won || st[i] === 1) return false;        // ねこは1回押しでは動かさない
     push();
-    st[i] = now;
-    if (now === 1) sfx(isClash(i) || isWrong(i) ? 'bad' : 'place');
-    else if (now === 2) sfx('pick');
+    st[i] = st[i] === 0 ? 2 : 0;
+    sfx(st[i] === 2 ? 'pick' : 'undo');
+    calcAuto();
+    render();
+    tellState();
+    return true;
+  }
+
+  function catTap(i) {
+    if (won) return;
+    push();
+    st[i] = st[i] === 1 ? 0 : 1;
+    if (st[i] === 1) sfx(isClash(i) || isWrong(i) ? 'bad' : 'place');
     else sfx('undo');
     calcAuto();
     render();
@@ -836,20 +832,21 @@
     checkWin();
   }
 
-  /** いま押したら何が置かれるか。盤の下のボタンで決める */
-  let mode = 'cat';
-  const other = () => (mode === 'cat' ? 'x' : 'cat');
-  function setMode(m) {
-    mode = m;
-    document.querySelectorAll('#mode-row .mode-btn').forEach(b => {
-      const on = b.dataset.mode === m;
-      b.classList.toggle('on', on);
-      b.setAttribute('aria-pressed', on ? 'true' : 'false');
-    });
+  // 2回目が来るかどうかを待ってから動くと、ばつを付けるたびに間が空く。
+  // 1回目はすぐ動かしておき、2回目が来たらその1回ぶんを取り消す
+  let lastTap = { i: -1, t: 0, applied: false };
+  const DOUBLE = 330;
+
+  function onTap(i) {
+    const now = Date.now();
+    if (i === lastTap.i && now - lastTap.t < DOUBLE) {
+      if (lastTap.applied) { const prev = history.pop(); if (prev) st.set(prev); }
+      lastTap = { i: -1, t: 0, applied: false };
+      catTap(i);
+      return;
+    }
+    lastTap = { i, t: now, applied: markTap(i) };
   }
-  document.querySelectorAll('#mode-row .mode-btn').forEach(b => {
-    b.addEventListener('click', () => { setMode(b.dataset.mode); sfx('pick'); });
-  });
 
   /** 指を滑らせたときの付け外し。
    *  何もないマスから始めたら付ける、ばつから始めたら消す。
@@ -874,16 +871,9 @@
     const i = cellAt(e.clientX, e.clientY);
     if (i < 0) return;
     e.preventDefault();
-    drag = { start: i, last: i, moved: false, done: false, timer: 0 };
-    // 右クリック・長押しでは、選んでいないほうの印を置く。
-    // ボタンを押しに行かなくても、片手で両方使えるようにしておく
-    if (e.button === 2) { drag.done = true; tapCell(i, other()); return; }
-    const d = drag;
-    d.timer = setTimeout(() => {
-      if (drag !== d || d.moved || d.done) return;
-      d.done = true;
-      tapCell(i, other());
-    }, 450);
+    drag = { start: i, last: i, moved: false, done: false };
+    // パソコンの右クリックでもねこを置けるようにしておく（2回押しでも置ける）
+    if (e.button === 2) { drag.done = true; lastTap = { i: -1, t: 0, applied: false }; catTap(i); return; }
     try { $('board').setPointerCapture(e.pointerId); } catch (err) { /* 掴めなくても進む */ }
   });
   $('board').addEventListener('contextmenu', e => e.preventDefault());
@@ -894,8 +884,8 @@
     if (!drag.moved) {
       // 滑らせ始めた。始めたマスで、付けるのか消すのかを決める
       drag.moved = true;
-      clearTimeout(drag.timer);
       if (drag.done) { drag = null; return; }
+      lastTap = { i: -1, t: 0, applied: false };   // なぞり始めたら、2回押しの数えは捨てる
       const s0 = st[drag.start];
       if (s0 === 1) { drag = null; return; }          // ねこの上からは何もしない
       drag.mode = s0 === 2 ? 'erase' : 'mark';
@@ -910,9 +900,8 @@
     if (!drag) return;
     const d = drag;
     drag = null;
-    clearTimeout(d.timer);
-    if (d.done) return;                       // 長押し・右クリックで済んでいる
-    if (!d.moved) tapCell(d.start, mode);
+    if (d.done) return;                       // 右クリックで済んでいる
+    if (!d.moved) onTap(d.start);
     else { calcAuto(); render(); tellState(); }
   };
   $('board').addEventListener('pointerup', endDrag);
@@ -996,7 +985,7 @@
     $('menu').classList.add('hidden');
     $('game').classList.remove('hidden');
     $('overlay').classList.add('hidden');
-    setBanner('盤の下で「ねこ」か「ばつ」を選んで、マスを押します', '');
+    setBanner('1回押すと ばつ、2回続けて押すと ねこ です', '');
     render();
     prefetch(N);
   }
@@ -1032,7 +1021,7 @@
       if (!$('overlay').classList.contains('hidden')) return null;
       return {
         size: N, strict: settings.strict, auto: settings.auto,
-        reg: Array.from(reg), sol, st: Array.from(st), hintLeft, mode,
+        reg: Array.from(reg), sol, st: Array.from(st), hintLeft,
         elapsed: Math.floor((Date.now() - startedAt) / 1000),
       };
     },
@@ -1057,7 +1046,6 @@
       kills = [];
       for (let i = 0; i < M; i++) kills.push(killsOf(N, reg, i));
       hintLeft = s.hintLeft === undefined ? 3 : s.hintLeft;
-      setMode(s.mode === 'x' ? 'x' : 'cat');
       won = false; history = []; drag = null;
       startedAt = Date.now() - (s.elapsed || 0) * 1000;
       clearInterval(timer);
