@@ -1,0 +1,983 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<!-- ゲーム本体（iframe埋め込み用）。SEO上の正規ページは /games/neko 側。 -->
+<meta name="robots" content="noindex" />
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+<title>ねこさがし｜ボドゲ広場</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    font-family: 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
+    background: #e9dcc0;
+    color: #5c4733;
+    min-height: 100dvh;
+    display: flex; flex-direction: column; align-items: center;
+    user-select: none; -webkit-user-select: none; overscroll-behavior: none;
+  }
+  .screen { width: 100%; max-width: 520px; padding: 20px 12px 32px; }
+  .hidden { display: none !important; }
+
+  .menu-title-en { font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase; color: #5c4733; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 6px; }
+  .menu-title-en::before, .menu-title-en::after { content: ''; width: 22px; height: 1px; background: currentColor; opacity: 0.5; }
+  .menu-title { font-size: 28px; font-weight: 900; text-align: center; letter-spacing: 0.1em; margin-bottom: 4px; }
+  .menu-sub { font-size: 12px; color: #5c4733; text-align: center; margin-bottom: 24px; line-height: 1.7; }
+  .section-label { font-size: 11px; font-weight: 700; color: #5c4733; letter-spacing: 0.15em; margin: 18px 0 10px; display: flex; align-items: center; gap: 6px; }
+  .opt-row { display: flex; gap: 8px; }
+  .opt-btn {
+    flex: 1; padding: 13px 6px; border-radius: 14px; border: 2px solid rgba(74, 53, 36, 0.34);
+    background: rgba(74, 53, 36, 0.12); color: #5c4733;
+    font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.15s; font-family: inherit;
+  }
+  .opt-btn .sub { display: block; font-size: 10px; font-weight: 500; margin-top: 3px; }
+  .opt-btn.sel { background: rgba(149, 131, 109, 0.18); border-color: #5c4733; }
+  .opt-btn:active { transform: scale(0.96); }
+
+  .rule-card { background: rgba(74, 53, 36, 0.12); border: 1px solid rgba(74, 53, 36, 0.24); border-radius: 16px; padding: 14px 16px; }
+  .rule-card + .rule-card { margin-top: 10px; }
+  .rule-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .rule-name { font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px; }
+  .rule-desc { font-size: 12px; line-height: 1.75; color: #5c4733; margin-top: 9px; }
+  .toggle { width: 46px; height: 27px; border-radius: 999px; border: none; background: rgba(74, 53, 36, 0.43); position: relative; cursor: pointer; flex-shrink: 0; transition: background 0.18s; }
+  .toggle::after { content: ''; position: absolute; top: 3px; left: 3px; width: 21px; height: 21px; border-radius: 50%; background: #fffaf0; transition: transform 0.18s; }
+  .toggle.on { background: #7a6148; }
+  .toggle.on::after { transform: translateX(19px); }
+
+  .start-btn {
+    width: 100%; margin-top: 26px; padding: 17px; border-radius: 16px; border: none;
+    background: #7a6148; color: #fffaf0;
+    font-size: 17px; font-weight: 900; letter-spacing: 0.08em; cursor: pointer; font-family: inherit;
+    display: flex; align-items: center; justify-content: center; gap: 7px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
+  }
+  .start-btn:active { transform: scale(0.98); }
+
+  .hud { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .hud-item { font-size: 11px; color: #5c4733; }
+  .hud-item b { color: #5c4733; font-size: 13px; font-variant-numeric: tabular-nums; }
+  .hud-spacer { flex: 1; }
+  .icon-btn {
+    width: 34px; height: 34px; border-radius: 11px; border: 1px solid rgba(74, 53, 36, 0.34);
+    background: rgba(74, 53, 36, 0.14); color: #5c4733;
+    font-size: 15px; cursor: pointer; font-family: inherit;
+    display: inline-flex; align-items: center; justify-content: center; gap: 3px;
+  }
+  .icon-btn:disabled { opacity: 0.3; cursor: default; }
+  .icon-btn:active:not(:disabled) { transform: scale(0.94); }
+
+  .banner { font-size: 12px; line-height: 1.6; text-align: center; padding: 9px 10px; border-radius: 12px; background: rgba(74, 53, 36, 0.12); color: #5c4733; margin-bottom: 12px; min-height: 36px; }
+  .banner.good { background: rgba(149, 131, 109, 0.16); }
+  .banner.warn { background: rgba(206, 156, 49, 0.18); }
+
+  /* ── 盤 ──
+     色の区画の境は太く、同じ色どうしの境は細く引く。
+     色だけで区切りを示すと、色の見分けがつきにくい人に区画が伝わらない。 */
+  .board {
+    width: 100%; aspect-ratio: 1; display: grid;
+    border: 3px solid #4a3524; border-radius: 6px; overflow: hidden;
+    background: #e8d9b4; touch-action: none;
+  }
+  .cell { position: relative; cursor: pointer; }
+  .mk { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+  /* ばつ印。小さなマスに絵を置くとつぶれるので、2本の線で描く */
+  .cell.x .mk::before, .cell.x .mk::after {
+    content: ''; position: absolute; width: 42%; height: 2.5px;
+    background: rgba(74, 53, 36, 0.66); border-radius: 2px;
+  }
+  .cell.x .mk::before { transform: rotate(45deg); }
+  .cell.x .mk::after { transform: rotate(-45deg); }
+  /* 自動でついたばつは、自分で置いたものより薄くする。
+     どれを自分で決めたのか分からなくなると、消すときに迷う */
+  .cell.autox .mk::before, .cell.autox .mk::after { background: rgba(74, 53, 36, 0.33); height: 2px; }
+  .cat { width: 74%; height: 74%; display: block; color: #4a3524; }
+  /* ぶつかっているねこ。色では伝わらない人のために、丸で囲んで位置も示す */
+  .cell.bad::after {
+    content: ''; position: absolute; inset: 7%;
+    border: 2.5px solid #c0392f; border-radius: 50%;
+  }
+  .cell.lit { filter: brightness(1.07); }
+
+  .pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 12px; }
+  .num {
+    padding: 11px 4px; border-radius: 12px; border: 2px solid #4a3524;
+    /* 地は不透明にする。半透明だと紙の水玉が透けて、文字の下に点が入る */
+    background: #fffaf0; color: #4a3524;
+    font-size: 13px; font-weight: 800; cursor: pointer; font-family: inherit;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.4;
+  }
+  .num:active:not(:disabled) { transform: scale(0.95); }
+  .num:disabled { background: #ece0c2; color: #6b5338; border-color: rgba(74, 53, 36, 0.45); cursor: default; }
+  .num .left { font-size: 10px; font-weight: 700; color: #6b5338; }
+
+  .overlay { position: fixed; inset: 0; background: rgba(245, 233, 204, 0.88); display: flex; align-items: center; justify-content: center; padding: 22px; z-index: 50; }
+  .result { width: 100%; max-width: 330px; background: #e3d6ba; border: 1px solid rgba(74, 53, 36, 0.29); border-radius: 20px; padding: 28px 22px; text-align: center; }
+  .result h2 { font-size: 22px; font-weight: 900; margin-bottom: 8px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .result p { font-size: 13px; color: #5c4733; line-height: 1.8; margin-bottom: 18px; }
+  .result-row { display: flex; gap: 10px; }
+  .result-row button { flex: 1; padding: 13px; border-radius: 13px; border: none; font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  #retry-btn { background: var(--g-strong, #4a3524); color: var(--g-on, #fffaf0); }
+  #menu-btn { background: rgba(74, 53, 36, 0.24); color: #5c4733; }
+  .home-link {
+    display: block; margin: 20px auto 0; text-align: center;
+    font-size: 12px; color: #5c4733; text-decoration: underline;
+    text-underline-offset: 3px; padding: 8px;
+  }
+  .home-link:active { opacity: 0.6; }
+</style>
+</head>
+<body>
+
+<!-- ねこの絵。マスの数だけ同じ絵を書くと重いので、型をひとつ置いて使い回す。
+     絵文字は使わない決まりなので、ここで描く -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="neko-mark" viewBox="0 0 24 24">
+    <g fill="currentColor">
+      <path d="M5.3 3.9 11 7.5 4.7 10.6z" />
+      <path d="M18.7 3.9 13 7.5 19.3 10.6z" />
+      <ellipse cx="12" cy="13.2" rx="8" ry="7" />
+    </g>
+    <g fill="#fff3d6">
+      <ellipse cx="9.1" cy="12.3" rx="1.25" ry="1.55" />
+      <ellipse cx="14.9" cy="12.3" rx="1.25" ry="1.55" />
+      <path d="M10.8 15.2h2.4L12 16.8z" />
+    </g>
+    <g stroke="#fff3d6" stroke-width="0.85" stroke-linecap="round" fill="none">
+      <path d="M4.7 13.1 7.7 13.7M5.0 15.8 7.9 15.3M19.3 13.1 16.3 13.7M19.0 15.8 16.1 15.3" />
+    </g>
+  </symbol>
+</svg>
+
+<div class="screen" id="menu">
+  <p class="menu-title-en"><span>Neko Sagashi</span></p>
+  <h1 class="menu-title">ねこさがし</h1>
+  <p class="menu-sub">タテ・ヨコ・色の区画に、ねこを1ぴきずつ。<br />ねこどうしは、ななめにも隣り合えません。</p>
+
+  <p class="section-label" data-icon="target">ばんの大きさ</p>
+  <div class="opt-row" id="size-row">
+    <button class="opt-btn" data-size="5">やさしい<span class="sub">5×5</span></button>
+    <button class="opt-btn sel" data-size="7">ふつう<span class="sub">7×7</span></button>
+    <button class="opt-btn" data-size="9">じっくり<span class="sub">9×9</span></button>
+  </div>
+
+  <p class="section-label" data-icon="star">ローカルルール</p>
+  <div class="rule-card">
+    <div class="rule-head">
+      <div><span class="rule-name" data-icon="check">まちがいをすぐ知らせる</span></div>
+      <button class="toggle on" id="strict-toggle" aria-label="まちがいをすぐ知らせるの有効・無効"></button>
+    </div>
+    <p class="rule-desc">
+      答えではないマスにねこを置いた時点で、赤い丸をつけます。
+      切ると、タテ・ヨコ・色がぶつかったときだけ知らせます。
+      どこで間違えたかは自分でたどることになります。
+    </p>
+  </div>
+  <div class="rule-card">
+    <div class="rule-head">
+      <div><span class="rule-name" data-icon="eye">置けないマスに自動でばつ</span></div>
+      <button class="toggle on" id="auto-toggle" aria-label="置けないマスに自動でばつの有効・無効"></button>
+    </div>
+    <p class="rule-desc">
+      ねこを置くと、同じタテ・ヨコ・色とまわりの8マスに、薄いばつを自動でつけます。
+      ねこを消せば、その薄いばつも消えます。
+      切ると、ばつは全部自分でつけることになります。
+    </p>
+  </div>
+
+  <button class="start-btn" id="start-btn" data-icon="play:17"><span>ゲームスタート</span></button>
+
+  <!-- 直接このページを開いた人が、ハブへ戻れるようにする。
+       記事の中（iframe）で開かれているときは、親のページごと移動させたいので _top -->
+  <a class="home-link" href="/" target="_top">← ボドゲ広場へもどる</a>
+</div>
+
+<div class="screen hidden" id="game">
+  <div class="hud">
+    <span class="hud-item">時間 <b id="hud-time">0:00</b></span>
+    <span class="hud-item">ねこ <b id="hud-cats">0</b></span>
+    <span class="hud-item">まちがい <b id="hud-miss">0</b></span>
+    <span class="hud-spacer"></span>
+    <button class="icon-btn" id="sfx-btn" title="音"></button>
+    <button class="icon-btn" id="undo-btn" title="1手もどす" data-icon="undo"></button>
+    <button class="icon-btn" id="quit-btn" title="メニューへ" data-icon="close"></button>
+  </div>
+
+  <div class="banner" id="banner">マスを押すと ばつ → ねこ → から の順に変わります</div>
+
+  <div class="board" id="board"></div>
+
+  <div class="pad">
+    <button class="num" id="hint-btn">ヒント<span class="left" id="hint-left">3</span></button>
+    <button class="num" id="clear-btn">ぜんぶ<br />消す</button>
+    <button class="num" id="new-btn">新しい<br />問題</button>
+  </div>
+</div>
+
+<div class="overlay hidden" id="overlay">
+  <div class="result">
+    <h2 id="result-title">クリア！</h2>
+    <p id="result-text"></p>
+    <div class="result-row">
+      <button id="retry-btn">もう一度</button>
+      <button id="menu-btn">メニューへ</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- あそびかた（/play/lib/rules.js が読む） -->
+<template id="rules-body">
+  <p class="goal">色で区切られた盤に、ねこを置いていきます。タテの1列・ヨコの1列・ひとつの色の区画、それぞれにねこがちょうど1ぴきずつ。さらに、ねこどうしはタテ・ヨコ・ななめのどれでも隣り合えません。7×7なら7ひき置ければ完成です。</p>
+  <h3>すすめかた</h3>
+  <ol>
+    <li>マスを押すたびに「から → ばつ → ねこ → から」と変わります。ばつは「ここには置けない」という自分用の目印です。</li>
+    <li>指を滑らせると、通ったマスにばつをまとめてつけられます。</li>
+    <li>タテ・ヨコ・色がぶつかったねこには、赤い丸がつきます。</li>
+    <li>置いた数がちょうど盤の大きさになり、どこもぶつかっていなければ終わりです。</li>
+  </ol>
+  <h3>解き方の入り口</h3>
+  <p>まず、小さい区画をさがします。1マスしかない区画があれば、そこは置くしかありません。2〜3マスの区画も、どのマスに置いても同じ行や列をふさぐなら、その行や列はもう使えないと分かります。</p>
+  <p>逆向きも効きます。ある区画の置けるマスが1つの行に並んでいたら、その行の「ほかの色のマス」は全部消せます。その区画のねこが、その行を必ず使うからです。この消し込みを繰り返すと、置けるマスが1つだけ残る行・列・区画が出てきます。</p>
+  <h3>この画面のボタン</h3>
+  <ul class="keys">
+    <li><b>ヒント</b>まだ置いていないねこを1ぴきだけ置きます。1ゲームに3回まで。</li>
+    <li><b>ぜんぶ消す</b>盤のねことばつを全部消して、最初の状態に戻します。問題は変わりません。</li>
+    <li><b>新しい問題</b>同じ大きさで、別の問題を作り直します。</li>
+    <li><b>もどす</b>1手ぶん戻します。</li>
+  </ul>
+  <p class="note">問題はその場で作っています。答えが1通りしかないことと、当てずっぽうなしで最後まで解けることを確かめてから出しているので、どこかで必ず次の1手が見つかります。</p>
+</template>
+
+<script src="/play/lib/icons.js"></script>
+<script src="/play/lib/sfx.js"></script>
+<script src="/play/lib/resume.js"></script>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  // アイコンの差し込みは /play/lib/icons-auto.js がまとめて行う。
+  // ここで先に差すと「処理済み」の印が付かず、同じ絵が2つ並ぶ。
+
+  /** 音。鳴らせない環境でも進行は止めない。 */
+  const sfx = (n, a) => { try { bgSfx.play(n, a); } catch (e) { /* 音が出ないだけ */ } };
+  function renderSfxBtn() {
+    const off = bgSfx.muted();
+    const b = $('sfx-btn');
+    bgSetIcon(b, off ? 'mute' : 'sound', 17);
+    b.title = off ? '音を出す' : '音を消す';
+    b.classList.toggle('off', off);
+  }
+
+  const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+  // ════════ 問題を作る ════════
+  // 作り方の順番:
+  //   1. 答え（各行1つ・各列1つ・上下で隣り合わない並び）を先に決める
+  //   2. その9マスを種にして、色の区画を育てる
+  //   3. 答え以外の解があるうちは、区画の形を直して潰す
+  //   4. 当てずっぽうなしで解けるかを確かめる
+  // 区画をでたらめに作ると、答えが1通りになることはほぼ無い（5×5以上では0%だった）。
+  // 3の手直しを入れて、ようやく毎回作れるようになっている。
+
+  const nb4 = (N, i) => {
+    const r = (i / N) | 0, c = i % N, out = [];
+    if (r > 0) out.push(i - N);
+    if (r < N - 1) out.push(i + N);
+    if (c > 0) out.push(i - 1);
+    if (c < N - 1) out.push(i + 1);
+    return out;
+  };
+
+  /** 各行1つ・各列1つ・上下の行で列が隣り合わない並び */
+  function randomPlacement(N) {
+    const p = new Array(N).fill(-1);
+    const used = new Array(N).fill(false);
+    const go = r => {
+      if (r === N) return true;
+      for (const c of shuffle([...Array(N).keys()])) {
+        if (used[c]) continue;
+        if (r > 0 && Math.abs(p[r - 1] - c) <= 1) continue;
+        used[c] = true; p[r] = c;
+        if (go(r + 1)) return true;
+        used[c] = false; p[r] = -1;
+      }
+      return false;
+    };
+    return go(0) ? p : null;
+  }
+
+  /** 答えのマスを種にして、色の区画を育てる */
+  function growRegions(N, p) {
+    const reg = new Int8Array(N * N).fill(-1);
+    const frontier = [];
+    for (let r = 0; r < N; r++) { reg[r * N + p[r]] = r; frontier.push([]); }
+    const push = (g, i) => { if (reg[i] < 0 && !frontier[g].includes(i)) frontier[g].push(i); };
+    for (let r = 0; r < N; r++) for (const j of nb4(N, r * N + p[r])) push(r, j);
+    const size = new Array(N).fill(1);
+    let left = N * N - N;
+    while (left > 0) {
+      // 小さい区画を優先して育てる。ばらつきは残すので完全には揃えない
+      const cand = [...Array(N).keys()].filter(g => frontier[g].some(i => reg[i] < 0));
+      if (cand.length === 0) break;
+      cand.sort((a, b) => size[a] - size[b]);
+      const pool = cand.slice(0, Math.max(1, Math.ceil(cand.length / 2)));
+      const g = pool[(Math.random() * pool.length) | 0];
+      frontier[g] = frontier[g].filter(i => reg[i] < 0);
+      const i = frontier[g][(Math.random() * frontier[g].length) | 0];
+      reg[i] = g; size[g]++; left--;
+      for (const j of nb4(N, i)) push(g, j);
+    }
+    if (left > 0) {
+      // どの区画からも届かなかったマスは、隣の区画に入れてしまう
+      let guard = N * N;
+      while (left > 0 && guard-- > 0) {
+        for (let i = 0; i < N * N; i++) {
+          if (reg[i] >= 0) continue;
+          for (const j of nb4(N, i)) if (reg[j] >= 0) { reg[i] = reg[j]; left--; break; }
+        }
+      }
+      if (left > 0) return null;
+    }
+    return reg;
+  }
+
+  /** そのマスと同じ色でつながっているマスの集合 */
+  function componentOf(N, reg, start) {
+    const seen = new Set();
+    if (start < 0) return seen;
+    const g = reg[start];
+    seen.add(start);
+    const st = [start];
+    while (st.length) {
+      const i = st.pop();
+      for (const j of nb4(N, i)) if (reg[j] === g && !seen.has(j)) { seen.add(j); st.push(j); }
+    }
+    return seen;
+  }
+
+  /** 区画がひとつながりか */
+  function connected(N, reg, g) {
+    let first = -1, n = 0;
+    for (let i = 0; i < N * N; i++) if (reg[i] === g) { if (first < 0) first = i; n++; }
+    if (first < 0) return false;
+    return componentOf(N, reg, first).size === n;
+  }
+
+  const regionSizes = (N, reg) => {
+    const out = new Array(N).fill(0);
+    for (let i = 0; i < N * N; i++) out[reg[i]]++;
+    return out;
+  };
+
+  /** 解を max 個まで集める */
+  function findSolutions(N, reg, max) {
+    const out = [];
+    const cur = new Array(N).fill(-1);
+    const colUsed = new Array(N).fill(false), regUsed = new Array(N).fill(false);
+    const go = (r, prev) => {
+      if (out.length >= max) return;
+      if (r === N) { out.push(cur.slice()); return; }
+      for (let c = 0; c < N; c++) {
+        if (colUsed[c]) continue;
+        if (prev >= 0 && Math.abs(prev - c) <= 1) continue;
+        const g = reg[r * N + c];
+        if (regUsed[g]) continue;
+        colUsed[c] = true; regUsed[g] = true; cur[r] = c;
+        go(r + 1, c);
+        colUsed[c] = false; regUsed[g] = false; cur[r] = -1;
+        if (out.length >= max) return;
+      }
+    };
+    go(0, -1);
+    return out;
+  }
+
+  /** 解の数を数える（max まで） */
+  function countSolutions(N, reg, max) {
+    return findSolutions(N, reg, max).length;
+  }
+
+  /**
+   * 答え p 以外の解を潰す。
+   * 別解が使っているマスを隣の色へ移すと、その色にねこが2ひき・元の色が0ひきになり、
+   * その並べ方は必ず失格になる。種（答えのマス）は動かさないので、p は残る。
+   */
+  function refine(N, reg, p, rounds) {
+    // 毎回数え直すと、残り少なくなったときの1回が重い。
+    // いちど全部（上限まで）出しておき、手元の一覧から落としていく
+    const CAP = 200;
+    let sols = findSolutions(N, reg, CAP);
+    const stillOk = s => {
+      const seen = new Array(N).fill(false);
+      for (let r = 0; r < N; r++) {
+        const g = reg[r * N + s[r]];
+        if (seen[g]) return false;
+        seen[g] = true;
+      }
+      return true;
+    };
+    for (let k = 0; k < rounds; k++) {
+      // 手元の一覧は減る一方だが、色を動かすと「同じ色に2ひきで失格」だった並べ方が
+      // 生き返ることがある。空になったら数え直して確かめる
+      if (sols.length <= 1) {
+        const real = findSolutions(N, reg, 2);
+        if (real.length <= 1) return real.length === 1;
+        sols = findSolutions(N, reg, CAP);
+      }
+      const q = sols.find(s => s.some((c, r) => c !== p[r]));
+      if (!q) return false;
+      const rows = shuffle(q.map((c, r) => r).filter(r => q[r] !== p[r]));
+      let done = false;
+      const size = regionSizes(N, reg);
+      // 1周目は1マスだけ動かす。それで足りないときだけ塊ごと動かす
+      for (const chunk of [false, true]) {
+        for (const r of rows) {
+          const i = r * N + q[r], A = reg[i];
+          const others = [...new Set(nb4(N, i).map(j => reg[j]).filter(g => g !== A))];
+          shuffle(others);
+          // 小さい色へ寄せると、区画の大きさが偏りにくい
+          others.sort((a, b) => size[a] - size[b]);
+          for (const B of others) {
+            const saved = reg.slice();
+            reg[i] = B;
+            if (!chunk && !connected(N, reg, A)) { reg.set(saved); continue; }
+            // A が切れたら、種が残らない側をまとめて B へ送る。
+            // 切れた側は必ず i に接していたので、i を含む B とつながる
+            if (!connected(N, reg, A)) {
+              const seed = A * N + p[A];
+              const keep = componentOf(N, reg, seed);
+              const move = [];
+              for (let m = 0; m < N * N; m++) if (reg[m] === A && !keep.has(m)) move.push(m);
+              // まとめて送ると B がどんどん太る。9×9で200問作って測ったところ、
+              // 上限を付けないといちばん大きい区画が中央値16マス・最大30マスになり、
+              // 盤の3分の1が1色という問題が出ていた。2マスまでに絞ると中央値14・最大21
+              if (move.length > 2 || move.includes(seed)) { reg.set(saved); continue; }
+              for (const m of move) reg[m] = B;
+            }
+            if (connected(N, reg, A) && connected(N, reg, B)) { done = true; break; }
+            reg.set(saved);
+          }
+          if (done) break;
+        }
+        if (done) break;
+      }
+      if (!done) return false;
+      sols = sols.filter(stillOk);
+    }
+    return false;
+  }
+
+  // ── 当てずっぽうなしで解けるか ──
+  const UNK = 0, CAT = 1, NO = 2;
+
+  function groupsOf(N, reg) {
+    const gs = [];
+    for (let r = 0; r < N; r++) gs.push([...Array(N).keys()].map(c => r * N + c));
+    for (let c = 0; c < N; c++) gs.push([...Array(N).keys()].map(r => r * N + c));
+    const byReg = Array.from({ length: N }, () => []);
+    for (let i = 0; i < N * N; i++) byReg[reg[i]].push(i);
+    return gs.concat(byReg);
+  }
+
+  /** そのマスに置いたとき、同時に消えるマス（行・列・区画・まわりの8マス） */
+  function killsOf(N, reg, i) {
+    const r = (i / N) | 0, c = i % N, out = new Set();
+    for (let k = 0; k < N; k++) { out.add(r * N + k); out.add(k * N + c); }
+    for (let k = 0; k < N * N; k++) if (reg[k] === reg[i]) out.add(k);
+    for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+      const rr = r + dr, cc = c + dc;
+      if (rr >= 0 && rr < N && cc >= 0 && cc < N) out.add(rr * N + cc);
+    }
+    out.delete(i);
+    return [...out];
+  }
+
+  /**
+   * 人が使う決め手だけで最後まで解けるかを確かめる。
+   *  1. 行・列・色に残る候補が1つ → そこで確定
+   *  2. 確定したら、同じ行・列・色とまわりの8マスを消す
+   *  3. ある色の候補が1行（1列）に収まる → その行（列）の他のマスを消す
+   *     行・列の候補が1色に収まる → その色の他のマスを消す
+   *  4. そのマスに置くと、どこかの行・列・色の候補が全部消える → そのマスは無い
+   */
+  function logicSolve(N, reg) {
+    const st = new Uint8Array(N * N);
+    const gs = groupsOf(N, reg);
+    const kills = [];
+    for (let i = 0; i < N * N; i++) kills.push(killsOf(N, reg, i));
+    const cands = g => gs[g].filter(i => st[i] === UNK);
+    const hasCat = g => gs[g].some(i => st[i] === CAT);
+    const place = i => {
+      st[i] = CAT;
+      for (const j of kills[i]) if (st[j] === UNK) st[j] = NO;
+    };
+    let moved = true, guard = 4000;
+    while (moved && guard-- > 0) {
+      moved = false;
+      for (let g = 0; g < gs.length; g++) {
+        if (hasCat(g)) continue;
+        const c = cands(g);
+        if (c.length === 0) return null;          // 矛盾
+        if (c.length === 1) { place(c[0]); moved = true; }
+      }
+      if (moved) continue;
+      for (let g = 0; g < gs.length && !moved; g++) {
+        if (hasCat(g)) continue;
+        const c = cands(g);
+        const rows = new Set(c.map(i => (i / N) | 0));
+        const cols = new Set(c.map(i => i % N));
+        const regs = new Set(c.map(i => reg[i]));
+        const wipe = list => {
+          for (const i of list) if (st[i] === UNK && !c.includes(i)) { st[i] = NO; moved = true; }
+        };
+        if (rows.size === 1) wipe(gs[[...rows][0]]);
+        if (cols.size === 1) wipe(gs[N + [...cols][0]]);
+        if (regs.size === 1) wipe(gs[2 * N + [...regs][0]]);
+      }
+      if (moved) continue;
+      for (let i = 0; i < N * N && !moved; i++) {
+        if (st[i] !== UNK) continue;
+        const dead = new Set(kills[i]);
+        for (let g = 0; g < gs.length; g++) {
+          if (hasCat(g)) continue;
+          if (gs[g].includes(i)) continue;
+          const c = cands(g);
+          if (c.length && c.every(j => dead.has(j))) { st[i] = NO; moved = true; break; }
+        }
+      }
+    }
+    let n = 0;
+    for (let i = 0; i < N * N; i++) if (st[i] === CAT) n++;
+    return n === N ? st : null;
+  }
+
+  /** 大きい区画から小さい区画へ、境目のマスを移して形を整える */
+  function balance(N, reg, p, rounds) {
+    const seeds = new Set(p.map((c, r) => r * N + c));
+    for (let k = 0; k < rounds; k++) {
+      const size = regionSizes(N, reg);
+      const big = size.indexOf(Math.max(...size));
+      const small = Math.min(...size);
+      if (size[big] - small <= 2) return;
+      const moves = [];
+      for (let i = 0; i < N * N; i++) {
+        if (reg[i] !== big || seeds.has(i)) continue;
+        for (const j of nb4(N, i)) {
+          if (reg[j] !== big && size[reg[j]] < size[big] - 1) moves.push([i, reg[j]]);
+        }
+      }
+      if (moves.length === 0) return;
+      shuffle(moves);
+      moves.sort((a, b) => size[a[1]] - size[b[1]]);
+      let moved = false;
+      for (const [i, B] of moves.slice(0, 6)) {
+        const saved = reg.slice();
+        reg[i] = B;
+        if (connected(N, reg, big) && connected(N, reg, B)
+            && countSolutions(N, reg, 2) === 1) { moved = true; break; }
+        reg.set(saved);
+      }
+      if (!moved) return;
+    }
+  }
+
+  /** 問題を1つ作る。答えが1通りで、当てずっぽうなしで解けるものだけ返す */
+  function generate(N) {
+    for (let t = 0; t < 60; t++) {
+      const p = randomPlacement(N);
+      if (!p) continue;
+      const reg = growRegions(N, p);
+      if (!reg) continue;
+      if (!refine(N, reg, p, 400)) continue;
+      if (!logicSolve(N, reg)) continue;
+      // 形を整える。整えた結果が当てずっぽう頼みになったら、整える前に戻す
+      const before = reg.slice();
+      balance(N, reg, p, 30);
+      if (!logicSolve(N, reg)) reg.set(before);
+      return { reg, sol: p };
+    }
+    return null;
+  }
+
+  // 9×9は作るのに最大0.4秒ほどかかる。押した瞬間に固まって見えるので、
+  // 遊んでいる間に次の問題を作っておき、「新しい問題」では作らずに差し替える
+  const stock = {};
+  function prefetch(n) {
+    if (stock[n]) return;
+    const run = () => { if (!stock[n]) { const g = generate(n); if (g) stock[n] = g; } };
+    if (window.requestIdleCallback) requestIdleCallback(run, { timeout: 4000 });
+    else setTimeout(run, 400);
+  }
+  function takePuzzle(n) {
+    // 60回試して1問も作れないことはまず無いが、作れなかったときに
+    // 「問題がありません」で終わると手が止まるので、もう一度だけ回す
+    const got = stock[n] || generate(n) || generate(n);
+    stock[n] = null;
+    return got;
+  }
+
+  // ════════ 色 ════════
+  // 墨（#4a3524）との明暗比はどれも5.6以上。いちばん近い2色でもCIELABで18以上
+  // 離してあるので、色の見分けがつきにくい人でも隣同士は別物に見える。
+  // それでも色だけに頼らないよう、区画の境は太い線でも引く
+  const COLORS = ['#f0a0a0', '#f5c184', '#f0dd87', '#c0dc8c', '#93d1a4', '#8fd3d7', '#a6c4ea', '#c9b4e6', '#f0b2d2'];
+
+  // ════════ ゲームの状態 ════════
+  // マスの状態: 0=から 1=ねこ 2=ばつ（自分） 3=ばつ（自動）
+  const settings = { size: 7, strict: true, auto: true };
+  let N = 7, M = 49, reg = null, sol = [], st = null;
+  let miss = 0, hintLeft = 3, won = false, startedAt = 0, timer = null;
+  let history = [], cells = [], kills = [];
+  let drag = null;
+
+  document.querySelectorAll('#size-row .opt-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#size-row .opt-btn').forEach(b => b.classList.remove('sel'));
+      btn.classList.add('sel');
+      settings.size = +btn.dataset.size;
+      prefetch(settings.size);
+    });
+  });
+  $('strict-toggle').addEventListener('click', () => {
+    settings.strict = !settings.strict;
+    $('strict-toggle').classList.toggle('on', settings.strict);
+    if (reg) render();
+  });
+  $('auto-toggle').addEventListener('click', () => {
+    settings.auto = !settings.auto;
+    $('auto-toggle').classList.toggle('on', settings.auto);
+    if (reg) { recalcAuto(); render(); }
+  });
+
+  /** 盤を組み立てる。区画の境は太く、同じ色どうしの境は細く */
+  function buildBoard() {
+    const b = $('board');
+    b.innerHTML = '';
+    b.style.gridTemplateColumns = 'repeat(' + N + ', 1fr)';
+    b.style.gridTemplateRows = 'repeat(' + N + ', 1fr)';
+    cells = [];
+    const W = 2;
+    for (let i = 0; i < M; i++) {
+      const r = (i / N) | 0, c = i % N;
+      const c0 = document.createElement('div');
+      c0.className = 'cell';
+      c0.style.background = COLORS[reg[i] % COLORS.length];
+      const sh = [];
+      const edge = (rr, cc, thick, thin) => {
+        if (rr < 0 || rr >= N || cc < 0 || cc >= N) return;      // 外枠は .board が描く
+        if (reg[rr * N + cc] === reg[i]) { if (thin) sh.push(thin); }
+        else sh.push(thick);
+      };
+      edge(r - 1, c, 'inset 0 ' + W + 'px 0 0 #4a3524', null);
+      edge(r, c - 1, 'inset ' + W + 'px 0 0 0 #4a3524', null);
+      edge(r + 1, c, 'inset 0 -' + W + 'px 0 0 #4a3524', 'inset 0 -1px 0 0 rgba(74,53,36,0.22)');
+      edge(r, c + 1, 'inset -' + W + 'px 0 0 0 #4a3524', 'inset -1px 0 0 0 rgba(74,53,36,0.22)');
+      c0.style.boxShadow = sh.join(',');
+      c0.innerHTML = '<span class="mk"></span>';
+      b.appendChild(c0);
+      cells.push(c0);
+    }
+  }
+
+  const catSvg = '<svg class="cat" aria-hidden="true"><use href="#neko-mark"></use></svg>';
+
+  /** いま盤の上でぶつかっているねこか（同じ行・列・色、またはまわり8マス） */
+  function isClash(i) {
+    if (st[i] !== 1) return false;
+    const r = (i / N) | 0, c = i % N;
+    for (let j = 0; j < M; j++) {
+      if (j === i || st[j] !== 1) continue;
+      const rr = (j / N) | 0, cc = j % N;
+      if (rr === r || cc === c || reg[j] === reg[i]) return true;
+      if (Math.abs(rr - r) <= 1 && Math.abs(cc - c) <= 1) return true;
+    }
+    return false;
+  }
+
+  function render() {
+    let cats = 0;
+    for (let i = 0; i < M; i++) {
+      const c = cells[i], v = st[i];
+      if (v === 1) cats++;
+      const mk = c.firstChild;
+      const wantCat = v === 1;
+      if (wantCat !== (mk.childNodes.length > 0)) mk.innerHTML = wantCat ? catSvg : '';
+      c.classList.toggle('x', v === 2 || v === 3);
+      c.classList.toggle('autox', v === 3);
+      // 赤い丸: ぶつかっているねこは必ず。「すぐ知らせる」なら答え以外も
+      c.classList.toggle('bad', v === 1 && (isClash(i) || (settings.strict && sol[(i / N) | 0] !== i % N)));
+    }
+    $('hud-cats').textContent = cats + '/' + N;
+    $('hud-miss').textContent = miss;
+    $('hint-left').textContent = hintLeft;
+    $('undo-btn').disabled = !history.length;
+    $('hint-btn').disabled = hintLeft <= 0 || won;
+  }
+
+  function setBanner(t, tone) {
+    const b = $('banner');
+    b.textContent = t;
+    b.className = 'banner' + (tone ? ' ' + tone : '');
+  }
+
+  function tick() {
+    const s = Math.floor((Date.now() - startedAt) / 1000);
+    $('hud-time').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  }
+
+  /** 自動のばつを引き直す。ねこを消したときに戻せるよう、毎回ゼロから付け直す */
+  function recalcAuto() {
+    for (let i = 0; i < M; i++) if (st[i] === 3) st[i] = 0;
+    if (!settings.auto) return;
+    for (let i = 0; i < M; i++) {
+      if (st[i] !== 1) continue;
+      for (const j of kills[i]) if (st[j] === 0) st[j] = 3;
+    }
+  }
+
+  function push() {
+    history.push({ st: st.slice(), miss });
+    if (history.length > 300) history.shift();
+  }
+
+  /** 1マス進める。から → ばつ → ねこ → から */
+  function cycle(i) {
+    if (won) return;
+    push();
+    const was = st[i];
+    if (was === 0) { st[i] = 2; sfx('pick'); }
+    else if (was === 2 || was === 3) {
+      st[i] = 1;
+      if (sol[(i / N) | 0] === i % N) { sfx('place'); setBanner('', ''); }
+      else {
+        miss++;
+        sfx(settings.strict ? 'bad' : 'place');
+        if (settings.strict) setBanner('そこは答えではありません', 'warn');
+        else if (isClash(i)) setBanner('ねこどうしがぶつかっています', 'warn');
+        else setBanner('', '');
+      }
+    } else { st[i] = 0; sfx('undo'); setBanner('', ''); }
+    recalcAuto();
+    render();
+    checkWin();
+  }
+
+  /** 指を滑らせたときに、通ったマスへばつをまとめてつける */
+  function paint(i) {
+    if (won || st[i] !== 0) return;
+    st[i] = 2;
+    render();
+  }
+
+  const cellAt = (x, y) => {
+    const b = $('board').getBoundingClientRect();
+    if (x < b.left || x > b.right || y < b.top || y > b.bottom) return -1;
+    const c = Math.min(N - 1, Math.floor((x - b.left) / (b.width / N)));
+    const r = Math.min(N - 1, Math.floor((y - b.top) / (b.height / N)));
+    return r * N + c;
+  };
+
+  $('board').addEventListener('pointerdown', e => {
+    if (won) return;
+    const i = cellAt(e.clientX, e.clientY);
+    if (i < 0) return;
+    e.preventDefault();
+    drag = { start: i, last: i, moved: false };
+    try { $('board').setPointerCapture(e.pointerId); } catch (err) { /* 掴めなくても進む */ }
+  });
+  $('board').addEventListener('pointermove', e => {
+    if (!drag) return;
+    const i = cellAt(e.clientX, e.clientY);
+    if (i < 0 || i === drag.last) return;
+    if (!drag.moved) {
+      // 滑らせ始めた。最初のマスが空なら、そこからばつを引いていく
+      drag.moved = true;
+      if (st[drag.start] !== 0) { drag = null; return; }
+      push();
+      paint(drag.start);
+      sfx('pick');
+    }
+    drag.last = i;
+    paint(i);
+  });
+  const endDrag = e => {
+    if (!drag) return;
+    const d = drag;
+    drag = null;
+    if (!d.moved) cycle(d.start);
+    else { recalcAuto(); render(); }
+  };
+  $('board').addEventListener('pointerup', endDrag);
+  $('board').addEventListener('pointercancel', endDrag);
+
+  function onUndo() {
+    if (!history.length) return;
+    const h = history.pop();
+    st.set(h.st);
+    miss = h.miss;
+    won = false;
+    recalcAuto();
+    sfx('undo');
+    setBanner('', '');
+    render();
+  }
+
+  function onClear() {
+    if (won) return;
+    push();
+    st.fill(0);
+    recalcAuto();
+    sfx('undo');
+    setBanner('盤を空にしました。問題はそのままです', '');
+    render();
+  }
+
+  /** ねこを1ぴきだけ正解の位置に置く。回数は決まっている */
+  function onHint() {
+    if (won || hintLeft <= 0) return;
+    const left = [];
+    for (let r = 0; r < N; r++) if (st[r * N + sol[r]] !== 1) left.push(r * N + sol[r]);
+    if (!left.length) return;
+    push();
+    const i = left[(Math.random() * left.length) | 0];
+    // ここに置くと赤くなる間違いのねこは、ばつに戻しておく
+    for (const j of kills[i]) if (st[j] === 1) st[j] = 2;
+    st[i] = 1;
+    hintLeft--;
+    recalcAuto();
+    sfx('found');
+    setBanner('1ぴきだけ置きました（のこり' + hintLeft + '回）', 'good');
+    render();
+    checkWin();
+  }
+
+  function checkWin() {
+    for (let r = 0; r < N; r++) if (st[r * N + sol[r]] !== 1) return;
+    let cats = 0;
+    for (let i = 0; i < M; i++) if (st[i] === 1) cats++;
+    if (cats !== N) return;
+    won = true;
+    clearInterval(timer);
+    const s = Math.floor((Date.now() - startedAt) / 1000);
+    const time = Math.floor(s / 60) + '分' + String(s % 60).padStart(2, '0') + '秒';
+    sfx('win');
+    resume.clear();
+    $('result-title').innerHTML = bgIcon('trophy', 20) + 'ぜんいん見つけた！';
+    $('result-text').textContent =
+      N + '×' + N + 'を ' + time + ' で解きました。'
+      + 'まちがい ' + miss + '回 / ヒント ' + (3 - hintLeft) + '回';
+    $('overlay').classList.remove('hidden');
+    prefetch(N);
+  }
+
+  function startGame(puz) {
+    const got = puz || takePuzzle(settings.size);
+    if (!got) { setBanner('問題を作れませんでした。もう一度押してください', 'warn'); return; }
+    N = settings.size; M = N * N;
+    reg = got.reg; sol = got.sol;
+    st = new Uint8Array(M);
+    kills = [];
+    for (let i = 0; i < M; i++) kills.push(killsOf(N, reg, i));
+    miss = 0; hintLeft = 3; won = false; history = []; drag = null;
+    startedAt = Date.now();
+    clearInterval(timer);
+    timer = setInterval(tick, 500);
+    tick();
+    buildBoard();
+    $('menu').classList.add('hidden');
+    $('game').classList.remove('hidden');
+    $('overlay').classList.add('hidden');
+    setBanner('マスを押すと ばつ → ねこ → から の順に変わります', '');
+    render();
+    prefetch(N);
+  }
+
+  function backToMenu() {
+    clearInterval(timer);
+    resume.clear();
+    $('game').classList.add('hidden');
+    $('overlay').classList.add('hidden');
+    $('menu').classList.remove('hidden');
+  }
+
+  $('start-btn').addEventListener('click', () => { sfx('deal'); startGame(null); });
+  $('retry-btn').addEventListener('click', () => startGame(null));
+  $('new-btn').addEventListener('click', () => startGame(null));
+  $('menu-btn').addEventListener('click', backToMenu);
+  $('quit-btn').addEventListener('click', backToMenu);
+  $('undo-btn').addEventListener('click', onUndo);
+  $('clear-btn').addEventListener('click', onClear);
+  $('hint-btn').addEventListener('click', onHint);
+
+  $('sfx-btn').addEventListener('click', () => { bgSfx.toggle(); renderSfxBtn(); });
+  renderSfxBtn();
+  document.addEventListener('pointerdown', () => { try { bgSfx.arm(); } catch (e) { /* noop */ } }, { once: true });
+
+  prefetch(settings.size);
+
+  // ── 続きから ──
+  const resume = BodogeResume('neko', {
+    snapshot: () => {
+      const playing = !$('game').classList.contains('hidden');
+      if (!playing || won || !reg) return null;
+      if (!$('overlay').classList.contains('hidden')) return null;
+      return {
+        size: N, strict: settings.strict, auto: settings.auto,
+        reg: Array.from(reg), sol, st: Array.from(st), miss, hintLeft,
+        elapsed: Math.floor((Date.now() - startedAt) / 1000),
+      };
+    },
+    restore: s => {
+      const n = +s.size;
+      if (!(n >= 4 && n <= 12)) return false;
+      if (!Array.isArray(s.reg) || s.reg.length !== n * n) return false;
+      if (!Array.isArray(s.sol) || s.sol.length !== n) return false;
+      if (!Array.isArray(s.st) || s.st.length !== n * n) return false;
+      settings.size = n;
+      settings.strict = s.strict !== false;
+      settings.auto = s.auto !== false;
+      document.querySelectorAll('#size-row .opt-btn').forEach(b =>
+        b.classList.toggle('sel', +b.dataset.size === n));
+      $('strict-toggle').classList.toggle('on', settings.strict);
+      $('auto-toggle').classList.toggle('on', settings.auto);
+      N = n; M = n * n;
+      reg = Int8Array.from(s.reg); sol = s.sol.slice();
+      st = Uint8Array.from(s.st);
+      kills = [];
+      for (let i = 0; i < M; i++) kills.push(killsOf(N, reg, i));
+      miss = s.miss || 0; hintLeft = s.hintLeft === undefined ? 3 : s.hintLeft;
+      won = false; history = []; drag = null;
+      startedAt = Date.now() - (s.elapsed || 0) * 1000;
+      clearInterval(timer);
+      timer = setInterval(tick, 500);
+      tick();
+      try {
+        buildBoard();
+        $('menu').classList.add('hidden');
+        $('game').classList.remove('hidden');
+        $('overlay').classList.add('hidden');
+        setBanner('続きからです', 'good');
+        render();
+      } catch (e) {
+        $('game').classList.add('hidden');
+        $('menu').classList.remove('hidden');
+        return false;
+      }
+      return true;
+    },
+  });
+  resume.watch(1000);
+  resume.restore();
+})();
+</script>
+<!-- 駄菓子屋レトロ: もとの指定を後ろから塗り替える -->
+<style>:root{--g-strong:#b03060;--g-on:#ffffff;--g-pale:#f6dae6}</style>
+<link rel="stylesheet" href="/play/lib/theme-b.css">
+<script src="/play/lib/fit.js"></script>
+<script src="/play/lib/icons-auto.js"></script>
+<script src="/play/lib/rules.js"></script>
+<script src="/play/lib/share.js"></script>
+</body>
+</html>

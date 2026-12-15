@@ -458,6 +458,21 @@ export const games: Game[] = [
     duration: '約10〜30分',
     tags: ['トランプ', 'パズル', '1人用'],
   },
+  {
+    id: 'neko',
+    name: 'ねこさがし',
+    nameEn: 'NEKO SAGASHI',
+    symbol: 'NS',
+    description: 'タテ・ヨコ・色の区画に、ねこを1ぴきずつ。隣り合わせは禁止。',
+    status: 'available',
+    url: '/play/neko/',
+    accentColor: '#b03060',
+    accentOn: '#ffffff',
+    cardBg: '#f6dae6',
+    players: '1人',
+    duration: '約2〜15分',
+    tags: ['パズル', '1人用'],
+  },
   // 「？？？ 鋭意制作中」のプレースホルダーは中身が無く、
   // 制作中ページとみなされるため掲載しない。公開できる新作が
   // 出来た時点で status: 'coming-soon' の実エントリを追加すること。
