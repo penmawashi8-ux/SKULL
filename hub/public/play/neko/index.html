@@ -233,8 +233,9 @@
   <p class="goal">色で区切られた盤に、ねこを置いていきます。タテの1列・ヨコの1列・ひとつの色の区画、それぞれにねこがちょうど1ぴきずつ。さらに、ねこどうしはタテ・ヨコ・ななめのどれでも隣り合えません。7×7なら7ひき置ければ完成です。</p>
   <h3>すすめかた</h3>
   <ol>
-    <li>マスを押すたびに「から → ばつ → ねこ → から」と変わります。ばつは「ここには置けない」という自分用の目印です。</li>
-    <li>指を滑らせると、通ったマスにばつをまとめてつけられます。</li>
+    <li>マスを押すたびに「から → ばつ → ねこ → から」と変わります。ばつは「ここには置けない」という自分用の目印です。もう2回押せば、付けたばつは消えます。</li>
+    <li>指を滑らせると、通ったマスにばつをまとめてつけられます。ばつの上から滑らせると、こんどはまとめて消えます。</li>
+    <li>濃いばつは自分で付けたもの、薄いばつはゲームが付けたものです。薄いほうは、いま置いてあるねこから届くマス、つまり置けないマスを示しているだけなので、ねこを動かせば勝手に引き直されます。</li>
     <li>タテ・ヨコ・色がぶつかったねこには、赤い丸がつきます。</li>
     <li>置いた数がちょうど盤の大きさになり、どこもぶつかっていなければ終わりです。</li>
   </ol>
@@ -635,9 +636,16 @@
   const COLORS = ['#f0a0a0', '#f5c184', '#f0dd87', '#c0dc8c', '#93d1a4', '#8fd3d7', '#a6c4ea', '#c9b4e6', '#f0b2d2'];
 
   // ════════ ゲームの状態 ════════
-  // マスの状態: 0=から 1=ねこ 2=ばつ（自分） 3=ばつ（自動）
+  // st … 自分で決めたこと: 0=から 1=ねこ 2=ばつ
+  // auto … ねこを置いた結果そうなっただけのこと（置けないマス）。
+  //
+  // はじめは自動のばつも st に 3 として混ぜていた。
+  // そうすると「ねこ → 自動ばつ → ねこ」の往復になり、から に戻せなくなる。
+  // ねこを1ぴき置いた時点で盤の大半が自動ばつになるので、
+  // 自分で付けたばつを消す手段が事実上なくなっていた。
+  // 自分で決めたことと、そこから導かれるだけのことを、別々に持つ。
   const settings = { size: 7, strict: true, auto: true };
-  let N = 7, M = 49, reg = null, sol = [], st = null;
+  let N = 7, M = 49, reg = null, sol = [], st = null, auto = null;
   let hintLeft = 3, won = false, startedAt = 0, timer = null;
   let history = [], cells = [], kills = [];
   let drag = null;
@@ -658,7 +666,7 @@
   $('auto-toggle').addEventListener('click', () => {
     settings.auto = !settings.auto;
     $('auto-toggle').classList.toggle('on', settings.auto);
-    if (reg) { recalcAuto(); render(); }
+    if (reg) { calcAuto(); render(); }
   });
 
   /** 盤を組み立てる。区画の境は太く、同じ色どうしの境は細く */
@@ -716,8 +724,9 @@
       const mk = c.firstChild;
       const wantCat = v === 1;
       if (wantCat !== (mk.childNodes.length > 0)) mk.innerHTML = wantCat ? catSvg : '';
-      c.classList.toggle('x', v === 2 || v === 3);
-      c.classList.toggle('autox', v === 3);
+      const am = v === 0 && settings.auto && auto[i];
+      c.classList.toggle('x', v === 2 || am);
+      c.classList.toggle('autox', !!am);
       // 赤い丸: ぶつかっているねこは必ず。「すぐ知らせる」なら答え以外も
       c.classList.toggle('bad', v === 1 && (isClash(i) || isWrong(i)));
     }
@@ -756,13 +765,13 @@
     $('hud-time').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
   }
 
-  /** 自動のばつを引き直す。ねこを消したときに戻せるよう、毎回ゼロから付け直す */
-  function recalcAuto() {
-    for (let i = 0; i < M; i++) if (st[i] === 3) st[i] = 0;
-    if (!settings.auto) return;
+  /** 置けないマス（いま盤にいるねこから届くマス）を数え直す。
+   *  自分で付けた印には触らないので、消したものが勝手に戻ることはない */
+  function calcAuto() {
+    auto.fill(0);
     for (let i = 0; i < M; i++) {
       if (st[i] !== 1) continue;
-      for (const j of kills[i]) if (st[j] === 0) st[j] = 3;
+      for (const j of kills[i]) auto[j] = 1;
     }
   }
 
@@ -777,20 +786,23 @@
     push();
     const was = st[i];
     if (was === 0) { st[i] = 2; sfx('pick'); }
-    else if (was === 2 || was === 3) {
+    else if (was === 2) {
       st[i] = 1;
       sfx(isClash(i) || isWrong(i) ? 'bad' : 'place');
     } else { st[i] = 0; sfx('undo'); }
-    recalcAuto();
+    calcAuto();
     render();
     tellState();
     checkWin();
   }
 
-  /** 指を滑らせたときに、通ったマスへばつをまとめてつける */
-  function paint(i) {
-    if (won || st[i] !== 0) return;
-    st[i] = 2;
+  /** 指を滑らせたときの付け外し。
+   *  何もないマスから始めたら付ける、ばつから始めたら消す。
+   *  ねこは巻き込まない（なぞった拍子に消えると困る） */
+  function paint(i, mode) {
+    if (won) return;
+    if (mode === 'erase') { if (st[i] !== 2) return; st[i] = 0; }
+    else { if (st[i] !== 0) return; st[i] = 2; }
     render();
   }
 
@@ -815,22 +827,24 @@
     const i = cellAt(e.clientX, e.clientY);
     if (i < 0 || i === drag.last) return;
     if (!drag.moved) {
-      // 滑らせ始めた。最初のマスが空なら、そこからばつを引いていく
+      // 滑らせ始めた。始めたマスで、付けるのか消すのかを決める
       drag.moved = true;
-      if (st[drag.start] !== 0) { drag = null; return; }
+      const s0 = st[drag.start];
+      if (s0 === 1) { drag = null; return; }          // ねこの上からは何もしない
+      drag.mode = s0 === 2 ? 'erase' : 'mark';
       push();
-      paint(drag.start);
+      paint(drag.start, drag.mode);
       sfx('pick');
     }
     drag.last = i;
-    paint(i);
+    paint(i, drag.mode);
   });
   const endDrag = e => {
     if (!drag) return;
     const d = drag;
     drag = null;
     if (!d.moved) cycle(d.start);
-    else { recalcAuto(); render(); tellState(); }
+    else { calcAuto(); render(); tellState(); }
   };
   $('board').addEventListener('pointerup', endDrag);
   $('board').addEventListener('pointercancel', endDrag);
@@ -839,7 +853,7 @@
     if (!history.length) return;
     st.set(history.pop());
     won = false;
-    recalcAuto();
+    calcAuto();
     sfx('undo');
     render();
     tellState();
@@ -849,7 +863,7 @@
     if (won) return;
     push();
     st.fill(0);
-    recalcAuto();
+    calcAuto();
     sfx('undo');
     setBanner('盤を空にしました。問題はそのままです', '');
     render();
@@ -867,7 +881,7 @@
     for (const j of kills[i]) if (st[j] === 1) st[j] = 2;
     st[i] = 1;
     hintLeft--;
-    recalcAuto();
+    calcAuto();
     sfx('found');
     render();
     // ぶつかりが残っているなら、そちらを先に伝える
@@ -900,6 +914,7 @@
     N = settings.size; M = N * N;
     reg = got.reg; sol = got.sol;
     st = new Uint8Array(M);
+    auto = new Uint8Array(M);
     kills = [];
     for (let i = 0; i < M; i++) kills.push(killsOf(N, reg, i));
     hintLeft = 3; won = false; history = []; drag = null;
@@ -908,10 +923,11 @@
     timer = setInterval(tick, 500);
     tick();
     buildBoard();
+    calcAuto();
     $('menu').classList.add('hidden');
     $('game').classList.remove('hidden');
     $('overlay').classList.add('hidden');
-    setBanner('マスを押すと ばつ → ねこ → から の順に変わります', '');
+    setBanner('押すたびに ばつ → ねこ → から。なぞればまとめて付け外しできます', '');
     render();
     prefetch(N);
   }
@@ -966,7 +982,9 @@
       $('auto-toggle').classList.toggle('on', settings.auto);
       N = n; M = n * n;
       reg = Int8Array.from(s.reg); sol = s.sol.slice();
-      st = Uint8Array.from(s.st);
+      // 古い保存には自動のばつ（3）が混ざっている。自分で付けた印ではないので落とす
+      st = Uint8Array.from(s.st, v => (v === 1 || v === 2) ? v : 0);
+      auto = new Uint8Array(M);
       kills = [];
       for (let i = 0; i < M; i++) kills.push(killsOf(N, reg, i));
       hintLeft = s.hintLeft === undefined ? 3 : s.hintLeft;
@@ -977,6 +995,7 @@
       tick();
       try {
         buildBoard();
+        calcAuto();
         $('menu').classList.add('hidden');
         $('game').classList.remove('hidden');
         $('overlay').classList.add('hidden');
