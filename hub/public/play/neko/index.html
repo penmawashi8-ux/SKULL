@@ -36,6 +36,7 @@
   .opt-btn.sel { background: rgba(149, 131, 109, 0.18); border-color: #5c4733; }
   .opt-btn:active { transform: scale(0.96); }
 
+  .note-line { font-size: 11px; line-height: 1.75; color: #5c4733; margin-top: 9px; }
   .rule-card { background: rgba(74, 53, 36, 0.12); border: 1px solid rgba(74, 53, 36, 0.24); border-radius: 16px; padding: 14px 16px; }
   .rule-card + .rule-card { margin-top: 10px; }
   .rule-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
@@ -161,6 +162,7 @@
     <button class="opt-btn sel" data-size="7">ふつう<span class="sub">7×7</span></button>
     <button class="opt-btn" data-size="9">じっくり<span class="sub">9×9</span></button>
   </div>
+  <p class="note-line">「やさしい」は、行・列・区画に残った1マスを順に埋めていくだけで解ける問題に絞っています。7×7と9×9には、「ここに置くと別のどこかが行き詰まる」と一段深く読む場面がときどき入ります。</p>
 
   <p class="section-label" data-icon="star">ローカルルール</p>
   <div class="rule-card">
@@ -197,7 +199,6 @@
   <div class="hud">
     <span class="hud-item">時間 <b id="hud-time">0:00</b></span>
     <span class="hud-item">ねこ <b id="hud-cats">0</b></span>
-    <span class="hud-item">まちがい <b id="hud-miss">0</b></span>
     <span class="hud-spacer"></span>
     <button class="icon-btn" id="sfx-btn" title="音"></button>
     <button class="icon-btn" id="undo-btn" title="1手もどす" data-icon="undo"></button>
@@ -239,6 +240,7 @@
   </ol>
   <h3>解き方の入り口</h3>
   <p>まず、小さい区画をさがします。1マスしかない区画があれば、そこは置くしかありません。2〜3マスの区画も、どのマスに置いても同じ行や列をふさぐなら、その行や列はもう使えないと分かります。</p>
+  <p>「やさしい」（5×5）は、ここまでの見方だけで最後まで解ける問題しか出しません。7×7と9×9では、さらに「このマスに置いてみると、どこかの行や色に置ける場所が1つも無くなる。だからここは無い」という読みが要る場面が入ります。詰まったら、候補が2〜3マスしか残っていない行や色を選んで、片方を置いた場合に何が起きるかを見てください。</p>
   <p>逆向きも効きます。ある区画の置けるマスが1つの行に並んでいたら、その行の「ほかの色のマス」は全部消せます。その区画のねこが、その行を必ず使うからです。この消し込みを繰り返すと、置けるマスが1つだけ残る行・列・区画が出てきます。</p>
   <h3>この画面のボタン</h3>
   <ul class="keys">
@@ -501,8 +503,12 @@
    *  3. ある色の候補が1行（1列）に収まる → その行（列）の他のマスを消す
    *     行・列の候補が1色に収まる → その色の他のマスを消す
    *  4. そのマスに置くと、どこかの行・列・色の候補が全部消える → そのマスは無い
+   *
+   * easy を立てると 4 を使わない。4 は「置いてみて、別のどこかが行き詰まる」を
+   * 見る一段深い読みで、ここだけ難しさが跳ね上がる。測ったところ 1〜3 だけで
+   * 解ける問題は全体の13%しかなく、放っておくと「やさしい」も同じ重さになる
    */
-  function logicSolve(N, reg) {
+  function logicSolve(N, reg, easy) {
     const st = new Uint8Array(N * N);
     const gs = groupsOf(N, reg);
     const kills = [];
@@ -536,7 +542,7 @@
         if (cols.size === 1) wipe(gs[N + [...cols][0]]);
         if (regs.size === 1) wipe(gs[2 * N + [...regs][0]]);
       }
-      if (moved) continue;
+      if (moved || easy) continue;
       for (let i = 0; i < N * N && !moved; i++) {
         if (st[i] !== UNK) continue;
         const dead = new Set(kills[i]);
@@ -583,37 +589,41 @@
     }
   }
 
-  /** 問題を1つ作る。答えが1通りで、当てずっぽうなしで解けるものだけ返す */
-  function generate(N) {
-    for (let t = 0; t < 60; t++) {
+  /** 問題を1つ作る。答えが1通りで、当てずっぽうなしで解けるものだけ返す。
+   *  easy のときは、やさしい決め手だけで解けるものに絞る */
+  function generate(N, easy) {
+    for (let t = 0; t < 120; t++) {
       const p = randomPlacement(N);
       if (!p) continue;
       const reg = growRegions(N, p);
       if (!reg) continue;
       if (!refine(N, reg, p, 400)) continue;
-      if (!logicSolve(N, reg)) continue;
+      if (!logicSolve(N, reg, easy)) continue;
       // 形を整える。整えた結果が当てずっぽう頼みになったら、整える前に戻す
       const before = reg.slice();
       balance(N, reg, p, 30);
-      if (!logicSolve(N, reg)) reg.set(before);
+      if (!logicSolve(N, reg, easy)) reg.set(before);
       return { reg, sol: p };
     }
     return null;
   }
+
+  // 5×5は「やさしい」なので、一段深い読みが要る問題は出さない
+  const easyOf = n => n <= 5;
 
   // 9×9は作るのに最大0.4秒ほどかかる。押した瞬間に固まって見えるので、
   // 遊んでいる間に次の問題を作っておき、「新しい問題」では作らずに差し替える
   const stock = {};
   function prefetch(n) {
     if (stock[n]) return;
-    const run = () => { if (!stock[n]) { const g = generate(n); if (g) stock[n] = g; } };
+    const run = () => { if (!stock[n]) { const g = generate(n, easyOf(n)); if (g) stock[n] = g; } };
     if (window.requestIdleCallback) requestIdleCallback(run, { timeout: 4000 });
     else setTimeout(run, 400);
   }
   function takePuzzle(n) {
     // 60回試して1問も作れないことはまず無いが、作れなかったときに
     // 「問題がありません」で終わると手が止まるので、もう一度だけ回す
-    const got = stock[n] || generate(n) || generate(n);
+    const got = stock[n] || generate(n, easyOf(n)) || generate(n, easyOf(n));
     stock[n] = null;
     return got;
   }
@@ -628,7 +638,7 @@
   // マスの状態: 0=から 1=ねこ 2=ばつ（自分） 3=ばつ（自動）
   const settings = { size: 7, strict: true, auto: true };
   let N = 7, M = 49, reg = null, sol = [], st = null;
-  let miss = 0, hintLeft = 3, won = false, startedAt = 0, timer = null;
+  let hintLeft = 3, won = false, startedAt = 0, timer = null;
   let history = [], cells = [], kills = [];
   let drag = null;
 
@@ -696,6 +706,8 @@
     return false;
   }
 
+  const isWrong = i => st[i] === 1 && settings.strict && sol[(i / N) | 0] !== i % N;
+
   function render() {
     let cats = 0;
     for (let i = 0; i < M; i++) {
@@ -707,13 +719,30 @@
       c.classList.toggle('x', v === 2 || v === 3);
       c.classList.toggle('autox', v === 3);
       // 赤い丸: ぶつかっているねこは必ず。「すぐ知らせる」なら答え以外も
-      c.classList.toggle('bad', v === 1 && (isClash(i) || (settings.strict && sol[(i / N) | 0] !== i % N)));
+      c.classList.toggle('bad', v === 1 && (isClash(i) || isWrong(i)));
     }
     $('hud-cats').textContent = cats + '/' + N;
-    $('hud-miss').textContent = miss;
     $('hint-left').textContent = hintLeft;
     $('undo-btn').disabled = !history.length;
     $('hint-btn').disabled = hintLeft <= 0 || won;
+  }
+
+  /**
+   * いま盤に出ている赤い丸の訳を書く。
+   * 「最後に押したマス」だけで決めていたときは、正しい位置に置いたのに
+   * 先に置いた間違いとぶつかって赤くなった、という場面で何も出ず、
+   * 赤い丸だけが残って訳が分からなかった。盤を見てから決める。
+   */
+  function tellState() {
+    let clash = false, wrong = false;
+    for (let i = 0; i < M; i++) {
+      if (st[i] !== 1) continue;
+      if (isClash(i)) clash = true;
+      if (isWrong(i)) wrong = true;
+    }
+    if (clash) setBanner('赤い丸のねこは、タテ・ヨコ・色・となりのどれかでぶつかっています', 'warn');
+    else if (wrong) setBanner('赤い丸のねこは、答えではありません', 'warn');
+    else setBanner('', '');
   }
 
   function setBanner(t, tone) {
@@ -738,7 +767,7 @@
   }
 
   function push() {
-    history.push({ st: st.slice(), miss });
+    history.push(st.slice());
     if (history.length > 300) history.shift();
   }
 
@@ -750,17 +779,11 @@
     if (was === 0) { st[i] = 2; sfx('pick'); }
     else if (was === 2 || was === 3) {
       st[i] = 1;
-      if (sol[(i / N) | 0] === i % N) { sfx('place'); setBanner('', ''); }
-      else {
-        miss++;
-        sfx(settings.strict ? 'bad' : 'place');
-        if (settings.strict) setBanner('そこは答えではありません', 'warn');
-        else if (isClash(i)) setBanner('ねこどうしがぶつかっています', 'warn');
-        else setBanner('', '');
-      }
-    } else { st[i] = 0; sfx('undo'); setBanner('', ''); }
+      sfx(isClash(i) || isWrong(i) ? 'bad' : 'place');
+    } else { st[i] = 0; sfx('undo'); }
     recalcAuto();
     render();
+    tellState();
     checkWin();
   }
 
@@ -807,21 +830,19 @@
     const d = drag;
     drag = null;
     if (!d.moved) cycle(d.start);
-    else { recalcAuto(); render(); }
+    else { recalcAuto(); render(); tellState(); }
   };
   $('board').addEventListener('pointerup', endDrag);
   $('board').addEventListener('pointercancel', endDrag);
 
   function onUndo() {
     if (!history.length) return;
-    const h = history.pop();
-    st.set(h.st);
-    miss = h.miss;
+    st.set(history.pop());
     won = false;
     recalcAuto();
     sfx('undo');
-    setBanner('', '');
     render();
+    tellState();
   }
 
   function onClear() {
@@ -848,8 +869,10 @@
     hintLeft--;
     recalcAuto();
     sfx('found');
-    setBanner('1ぴきだけ置きました（のこり' + hintLeft + '回）', 'good');
     render();
+    // ぶつかりが残っているなら、そちらを先に伝える
+    tellState();
+    if (!$('banner').textContent) setBanner('1ぴきだけ置きました（のこり' + hintLeft + '回）', 'good');
     checkWin();
   }
 
@@ -866,8 +889,7 @@
     resume.clear();
     $('result-title').innerHTML = bgIcon('trophy', 20) + 'ぜんいん見つけた！';
     $('result-text').textContent =
-      N + '×' + N + 'を ' + time + ' で解きました。'
-      + 'まちがい ' + miss + '回 / ヒント ' + (3 - hintLeft) + '回';
+      N + '×' + N + 'を ' + time + ' で解きました。ヒント ' + (3 - hintLeft) + '回';
     $('overlay').classList.remove('hidden');
     prefetch(N);
   }
@@ -880,7 +902,7 @@
     st = new Uint8Array(M);
     kills = [];
     for (let i = 0; i < M; i++) kills.push(killsOf(N, reg, i));
-    miss = 0; hintLeft = 3; won = false; history = []; drag = null;
+    hintLeft = 3; won = false; history = []; drag = null;
     startedAt = Date.now();
     clearInterval(timer);
     timer = setInterval(tick, 500);
@@ -925,7 +947,7 @@
       if (!$('overlay').classList.contains('hidden')) return null;
       return {
         size: N, strict: settings.strict, auto: settings.auto,
-        reg: Array.from(reg), sol, st: Array.from(st), miss, hintLeft,
+        reg: Array.from(reg), sol, st: Array.from(st), hintLeft,
         elapsed: Math.floor((Date.now() - startedAt) / 1000),
       };
     },
@@ -947,7 +969,7 @@
       st = Uint8Array.from(s.st);
       kills = [];
       for (let i = 0; i < M; i++) kills.push(killsOf(N, reg, i));
-      miss = s.miss || 0; hintLeft = s.hintLeft === undefined ? 3 : s.hintLeft;
+      hintLeft = s.hintLeft === undefined ? 3 : s.hintLeft;
       won = false; history = []; drag = null;
       startedAt = Date.now() - (s.elapsed || 0) * 1000;
       clearInterval(timer);
@@ -958,8 +980,9 @@
         $('menu').classList.add('hidden');
         $('game').classList.remove('hidden');
         $('overlay').classList.add('hidden');
-        setBanner('続きからです', 'good');
         render();
+        tellState();
+        if (!$('banner').textContent) setBanner('続きからです', 'good');
       } catch (e) {
         $('game').classList.add('hidden');
         $('menu').classList.remove('hidden');
