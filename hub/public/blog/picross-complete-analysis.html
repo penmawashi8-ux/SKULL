@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>お絵かきロジック全24問を解析｜答えはすべて1つ、23問は行と列だけで解ける - ボドゲ広場</title>
+  <meta name="description" content="お絵かきロジックに入っている全24問（5×5が9問、8×8が7問、10×10が8問）を、ヒントの数字に合う盤を全通り数え上げて1問ずつ調べました。答えが2つある問題は0問。行と列を1本ずつ見るだけで解けるのが23問で、止まるのは10×10の「ねこ」だけ、しかもあと8マスのところで止まります。最初の1手で何マス確定するかも全問ぶん出しました。" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://boardgamecat.com/blog/picross-complete-analysis.html" />
+  <meta property="og:title" content="お絵かきロジック全24問を解析｜答えはすべて1つ、23問は行と列だけで解ける - ボドゲ広場" />
+  <meta property="og:description" content="全24問を、ヒントに合う盤を全通り数え上げて調べました。答えが2つある問題は0問。行と列だけで解けないのは10×10の「ねこ」1問だけです。" />
+  <meta property="og:image" content="https://boardgamecat.com/og-image.png" />
+  <meta property="og:locale" content="ja_JP" />
+  <link rel="canonical" href="https://boardgamecat.com/blog/picross-complete-analysis.html" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5436923510883200" crossorigin="anonymous"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "お絵かきロジック全24問を解析｜答えはすべて1つ、23問は行と列だけで解ける",
+  "description": "全24問を、ヒントに合う盤を全通り数え上げて調べました。答えが2つある問題は0問。行と列だけで解けないのは10×10の「ねこ」1問だけです。",
+  "url": "https://boardgamecat.com/blog/picross-complete-analysis.html",
+  "datePublished": "2026-12-20",
+  "dateModified": "2026-12-20",
+  "inLanguage": "ja",
+  "author": {
+    "@type": "Person",
+    "name": "ねこまる",
+    "url": "https://boardgamecat.com/about"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "ボドゲ広場",
+    "url": "https://boardgamecat.com"
+  },
+  "about": {
+    "@type": "Game",
+    "name": "お絵かきロジック",
+    "url": "https://boardgamecat.com/games/picross"
+  }
+}
+  </script>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #fffaf0; color: #4a3524; font-family: 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif; line-height: 1.8; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    header { background: #fffaf0; border-bottom: 2px solid rgba(74,53,36,0.17); padding: 14px 20px; position: sticky; top: 0; z-index: 10;  }
+    .header-inner { max-width: 720px; margin: 0 auto; display: flex; align-items: center; gap: 8px; }
+    .breadcrumb-link { font-size: 12px; color: #543f2b; }
+    .breadcrumb-link:hover { color: #633a18; }
+    .sep { color: #4c4235; font-size: 12px; }
+    .current-bc { font-size: 12px; color: #543f2b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .container { max-width: 720px; margin: 0 auto; padding: 0 20px 80px; }
+    .article-header { padding: 36px 0 28px; }
+    .tag { display: inline-block; font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: #633a18; background: #fb923c1a; border: 1px solid #fb923c4d; padding: 3px 10px; border-radius: 20px; margin-bottom: 14px; }
+    h1 { font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; font-size: 24px; font-weight: 900; color: #4a3524; line-height: 1.55; margin-bottom: 14px; }
+    .meta { font-size: 11px; color: #543f2b; }
+    .divider { height: 1px; background: linear-gradient(to right, transparent, rgba(74,53,36,0.24), transparent); margin: 0 0 28px; }
+    .lead { font-size: 14px; color: #856d42; background: #fffaf0; border-left: 3px solid #c6732f; padding: 14px 16px; border-radius: 0 8px 8px 0; margin-bottom: 32px; line-height: 1.8; }
+    .toc { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin-bottom: 32px; }
+    .toc-title { font-size: 11px; letter-spacing: 0.15em; color: #633a18; margin-bottom: 10px; font-weight: 700; }
+    .toc ol { padding-left: 20px; margin: 0; }
+    .toc li { font-size: 13px; color: #514328; margin-bottom: 5px; }
+    .toc a:hover { color: #4a3524; }
+    h2 { font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; font-size: 18px; font-weight: 700; color: #4a3524; margin: 36px 0 12px; padding-left: 12px; border-left: 3px solid #c6732f; line-height: 1.5; scroll-margin-top: 70px; }
+    h3 { font-size: 15px; font-weight: 700; color: #514328; margin: 24px 0 8px; }
+    p { font-size: 14px; color: #514328; margin-bottom: 16px; line-height: 1.85; }
+    ul, ol { padding-left: 22px; margin-bottom: 16px; }
+    li { font-size: 14px; color: #514328; margin-bottom: 6px; line-height: 1.8; }
+    strong { color: #514328; }
+    .info-box { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin: 20px 0; }
+    .info-box-title { font-size: 11px; letter-spacing: 0.15em; color: #633a18; margin-bottom: 10px; font-weight: 700; }
+    .table-wrap { overflow-x: auto; margin: 20px 0 28px; }
+    .card-table { width: 100%; border-collapse: collapse; min-width: 460px; }
+    .card-table th { font-size: 11px; letter-spacing: 0.1em; color: #633a18; font-weight: 700; padding: 8px 12px; border-bottom: 1px solid #fb923c40; text-align: left; white-space: nowrap; }
+    .card-table td { font-size: 13px; color: #514328; padding: 10px 12px; border-bottom: 1px solid rgba(74,53,36,0.14); line-height: 1.6; vertical-align: top; white-space: nowrap; }
+    .card-table tr:last-child td { border-bottom: none; }
+    .card-num { font-weight: 700; color: #633a18; font-size: 14px; white-space: nowrap; }
+    .hi { color: #633a18; font-weight: 700; }
+    .tip-box { background: #fb923c12; border: 1px solid #fb923c33; border-radius: 14px; padding: 16px 18px; margin: 24px 0; }
+    .tip-label { font-size: 10px; letter-spacing: 0.2em; color: #633a18; font-weight: 700; margin-bottom: 8px; }
+    .tip-box p { font-size: 13px; color: #514328; margin: 0; }
+    .warn-box { background: #fffaf0; border: 1px solid rgba(198, 161, 47, 0.2); border-radius: 14px; padding: 16px 18px; margin: 20px 0; }
+    .warn-label { font-size: 10px; letter-spacing: 0.2em; color: #534314; font-weight: 700; margin-bottom: 8px; }
+    .warn-box p { font-size: 13px; color: #514328; margin: 0; }
+    .diagram { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 12px; padding: 16px 18px; margin: 18px 0; font-size: 14px; line-height: 1.7; color: #856d42; overflow-x: auto; white-space: pre; }
+    .pxgrid { display: grid; gap: 1px; background: #4a3524; border: 2.5px solid #4a3524; width: max-content; margin: 14px auto 4px; }
+    .pxgrid i { width: 15px; height: 15px; background: #fffaf0; display: block; }
+    .pxgrid i.on { background: #4a3524; }
+    .pxgrid i.q { background: #ffd277; }
+    .pxcap { text-align: center; font-size: 12px; color: #5c4733; margin-bottom: 16px; }
+    .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 5px; font-size: 12px; }
+    .bar-label { width: 58px; text-align: right; color: #543f2b; flex-shrink: 0; }
+    .bar-track { flex: 1; background: #fffaf0; border-radius: 4px; height: 14px; overflow: hidden; }
+    .bar-fill { background: #ad5a29; height: 100%; border-radius: 4px; }
+    .bar-val { width: 92px; color: #543f2b; font-size: 11px; flex-shrink: 0; }
+    .cta { display: block; background: #ad5a29; color: #fffaf0; text-align: center; padding: 18px 24px; border-radius: 999px; font-weight: 700; font-size: 16px; margin: 36px 0 20px; box-shadow: 3px 3px 0 #4a3524; transition: opacity 0.2s; font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; }
+    .cta:hover { opacity: 0.9; }
+    .cta-sub { font-size: 11px; font-weight: 400; opacity: 0.8; display: block; margin-top: 4px; }
+    .author-box { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin: 32px 0; }
+    .author-label { font-size: 9px; letter-spacing: 0.2em; color: #543f2b; font-weight: 700; margin-bottom: 6px; }
+    .author-name { font-size: 14px; font-weight: 700; color: #4a3524; margin-bottom: 6px; }
+    .author-bio { font-size: 13px; color: #543f2b; line-height: 1.75; margin: 0; }
+    .related { margin-top: 48px; padding-top: 28px; border-top: 1px solid rgba(74,53,36,0.19); }
+    .related-title { font-size: 11px; letter-spacing: 0.2em; color: #543f2b; margin-bottom: 14px; }
+    .related-list { display: flex; flex-direction: column; gap: 10px; }
+    .related-link { background: #fffaf0; border: 1px solid rgba(74,53,36,0.19); border-radius: 14px; padding: 12px 16px; font-size: 13px; color: #856d42; transition: border-color 0.2s; }
+    .related-link:hover { border-color: #fb923c4d; color: #4a3524; }
+    footer { border-top: 2px solid rgba(74,53,36,0.14); padding: 32px 20px; text-align: center; }
+    .footer-logo { font-size: 11px; color: #4e4113; letter-spacing: 0.2em; margin-bottom: 10px; }
+    .footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 20px; margin-bottom: 14px; }
+    .footer-links a { font-size: 11px; color: #543f2b; white-space: nowrap; }
+    .footer-links a:hover { color: #514328; }
+    .footer-copy { font-size: 11px; color: #4f4335; }
+    .site-nav { max-width: 900px; margin: 0 auto 28px; display: flex; flex-wrap: wrap;
+      gap: 24px 40px; text-align: left; }
+    .site-nav-col { min-width: 140px; }
+    .site-nav-col p { font-size: 11px; letter-spacing: 0.12em; color: #543f2b;
+      font-weight: 700; margin-bottom: 8px; }
+    .site-nav-col a { display: block; font-size: 12px; color: #543f2b;
+      line-height: 1.9; white-space: nowrap; }
+    .site-nav-col a:hover { color: #514328; }
+  </style>
+  <!-- retro-theme -->
+  <link rel="stylesheet" href="/blog/article.css" />
+  <style>:root { --accent: #2f7d4f; }</style>
+  <!-- retro-theme -->
+
+  <!-- breadcrumb-jsonld -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ボドゲ広場","item":"https://boardgamecat.com/"},{"@type":"ListItem","position":2,"name":"ブログ","item":"https://boardgamecat.com/blog/"},{"@type":"ListItem","position":3,"name":"お絵かきロジック全24問を解析｜答えはすべて1つ、23問は行と列だけで解ける","item":"https://boardgamecat.com/blog/picross-complete-analysis.html"}]}</script>
+  <!-- /breadcrumb-jsonld -->
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <a href="/" class="breadcrumb-link">ボドゲ広場</a>
+      <span class="sep">/</span>
+      <a href="/blog/" class="breadcrumb-link">ブログ</a>
+      <span class="sep">/</span>
+      <span class="current-bc">お絵かきロジック全24問</span>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="article-header">
+      <span class="tag">データ解析</span>
+      <h1>お絵かきロジック全24問を解析<br>答えはすべて1つ、23問は行と列だけで解ける</h1>
+      <p class="meta">2026.12.20 ｜ ボドゲ広場</p>
+    </div>
+    <div class="divider"></div>
+
+    <div class="lead">お絵かきロジックの問題は、でたらめに作っているのではなく<strong>決まった24問</strong>です。5×5が9問、8×8が7問、10×10が8問。数が決まっているなら、全部まとめて調べられます。ヒントの数字に合う塗り方を1問ずつ全通り数え上げたところ、<strong>答えが2つある問題は0問</strong>でした。さらに「行と列を1本ずつ見る」だけで最後まで解けるのが<strong>23問</strong>。止まるのは10×10の「ねこ」ただ1問で、しかも<strong>あと8マス</strong>のところで止まります。</div>
+
+    <div class="toc">
+      <p class="toc-title">この記事の内容</p>
+      <ol>
+        <li><a href="#zenbu">全24問をまとめて調べた</a></li>
+        <li><a href="#kotae">答えが2つある問題は0問</a></li>
+        <li><a href="#sen">行と列を見るだけで23問は解ける</a></li>
+        <li><a href="#neko">止まるのは10×10の「ねこ」だけ</a></li>
+        <li><a href="#ichite">最初の1手で何マス決まるか</a></li>
+        <li><a href="#ichiran">全24問の一覧</a></li>
+        <li><a href="#jissen">遊ぶときに使える話</a></li>
+        <li><a href="#faq">よくある質問</a></li>
+        <li><a href="#data">計算の方法と再現用コード</a></li>
+      </ol>
+    </div>
+
+    <h2 id="zenbu">全24問をまとめて調べた</h2>
+    <p>お絵かきロジック（ピクロス、ノノグラム）は、たて・よこのはしに書かれた数字だけを手がかりに、マスを塗って絵を出すパズルです。「3 1」と書いてあれば、その列には3マス続きと1マスの塊が、この順に、あいだを1マス以上あけて並んでいます。</p>
+
+    <div class="info-box">
+      <p class="info-box-title">ボドゲ広場のお絵かきロジック</p>
+      <ul>
+        <li><strong>5×5</strong>…9問（ハート／ひし形／十字／矢印／コップ／木／魚／かたつむり／しずく）</li>
+        <li><strong>8×8</strong>…7問（ねこ／きのこ／いえ／かさ／ふね／おんぷ／ちょうちょ）</li>
+        <li><strong>10×10</strong>…8問（ねこ／ペンギン／さかな／ちょうちょ／ヨット／ロケット／コーヒー／ゾウ）</li>
+        <li>まちがい判定（塗ってはいけないマスを塗ると知らせる）は初期設定で入り</li>
+        <li>ヒント（1マス塗る）は3回まで</li>
+      </ul>
+    </div>
+
+    <p>問題が24問しかないので、<strong>全部の問題について、ヒントの数字に合う塗り方をすべて数え上げる</strong>ことができます。推測も標本もいりません。調べたのは次の3つです。</p>
+    <ol>
+      <li>ヒントの数字に合う塗り方は本当に1通りだけか</li>
+      <li>「行と列を1本ずつ見る」だけで最後まで解けるか</li>
+      <li>何も塗っていない状態で、最初から確定できるマスは何マスか</li>
+    </ol>
+
+    <h2 id="kotae">答えが2つある問題は0問</h2>
+    <p>まず一番大事なところから。<strong>24問すべてで、ヒントの数字に合う塗り方はちょうど1通りでした。</strong></p>
+
+    <div class="tip-box">
+      <p class="tip-label">なぜこれが大事なのか</p>
+      <p>このゲームは「用意した絵とぴったり同じになったらクリア」という判定です。もし数字に合う塗り方が2通りあると、<strong>数字どおりに正しく塗ったのにクリアにならない</strong>ことが起こりえます。24問とも1通りだったので、その心配はありません。</p>
+    </div>
+
+    <p>絵は手で描いたものなので、たまたま別の塗り方も成り立ってしまう可能性は十分にありました。全問を数え上げて、そうなっていないことを確かめた形です。</p>
+
+    <h2 id="sen">行と列を見るだけで23問は解ける</h2>
+    <p>お絵かきロジックの基本の解き方は、<strong>1本の行（列）だけを見て、その数字でありえる並べ方を全部考え、どの並べ方でも塗るマス・どの並べ方でも塗らないマスを確定する</strong>というものです。これを行・列と順に回していき、新しく決まらなくなったら終わりです。この記事ではこれを「線だけの解き方」と呼びます。</p>
+    <p>人が実際にやっているのも、だいたいこれです。「10マスに8が入るなら、まん中の6マスは必ず塗る」というあの考え方が、まさにこれにあたります。</p>
+
+    <div class="table-wrap">
+      <table class="card-table">
+        <thead>
+          <tr><th>盤の広さ</th><th>問題数</th><th>線だけで解ける</th><th>止まる</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="card-num">5×5</td><td>9問</td><td class="hi">9問</td><td>0問</td></tr>
+          <tr><td class="card-num">8×8</td><td>7問</td><td class="hi">7問</td><td>0問</td></tr>
+          <tr><td class="card-num">10×10</td><td>8問</td><td>7問</td><td class="hi">1問</td></tr>
+          <tr><td class="card-num">合計</td><td>24問</td><td class="hi">23問</td><td class="hi">1問</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>つまり<strong>24問中23問は、1本ずつ見ていくだけで最後まで行けます</strong>。行き詰まったと感じたときは、別の行や列をもう一度見れば必ず先に進めるということです。必要な周回数は<strong>2周から4周</strong>。十字だけが2周、かたつむり・おんぷ・10×10のねこ・ペンギン・コーヒーが4周、残りは3周でした。</p>
+
+    <h2 id="neko">止まるのは10×10の「ねこ」だけ</h2>
+    <p>例外は10×10の「ねこ」です。線だけの解き方では<strong>100マス中92マスまでしか決まりません</strong>。残るのは8マス。しかも場所まで決まっていて、</p>
+    <ul>
+      <li><strong>3行目</strong>の3列目・4列目・7列目・8列目</li>
+      <li><strong>8行目</strong>の3列目・4列目・7列目・8列目</li>
+    </ul>
+    <p>つまり<strong>猫の目のあたりと、その真下の口元のあたり</strong>です。</p>
+
+    <div class="pxgrid" style="grid-template-columns: repeat(10, 15px);"><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i class="q"></i><i class="q"></i><i></i><i></i><i class="q"></i><i class="q"></i><i></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i class="on"></i><i class="on"></i><i></i><i></i><i class="on"></i><i class="on"></i><i></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i class="on"></i><i class="on"></i><i></i><i class="q"></i><i class="q"></i><i class="on"></i><i class="on"></i><i class="q"></i><i class="q"></i><i></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i class="on"></i><i></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div>
+    <p class="pxcap">線だけの解き方が止まったところ。黄色の8マスが決まらない</p>
+
+    <p>残り8マスの塗り方は2の8乗で<strong>256通り</strong>ありますが、すべてのヒントに合うのはそのうち<strong>1通りだけ</strong>です。つまり、ここで考えることをやめる必要はありません。</p>
+
+    <div class="tip-box">
+      <p class="tip-label">8マスのどれか1つを仮に決めれば片がつく</p>
+      <p>8マス×（塗る／塗らない）の<strong>16通りの仮定すべてについて</strong>、そこから行と列を見ていくだけで「最後まで解ける」か「矛盾してありえないと分かる」のどちらかになることを確かめました。<strong>16通りすべてで片がつきます</strong>。だから、どれか1マスを「塗るとしたら」と置いてみるだけで、必ず答えにたどりつけます。</p>
+    </div>
+
+    <p>なお「まちがい判定」を入れていれば、塗ってはいけないマスを塗った瞬間に知らせてくれるので、この8マスも試し塗りで通り抜けられます。その代わりまちがいの回数は増えます。</p>
+
+    <div class="pxgrid" style="grid-template-columns: repeat(10, 15px);"><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i class="on"></i><i class="on"></i><i></i><i></i><i class="on"></i><i class="on"></i><i></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i class="on"></i><i class="on"></i><i></i><i></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i class="on"></i><i></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div>
+    <p class="pxcap">正しい答え（10×10「ねこ」）</p>
+
+    <h2 id="ichite">最初の1手で何マス決まるか</h2>
+    <p>何も塗っていない状態で、行だけ・列だけをそれぞれ1回見たとき、すでに確定するマスの数です。「取っかかりの多さ」の目安になります。</p>
+
+    <div class="table-wrap">
+      <table class="card-table">
+        <thead>
+          <tr><th>盤の広さ</th><th>いちばん取っかかりが多い絵</th><th>いちばん少ない絵</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="card-num">5×5</td><td>しずく 15マス（60%）</td><td class="hi">コップ 8マス（32%）</td></tr>
+          <tr><td class="card-num">8×8</td><td>ねこ 40マス（62%）</td><td class="hi">おんぷ 11マス（17%）</td></tr>
+          <tr><td class="card-num">10×10</td><td class="hi">ちょうちょ 72マス（72%）</td><td>ヨット 27マス（27%）</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>10×10の「ちょうちょ」は、<strong>1マスも塗らないうちに72マスが決まります</strong>。塗るマスが76マスと多く、長い塊が並ぶぶん、数字だけで自動的に場所が決まるからです。逆に8×8の「おんぷ」は11マス（17%）しか決まりません。細い線が散っている絵は、取っかかりが少なくなります。</p>
+
+    <div class="bar-row"><span class="bar-label">ちょうちょ</span><span class="bar-track"><span class="bar-fill" style="width:72%"></span></span><span class="bar-val">72%</span></div>
+    <div class="bar-row"><span class="bar-label">ゾウ</span><span class="bar-track"><span class="bar-fill" style="width:65%"></span></span><span class="bar-val">65%</span></div>
+    <div class="bar-row"><span class="bar-label">コーヒー</span><span class="bar-track"><span class="bar-fill" style="width:63%"></span></span><span class="bar-val">63%</span></div>
+    <div class="bar-row"><span class="bar-label">ロケット</span><span class="bar-track"><span class="bar-fill" style="width:34%"></span></span><span class="bar-val">34%</span></div>
+    <div class="bar-row"><span class="bar-label">ヨット</span><span class="bar-track"><span class="bar-fill" style="width:27%"></span></span><span class="bar-val">27%</span></div>
+    <p class="pxcap">10×10の8問。何も塗らないうちに決まるマスの割合</p>
+
+    <h2 id="ichiran">全24問の一覧</h2>
+    <p>「ヒントの数字の個数」は、はしに書かれている数字の総数です（0は数えていません）。「最初の1手」は上で説明した、何も塗らないうちに決まるマスの数。「周回数」は線だけの解き方で何周かかったかです。</p>
+
+    <h3>5×5（9問）</h3>
+    <div class="table-wrap">
+      <table class="card-table">
+        <thead>
+          <tr><th>絵</th><th>数字の個数</th><th>塗るマス</th><th>最初の1手</th><th>周回数</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="card-num">ハート</td><td>11</td><td>16</td><td>13（52%）</td><td>3周</td></tr>
+          <tr><td class="card-num">ひし形</td><td>10</td><td>13</td><td>9（36%）</td><td>3周</td></tr>
+          <tr><td class="card-num">十字</td><td>10</td><td>9</td><td>9（36%）</td><td class="hi">2周</td></tr>
+          <tr><td class="card-num">矢印</td><td>12</td><td>9</td><td>9（36%）</td><td>3周</td></tr>
+          <tr><td class="card-num">コップ</td><td>15</td><td>13</td><td class="hi">8（32%）</td><td>3周</td></tr>
+          <tr><td class="card-num">木</td><td>10</td><td>11</td><td>9（36%）</td><td>3周</td></tr>
+          <tr><td class="card-num">魚</td><td>10</td><td>15</td><td>13（52%）</td><td>3周</td></tr>
+          <tr><td class="card-num">かたつむり</td><td>19</td><td>13</td><td>11（44%）</td><td>4周</td></tr>
+          <tr><td class="card-num">しずく</td><td>10</td><td>17</td><td class="hi">15（60%）</td><td>3周</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>「かたつむり」は数字の個数が19個と、5×5のなかで飛び抜けて多くなっています。渦巻きの形なので細かく切れるためです。周回数も4周で、5×5ではここだけ。</p>
+
+    <h3>8×8（7問）</h3>
+    <div class="table-wrap">
+      <table class="card-table">
+        <thead>
+          <tr><th>絵</th><th>数字の個数</th><th>塗るマス</th><th>最初の1手</th><th>周回数</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="card-num">ねこ</td><td>34</td><td>42</td><td class="hi">40（62%）</td><td>3周</td></tr>
+          <tr><td class="card-num">きのこ</td><td>18</td><td>38</td><td>32（50%）</td><td>3周</td></tr>
+          <tr><td class="card-num">いえ</td><td>28</td><td>42</td><td>36（56%）</td><td>3周</td></tr>
+          <tr><td class="card-num">かさ</td><td>20</td><td>28</td><td>19（30%）</td><td>3周</td></tr>
+          <tr><td class="card-num">ふね</td><td>18</td><td>26</td><td>18（28%）</td><td>3周</td></tr>
+          <tr><td class="card-num">おんぷ</td><td>20</td><td>24</td><td class="hi">11（17%）</td><td>4周</td></tr>
+          <tr><td class="card-num">ちょうちょ</td><td>24</td><td>44</td><td>36（56%）</td><td>3周</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>10×10（8問）</h3>
+    <div class="table-wrap">
+      <table class="card-table">
+        <thead>
+          <tr><th>絵</th><th>数字の個数</th><th>塗るマス</th><th>最初の1手</th><th>周回数</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="card-num">ねこ</td><td>47</td><td>62</td><td>52（52%）</td><td class="hi">4周で止まる</td></tr>
+          <tr><td class="card-num">ペンギン</td><td>33</td><td>56</td><td>58（58%）</td><td>4周</td></tr>
+          <tr><td class="card-num">さかな</td><td>22</td><td>50</td><td>56（56%）</td><td>3周</td></tr>
+          <tr><td class="card-num">ちょうちょ</td><td>36</td><td>76</td><td class="hi">72（72%）</td><td>3周</td></tr>
+          <tr><td class="card-num">ヨット</td><td>24</td><td>41</td><td class="hi">27（27%）</td><td>3周</td></tr>
+          <tr><td class="card-num">ロケット</td><td>26</td><td>48</td><td>34（34%）</td><td>3周</td></tr>
+          <tr><td class="card-num">コーヒー</td><td>31</td><td>57</td><td>63（63%）</td><td>4周</td></tr>
+          <tr><td class="card-num">ゾウ</td><td>31</td><td>65</td><td>65（65%）</td><td>3周</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>10×10の「ねこ」は数字の個数が47個と全24問で最多です。細かく切れている絵ほど数字は増えますが、<strong>数字が多い＝簡単とはかぎらない</strong>ことが、この1問でよく分かります。</p>
+
+    <h2 id="jissen">遊ぶときに使える話</h2>
+
+    <h3>① まず数字の大きい行・列から</h3>
+    <p>盤の幅に近い数字がある行（列）は、必ず塗るマスが出ます。10マスに8なら、まん中の6マスは確実です。「最初の1手」で多く決まる絵は、こういう行が多い絵です。</p>
+
+    <h3>② はしの0・はしの塊</h3>
+    <p>数字が0の行（列）は全部×。幅いっぱいの数字なら全部塗り。この2つは見落としがちですが、一気に進みます。</p>
+
+    <h3>③ 詰まったら別の線を見る</h3>
+    <p>24問中23問は、どこかの行か列に必ず「まだ確定できるマス」が残っています。<strong>いま見ている線で詰まっても、盤全体が詰まっているわけではありません</strong>。1周見直せば進みます。</p>
+
+    <h3>④ 10×10の「ねこ」だけは例外</h3>
+    <p>この1問だけは、どの行・列を見ても進まなくなる場面が本当にあります。そこまで来たら、残っているのは目と口元の8マスです。<strong>どれか1マスを仮に塗ってみれば必ず片がつく</strong>ので、そこで止まらずに試してください。</p>
+
+    <h3>⑤ ×印をつけると速い</h3>
+    <p>塗らないと分かったマスに×を置いておくと、次に線を見るときの手がかりが増えます。解析プログラムも「塗る」と「塗らない」の両方を記録して進めています。×を省くと、同じ線を何度も考え直すことになります。</p>
+
+    <h2 id="faq">よくある質問</h2>
+
+    <h3>問題はランダムに作られていますか？</h3>
+    <p>いいえ。<strong>決まった24問</strong>から選ばれます。5×5が9問、8×8が7問、10×10が8問です。同じ絵が2回続けて出ないようにはなっています。</p>
+
+    <h3>数字どおりに塗ったのにクリアにならないことはありますか？</h3>
+    <p>ありません。24問すべてについて、ヒントの数字に合う塗り方が1通りしかないことを数え上げて確かめました。</p>
+
+    <h3>「線だけで解ける」とは具体的にどういう意味ですか？</h3>
+    <p>1本の行（または列）だけを取り出し、その数字でありえる並べ方をすべて考えて、<strong>どの並べ方でも塗るマス／どの並べ方でも塗らないマス</strong>を確定する、という手順だけで最後まで行けるという意味です。2本以上の線を組み合わせて考える必要がない、ということでもあります。</p>
+
+    <h3>10×10の「ねこ」は、仮置きなしでは絶対に解けないのですか？</h3>
+    <p>1本ずつ見るやり方では解けません。ただし答えは1通りに決まっているので、<strong>複数の線をまとめて考えれば論理だけで決まります</strong>。「仮に塗ってみて矛盾を探す」のは、その考え方をいちばん手軽にやる方法です。</p>
+
+    <h3>まちがい判定を切ると難しくなりますか？</h3>
+    <p>塗ってはいけないマスを塗っても教えてもらえなくなるので、確定していないマスを塗るのが危険になります。ただし23問は線だけで解けるので、<strong>確定してから塗る</strong>やり方を通すかぎり影響はありません。</p>
+
+    <h2 id="data">計算の方法と再現用コード</h2>
+    <ul>
+      <li><strong>絵のデータ</strong>：実装（<code>hub/public/play/picross/index.html</code>）の絵の定義をそのまま写しました。ヒントの数字も、実装と同じ手順で絵から作り直しています。</li>
+      <li><strong>答えの数え上げ</strong>：各行について、その数字でありえる並べ方を全部作り、上の行から順に置いていきます。置くたびに「各列が、そこまでの塗り方のままで成り立ちうるか」を確かめて、だめな枝はその場で切ります。3通り見つかった時点で打ち切る設定で回しましたが、どの問題も1通りで止まりました。</li>
+      <li><strong>線だけの解き方</strong>：いまわかっている塗る／塗らないに合う並べ方を全部集め、共通部分を取って確定させます。行・列と一巡して何も変わらなくなるまで繰り返します。</li>
+      <li><strong>検算</strong>：数え上げた答えのなかに本物の絵が入っていること、線だけで解けた問題はその答えが本物の絵と一致することを、全24問で確かめています（1つでも違えばその場で止まります）。</li>
+      <li><strong>仮置きの確認</strong>：10×10の「ねこ」について、決まらない8マス×2通りの計16通りの仮定それぞれから、線だけの解き方で「全マス確定」か「矛盾」のどちらかに到達することを確かめました。</li>
+    </ul>
+    <p>計算に使ったプログラムは、サイトのソースコードと同じ場所（<code>hub/analysis/picross/</code>）に置いてあります。</p>
+
+    <a href="https://boardgamecat.com/games/picross" class="cta">
+      お絵かきロジックを今すぐ無料で遊ぶ →
+      <span class="cta-sub">登録不要・5×5／8×8／10×10の全24問</span>
+    </a>
+
+    <div class="author-box">
+      <p class="author-label">AUTHOR</p>
+      <p class="author-name">ねこまる</p>
+      <p class="author-bio">ボードゲーム歴10年以上の個人開発者。ブラウザで誰でも気軽に遊べるゲームを作りたくてボドゲ広場を開設。この記事の数値は、自分のお絵かきロジックの絵のデータをそのまま読み込んで、ヒントに合う塗り方を全通り数え上げるプログラムで出したものです。答えと一致しなければ止まる仕組みを入れて検算しています。</p>
+      <p style="margin-top:10px;font-size:12px;"><a href="/about" style="color: #4e4113;text-decoration:underline;">運営者情報・執筆方針を見る →</a></p>
+    </div>
+
+    <div class="related">
+      <p class="related-title">関連記事</p>
+      <div class="related-list">
+        <a href="/blog/minesweeper-complete-analysis.html" class="related-link">マインスイーパは何%が運に頼らず解けるのか｜9×9で90.5%</a>
+        <a href="/blog/hitblow-complete-analysis.html" class="related-link">ヒットアンドブローは10回で必ず当たる｜全147,000通りを解いた</a>
+        <a href="/blog/15puzzle-complete-analysis.html" class="related-link">8パズルの全181,440局面を数えた｜神の数字は31手</a>
+        <a href="/blog/hitori-himatsubushi-game.html" class="related-link">ひとりの暇つぶしゲーム14選｜ブラウザで無料</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- site-nav -->
+  <nav class="site-nav">
+      <div class="site-nav-col">
+        <p>収録ゲーム</p>
+        <a href="/games/bomb">BOMB</a>
+        <a href="/games/pig-tail">ぶたのしっぽ</a>
+        <a href="/games/keiba">バーチャル競馬</a>
+        <a href="/games/page-one">ページワン</a>
+        <a href="/games/coup">謀略</a>
+        <a href="/games/shinkei">神経衰弱</a>
+        <a href="/games/reversi">リバーシ</a>
+        <a href="/games/gomoku">五目並べ</a>
+        <a href="/games/marubatsu">まるばつ</a>
+        <a href="/games/daifugo">大富豪</a>
+        <a href="/games/babanuki">ババ抜き</a>
+        <a href="/games/sevens">7並べ</a>
+        <a href="/games/sugoroku">すごろく</a>
+        <a href="/games/poko-light">ポコっとライト</a>
+        <a href="/games/solitaire">ソリティア</a>
+        <a href="/games/hitblow">ヒットアンドブロー</a>
+        <a href="/games/yacht">ヤッツィー</a>
+        <a href="/games/blackjack">ブラックジャック</a>
+        <a href="/games/tripeaks">トライピークス</a>
+        <a href="/games/pyramid">ピラミッド</a>
+        <a href="/games/picross">お絵かきロジック</a>
+        <a href="/games/15puzzle">15パズル</a>
+        <a href="/games/2048">2048</a>
+        <a href="/games/mine">マインスイーパ</a>
+        <a href="/games/sudoku">ナンプレ</a>
+        <a href="/games/freecell">フリーセル</a>
+        <a href="/games/spider">スパイダーソリティア</a>
+        <a href="/games/neko">ねこさがし</a>
+      </div>
+      <div class="site-nav-col">
+        <p>ゲームを探す</p>
+        <a href="/list/">収録ゲーム一覧</a>
+        <a href="/list/hitori">ひとりで遊べる</a>
+        <a href="/list/minna">みんなで遊べる</a>
+        <a href="/list/online">オンライン対戦</a>
+        <a href="/list/trump">トランプゲーム</a>
+        <a href="/list/party">ブラフ・パーティー</a>
+      </div>
+      <div class="site-nav-col">
+        <p>ルール・攻略</p>
+        <a href="/blog/daifugo-rules.html">大富豪のルール完全ガイド</a>
+        <a href="/blog/sevens-rules.html">7並べのルールと勝ち方</a>
+        <a href="/blog/babanuki-rules.html">ババ抜きのルールとコツ</a>
+        <a href="/blog/pageone-rules.html">ページワンのルール</a>
+        <a href="/blog/trump-games-guide.html">トランプゲームの選び方</a>
+        <a href="/blog/free-online-boardgames.html">無料で遊べるボードゲーム</a>
+        <a href="/blog/hitori-himatsubushi-game.html">ひとりの暇つぶしゲーム14選</a>
+      </div>
+      <div class="site-nav-col">
+        <p>サイト情報</p>
+        <a href="/blog/">ブログ</a>
+        <a href="/about">企業情報</a>
+        <a href="/privacy-policy">プライバシーポリシー</a>
+        <a href="/terms">利用規約</a>
+        <a href="/contact">お問い合わせ</a>
+      </div>
+  </nav>
+  <!-- /site-nav -->
+  <footer>
+    <p class="footer-logo">ボドゲ広場</p>
+    <div class="footer-links">
+      <a href="/">トップ</a>
+      <a href="/blog/">ブログ</a>
+      <a href="/about">運営者情報</a>
+      <a href="/privacy-policy">プライバシーポリシー</a>
+      <a href="/terms">利用規約</a>
+      <a href="/contact">お問い合わせ</a>
+    </div>
+    <p class="footer-copy">© 2026 ボドゲ広場</p>
+  </footer>
+</body>
+</html>

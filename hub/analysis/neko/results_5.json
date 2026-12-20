@@ -1,0 +1,31 @@
+{
+ "N": 5,
+ "n": 300,
+ "seed": 45,
+ "easy": true,
+ "made": 300,
+ "unique": 300,
+ "need_deep": 0,
+ "need_deep_rate": 0,
+ "region_mean": 5,
+ "region_max_mean": 7.246666666666667,
+ "region_min_mean": 1.52,
+ "region_max": 12,
+ "region_min": 1,
+ "region_hist": {
+  "1": 188,
+  "2": 80,
+  "3": 100,
+  "4": 134,
+  "5": 161,
+  "6": 491,
+  "7": 253,
+  "8": 55,
+  "9": 30,
+  "10": 5,
+  "11": 2,
+  "12": 1
+ },
+ "ms_per_puzzle": 1.4133333333333333,
+ "placements_ignoring_colour": 14
+}

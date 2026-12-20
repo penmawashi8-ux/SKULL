@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ナンプレ「鬼」の半分は24ヒントに届かない｜必要な手筋を全部測った - ボドゲ広場</title>
+  <meta name="description" content="ボドゲ広場のナンプレで、実際に出てくる問題の難しさを測りました。問題を作るプログラムをそのまま再現して1,000問ずつ作り、必要な手筋（裸の単数・隠れた単数・線上の候補・裸や隠れた組）を調べています。「やさしい」は99.9%が候補1つのマスを埋めるだけ。「鬼」は38.8%が基本手筋4種では解けず、しかも47.7%は目標の24ヒントまで消せていません。" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://boardgamecat.com/blog/sudoku-complete-analysis.html" />
+  <meta property="og:title" content="ナンプレ「鬼」の半分は24ヒントに届かない｜必要な手筋を全部測った - ボドゲ広場" />
+  <meta property="og:description" content="問題を作るプログラムを再現して1,000問ずつ作り、必要な手筋を調べました。「やさしい」は99.9%が候補1つのマスを埋めるだけ。「鬼」は38.8%が基本手筋4種では解けません。" />
+  <meta property="og:image" content="https://boardgamecat.com/og-image.png" />
+  <meta property="og:locale" content="ja_JP" />
+  <link rel="canonical" href="https://boardgamecat.com/blog/sudoku-complete-analysis.html" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5436923510883200" crossorigin="anonymous"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "ナンプレ「鬼」の半分は24ヒントに届かない｜必要な手筋を全部測った",
+  "description": "問題を作るプログラムを再現して1,000問ずつ作り、必要な手筋を調べました。「やさしい」は99.9%が候補1つのマスを埋めるだけ。「鬼」は38.8%が基本手筋4種では解けません。",
+  "url": "https://boardgamecat.com/blog/sudoku-complete-analysis.html",
+  "datePublished": "2026-12-20",
+  "dateModified": "2026-12-20",
+  "inLanguage": "ja",
+  "author": {
+    "@type": "Person",
+    "name": "ねこまる",
+    "url": "https://boardgamecat.com/about"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "ボドゲ広場",
+    "url": "https://boardgamecat.com"
+  },
+  "about": {
+    "@type": "Game",
+    "name": "ナンプレ",
+    "url": "https://boardgamecat.com/games/sudoku"
+  }
+}
+  </script>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #fffaf0; color: #4a3524; font-family: 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif; line-height: 1.8; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    header { background: #fffaf0; border-bottom: 2px solid rgba(74,53,36,0.17); padding: 14px 20px; position: sticky; top: 0; z-index: 10;  }
+    .header-inner { max-width: 720px; margin: 0 auto; display: flex; align-items: center; gap: 8px; }
+    .breadcrumb-link { font-size: 12px; color: #543f2b; }
+    .breadcrumb-link:hover { color: #633a18; }
+    .sep { color: #4c4235; font-size: 12px; }
+    .current-bc { font-size: 12px; color: #543f2b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .container { max-width: 720px; margin: 0 auto; padding: 0 20px 80px; }
+    .article-header { padding: 36px 0 28px; }
+    .tag { display: inline-block; font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: #633a18; background: #fb923c1a; border: 1px solid #fb923c4d; padding: 3px 10px; border-radius: 20px; margin-bottom: 14px; }
+    h1 { font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; font-size: 24px; font-weight: 900; color: #4a3524; line-height: 1.55; margin-bottom: 14px; }
+    .meta { font-size: 11px; color: #543f2b; }
+    .divider { height: 1px; background: linear-gradient(to right, transparent, rgba(74,53,36,0.24), transparent); margin: 0 0 28px; }
+    .lead { font-size: 14px; color: #856d42; background: #fffaf0; border-left: 3px solid #c6732f; padding: 14px 16px; border-radius: 0 8px 8px 0; margin-bottom: 32px; line-height: 1.8; }
+    .toc { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin-bottom: 32px; }
+    .toc-title { font-size: 11px; letter-spacing: 0.15em; color: #633a18; margin-bottom: 10px; font-weight: 700; }
+    .toc ol { padding-left: 20px; margin: 0; }
+    .toc li { font-size: 13px; color: #514328; margin-bottom: 5px; }
+    .toc a:hover { color: #4a3524; }
+    h2 { font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; font-size: 18px; font-weight: 700; color: #4a3524; margin: 36px 0 12px; padding-left: 12px; border-left: 3px solid #c6732f; line-height: 1.5; scroll-margin-top: 70px; }
+    h3 { font-size: 15px; font-weight: 700; color: #514328; margin: 24px 0 8px; }
+    p { font-size: 14px; color: #514328; margin-bottom: 16px; line-height: 1.85; }
+    ul, ol { padding-left: 22px; margin-bottom: 16px; }
+    li { font-size: 14px; color: #514328; margin-bottom: 6px; line-height: 1.8; }
+    strong { color: #514328; }
+    .info-box { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin: 20px 0; }
+    .info-box-title { font-size: 11px; letter-spacing: 0.15em; color: #633a18; margin-bottom: 10px; font-weight: 700; }
+    .table-wrap { overflow-x: auto; margin: 20px 0 28px; }
+    .card-table { width: 100%; border-collapse: collapse; min-width: 460px; }
+    .card-table th { font-size: 11px; letter-spacing: 0.1em; color: #633a18; font-weight: 700; padding: 8px 12px; border-bottom: 1px solid #fb923c40; text-align: left; white-space: nowrap; }
+    .card-table td { font-size: 13px; color: #514328; padding: 10px 12px; border-bottom: 1px solid rgba(74,53,36,0.14); line-height: 1.6; vertical-align: top; white-space: nowrap; }
+    .card-table tr:last-child td { border-bottom: none; }
+    .card-num { font-weight: 700; color: #633a18; font-size: 14px; white-space: nowrap; }
+    .hi { color: #633a18; font-weight: 700; }
+    .tip-box { background: #fb923c12; border: 1px solid #fb923c33; border-radius: 14px; padding: 16px 18px; margin: 24px 0; }
+    .tip-label { font-size: 10px; letter-spacing: 0.2em; color: #633a18; font-weight: 700; margin-bottom: 8px; }
+    .tip-box p { font-size: 13px; color: #514328; margin: 0; }
+    .warn-box { background: #fffaf0; border: 1px solid rgba(198, 161, 47, 0.2); border-radius: 14px; padding: 16px 18px; margin: 20px 0; }
+    .warn-label { font-size: 10px; letter-spacing: 0.2em; color: #534314; font-weight: 700; margin-bottom: 8px; }
+    .warn-box p { font-size: 13px; color: #514328; margin: 0; }
+    .diagram { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 12px; padding: 16px 18px; margin: 18px 0; font-size: 14px; line-height: 1.7; color: #856d42; overflow-x: auto; white-space: pre; }
+    .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 5px; font-size: 12px; }
+    .bar-label { width: 58px; text-align: right; color: #543f2b; flex-shrink: 0; }
+    .bar-track { flex: 1; background: #fffaf0; border-radius: 4px; height: 14px; overflow: hidden; }
+    .bar-fill { background: #ad5a29; height: 100%; border-radius: 4px; }
+    .bar-val { width: 92px; color: #543f2b; font-size: 11px; flex-shrink: 0; }
+    .cta { display: block; background: #ad5a29; color: #fffaf0; text-align: center; padding: 18px 24px; border-radius: 999px; font-weight: 700; font-size: 16px; margin: 36px 0 20px; box-shadow: 3px 3px 0 #4a3524; transition: opacity 0.2s; font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; }
+    .cta:hover { opacity: 0.9; }
+    .cta-sub { font-size: 11px; font-weight: 400; opacity: 0.8; display: block; margin-top: 4px; }
+    .author-box { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin: 32px 0; }
+    .author-label { font-size: 9px; letter-spacing: 0.2em; color: #543f2b; font-weight: 700; margin-bottom: 6px; }
+    .author-name { font-size: 14px; font-weight: 700; color: #4a3524; margin-bottom: 6px; }
+    .author-bio { font-size: 13px; color: #543f2b; line-height: 1.75; margin: 0; }
+    .related { margin-top: 48px; padding-top: 28px; border-top: 1px solid rgba(74,53,36,0.19); }
+    .related-title { font-size: 11px; letter-spacing: 0.2em; color: #543f2b; margin-bottom: 14px; }
+    .related-list { display: flex; flex-direction: column; gap: 10px; }
+    .related-link { background: #fffaf0; border: 1px solid rgba(74,53,36,0.19); border-radius: 14px; padding: 12px 16px; font-size: 13px; color: #856d42; transition: border-color 0.2s; }
+    .related-link:hover { border-color: #fb923c4d; color: #4a3524; }
+    footer { border-top: 2px solid rgba(74,53,36,0.14); padding: 32px 20px; text-align: center; }
+    .footer-logo { font-size: 11px; color: #4e4113; letter-spacing: 0.2em; margin-bottom: 10px; }
+    .footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 20px; margin-bottom: 14px; }
+    .footer-links a { font-size: 11px; color: #543f2b; white-space: nowrap; }
+    .footer-links a:hover { color: #514328; }
+    .footer-copy { font-size: 11px; color: #4f4335; }
+    .site-nav { max-width: 900px; margin: 0 auto 28px; display: flex; flex-wrap: wrap;
+      gap: 24px 40px; text-align: left; }
+    .site-nav-col { min-width: 140px; }
+    .site-nav-col p { font-size: 11px; letter-spacing: 0.12em; color: #543f2b;
+      font-weight: 700; margin-bottom: 8px; }
+    .site-nav-col a { display: block; font-size: 12px; color: #543f2b;
+      line-height: 1.9; white-space: nowrap; }
+    .site-nav-col a:hover { color: #514328; }
+  </style>
+  <!-- retro-theme -->
+  <link rel="stylesheet" href="/blog/article.css" />
+  <style>:root { --accent: #2a5fa8; }</style>
+  <!-- retro-theme -->
+
+  <!-- breadcrumb-jsonld -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ボドゲ広場","item":"https://boardgamecat.com/"},{"@type":"ListItem","position":2,"name":"ブログ","item":"https://boardgamecat.com/blog/"},{"@type":"ListItem","position":3,"name":"ナンプレ「鬼」の半分は24ヒントに届かない｜必要な手筋を全部測った","item":"https://boardgamecat.com/blog/sudoku-complete-analysis.html"}]}</script>
+  <!-- /breadcrumb-jsonld -->
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <a href="/" class="breadcrumb-link">ボドゲ広場</a>
+      <span class="sep">/</span>
+      <a href="/blog/" class="breadcrumb-link">ブログ</a>
+      <span class="sep">/</span>
+      <span class="current-bc">ナンプレの難易度を測る</span>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="article-header">
+      <span class="tag">データ解析</span>
+      <h1>ナンプレ「鬼」の半分は24ヒントに届かない<br>必要な手筋を全部測った</h1>
+      <p class="meta">2026.12.20 ｜ ボドゲ広場</p>
+    </div>
+    <div class="divider"></div>
+
+    <div class="lead">ナンプレの難易度は「ヒントが何個か」で決まる——と思われがちですが、実際はそう単純ではありません。ボドゲ広場のナンプレが問題を作る手順をそのまま再現して<strong>各難易度1,000問ずつ</strong>作り、1問ずつ「どこまでの手筋で解けるか」を調べました。「やさしい」は<strong>99.9%が候補1つのマスを埋めるだけ</strong>で終わります。いっぽう「鬼」は<strong>38.8%が基本手筋4種では解けません</strong>。そして「鬼」には、もう1つ測ってみて分かったことがありました。<strong>47.7%の問題は、目標の24ヒントまで消しきれていません。</strong></div>
+
+    <div class="toc">
+      <p class="toc-title">この記事の内容</p>
+      <ol>
+        <li><a href="#tsukurikata">問題はどう作られているか</a></li>
+        <li><a href="#tesuji">手筋を4段階に分けて測る</a></li>
+        <li><a href="#kekka">難易度ごとの結果</a></li>
+        <li><a href="#oni">「鬼」は24ヒントに届かないことがある</a></li>
+        <li><a href="#kouho">候補の数で見た難しさ</a></li>
+        <li><a href="#jissen">遊ぶときに使える話</a></li>
+        <li><a href="#faq">よくある質問</a></li>
+        <li><a href="#data">計算の方法と再現用コード</a></li>
+      </ol>
+    </div>
+
+    <h2 id="tsukurikata">問題はどう作られているか</h2>
+    <p>ボドゲ広場のナンプレは、次の手順で問題を作っています。</p>
+    <ol>
+      <li>9×9を全部埋めた<strong>完成盤</strong>を1つ作る</li>
+      <li>81マスの順番をばらばらにする</li>
+      <li>その順に1マスずつ消していく。ただし<strong>消すと答えが2通り以上になる</strong>マスは消さずに戻す</li>
+      <li>目標のヒント数まで減ったら止める</li>
+    </ol>
+
+    <div class="info-box">
+      <p class="info-box-title">難易度と目標のヒント数</p>
+      <ul>
+        <li><strong>やさしい</strong>…45個</li>
+        <li><strong>ふつう</strong>…36個</li>
+        <li><strong>むずかしい</strong>…30個</li>
+        <li><strong>鬼</strong>…24個</li>
+      </ul>
+      <p style="margin-top:8px;">ほかに「ぶつかりを知らせる」「置ける数字だけ光らせる」の2つの設定と、1マスだけ答えを出すヒントが3回あります。</p>
+    </div>
+
+    <p>この作り方だと、答えは必ず1通りに決まります。いっぽうで<strong>「目標まで消せるとはかぎらない」</strong>という性質もあります。消す順番はばらばらなので、運が悪いと早い段階で消せないマスばかりになるからです。あとで見るように、これが「鬼」で効いてきます。</p>
+
+    <h2 id="tesuji">手筋を4段階に分けて測る</h2>
+    <p>「難しい」を測るために、ナンプレの手筋を使う順に4段階に分け、どこまで使えば最後まで解けるかを調べました。</p>
+
+    <div class="table-wrap">
+      <table class="card-table">
+        <thead>
+          <tr><th>段階</th><th>手筋</th><th>どういうものか</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="card-num">1</td><td>裸の単数</td><td>そのマスに入れられる数字が1つしかない</td></tr>
+          <tr><td class="card-num">2</td><td>隠れた単数</td><td>その数字を置ける場所が、タテ・ヨコ・枠のどれかで1マスしかない</td></tr>
+          <tr><td class="card-num">3</td><td>線上の候補</td><td>枠のなかでその数字が1つの行（列）に限られるなら、その行の枠外からは消せる</td></tr>
+          <tr><td class="card-num">4</td><td>裸・隠れた組</td><td>2〜3マスの組で候補を狭める（2マスの候補が同じ2種類なら、他のマスからその2種類は消せる）</td></tr>
+          <tr><td class="card-num">5</td><td>それ以上</td><td>上の4つを限界まで使っても手が止まる</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>1と2は、ナンプレを少し遊べば自然と身につくものです。3と4になると、候補のメモを書いていないと気づきにくくなります。5は、さらに進んだ手筋（長方形の形で候補を消すものなど）か、仮に置いてみて矛盾を探す方法が必要になる段階です。</p>
+
+    <div class="tip-box">
+      <p class="tip-label">段階5でも答えは1つに決まっている</p>
+      <p>段階5というのは「答えが決まらない」という意味ではありません。問題の作り方から、<strong>答えは必ず1通りです</strong>。この4つの手筋では届かない、というだけです。</p>
+    </div>
+
+    <h2 id="kekka">難易度ごとの結果</h2>
+    <p>各難易度の問題を作って、必要な段階を調べた結果です（やさしい・ふつう・むずかしいは1,000問ずつ、鬼は600問）。</p>
+
+    <div class="table-wrap">
+      <table class="card-table">
+        <thead>
+          <tr><th>必要な手筋</th><th>やさしい</th><th>ふつう</th><th>むずかしい</th><th>鬼</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="card-num">① 裸の単数だけ</td><td class="hi">99.9%</td><td class="hi">85.6%</td><td>27.7%</td><td>0.8%</td></tr>
+          <tr><td class="card-num">② 隠れた単数まで</td><td>0.1%</td><td>13.1%</td><td class="hi">58.1%</td><td class="hi">43.7%</td></tr>
+          <tr><td class="card-num">③ 線上の候補まで</td><td>0.0%</td><td>0.1%</td><td>3.1%</td><td>11.2%</td></tr>
+          <tr><td class="card-num">④ 裸・隠れた組まで</td><td>0.0%</td><td>0.0%</td><td>1.0%</td><td>5.5%</td></tr>
+          <tr><td class="card-num">⑤ それ以上</td><td>0.0%</td><td>1.2%</td><td>10.1%</td><td class="hi">38.8%</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>「やさしい」は、<strong>1,000問のうち999問が、候補1つのマスを順に埋めるだけ</strong>で終わります。メモも要りません。</p>
+    <p>「ふつう」は85.6%が同じで、13.1%で「隠れた単数」が要ります。つまり<strong>「ふつう」で新しく覚える必要があるのは、隠れた単数ひとつだけ</strong>ということです。</p>
+    <p>「むずかしい」になると裸の単数だけで済むのは27.7%まで落ち、58.1%で隠れた単数が必要になります。そして<strong>10.1%は基本手筋4種では止まります</strong>。</p>
+    <p>「鬼」は様子が違います。裸の単数だけで解ける問題は<strong>0.8%</strong>、100問に1問もありません。そして<strong>38.8%、つまり5問に2問は基本手筋4種では解けません</strong>。</p>
+
+    <div class="bar-row"><span class="bar-label">やさしい</span><span class="bar-track"><span class="bar-fill" style="width:0.1%"></span></span><span class="bar-val">0.0%</span></div>
+    <div class="bar-row"><span class="bar-label">ふつう</span><span class="bar-track"><span class="bar-fill" style="width:1.2%"></span></span><span class="bar-val">1.2%</span></div>
+    <div class="bar-row"><span class="bar-label">むずかしい</span><span class="bar-track"><span class="bar-fill" style="width:10.1%"></span></span><span class="bar-val">10.1%</span></div>
+    <div class="bar-row"><span class="bar-label">鬼</span><span class="bar-track"><span class="bar-fill" style="width:38.8%"></span></span><span class="bar-val">38.8%</span></div>
+    <p style="text-align:center;font-size:12px;color:#5c4733;margin-bottom:16px;">基本手筋4種では解けない問題の割合</p>
+
+    <h2 id="oni">「鬼」は24ヒントに届かないことがある</h2>
+    <p>もう1つ測ったのが「実際に残ったヒントの数」です。目標は45／36／30／24ですが、問題を作るプログラムは<strong>これ以上消せなくなったらそこで止まる</strong>ので、目標より多く残ることがあります。</p>
+
+    <div class="table-wrap">
+      <table class="card-table">
+        <thead>
+          <tr><th>難易度</th><th>目標</th><th>実際のヒント数（平均）</th><th>目標まで消せた割合</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="card-num">やさしい</td><td>45個</td><td>45.00個</td><td class="hi">100%</td></tr>
+          <tr><td class="card-num">ふつう</td><td>36個</td><td>36.00個</td><td class="hi">100%</td></tr>
+          <tr><td class="card-num">むずかしい</td><td>30個</td><td>30.00個</td><td class="hi">100%</td></tr>
+          <tr><td class="card-num">鬼</td><td>24個</td><td class="hi">24.66個</td><td class="hi">52.3%</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>やさしい・ふつう・むずかしいは、<strong>1,000問すべてが目標ちょうど</strong>でした。いっぽう「鬼」は600問中314問（52.3%）しか24個まで届かず、残りは25〜27個で止まっています。</p>
+
+    <div class="table-wrap">
+      <table class="card-table">
+        <thead>
+          <tr><th>「鬼」で実際に残ったヒント数</th><th>問題数</th><th>割合</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="card-num">24個（目標どおり）</td><td>314問</td><td class="hi">52.3%</td></tr>
+          <tr><td class="card-num">25個</td><td>192問</td><td>32.0%</td></tr>
+          <tr><td class="card-num">26個</td><td>78問</td><td>13.0%</td></tr>
+          <tr><td class="card-num">27個</td><td>16問</td><td>2.7%</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="warn-box">
+      <p class="warn-label">「鬼」の難しさは問題ごとにばらつく</p>
+      <p>ヒントが24個の問題と27個の問題では、手がかりの量が1割以上違います。<strong>同じ「鬼」でも、問題によって歯ごたえがかなり変わる</strong>ということです。最大で27個まで残りました。</p>
+    </div>
+
+    <p>なぜ「鬼」だけ届かないのか。消す向きは一方通行だからです。あるマスを消して答えが2通りになったなら、その後さらに他を消しても、そのマスは消せるようになりません（手がかりが減るだけなので）。だから、<strong>81マスを一巡して消せるマスがなくなった時点で、それ以上は1つも減らせません</strong>。45個・36個・30個までなら、どんな順番で消してもだいたいたどりつきますが、24個はぎりぎりのところにあります。</p>
+    <p>このことは、目標に届かずに止まった問題について「本当に1マスも消せないか」を全マス調べて確かめました。たしかに1つも消せませんでした。</p>
+
+    <div class="tip-box">
+      <p class="tip-label">参考：世界記録は17個</p>
+      <p>答えが1通りに決まるナンプレのヒント数は、<strong>最小で17個</strong>であることが2012年に証明されています（McGuire・Tugemann・Civario）。16個以下の問題は存在しません。また完成盤の総数は6,670,903,752,021,072,936,960通りであることが2005年に数え上げられています（Felgenhauer・Jarvis）。<strong>この2つはこちらで計算したものではなく、他の方の結果です。</strong></p>
+    </div>
+
+    <h2 id="kouho">候補の数で見た難しさ</h2>
+    <p>問題が出された時点で、空いているマス1つあたり「入れられる数字」が何個あるかの平均です。少ないほど取っかかりが多いことになります。</p>
+
+    <div class="table-wrap">
+      <table class="card-table">
+        <thead>
+          <tr><th>難易度</th><th>空きマス1つあたりの候補</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="card-num">やさしい</td><td class="hi">2.03個</td></tr>
+          <tr><td class="card-num">ふつう</td><td>2.74個</td></tr>
+          <tr><td class="card-num">むずかしい</td><td>3.31個</td></tr>
+          <tr><td class="card-num">鬼</td><td class="hi">3.83個</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>「やさしい」は平均2.03個。<strong>ほとんどのマスが「2つのうちどちらか」まで絞れている</strong>状態で出題されるので、候補1つのマスがすぐ見つかります。「鬼」の3.83個は、その倍近くです。</p>
+
+    <h2 id="jissen">遊ぶときに使える話</h2>
+
+    <h3>① 「ふつう」までは、覚える手筋は2つでいい</h3>
+    <p>裸の単数（そのマスに1つしか入らない）と隠れた単数（その数字が1ヶ所にしか入らない）。この2つで「ふつう」の98.7%が解けます。<strong>「やさしい」なら前者だけで99.9%</strong>です。</p>
+
+    <h3>② 「むずかしい」からはメモが要る</h3>
+    <p>「むずかしい」は、裸の単数だけで解けるのが27.7%しかありません。残る72.3%では隠れた単数以上が要ります。「入れられる数字をメモ」の機能を使って候補を書き出すと、隠れた単数が一気に見つけやすくなります。</p>
+
+    <h3>③ 「鬼」で止まったら、候補が2つのマスを2つ探す</h3>
+    <p>「鬼」の38.8%では、基本の4手筋が全部止まります。そのときに効くのが、同じ行・列・枠のなかで<strong>候補が同じ2種類しかないマスを2つ見つける</strong>ことです。その2マスでその2種類を使い切るので、同じ行（列・枠）の他のマスからその2種類を消せます。段階4の「裸の組」がこれにあたり、「鬼」では5.5%の問題がこれで片づきます。</p>
+
+    <h3>④ それでも止まったら仮置き</h3>
+    <p>答えは必ず1通りに決まっているので、候補が2つのマスで片方を仮に入れて進め、矛盾したらもう片方、という進め方で必ず解けます。ミスの回数は増えますが、「鬼」で詰まったときの最後の手です。</p>
+
+    <h3>⑤ ヒント3回は「鬼」のために取っておく</h3>
+    <p>1マスだけ答えを出すヒントは3回。やさしい・ふつうでは使う場面がほぼありません。<strong>詰まるのは「むずかしい」の1割と「鬼」の4割</strong>なので、そこまで取っておくのが効率的です。</p>
+
+    <h2 id="faq">よくある質問</h2>
+
+    <h3>「鬼」でヒントが25個や26個の問題は、手抜きですか？</h3>
+    <p>いいえ。問題を作る手順の性質で、<strong>それ以上は1マスも消せない</strong>ところまで消しています。24個にできない盤を無理に24個にすると、答えが2通り以上になってしまいます。</p>
+
+    <h3>ヒントが多い問題のほうが簡単ですか？</h3>
+    <p>だいたいはそうですが、必ずではありません。この記事の数字でも、難易度ごとのヒント数（45／36／30／24）と必要な手筋はきれいに対応していますが、同じ24個でも段階1で解ける問題と段階5の問題があります。<strong>ヒントの数より、どこに置かれているかのほうが効きます。</strong></p>
+
+    <h3>段階5の問題は、総当たりでしか解けないのですか？</h3>
+    <p>いいえ。この記事で測った4つの手筋では止まる、というだけです。<strong>答えは必ず1通りに決まっている</strong>ので、さらに進んだ手筋を使えば論理だけで解けるものが多くあります。この記事で数えた4種類は「よく使われる基本の手筋」で区切ったものです。</p>
+
+    <h3>答えが2つある問題が出ることはありますか？</h3>
+    <p>ありません。マスを1つ消すたびに「答えが1通りのままか」を確かめていて、2通り以上になるならそのマスは戻します。作った問題すべてについて、答えがちょうど1通りであることを確かめました。</p>
+
+    <h3>この数字は他のナンプレにも当てはまりますか？</h3>
+    <p>問題の作り方しだいです。この記事の数字は<strong>ボドゲ広場の作り方（完成盤からランダムな順に消す）</strong>で出てくる問題のものです。「段階5が何%」のような分布を狙って作っているナンプレでは、まったく違う結果になります。</p>
+
+    <h2 id="data">計算の方法と再現用コード</h2>
+    <ul>
+      <li><strong>問題の作り方</strong>：実装（<code>hub/public/play/sudoku/index.html</code>）の手順をそのまま写しました。完成盤の作り方（候補をシャッフルして前から埋める）、消す順番のシャッフル、答えが2通り見つかった時点で打ち切る数え方まで同じです。</li>
+      <li><strong>手筋の判定</strong>：段階1から順に、その段階までの手筋だけを使って最後まで解けるかを試します。解けた場合は、出た答えが本物の答えと一致することを確かめています（違えばその場で止まります）。</li>
+      <li><strong>検算</strong>：(1) 作った完成盤がタテ・ヨコ・枠すべてで1〜9を1回ずつ使っていること、(2) 作った問題から解くと元の答えに戻ること、(3) 目標に届かずに止まった問題は、残っているヒントのどれを消しても答えが2通り以上になること——の3つを確かめました。</li>
+      <li><strong>問題数</strong>：やさしい・ふつう・むずかしいは1,000問ずつ、鬼は600問。割合の誤差はおよそ ±1.6〜±4.0ポイントです。</li>
+      <li><strong>こちらで計算していないもの</strong>：最小ヒント数17個（McGuire・Tugemann・Civario 2012）と完成盤の総数6,670,903,752,021,072,936,960通り（Felgenhauer・Jarvis 2005）は、他の方の結果を紹介したものです。</li>
+    </ul>
+    <p>計算に使ったプログラムは、サイトのソースコードと同じ場所（<code>hub/analysis/sudoku/</code>）に置いてあります。</p>
+
+    <a href="https://boardgamecat.com/games/sudoku" class="cta">
+      ナンプレを今すぐ無料で遊ぶ →
+      <span class="cta-sub">登録不要・やさしい／ふつう／むずかしい／鬼</span>
+    </a>
+
+    <div class="author-box">
+      <p class="author-label">AUTHOR</p>
+      <p class="author-name">ねこまる</p>
+      <p class="author-bio">ボードゲーム歴10年以上の個人開発者。ブラウザで誰でも気軽に遊べるゲームを作りたくてボドゲ広場を開設。この記事の数値は、自分のナンプレが問題を作る手順をそのまま再現したプログラムで出したものです。解けたはずの答えが本物と違えば止まる仕組みを入れて検算しています。</p>
+      <p style="margin-top:10px;font-size:12px;"><a href="/about" style="color: #4e4113;text-decoration:underline;">運営者情報・執筆方針を見る →</a></p>
+    </div>
+
+    <div class="related">
+      <p class="related-title">関連記事</p>
+      <div class="related-list">
+        <a href="/blog/picross-complete-analysis.html" class="related-link">お絵かきロジック全24問を解析｜答えはすべて1つ</a>
+        <a href="/blog/minesweeper-complete-analysis.html" class="related-link">マインスイーパは何%が運に頼らず解けるのか｜9×9で90.5%</a>
+        <a href="/blog/15puzzle-complete-analysis.html" class="related-link">8パズルの全181,440局面を数えた｜神の数字は31手</a>
+        <a href="/blog/hitori-himatsubushi-game.html" class="related-link">ひとりの暇つぶしゲーム14選｜ブラウザで無料</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- site-nav -->
+  <nav class="site-nav">
+      <div class="site-nav-col">
+        <p>収録ゲーム</p>
+        <a href="/games/bomb">BOMB</a>
+        <a href="/games/pig-tail">ぶたのしっぽ</a>
+        <a href="/games/keiba">バーチャル競馬</a>
+        <a href="/games/page-one">ページワン</a>
+        <a href="/games/coup">謀略</a>
+        <a href="/games/shinkei">神経衰弱</a>
+        <a href="/games/reversi">リバーシ</a>
+        <a href="/games/gomoku">五目並べ</a>
+        <a href="/games/marubatsu">まるばつ</a>
+        <a href="/games/daifugo">大富豪</a>
+        <a href="/games/babanuki">ババ抜き</a>
+        <a href="/games/sevens">7並べ</a>
+        <a href="/games/sugoroku">すごろく</a>
+        <a href="/games/poko-light">ポコっとライト</a>
+        <a href="/games/solitaire">ソリティア</a>
+        <a href="/games/hitblow">ヒットアンドブロー</a>
+        <a href="/games/yacht">ヤッツィー</a>
+        <a href="/games/blackjack">ブラックジャック</a>
+        <a href="/games/tripeaks">トライピークス</a>
+        <a href="/games/pyramid">ピラミッド</a>
+        <a href="/games/picross">お絵かきロジック</a>
+        <a href="/games/15puzzle">15パズル</a>
+        <a href="/games/2048">2048</a>
+        <a href="/games/mine">マインスイーパ</a>
+        <a href="/games/sudoku">ナンプレ</a>
+        <a href="/games/freecell">フリーセル</a>
+        <a href="/games/spider">スパイダーソリティア</a>
+        <a href="/games/neko">ねこさがし</a>
+      </div>
+      <div class="site-nav-col">
+        <p>ゲームを探す</p>
+        <a href="/list/">収録ゲーム一覧</a>
+        <a href="/list/hitori">ひとりで遊べる</a>
+        <a href="/list/minna">みんなで遊べる</a>
+        <a href="/list/online">オンライン対戦</a>
+        <a href="/list/trump">トランプゲーム</a>
+        <a href="/list/party">ブラフ・パーティー</a>
+      </div>
+      <div class="site-nav-col">
+        <p>ルール・攻略</p>
+        <a href="/blog/daifugo-rules.html">大富豪のルール完全ガイド</a>
+        <a href="/blog/sevens-rules.html">7並べのルールと勝ち方</a>
+        <a href="/blog/babanuki-rules.html">ババ抜きのルールとコツ</a>
+        <a href="/blog/pageone-rules.html">ページワンのルール</a>
+        <a href="/blog/trump-games-guide.html">トランプゲームの選び方</a>
+        <a href="/blog/free-online-boardgames.html">無料で遊べるボードゲーム</a>
+        <a href="/blog/hitori-himatsubushi-game.html">ひとりの暇つぶしゲーム14選</a>
+      </div>
+      <div class="site-nav-col">
+        <p>サイト情報</p>
+        <a href="/blog/">ブログ</a>
+        <a href="/about">企業情報</a>
+        <a href="/privacy-policy">プライバシーポリシー</a>
+        <a href="/terms">利用規約</a>
+        <a href="/contact">お問い合わせ</a>
+      </div>
+  </nav>
+  <!-- /site-nav -->
+  <footer>
+    <p class="footer-logo">ボドゲ広場</p>
+    <div class="footer-links">
+      <a href="/">トップ</a>
+      <a href="/blog/">ブログ</a>
+      <a href="/about">運営者情報</a>
+      <a href="/privacy-policy">プライバシーポリシー</a>
+      <a href="/terms">利用規約</a>
+      <a href="/contact">お問い合わせ</a>
+    </div>
+    <p class="footer-copy">© 2026 ボドゲ広場</p>
+  </footer>
+</body>
+</html>
