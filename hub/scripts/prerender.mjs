@@ -241,7 +241,8 @@ const LIST_PAGES = [
   {
     path: '/list/',
     file: 'list/index.html',
-    title: '収録ゲーム一覧｜無料で遊べるボードゲーム全14種 - ボドゲ広場',
+    // 収録数は games.ts から数える（GameList.tsx と同じ理由）
+    title: `収録ゲーム一覧｜無料で遊べるボードゲーム全${games.filter(g => g.status === 'available').length}種 - ボドゲ広場`,
     description:
       'ボドゲ広場で遊べる無料オンラインボードゲームの全一覧。大富豪・7並べ・ババ抜きなどのトランプゲームから、ブラフ・パズル・すごろくまで。登録不要・インストール不要でブラウザからすぐ遊べます。',
     items: games.filter(g => g.status === 'available'),

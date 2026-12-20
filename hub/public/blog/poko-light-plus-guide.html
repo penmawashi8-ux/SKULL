@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ポコっとライト攻略シリーズ②｜プラス型 3×3 の解き方【追いかけ法入門】 - ボドゲ広場</title>
-  <meta name="description" content="ポコっとライト攻略シリーズ第2回。プラス型3×3グリッドの解き方を詳しく解説。追いかけ法の基本手順、最終行が解けない場合のシード押し、具体的なグリッド図解付きで初心者でも分かりやすく説明。" />
+  <title>ポコっとライト攻略シリーズ②｜プラス型の解き方 3×3〜6×6【追いかけ法とシード表】 - ボドゲ広場</title>
+  <meta name="description" content="ポコっとライトのプラス型を3×3・4×4・5×5・6×6までまとめて解説。追いかけ法の手順は全サイズ共通で、違うのは最終行の直し方だけ。サイズ別のシード対応表と、6×6の足し合わせルールまで。" />
   <meta property="og:type" content="article" />
-  <meta property="og:url" content="https://boardgamecat.com/blog/poko-light-plus-3x3.html" />
-  <meta property="og:title" content="ポコっとライト攻略シリーズ②｜プラス型 3×3 の解き方【追いかけ法入門】 - ボドゲ広場" />
-  <meta property="og:description" content="プラス型3×3の追いかけ法を具体的なグリッド例で解説。シード押しも詳しく説明。" />
+  <meta property="og:url" content="https://boardgamecat.com/blog/poko-light-plus-guide.html" />
+  <meta property="og:title" content="ポコっとライト攻略シリーズ②｜プラス型の解き方 3×3〜6×6【追いかけ法とシード表】 - ボドゲ広場" />
+  <meta property="og:description" content="プラス型の追いかけ法とサイズ別シード表。3×3から6×6まで1本にまとめました。" />
   <meta property="og:image" content="https://boardgamecat.com/og-image.png" />
   <meta property="og:locale" content="ja_JP" />
-  <link rel="canonical" href="https://boardgamecat.com/blog/poko-light-plus-3x3.html" />
+  <link rel="canonical" href="https://boardgamecat.com/blog/poko-light-plus-guide.html" />
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5436923510883200" crossorigin="anonymous"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -20,11 +20,11 @@
   {
     "@context": "https://schema.org",
     "@type": "Article",
-    "headline": "ポコっとライト攻略シリーズ②｜プラス型 3×3 の解き方【追いかけ法入門】",
-    "description": "プラス型3×3の追いかけ法を具体的なグリッド例で解説。シード押しも詳しく説明。",
-    "url": "https://boardgamecat.com/blog/poko-light-plus-3x3.html",
+    "headline": "ポコっとライト攻略シリーズ②｜プラス型の解き方 3×3〜6×6【追いかけ法とシード表】",
+    "description": "プラス型の追いかけ法とサイズ別シード表。3×3から6×6まで1本にまとめました。",
+    "url": "https://boardgamecat.com/blog/poko-light-plus-guide.html",
     "datePublished": "2026-06-02",
-    "dateModified": "2026-06-02",
+    "dateModified": "2026-12-20",
     "author": { "@type": "Person", "name": "ねこまる", "url": "https://boardgamecat.com/about" },
     "publisher": { "@type": "Organization", "name": "ボドゲ広場", "url": "https://boardgamecat.com" },
     "about": { "@type": "Game", "name": "ポコっとライト", "url": "https://boardgamecat.com/games/poko-light" }
@@ -110,6 +110,11 @@
     .chase-block { background: #fffaf0; border: 1px solid rgba(74,53,36,0.19); border-radius: 14px; padding: 16px 18px; margin: 16px 0 20px; }
     .chase-block-title { font-size: 11px; font-weight: 700; color: #4e4313; letter-spacing: 0.15em; margin-bottom: 12px; }
     .chase-note { font-size: 13px; color: #543f2b; line-height: 1.75; }
+    /* 表 */
+    .seed-table { width: 100%; border-collapse: collapse; margin: 16px 0 24px; font-size: 13px; }
+    .seed-table th { background: #fffaf0; color: #84701f; padding: 8px 12px; text-align: left; font-weight: 700; font-size: 11px; letter-spacing: 0.1em; border-bottom: 1px solid rgba(74,53,36,0.24); }
+    .seed-table td { padding: 10px 12px; border-bottom: 1px solid rgba(74,53,36,0.14); color: #514328; vertical-align: top; }
+    .seed-table tr:last-child td { border-bottom: none; }
     /* 成功バナー */
     .success-banner { background: #fffaf0; border: 1px solid rgba(198, 168, 47, 0.3); border-radius: 14px; padding: 16px 18px; margin: 20px 0; text-align: center; }
     .success-banner p { font-size: 14px; font-weight: 700; color: #4e4313; margin: 0; }
@@ -128,7 +133,7 @@
   <!-- retro-theme -->
 
   <!-- breadcrumb-jsonld -->
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ボドゲ広場","item":"https://boardgamecat.com/"},{"@type":"ListItem","position":2,"name":"ブログ","item":"https://boardgamecat.com/blog/"},{"@type":"ListItem","position":3,"name":"ポコっとライト攻略シリーズ②｜プラス型 3×3 の解き方【追いかけ法入門】","item":"https://boardgamecat.com/blog/poko-light-plus-3x3.html"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ボドゲ広場","item":"https://boardgamecat.com/"},{"@type":"ListItem","position":2,"name":"ブログ","item":"https://boardgamecat.com/blog/"},{"@type":"ListItem","position":3,"name":"ポコっとライト攻略シリーズ②｜プラス型の解き方 3×3〜6×6【追いかけ法とシード表】","item":"https://boardgamecat.com/blog/poko-light-plus-guide.html"}]}</script>
   <!-- /breadcrumb-jsonld -->
 </head>
 <body>
@@ -138,15 +143,15 @@
       <span class="sep">/</span>
       <a href="/blog/" class="breadcrumb-link">ブログ</a>
       <span class="sep">/</span>
-      <span class="current-bc">ポコっとライト攻略② 3×3</span>
+      <span class="current-bc">ポコっとライト攻略② プラス型</span>
     </div>
   </header>
 
   <div class="container">
     <div class="article-header">
       <span class="tag">パズル・攻略</span>
-      <h1>ポコっとライト攻略シリーズ②<br>プラス型 3×3 の解き方【追いかけ法入門】</h1>
-      <p class="meta">2026.06.02 ｜ ボドゲ広場</p>
+      <h1>ポコっとライト攻略シリーズ②<br>プラス型の解き方 3×3〜6×6【追いかけ法とシード表】</h1>
+      <p class="meta">2026.06.02（2026.12.20 更新） ｜ ボドゲ広場</p>
     </div>
     <div class="divider"></div>
 
@@ -154,16 +159,13 @@
       <p class="series-nav-title">SERIES · 攻略シリーズ</p>
       <div class="series-nav-list">
         <a href="/blog/poko-light-series-intro.html" class="series-nav-item">① 仕組みと基本ルール</a>
-        <span class="series-nav-item current">② プラス型 3×3</span>
-        <a href="/blog/poko-light-plus-4x4.html" class="series-nav-item">③ プラス型 4×4</a>
-        <a href="/blog/poko-light-plus-5x5.html" class="series-nav-item">④ プラス型 5×5</a>
-        <a href="/blog/poko-light-plus-6x6.html" class="series-nav-item">⑤ プラス型 6×6</a>
-        <a href="/blog/poko-light-cross-row.html" class="series-nav-item">⑥ バツ型・行列型</a>
+        <span class="series-nav-item current">② プラス型 3×3〜6×6</span>
+        <a href="/blog/poko-light-cross-row.html" class="series-nav-item">③ バツ型・行列型</a>
       </div>
     </div>
 
     <div class="lead">
-      攻略シリーズ第2回は<strong>プラス型 3×3</strong>グリッドです。プラス型とは「タップすると上下左右＋自分自身が切り替わる」標準ルール。ここでは最も重要な攻略テクニック「<strong>追いかけ法</strong>」を具体的な手順とグリッド図解で解説します。シリーズ③以降の大型グリッドもこの法則の応用なので、3×3でしっかり感覚をつかみましょう。
+      プラス型は「タップすると上下左右＋自分自身が切り替わる」標準ルールです。じつは<strong>3×3でも6×6でも解き方は同じ</strong>で、「<strong>追いかけ法</strong>」ひとつで最終行の手前まで片づきます。サイズごとに違うのは、最後に残った1行の直し方だけ。ここでは共通の手順と、3×3・4×4・5×5・6×6それぞれのシード表をまとめます。
     </div>
 
     <h2>プラス型のルール確認</h2>
@@ -177,29 +179,29 @@
       </div>
     </div>
 
-    <h2>追いかけ法とは？</h2>
-    <p>追いかけ法は「<strong>上の行にOFFが残っているとき、その真下のマスをタップして直す</strong>」を1行目から最終行の1つ手前まで繰り返す攻略法です。</p>
+    <h2>追いかけ法：どのサイズでも手順は同じ</h2>
+    <p>追いかけ法は「<strong>上の行にOFFが残っているとき、その真下のマスをタップして直す</strong>」を1行目から最終行の1つ手前まで繰り返す攻略法です。3×3でも6×6でも、やることはこれだけです。</p>
 
     <p>プラス型では上下のマスも一緒に切り替わるため、「2行目のマスをタップすると1行目も変わる」という性質を利用します。1行目のOFFマスの真下（2行目）をタップすれば、1行目がONになります。</p>
 
     <div class="step">
       <span class="step-num">1</span>
-      <span class="step-body"><strong>1行目を見る</strong>：1行目にOFFマスがあったら、そのマスの<strong>真下（2行目）をタップ</strong>します。1行目に複数のOFFマスがあれば、それぞれの真下を順にタップ。これで1行目が全ONになります。</span>
+      <span class="step-body"><strong>1行目を見る</strong>：1行目にOFFマスがあったら、そのマスの<strong>真下（2行目）をタップ</strong>します。1行目に複数のOFFマスがあれば、それぞれの真下を順にタップ。これで1行目が全ONになります。1行目そのものは直接触りません。</span>
     </div>
     <div class="step">
       <span class="step-num">2</span>
-      <span class="step-body"><strong>2行目を見る</strong>：1行目が全ONになったら、次は2行目を見て同じことをします。2行目のOFFマスの<strong>真下（3行目）をタップ</strong>して2行目を全ONにします。</span>
+      <span class="step-body"><strong>次の行へ送る</strong>：1行目が全ONになったら2行目を見て、同じことを繰り返します。2行目のOFFマスの<strong>真下（3行目）をタップ</strong>。これを最終行の1つ手前まで続けます。</span>
     </div>
     <div class="step">
       <span class="step-num">3</span>
-      <span class="step-body"><strong>最終行を確認</strong>：3×3の場合、3行目が最終行です。追いかけが終わった時点で<strong>3行目がすべてONならクリア</strong>です。</span>
+      <span class="step-body"><strong>最終行を確認</strong>：追いかけが終わった時点で<strong>最終行がすべてONならクリア</strong>です。</span>
     </div>
     <div class="step">
       <span class="step-num">4</span>
-      <span class="step-body"><strong>最終行が解けない場合</strong>：3行目にOFFが残った場合、1行目の特定マスを先に押す「<strong>シード押し</strong>」を試します（後述）。</span>
+      <span class="step-body"><strong>最終行にOFFが残ったら</strong>：盤面をリセットして、1行目の特定のマスを<strong>先に押してから</strong>追いかけ直します。この先押しを「シード」と呼びます。どのマスを先押しすればいいかは、最終行の残り方で決まります（サイズ別に後述）。</span>
     </div>
 
-    <h2>具体例：実際に追いかけ法を使ってみる</h2>
+    <h2>具体例：3×3で追いかけてみる</h2>
     <p>次の初期状態を例に、追いかけ法の手順をステップごとに図解します。</p>
 
     <div class="grid-wrap">
@@ -276,22 +278,8 @@
 
       <div class="chase-block">
         <p class="chase-block-title">STEP 3 — 最終行（3行目）を確認</p>
-        <p class="chase-note">3行目の状態は「ON OFF OFF」→ 未解決！シード押しが必要です。</p>
+        <p class="chase-note">3行目の状態は「ON OFF OFF」→ 未解決。シードを押してやり直します。</p>
       </div>
-
-      <div class="warn-box">
-        <p class="warn-label">このケースは？</p>
-        <p>この例では追いかけ法の結果、3行目が「ON OFF OFF」で止まります。この配置はシードなしでは解けないため、次のシード押しで補正します。</p>
-      </div>
-    </div>
-
-    <h2>最終行が解けない場合：シード押し</h2>
-    <p>追いかけ法を正しく行っても最終行にOFFが残ることがあります。これは初期配置によって「シードなしでは解けない」ケースが存在するためです。</p>
-
-    <p><strong>シード押し</strong>とは、追いかけを始める前に1行目の特定マスをあらかじめタップしておく操作です。1行目の状態が変わることで、追いかけ法の結果（最終行の状態）が変わります。</p>
-
-    <div class="grid-wrap">
-      <p class="section-label">シード押し例：(1,1)を最初にタップしてから追いかけ</p>
 
       <div class="puzzle-row">
         <div class="puzzle">
@@ -300,7 +288,7 @@
             <div class="c off"></div><div class="c on"></div><div class="c off"></div>
             <div class="c on"></div><div class="c off"></div><div class="c off"></div>
           </div>
-          <p class="p-label">初期状態</p>
+          <p class="p-label">リセットして初期状態へ</p>
         </div>
         <div class="arr">→</div>
         <div class="puzzle">
@@ -318,7 +306,7 @@
             <div class="c on"></div><div class="c on"></div><div class="c on"></div>
             <div class="c on"></div><div class="c on"></div><div class="c on"></div>
           </div>
-          <p class="p-label">追いかけ法を適用<br>→ 全点灯クリア！</p>
+          <p class="p-label">追いかけ法を適用<br>→ 全点灯クリア</p>
         </div>
       </div>
     </div>
@@ -327,38 +315,121 @@
       <p>全点灯クリア達成！シード(1,1)＋追いかけ法で解けました</p>
     </div>
 
-    <h3>3×3のシードは全8通り——対応表で一発</h3>
-    <p>3×3プラス型では、1行目は3マスです。各マスを「押す／押さない」の組み合わせは <strong>2³ = 8通り</strong>。じつは3×3では、<strong>追いかけ後の最終行のパターンと正しいシードが1対1で対応</strong>しています。下の対応表を使えば、やり直しは1回で済みます（●＝ON・○＝OFF）。</p>
-
-    <ul>
-      <li>●●●（全ON）→ シードなし（そのままクリア）</li>
-      <li>●●○ → (1,2)＋(1,3) を先押し</li>
-      <li>●○● → (1,1)＋(1,2)＋(1,3) を先押し</li>
-      <li>●○○ → (1,1) を先押し</li>
-      <li>○●● → (1,1)＋(1,2) を先押し</li>
-      <li>○●○ → (1,1)＋(1,3) を先押し</li>
-      <li>○○● → (1,3) を先押し</li>
-      <li>○○○（全OFF）→ (1,2) を先押し</li>
-    </ul>
-
-    <p>対応表を覚えなくても、8通りのシードを順に試せば必ずどれかで解けます。3×3は小さいグリッドなので、すべて試しても数分で終わります。</p>
-
-    <div class="tip-box">
-      <p class="tip-label">追いかけ法のコツ</p>
-      <p>「今の行にOFFがあれば、その真下を押す」だけを繰り返せばOK。複数のOFFが1行にある場合、左から順に真下を押していきます。焦らず1マスずつ確認しながら進めましょう。</p>
+    <div class="warn-box">
+      <p class="warn-label">シードを押すときの約束</p>
+      <p>シードは<strong>かならず盤面をリセットしてから</strong>、追いかけを始める前に押します。追いかけ終わりの盤面にシードを足しても正しい結果になりません。</p>
     </div>
 
-    <h2>3×3プラス型の攻略まとめ</h2>
+    <h2>3×3：シードは8通り、対応表で一発</h2>
+    <p>3×3の1行目は3マスなので、先押しの組み合わせは <strong>2³ = 8通り</strong>。3×3では<strong>追いかけ後の最終行のパターンと正しいシードが1対1で対応</strong>します。表で探せば、やり直しは1回で済みます（●＝ON・○＝OFF）。</p>
+
+    <table class="seed-table">
+      <thead><tr><th style="width:45%;">3行目のパターン（列1→3）</th><th>先に押すシード（1行目）</th></tr></thead>
+      <tbody>
+        <tr><td>●●●（全ON）</td><td>シードなし（クリア）</td></tr>
+        <tr><td>●●○</td><td>列2＋列3</td></tr>
+        <tr><td>●○●</td><td>列1＋列2＋列3</td></tr>
+        <tr><td>●○○</td><td>列1</td></tr>
+        <tr><td>○●●</td><td>列1＋列2</td></tr>
+        <tr><td>○●○</td><td>列1＋列3</td></tr>
+        <tr><td>○○●</td><td>列3</td></tr>
+        <tr><td>○○○（全OFF）</td><td>列2</td></tr>
+      </tbody>
+    </table>
+
+    <p>表を覚えなくても、8通りを順に試せば必ずどれかで解けます。3×3なら総当たりでも数分です。</p>
+
+    <h2>4×4：シードが要らない唯一のサイズ</h2>
+    <p>4×4には、他のサイズに無い性質があります。<strong>1行目をどう先押ししても、追いかけ後の最終行はまったく変わりません</strong>。16通りのシードを全部試しても、4行目に出てくる形は1種類だけです。</p>
+
+    <p>つまり4×4では、シード探しという作業自体が存在しません。ポコっとライトの盤面は「全点灯からタップして崩す」方式で作っているので必ず解けます。解ける盤面でシードが効かないということは、<strong>追いかけ法をそのまま最後まで実行すれば、4行目は勝手に全ONになる</strong>ということです。</p>
+
+    <div class="tip-box">
+      <p class="tip-label">4×4でOFFが残ったら</p>
+      <p>シードの問題ではなく、途中のタップミスです。リセットして、各行が全ONになったことを1行ずつ目で確認しながらやり直してください。</p>
+    </div>
+
+    <h2>5×5：最終行は8通りに決まる</h2>
+    <p>5×5の1行目は5マスなので先押しは32通りありますが、<strong>追いかけ後の最終行に現れる形は8通りしかありません</strong>。1つのパターンにつき4通りのシードが同じ結果を生むからです。下の表で5行目の形を探して、右の列を先押ししてください。</p>
+
+    <table class="seed-table">
+      <thead><tr><th style="width:45%;">5行目のパターン（列1→5）</th><th>先に押すシード（1行目）</th></tr></thead>
+      <tbody>
+        <tr><td>●●●●●（全ON）</td><td>シードなし（クリア）</td></tr>
+        <tr><td>○●●●○</td><td>列1＋列2</td></tr>
+        <tr><td>○●○○●</td><td>列1＋列3</td></tr>
+        <tr><td>●○●○●</td><td>列1＋列4</td></tr>
+        <tr><td>●●○○○</td><td>列2＋列3</td></tr>
+        <tr><td>○○●○○</td><td>列2＋列4</td></tr>
+        <tr><td>○○○●●</td><td>列3＋列4</td></tr>
+        <tr><td>●○○●○</td><td>列3＋列5</td></tr>
+      </tbody>
+    </table>
+
+    <p>表に無い形が出たら、それは追いかけの途中で押し間違えています。8通り以外は原理上あらわれません。リセットして追いかけ直してください。</p>
+
+    <h2>6×6：列ごとのシードを足し合わせる</h2>
+    <p>6×6では最終行の形が<strong>64通り</strong>あり、表で全部並べると探すほうが大変です。代わりに「OFFが残った列1つぶんのシード」を6個だけ覚えて、<strong>足し合わせて</strong>使います。</p>
+
+    <table class="seed-table">
+      <thead><tr><th style="width:45%;">6行目でOFFが残った列</th><th>先に押すシード（1行目）</th></tr></thead>
+      <tbody>
+        <tr><td>列1</td><td>列1＋列3</td></tr>
+        <tr><td>列2</td><td>列4</td></tr>
+        <tr><td>列3</td><td>列1＋列5</td></tr>
+        <tr><td>列4</td><td>列2＋列6</td></tr>
+        <tr><td>列5</td><td>列3</td></tr>
+        <tr><td>列6</td><td>列4＋列6</td></tr>
+      </tbody>
+    </table>
+
+    <div class="info-box">
+      <p class="info-box-title">足し合わせかた</p>
+      <p>OFFが2列以上に残ったら、それぞれのシードを全部まとめて押します。ただし<strong>同じマスが2回出てきたら、その2つは消して省きます</strong>（2回押すと元に戻るため）。</p>
+      <ul>
+        <li>列1と列2にOFF → (列1＋列3) と (列4) を合わせて <strong>列1＋列3＋列4</strong></li>
+        <li>列3と列5にOFF → (列1＋列5) と (列3) を合わせて <strong>列1＋列3＋列5</strong></li>
+        <li>列2と列5にOFF → (列4) と (列3) を合わせて <strong>列3＋列4</strong></li>
+      </ul>
+      <p>この足し算はどんな残り方にも効くので、やり直しは必ず1回で済みます。</p>
+    </div>
+
+    <h2>サイズ別の違いを1枚に</h2>
+    <p>追いかけ法の手順はどのサイズも同じで、違うのは最終行の直し方だけです。表にするとこうなります。</p>
+
+    <table class="seed-table">
+      <thead><tr><th style="white-space:nowrap;">サイズ</th><th style="white-space:nowrap;">最終行に出る形</th><th>やり直しの仕方</th></tr></thead>
+      <tbody>
+        <tr><td style="white-space:nowrap;">3×3</td><td style="white-space:nowrap;">8通り</td><td>対応表で1対1。総当たりでも8回</td></tr>
+        <tr><td style="white-space:nowrap;">4×4</td><td style="white-space:nowrap;">1通り（全ON）</td><td>シード不要。追いかけるだけで終わる</td></tr>
+        <tr><td style="white-space:nowrap;">5×5</td><td style="white-space:nowrap;">8通り</td><td>対応表。同じ結果になるシードが4通りずつあるので、表の1つを使えばよい</td></tr>
+        <tr><td style="white-space:nowrap;">6×6</td><td style="white-space:nowrap;">64通り</td><td>列ごとのシード6個を足し合わせる</td></tr>
+      </tbody>
+    </table>
+
+    <div class="tip-box">
+      <p class="tip-label">この表の数字について</p>
+      <p>1行目の先押しを全通り試して、追いかけ後の最終行がどうなるかを実際に数えたものです（3×3は8通り、4×4は16通り、5×5は32通り、6×6は64通りの先押しをすべて計算）。4×4だけシードが効かないのも、5×5で4通りずつ同じ結果になるのも、この数え上げで確かめています。</p>
+    </div>
+
+    <h2>サイズが上がるほど効くコツ</h2>
     <ol>
-      <li>追いかけ法：1行目のOFFの真下（2行目）を押し、次は2行目のOFFの真下（3行目）を押す</li>
-      <li>最終行（3行目）が全ONならクリア</li>
-      <li>最終行にOFFが残ったら、リセットしてシードを変えて再挑戦</li>
-      <li>シードは最終行のパターンに1対1で対応——対応表なら一発、総当たりでも最大8通り</li>
+      <li><strong>1行ずつ目で確認してから次へ</strong>。6×6は36マスあり、追いかけ完了まで20〜30手かかります。どこまで進んだか迷ったら「いま直すべき行が全ONか」だけを見れば復帰できます。</li>
+      <li><strong>1行の中では左から順に</strong>。OFFが複数あるとき、左の列から真下を押していけば数え落としが減ります。</li>
+      <li><strong>シードのたびにリセット</strong>。前の操作が残ったままシードを押しても、正しい追いかけになりません。</li>
+    </ol>
+
+    <h2>まとめ</h2>
+    <ol>
+      <li>追いかけ法：「上の行のOFFの真下を押す」を、最終行の1つ手前まで繰り返す</li>
+      <li>最終行が全ONならクリア</li>
+      <li>OFFが残ったらリセットし、サイズ別の表を見てシードを先押ししてから追いかけ直す</li>
+      <li>4×4だけはシードが効かないので、OFFが残ったのは押し間違い</li>
     </ol>
 
     <div class="tip-box">
-      <p class="tip-label">3×3に解けない配置はない</p>
-      <p>3×3プラス型は、どんな配置でも必ず解けることが数学的に保証されています（さらにポコっとライトの盤面は「全点灯から崩して」生成されるため、他のサイズでも解けない出題はありません）。8通りのシードを試しても解けない場合は途中の押し間違いなので、落ち着いてやり直しましょう。</p>
+      <p class="tip-label">解けない出題はありません</p>
+      <p>ポコっとライトの盤面は「全点灯からランダムにタップして崩す」方式で作っているため、解けない配置は出題されません。表のとおりに進めて終わらないときは、必ずどこかで押し間違えています。落ち着いてリセットしてください。</p>
     </div>
 
     <a href="/games/poko-light" class="cta">
@@ -370,11 +441,8 @@
       <p class="series-nav-title">SERIES · 攻略シリーズ</p>
       <div class="series-nav-list">
         <a href="/blog/poko-light-series-intro.html" class="series-nav-item">① 仕組みと基本ルール</a>
-        <span class="series-nav-item current">② プラス型 3×3</span>
-        <a href="/blog/poko-light-plus-4x4.html" class="series-nav-item">③ プラス型 4×4</a>
-        <a href="/blog/poko-light-plus-5x5.html" class="series-nav-item">④ プラス型 5×5</a>
-        <a href="/blog/poko-light-plus-6x6.html" class="series-nav-item">⑤ プラス型 6×6</a>
-        <a href="/blog/poko-light-cross-row.html" class="series-nav-item">⑥ バツ型・行列型</a>
+        <span class="series-nav-item current">② プラス型 3×3〜6×6</span>
+        <a href="/blog/poko-light-cross-row.html" class="series-nav-item">③ バツ型・行列型</a>
       </div>
     </div>
 
@@ -389,8 +457,8 @@
       <p class="related-title">関連記事</p>
       <div class="related-list">
         <a href="/blog/poko-light-series-intro.html" class="related-link">ポコっとライト攻略シリーズ①｜仕組みと基本ルールを理解しよう</a>
-        <a href="/blog/poko-light-plus-4x4.html" class="related-link">ポコっとライト攻略シリーズ③｜プラス型 4×4 の解き方【追いかけ法】</a>
-        <a href="/blog/poko-light-plus-5x5.html" class="related-link">ポコっとライト攻略シリーズ④｜プラス型 5×5 の解き方【追いかけ法＋シード表】</a>
+        <a href="/blog/poko-light-cross-row.html" class="related-link">ポコっとライト攻略シリーズ③｜バツ型・行列型の解き方</a>
+        <a href="/blog/poko-light-complete-analysis.html" class="related-link">ポコっとライト全盤面解析｜解ける盤面の割合と最短手数</a>
         <a href="/blog/poko-light-strategy.html" class="related-link">ポコっとライト攻略ガイド｜全消し（全点灯）を狙う基本戦術</a>
       </div>
     </div>
@@ -427,6 +495,7 @@
         <a href="/games/sudoku">ナンプレ</a>
         <a href="/games/freecell">フリーセル</a>
         <a href="/games/spider">スパイダーソリティア</a>
+        <a href="/games/neko">ねこさがし</a>
       </div>
       <div class="site-nav-col">
         <p>ゲームを探す</p>

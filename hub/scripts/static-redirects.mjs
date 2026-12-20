@@ -2,7 +2,9 @@
 //
 // GitHub Pages には .htaccess も設定ファイルも無く、サーバー側の
 // リダイレクトを書けない。そのまま移すと、旧URL3本が404になる。
-//   /blog/poko-light-plus-5x6.html → /blog/poko-light-plus-5x5.html
+//   /blog/poko-light-plus-{5x6,3x3,4x4,5x5,6x6}.html
+//        → /blog/poko-light-plus-guide.html（サイズ別4本を1本に統合した）
+//   /blog/pageone-online-free.html → /blog/pageone-rules.html（同じ内容の記事が2本あった）
 //   /games/g-board-app            → /
 //   /games/racing-board           → /
 //
@@ -22,7 +24,12 @@ const ORIGIN = 'https://boardgamecat.com'
 
 // vercel.json の redirects と同じ内容を保つこと
 const REDIRECTS = [
-  ['blog/poko-light-plus-5x6.html', '/blog/poko-light-plus-5x5.html'],
+  ['blog/pageone-online-free.html', '/blog/pageone-rules.html'],
+  ['blog/poko-light-plus-5x6.html', '/blog/poko-light-plus-guide.html'],
+  ['blog/poko-light-plus-3x3.html', '/blog/poko-light-plus-guide.html'],
+  ['blog/poko-light-plus-4x4.html', '/blog/poko-light-plus-guide.html'],
+  ['blog/poko-light-plus-5x5.html', '/blog/poko-light-plus-guide.html'],
+  ['blog/poko-light-plus-6x6.html', '/blog/poko-light-plus-guide.html'],
   ['games/g-board-app', '/'],
   ['games/racing-board', '/'],
 ]

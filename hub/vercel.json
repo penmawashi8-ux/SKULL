@@ -50,8 +50,33 @@
   ],
   "redirects": [
     {
+      "source": "/blog/pageone-online-free.html",
+      "destination": "/blog/pageone-rules.html",
+      "permanent": true
+    },
+    {
       "source": "/blog/poko-light-plus-5x6.html",
-      "destination": "/blog/poko-light-plus-5x5.html",
+      "destination": "/blog/poko-light-plus-guide.html",
+      "permanent": true
+    },
+    {
+      "source": "/blog/poko-light-plus-3x3.html",
+      "destination": "/blog/poko-light-plus-guide.html",
+      "permanent": true
+    },
+    {
+      "source": "/blog/poko-light-plus-4x4.html",
+      "destination": "/blog/poko-light-plus-guide.html",
+      "permanent": true
+    },
+    {
+      "source": "/blog/poko-light-plus-5x5.html",
+      "destination": "/blog/poko-light-plus-guide.html",
+      "permanent": true
+    },
+    {
+      "source": "/blog/poko-light-plus-6x6.html",
+      "destination": "/blog/poko-light-plus-guide.html",
       "permanent": true
     },
     {

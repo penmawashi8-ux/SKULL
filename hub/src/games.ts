@@ -66,7 +66,7 @@ export const games: Game[] = [
     cardBg: '#f3d8d9',
     players: '1〜6人（CPU可）',
     duration: '約20分',
-    tags: ['ブラフ', '心理戦', 'パーティ'],
+    tags: ['ブラフ', '心理戦', 'パーティ', 'CPU対戦', 'オンライン対戦'],
   },
   {
     id: 'pig-tail',
@@ -81,7 +81,7 @@ export const games: Game[] = [
     cardBg: '#f2d9df',
     players: '1〜6人',
     duration: '約10〜20分',
-    tags: ['トランプ', 'パーティ'],
+    tags: ['トランプ', 'パーティ', 'CPU対戦', 'オンライン対戦'],
   },
   {
     id: 'keiba',
@@ -111,7 +111,7 @@ export const games: Game[] = [
     cardBg: '#d8eaf3',
     players: '1〜4人',
     duration: '約15〜30分',
-    tags: ['トランプ', '特殊カード', 'パーティ'],
+    tags: ['トランプ', '特殊カード', 'パーティ', 'CPU対戦', 'オンライン対戦'],
   },
   {
     id: 'coup',
@@ -126,7 +126,7 @@ export const games: Game[] = [
     cardBg: '#f3e0d8',
     players: '1〜6人（CPU可）',
     duration: '約15〜30分',
-    tags: ['ブラフ', '心理戦', '推理'],
+    tags: ['ブラフ', '心理戦', '推理', 'CPU対戦', 'オンライン対戦'],
   },
   {
     id: 'shinkei',

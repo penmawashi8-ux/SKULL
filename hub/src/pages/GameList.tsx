@@ -7,9 +7,30 @@ import { useCanonical } from '../useCanonical'
 import { games, type Game } from '../games'
 import { GAME_LISTS, findList, gamesInList } from '../gameLists'
 
-const ALL_TITLE = '収録ゲーム一覧｜無料で遊べるボードゲーム全14種 - ボドゲ広場'
+// 収録数は games.ts から数える。手で書いた数字は、ゲームを足すたびに
+// 必ず置いていかれる（実際、14種のまま28本になっていた）。
+const AVAILABLE_COUNT = games.filter(g => g.status === 'available').length
+const ALL_TITLE = `収録ゲーム一覧｜無料で遊べるボードゲーム全${AVAILABLE_COUNT}種 - ボドゲ広場`
 const ALL_DESCRIPTION =
   'ボドゲ広場で遊べる無料オンラインボードゲームの全一覧。大富豪・7並べ・ババ抜きなどのトランプゲームから、ブラフ・パズル・すごろくまで。登録不要・インストール不要でブラウザからすぐ遊べます。'
+// 全ゲーム一覧の解説。一覧ページを「リンクの置き場」にしないために置く。
+const ALL_NOTES: { title: string; body: string }[] = [
+  {
+    title: 'このサイトのゲームに共通していること',
+    body:
+      'どれもアカウント登録もインストールも要りません。ページを開いた時点で遊べて、課金は一切ありません。対戦ゲームは人数が足りなければCPUが相手をしてくれるので、ひとりでもそのまま始められます。離れた相手と遊ぶときは部屋を作って招待URLを送るだけで、相手側の準備も不要です。',
+  },
+  {
+    title: '大きく3つに分かれます',
+    body:
+      '1つめは、みんなで遊ぶ対戦ゲーム。大富豪・7並べ・ババ抜き・ページワン・ぶたのしっぽ・BOMB・謀略・すごろくなどで、CPUとも人とも遊べます。2つめは、2人で向かい合うボードゲーム。リバーシ・五目並べ・まるばつ・神経衰弱です。3つめは、完全に1人用のパズルとソリティア。ナンプレ・お絵かきロジック・ねこさがし・マインスイーパ・フリーセル・スパイダーなど、いちばん本数が多いのがここです。',
+  },
+  {
+    title: 'ルールの違いは遊ぶ前に決められます',
+    body:
+      '大富豪・7並べ・ページワンのように家庭ごとにルールが割れるゲームは、メニューで項目ごとに切り替えられるようにしてあります。「うちではこう遊んでいた」をそのまま再現できるので、始めてから食い違うことがありません。地域差が出やすい項目は、各ゲームのルール記事にもまとめています。',
+  },
+]
 const ALL_LEAD =
   'ボドゲ広場で遊べるゲームの全一覧です。どれもアカウント登録もアプリのインストールも要らず、ページを開いた時点ですぐ始められます。ひとりでCPUと遊ぶこともできますし、招待URLを送れば離れた友達とそのまま対戦できるゲームもあります。遊ぶ人数や気分から探したいときは、下の「別の探し方」から辿ってください。'
 
@@ -77,6 +98,7 @@ export default function GameList({ slug }: { slug?: string }) {
   const description = list ? list.description : ALL_DESCRIPTION
   const lead = list ? list.lead : ALL_LEAD
   const heading = list ? list.heading + '一覧' : '収録ゲーム一覧'
+  const notes = list ? list.notes : ALL_NOTES
   const shown = list ? gamesInList(list) : games.filter(g => g.status === 'available')
 
   useCanonical(path)
@@ -182,6 +204,18 @@ export default function GameList({ slug }: { slug?: string }) {
         </div>
 
         <section style={{ marginTop: '40px', paddingTop: '26px', borderTop: '1px solid rgba(74, 53, 36, 0.18)' }}>
+          <h2 style={{ fontSize: '16px', fontWeight: 700, marginBottom: '14px' }}>この一覧の選び方</h2>
+          {notes.map(n => (
+            <div key={n.title} style={{ marginBottom: '18px' }}>
+              <h3 style={{ fontSize: '14px', fontWeight: 700, marginBottom: '6px', color: '#4a3524' }}>
+                {n.title}
+              </h3>
+              <p style={{ fontSize: '13px', lineHeight: 1.9, color: '#5c4733', margin: 0 }}>{n.body}</p>
+            </div>
+          ))}
+        </section>
+
+        <section style={{ marginTop: '32px', paddingTop: '26px', borderTop: '1px solid rgba(74, 53, 36, 0.18)' }}>
           <h2 style={{ fontSize: '16px', fontWeight: 700, marginBottom: '12px' }}>別の探し方</h2>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
             {!list && null}
