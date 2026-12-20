@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>8パズルの全181,440局面を数えた｜神の数字は31手、「まとめて動かす」なら24手 - ボドゲ広場</title>
+  <meta name="description" content="3×3のスライドパズル（8パズル）で起こりうる全181,440局面の最短手数を、そろった形から1手ずつ逆にたどって厳密に数えました。でたらめに並べると半分は解けないこと、どんな並びでも31手あれば必ずそろうこと、そして「まとめて動かす」操作を使うとその上限が24手まで下がることを、手数ごとの分布まで公開します。31手かかるたった2つの盤面も図で示します。" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://boardgamecat.com/blog/15puzzle-complete-analysis.html" />
+  <meta property="og:title" content="8パズルの全181,440局面を数えた｜神の数字は31手、「まとめて動かす」なら24手 - ボドゲ広場" />
+  <meta property="og:description" content="3×3のスライドパズル（8パズル）の全181,440局面の最短手数を全数探索しました。神の数字は1枚ずつなら31手、まとめて動かすなら24手。手数の分布と最も遠い盤面を公開します。" />
+  <meta property="og:image" content="https://boardgamecat.com/og-image.png" />
+  <meta property="og:locale" content="ja_JP" />
+  <link rel="canonical" href="https://boardgamecat.com/blog/15puzzle-complete-analysis.html" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5436923510883200" crossorigin="anonymous"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "8パズルの全181,440局面を数えた｜神の数字は31手、「まとめて動かす」なら24手",
+  "description": "3×3のスライドパズル（8パズル）の全181,440局面の最短手数を全数探索しました。神の数字は1枚ずつなら31手、まとめて動かすなら24手。手数の分布と最も遠い盤面を公開します。",
+  "url": "https://boardgamecat.com/blog/15puzzle-complete-analysis.html",
+  "datePublished": "2026-12-20",
+  "dateModified": "2026-12-20",
+  "inLanguage": "ja",
+  "author": {
+    "@type": "Person",
+    "name": "ねこまる",
+    "url": "https://boardgamecat.com/about"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "ボドゲ広場",
+    "url": "https://boardgamecat.com"
+  },
+  "about": {
+    "@type": "Game",
+    "name": "15パズル",
+    "url": "https://boardgamecat.com/games/15puzzle"
+  }
+}
+  </script>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #fffaf0; color: #4a3524; font-family: 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif; line-height: 1.8; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    header { background: #fffaf0; border-bottom: 2px solid rgba(74,53,36,0.17); padding: 14px 20px; position: sticky; top: 0; z-index: 10;  }
+    .header-inner { max-width: 720px; margin: 0 auto; display: flex; align-items: center; gap: 8px; }
+    .breadcrumb-link { font-size: 12px; color: #543f2b; }
+    .breadcrumb-link:hover { color: #633a18; }
+    .sep { color: #4c4235; font-size: 12px; }
+    .current-bc { font-size: 12px; color: #543f2b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .container { max-width: 720px; margin: 0 auto; padding: 0 20px 80px; }
+    .article-header { padding: 36px 0 28px; }
+    .tag { display: inline-block; font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: #633a18; background: #fb923c1a; border: 1px solid #fb923c4d; padding: 3px 10px; border-radius: 20px; margin-bottom: 14px; }
+    h1 { font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; font-size: 24px; font-weight: 900; color: #4a3524; line-height: 1.55; margin-bottom: 14px; }
+    .meta { font-size: 11px; color: #543f2b; }
+    .divider { height: 1px; background: linear-gradient(to right, transparent, rgba(74,53,36,0.24), transparent); margin: 0 0 28px; }
+    .lead { font-size: 14px; color: #856d42; background: #fffaf0; border-left: 3px solid #c6732f; padding: 14px 16px; border-radius: 0 8px 8px 0; margin-bottom: 32px; line-height: 1.8; }
+    .toc { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin-bottom: 32px; }
+    .toc-title { font-size: 11px; letter-spacing: 0.15em; color: #633a18; margin-bottom: 10px; font-weight: 700; }
+    .toc ol { padding-left: 20px; margin: 0; }
+    .toc li { font-size: 13px; color: #514328; margin-bottom: 5px; }
+    .toc a:hover { color: #4a3524; }
+    h2 { font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; font-size: 18px; font-weight: 700; color: #4a3524; margin: 36px 0 12px; padding-left: 12px; border-left: 3px solid #c6732f; line-height: 1.5; scroll-margin-top: 70px; }
+    h3 { font-size: 15px; font-weight: 700; color: #514328; margin: 24px 0 8px; }
+    p { font-size: 14px; color: #514328; margin-bottom: 16px; line-height: 1.85; }
+    ul, ol { padding-left: 22px; margin-bottom: 16px; }
+    li { font-size: 14px; color: #514328; margin-bottom: 6px; line-height: 1.8; }
+    strong { color: #514328; }
+    .info-box { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin: 20px 0; }
+    .info-box-title { font-size: 11px; letter-spacing: 0.15em; color: #633a18; margin-bottom: 10px; font-weight: 700; }
+    .table-wrap { overflow-x: auto; margin: 20px 0 28px; }
+    .card-table { width: 100%; border-collapse: collapse; min-width: 460px; }
+    .card-table th { font-size: 11px; letter-spacing: 0.1em; color: #633a18; font-weight: 700; padding: 8px 12px; border-bottom: 1px solid #fb923c40; text-align: left; white-space: nowrap; }
+    .card-table td { font-size: 13px; color: #514328; padding: 10px 12px; border-bottom: 1px solid rgba(74,53,36,0.14); line-height: 1.6; vertical-align: top; white-space: nowrap; }
+    .card-table tr:last-child td { border-bottom: none; }
+    .card-num { font-weight: 700; color: #633a18; font-size: 14px; white-space: nowrap; }
+    .hi { color: #633a18; font-weight: 700; }
+    .tip-box { background: #fb923c12; border: 1px solid #fb923c33; border-radius: 14px; padding: 16px 18px; margin: 24px 0; }
+    .tip-label { font-size: 10px; letter-spacing: 0.2em; color: #633a18; font-weight: 700; margin-bottom: 8px; }
+    .tip-box p { font-size: 13px; color: #514328; margin: 0; }
+    .warn-box { background: #fffaf0; border: 1px solid rgba(198, 161, 47, 0.2); border-radius: 14px; padding: 16px 18px; margin: 20px 0; }
+    .warn-label { font-size: 10px; letter-spacing: 0.2em; color: #534314; font-weight: 700; margin-bottom: 8px; }
+    .warn-box p { font-size: 13px; color: #514328; margin: 0; }
+    .diagram { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 12px; padding: 16px 18px; margin: 18px 0; font-size: 14px; line-height: 1.7; color: #856d42; overflow-x: auto; white-space: pre; }
+    .boards { display: flex; flex-wrap: wrap; gap: 20px 28px; justify-content: center; align-items: flex-start; margin: 22px 0 26px; }
+    .board-wrap { text-align: center; }
+    .board { display: grid; grid-template-columns: repeat(3, 44px); gap: 6px; }
+    .board span { display: flex; align-items: center; justify-content: center; height: 44px; border: 2.5px solid #4a3524; border-radius: 8px; background: #fffaf0; font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; font-weight: 700; font-size: 18px; color: #4a3524; box-shadow: 2px 2px 0 #4a3524; }
+    .board span.empty { background: #f1ddae; box-shadow: none; }
+    .board-cap { font-size: 11px; color: #543f2b; margin-top: 10px; line-height: 1.6; }
+    .board-arrow { align-self: center; font-size: 20px; color: #633a18; font-weight: 700; }
+    @media (max-width: 430px) {
+      .boards { gap: 14px 14px; }
+      .board { grid-template-columns: repeat(3, 36px); gap: 5px; }
+      .board span { height: 36px; font-size: 16px; }
+      .board-cap { font-size: 10px; }
+    }
+    .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 5px; font-size: 12px; }
+    .bar-label { width: 58px; text-align: right; color: #543f2b; flex-shrink: 0; }
+    .bar-track { flex: 1; background: #fffaf0; border-radius: 4px; height: 14px; overflow: hidden; }
+    .bar-fill { background: #ad5a29; height: 100%; border-radius: 4px; }
+    .bar-val { width: 92px; color: #543f2b; font-size: 11px; flex-shrink: 0; }
+    .cta { display: block; background: #ad5a29; color: #fffaf0; text-align: center; padding: 18px 24px; border-radius: 999px; font-weight: 700; font-size: 16px; margin: 36px 0 20px; box-shadow: 3px 3px 0 #4a3524; transition: opacity 0.2s; font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; }
+    .cta:hover { opacity: 0.9; }
+    .cta-sub { font-size: 11px; font-weight: 400; opacity: 0.8; display: block; margin-top: 4px; }
+    .author-box { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin: 32px 0; }
+    .author-label { font-size: 9px; letter-spacing: 0.2em; color: #543f2b; font-weight: 700; margin-bottom: 6px; }
+    .author-name { font-size: 14px; font-weight: 700; color: #4a3524; margin-bottom: 6px; }
+    .author-bio { font-size: 13px; color: #543f2b; line-height: 1.75; margin: 0; }
+    .related { margin-top: 48px; padding-top: 28px; border-top: 1px solid rgba(74,53,36,0.19); }
+    .related-title { font-size: 11px; letter-spacing: 0.2em; color: #543f2b; margin-bottom: 14px; }
+    .related-list { display: flex; flex-direction: column; gap: 10px; }
+    .related-link { background: #fffaf0; border: 1px solid rgba(74,53,36,0.19); border-radius: 14px; padding: 12px 16px; font-size: 13px; color: #856d42; transition: border-color 0.2s; }
+    .related-link:hover { border-color: #fb923c4d; color: #4a3524; }
+    footer { border-top: 2px solid rgba(74,53,36,0.14); padding: 32px 20px; text-align: center; }
+    .footer-logo { font-size: 11px; color: #4e4113; letter-spacing: 0.2em; margin-bottom: 10px; }
+    .footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 20px; margin-bottom: 14px; }
+    .footer-links a { font-size: 11px; color: #543f2b; white-space: nowrap; }
+    .footer-links a:hover { color: #514328; }
+    .footer-copy { font-size: 11px; color: #4f4335; }
+    .site-nav { max-width: 900px; margin: 0 auto 28px; display: flex; flex-wrap: wrap;
+      gap: 24px 40px; text-align: left; }
+    .site-nav-col { min-width: 140px; }
+    .site-nav-col p { font-size: 11px; letter-spacing: 0.12em; color: #543f2b;
+      font-weight: 700; margin-bottom: 8px; }
+    .site-nav-col a { display: block; font-size: 12px; color: #543f2b;
+      line-height: 1.9; white-space: nowrap; }
+    .site-nav-col a:hover { color: #514328; }
+  </style>
+  <!-- retro-theme -->
+  <link rel="stylesheet" href="/blog/article.css" />
+  <style>:root { --accent: #64752a; }</style>
+  <!-- retro-theme -->
+
+  <!-- breadcrumb-jsonld -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ボドゲ広場","item":"https://boardgamecat.com/"},{"@type":"ListItem","position":2,"name":"ブログ","item":"https://boardgamecat.com/blog/"},{"@type":"ListItem","position":3,"name":"8パズルの全181,440局面を数えた｜神の数字は31手、「まとめて動かす」なら24手","item":"https://boardgamecat.com/blog/15puzzle-complete-analysis.html"}]}</script>
+  <!-- /breadcrumb-jsonld -->
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <a href="/" class="breadcrumb-link">ボドゲ広場</a>
+      <span class="sep">/</span>
+      <a href="/blog/" class="breadcrumb-link">ブログ</a>
+      <span class="sep">/</span>
+      <span class="current-bc">8パズル 全局面解析</span>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="article-header">
+      <span class="tag">データ解析</span>
+      <h1>8パズルの全181,440局面を数えた<br>神の数字は31手、「まとめて動かす」なら24手</h1>
+      <p class="meta">2026.12.20 ｜ ボドゲ広場</p>
+    </div>
+    <div class="divider"></div>
+
+    <div class="lead">スライドパズルを混ぜたあと、「これ本当に元に戻るのか」と不安になることがあります。3×3の8パズルなら、起こりうる並びをすべて数えきることができます。結論から書くと、<strong>でたらめに並べた3×3は半分が解けません</strong>。そして解ける181,440通りのほうは、<strong>どれだけ悪い混ざり方でも31手あれば必ずそろいます</strong>。さらにボドゲ広場の初期設定「まとめて動かす」を使うと、この上限は<strong>24手</strong>まで下がります。全181,440局面を1つずつたどって数えた結果を、分布まで含めて公開します。</div>
+
+    <div class="toc">
+      <p class="toc-title">この記事の内容</p>
+      <ol>
+        <li><a href="#hanbun">でたらめに並べると半分は解けない</a></li>
+        <li><a href="#kazoekata">数え方：そろった形から逆にたどる</a></li>
+        <li><a href="#single">1枚ずつ動かすと最大31手</a></li>
+        <li><a href="#slide">「まとめて動かす」と最大24手</a></li>
+        <li><a href="#hikaku">2つの数え方を並べる</a></li>
+        <li><a href="#naze">なぜ7手も縮むのか</a></li>
+        <li><a href="#yonyon">4×4・5×5はどうなのか</a></li>
+        <li><a href="#jissen">遊ぶときに使える話</a></li>
+        <li><a href="#faq">よくある質問</a></li>
+        <li><a href="#data">計算の方法と再現用コード</a></li>
+      </ol>
+    </div>
+
+    <h2 id="hanbun">でたらめに並べると半分は解けない</h2>
+    <p>3×3のスライドパズルは、8枚の札と1つの空きマスを9マスに並べたものです。単純に数えると並べ方は 9! = <strong>362,880通り</strong>あります。</p>
+    <p>ところが、この362,880通りのうち<strong>そろえられるのはちょうど半分の181,440通りだけ</strong>です。残りの181,440通りは、どれだけ動かしてもそろいません。</p>
+
+    <div class="table-wrap">
+      <table class="card-table">
+        <thead>
+          <tr><th>区分</th><th>通り数</th><th>割合</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="card-num">そろえられる並び</td><td class="hi">181,440通り</td><td class="hi">50.000%</td></tr>
+          <tr><td class="card-num">そろえられない並び</td><td>181,440通り</td><td>50.000%</td></tr>
+          <tr><td class="card-num">合計</td><td>362,880通り</td><td>100%</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>割合がぴったり半分なのは偶然ではありません。札を2枚だけ入れ替えると、そろう並びとそろわない並びが必ず入れ替わる関係になっているためです。全体がきれいに2つの組に分かれていて、どちらにも同じ数だけ入っています。</p>
+    <p>これは実際に9!通りすべてを1つずつ判定して確かめました。境目になっているのは<strong>「札の並び順を 1・2・…・8 に直すのに必要な入れ替え回数の偶奇」</strong>です。偶数回で直せる並びは解け、奇数回なら解けません。3×3のように一辺が奇数の盤では、空きマスがどこにあるかは関係なく、この偶奇だけで決まります（4×4のように一辺が偶数だと、空きマスが何行目にあるかも効いてきます）。</p>
+
+    <div class="warn-box">
+      <p class="warn-label">市販のパズルで「1枚だけ入れ替わっている」あれ</p>
+      <p>物理のスライドパズルで、どうやってもそろわないことがあります。<strong>2枚の札を力ずくで抜いて入れ替えると、解ける組から解けない組へ移ってしまう</strong>からです。有名な「14と15だけが逆になっている」問題も、これがからくりです。</p>
+    </div>
+
+    <h3>ボドゲ広場の混ぜ方では、解けない並びは出てこない</h3>
+    <p>では当サイトの8パズルで「混ぜ直す」を押したとき、解けない並びを引く可能性はあるのでしょうか。答えは<strong>ゼロ</strong>です。</p>
+    <p>当サイトの混ぜ方は、数字をシャッフルして並べるのではなく、<strong>そろった形から正しい手だけを600回たどる</strong>という方式にしてあります（3×3の場合。一辺の長さ×200回）。正しい手しか使っていないので、どこで止めても必ず元に戻せる並びです。混ぜた結果がたまたまそろった形になったときだけ、混ぜ直しています。</p>
+    <p>「混ぜたけど解けないのでは」という不安は、構造上もつ必要がありません。</p>
+
+    <h2 id="kazoekata">数え方：そろった形から逆にたどる</h2>
+    <p>ここからが本題です。「最悪どれだけかかるのか」を知るには、181,440通りそれぞれについて最短手数を求める必要があります。</p>
+    <p>1局面ずつ最短手を探すのではなく、<strong>そろった形から逆向きに広げていく</strong>方法を使いました。</p>
+    <ol>
+      <li>そろった形を「0手の局面」とする</li>
+      <li>そこから1手で行ける局面すべてを「1手の局面」とする</li>
+      <li>1手の局面から1手で行けて、まだ番号がついていない局面を「2手の局面」とする</li>
+      <li>新しい局面が出てこなくなるまで繰り返す</li>
+    </ol>
+    <p>この手順だと、ある局面に初めて番号がついた時点のその数字が、そのまま<strong>最短手数</strong>になります。途中で「もっと短い行き方があるかも」と悩む必要がありません。全部で181,440局面に番号がつき、そこで打ち止めになります。</p>
+    <p>ポイントは、<strong>「1手で行ける局面」の定義を2通り用意した</strong>ことです。</p>
+
+    <div class="info-box">
+      <p class="info-box-title">2つの数え方</p>
+      <ul>
+        <li><strong>1枚ずつ</strong>：空きマスの隣にある札1枚だけを動かす。物理のスライドパズルと同じ数え方。</li>
+        <li><strong>まとめて動かす</strong>：空きマスと同じ行・同じ列にある札を押すと、間の札がまとめてずれる。これを1手と数える。当サイトの初期設定。</li>
+      </ol>
+    </div>
+
+    <h2 id="single">1枚ずつ動かすと最大31手</h2>
+    <p>まず、物理のパズルと同じ「1枚ずつ」で数えた結果です。</p>
+
+    <div class="table-wrap">
+      <table class="card-table">
+        <thead>
+          <tr><th>項目</th><th>値</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="card-num">そろえられる局面</td><td>181,440通り</td></tr>
+          <tr><td class="card-num">最も遠い局面の手数</td><td class="hi">31手</td></tr>
+          <tr><td class="card-num">31手かかる局面の数</td><td class="hi">2通り</td></tr>
+          <tr><td class="card-num">平均手数</td><td>21.97手</td></tr>
+          <tr><td class="card-num">中央値</td><td>22手</td></tr>
+          <tr><td class="card-num">20手以内で解ける割合</td><td>30.20%</td></tr>
+          <tr><td class="card-num">25手以内で解ける割合</td><td>85.82%</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>この<strong>31手</strong>が、3×3スライドパズルのいわゆる「神の数字」です。どんな並びを引いても、正しく動かせば31手以内に必ずそろいます。32手かかる並びは存在しません。</p>
+    <p>手数ごとの局面数の分布はこうなります。</p>
+
+    <div class="bar-row"><span class="bar-label">～10手</span><span class="bar-track"><span class="bar-fill" style="width:2.9%"></span></span><span class="bar-val">706通り</span></div>
+    <div class="bar-row"><span class="bar-label">15手</span><span class="bar-track"><span class="bar-fill" style="width:10.4%"></span></span><span class="bar-val">2,512通り</span></div>
+    <div class="bar-row"><span class="bar-label">18手</span><span class="bar-track"><span class="bar-fill" style="width:39.6%"></span></span><span class="bar-val">9,529通り</span></div>
+    <div class="bar-row"><span class="bar-label">20手</span><span class="bar-track"><span class="bar-fill" style="width:70.7%"></span></span><span class="bar-val">16,993通り</span></div>
+    <div class="bar-row"><span class="bar-label">22手</span><span class="bar-track"><span class="bar-fill" style="width:99.6%"></span></span><span class="bar-val">23,952通り</span></div>
+    <div class="bar-row"><span class="bar-label">24手</span><span class="bar-track"><span class="bar-fill" style="width:100%"></span></span><span class="bar-val">24,047通り（最多）</span></div>
+    <div class="bar-row"><span class="bar-label">26手</span><span class="bar-track"><span class="bar-fill" style="width:60.5%"></span></span><span class="bar-val">14,560通り</span></div>
+    <div class="bar-row"><span class="bar-label">28手</span><span class="bar-track"><span class="bar-fill" style="width:16.3%"></span></span><span class="bar-val">3,910通り</span></div>
+    <div class="bar-row"><span class="bar-label">30手</span><span class="bar-track"><span class="bar-fill" style="width:0.9%"></span></span><span class="bar-val">221通り</span></div>
+    <div class="bar-row"><span class="bar-label">31手</span><span class="bar-track"><span class="bar-fill" style="width:0.01%"></span></span><span class="bar-val">2通り</span></div>
+
+    <p style="margin-top:14px;">いちばん多いのは<strong>24手の局面で24,047通り</strong>。山の頂上は平均の21.97手より少し右にあります。そして<strong>29手以上かかる局面は983通り、全体の0.54%しかありません</strong>。最悪ケースはめったに引かないということです。</p>
+
+    <h3>31手かかる2つの盤面</h3>
+    <p>全181,440局面のうち、31手を要するのはこの2つだけです（色の濃いマスが空きマス）。</p>
+
+    <div class="boards"><div class="board-wrap"><div class="board"><span>8</span><span>6</span><span>7</span><span>2</span><span>5</span><span>4</span><span>3</span><span class="empty"></span><span>1</span></div><p class="board-cap">31手かかる盤面 その1</p></div><div class="board-wrap"><div class="board"><span>6</span><span>4</span><span>7</span><span>8</span><span>5</span><span class="empty"></span><span>3</span><span>2</span><span>1</span></div><p class="board-cap">31手かかる盤面 その2</p></div></div>
+
+    <p>どちらも<strong>1がそろった形と正反対の位置にいて、8も対角に飛んでいます</strong>。左側は右下に来るべき空きマスが下辺の中央に、右側は右中央にあります。この2つは実質的に同じ形の裏返しで、3×3でいちばん遠い場所に当たります。</p>
+
+    <h2 id="slide">「まとめて動かす」と最大24手</h2>
+    <p>次に、当サイトの初期設定である「まとめて動かす」で数えた結果です。空きマスと同じ行・列の札を押すと、間の札がまとめてずれて、それを1手と数えます。</p>
+
+    <div class="table-wrap">
+      <table class="card-table">
+        <thead>
+          <tr><th>項目</th><th>値</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="card-num">そろえられる局面</td><td>181,440通り（同じ）</td></tr>
+          <tr><td class="card-num">最も遠い局面の手数</td><td class="hi">24手</td></tr>
+          <tr><td class="card-num">24手かかる局面の数</td><td class="hi">1通り</td></tr>
+          <tr><td class="card-num">平均手数</td><td>16.55手</td></tr>
+          <tr><td class="card-num">中央値</td><td>17手</td></tr>
+          <tr><td class="card-num">15手以内で解ける割合</td><td>29.29%</td></tr>
+          <tr><td class="card-num">20手以内で解ける割合</td><td>97.78%</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>上限が<strong>31手から24手へ、7手ぶん縮みました</strong>。平均も21.97手から16.55手へ、5.42手ぶん短くなっています。</p>
+
+    <div class="bar-row"><span class="bar-label">～10手</span><span class="bar-track"><span class="bar-fill" style="width:10.7%"></span></span><span class="bar-val">3,382通り</span></div>
+    <div class="bar-row"><span class="bar-label">12手</span><span class="bar-track"><span class="bar-fill" style="width:16.3%"></span></span><span class="bar-val">5,117通り</span></div>
+    <div class="bar-row"><span class="bar-label">14手</span><span class="bar-track"><span class="bar-fill" style="width:42.8%"></span></span><span class="bar-val">13,466通り</span></div>
+    <div class="bar-row"><span class="bar-label">16手</span><span class="bar-track"><span class="bar-fill" style="width:84.4%"></span></span><span class="bar-val">26,558通り</span></div>
+    <div class="bar-row"><span class="bar-label">17手</span><span class="bar-track"><span class="bar-fill" style="width:100%"></span></span><span class="bar-val">31,485通り（最多）</span></div>
+    <div class="bar-row"><span class="bar-label">18手</span><span class="bar-track"><span class="bar-fill" style="width:98.4%"></span></span><span class="bar-val">30,985通り</span></div>
+    <div class="bar-row"><span class="bar-label">20手</span><span class="bar-track"><span class="bar-fill" style="width:37.3%"></span></span><span class="bar-val">11,751通り</span></div>
+    <div class="bar-row"><span class="bar-label">22手</span><span class="bar-track"><span class="bar-fill" style="width:1.9%"></span></span><span class="bar-val">589通り</span></div>
+    <div class="bar-row"><span class="bar-label">23手</span><span class="bar-track"><span class="bar-fill" style="width:0.13%"></span></span><span class="bar-val">41通り</span></div>
+    <div class="bar-row"><span class="bar-label">24手</span><span class="bar-track"><span class="bar-fill" style="width:0.01%"></span></span><span class="bar-val">1通り</span></div>
+
+    <p style="margin-top:14px;">こちらは<strong>16～18手に89,028通り（全体の49.1%）が集中</strong>しています。1枚ずつのときより山が鋭く、ほとんどの局面が同じくらいの手数でそろう、という分布です。</p>
+
+    <h3>24手かかるたった1つの盤面</h3>
+    <p>「まとめて動かす」で最も遠いのは、全181,440局面でこの1つだけです。</p>
+
+    <div class="boards"><div class="board-wrap"><div class="board"><span>1</span><span>4</span><span>7</span><span>2</span><span class="empty"></span><span>8</span><span>3</span><span>6</span><span>5</span></div><p class="board-cap">「まとめて動かす」で24手かかる、ただ1つの盤面</p></div></div>
+
+    <p>左の列が 1・2・3 と縦に並んでいて、一見そろいかけに見えるのが意地悪なところです。<strong>本来は横に 1・2・3 と並ぶべきものが縦に入っている</strong>ので、ほぼ全部を組み直すことになります。</p>
+
+    <h2 id="hikaku">2つの数え方を並べる</h2>
+
+    <div class="table-wrap">
+      <table class="card-table">
+        <thead>
+          <tr><th>項目</th><th>1枚ずつ</th><th>まとめて動かす</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="card-num">最も遠い局面</td><td>31手</td><td class="hi">24手</td></tr>
+          <tr><td class="card-num">その局面の数</td><td>2通り</td><td>1通り</td></tr>
+          <tr><td class="card-num">平均</td><td>21.97手</td><td class="hi">16.55手</td></tr>
+          <tr><td class="card-num">中央値</td><td>22手</td><td class="hi">17手</td></tr>
+          <tr><td class="card-num">最多の手数</td><td>24手（24,047通り）</td><td>17手（31,485通り）</td></tr>
+          <tr><td class="card-num">20手以内</td><td>30.20%</td><td class="hi">97.78%</td></tr>
+          <tr><td class="card-num">そろった形から1手で行ける局面</td><td>2通り</td><td>4通り</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>同じパズル、同じ181,440局面なのに、<strong>「1手」の定義を変えるだけで上限が31手から24手に、平均が約4分の3になります</strong>。記録を比べるときは、どちらの数え方なのかをそろえないと意味がありません。</p>
+
+    <h2 id="naze">なぜ7手も縮むのか</h2>
+    <p>「まとめて動かす」が速い理由は単純で、<strong>1手で最大2枚の札を動かせる</strong>からです。3×3なら空きマスから同じ行・列に最大2マスあるので、1手で2枚ずらせます。</p>
+
+    <div class="boards"><div class="board-wrap"><div class="board"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span class="empty"></span><span>7</span><span>8</span></div></div><span class="board-arrow">→</span><div class="board-wrap"><div class="board"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span class="empty"></span></div></div></div>
+    <p style="text-align:center;font-size:13px;margin-top:-10px;">この1マスぶんの移動は、<strong>「まとめて動かす」なら1手</strong>（7と8が同時にずれる）、<strong>「1枚ずつ」なら2手</strong>（7を動かしてから8を動かす）。</p>
+
+    <p>ではなぜ、手数がきれいに半分（31手→16手程度）にならないのでしょうか。<strong>2枚同時に動かせる場面がそうそう無いから</strong>です。</p>
+    <p>1手で行ける局面の数を全362,880通りについて数えると、こうなります。</p>
+
+    <div class="table-wrap">
+      <table class="card-table">
+        <thead>
+          <tr><th>空きマスの位置</th><th>1枚ずつ</th><th>まとめて動かす</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="card-num">四隅（4マス）</td><td>2通り</td><td>4通り</td></tr>
+          <tr><td class="card-num">辺の中央（4マス）</td><td>3通り</td><td>4通り</td></tr>
+          <tr><td class="card-num">中央（1マス）</td><td>4通り</td><td>4通り</td></tr>
+          <tr><td class="card-num">平均</td><td>2.67通り</td><td class="hi">4.00通り</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>「まとめて動かす」は空きマスがどこにあっても常に4通り。行で2通り、列で2通りと決まっているためです。対する「1枚ずつ」は平均2.67通りなので、<strong>選択肢は1.5倍にしか増えていません</strong>。</p>
+    <p>そのうえ、そろえていく過程では<strong>「1枚だけ動かしたい」場面が大半</strong>です。まとめ動かしが効くのは、最後に行や列を一気に押し込むときなど限られた場面に偏ります。</p>
+    <p>平均が21.97手から16.55手へ、<strong>0.75倍にとどまった</strong>のはそのためです。半分にはなりません。</p>
+
+    <h2 id="yonyon">4×4・5×5はどうなのか</h2>
+    <p>当サイトの15パズルは4×4が初期設定で、5×5も選べます。これらも同じように全部数えられるかというと、できません。</p>
+
+    <div class="table-wrap">
+      <table class="card-table">
+        <thead>
+          <tr><th>盤面</th><th>そろえられる局面</th><th>全部数えられるか</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="card-num">3×3（8パズル）</td><td>181,440</td><td class="hi">数えた（この記事）</td></tr>
+          <tr><td class="card-num">4×4（15パズル）</td><td>約10兆4,614億</td><td>この記事では未計算</td></tr>
+          <tr><td class="card-num">5×5（24パズル）</td><td>約7.8×10<sup>24</sup></td><td>現代の計算機でも全数は不可能</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>4×4は 16!÷2 = 10,461,394,944,000通り。3×3のちょうど<strong>57,657,600倍</strong>です。1局面1バイトで記録しても10テラバイト以上必要になり、この記事のような素朴なやり方では歯が立ちません。</p>
+    <p>4×4の「1枚ずつ」での神の数字は<strong>80手</strong>であることが知られています。ただしこれは専用のアルゴリズムと計算資源を使った研究者の成果で、<strong>こちらで検算したものではありません</strong>。この記事で自分の手で確かめたと言えるのは、3×3の結果だけです。5×5に至っては、そもそも誰も全数を数えられていません。</p>
+
+    <div class="warn-box">
+      <p class="warn-label">この記事で保証できる範囲</p>
+      <p>31手・24手・181,440通り・各分布は、すべてこちらで全局面をたどって得た値です。一方、<strong>4×4の80手と5×5についての記述は他者の研究の紹介であり、当サイトでの計算結果ではありません</strong>。混同しないように区別して書いています。</p>
+    </div>
+
+    <h2 id="jissen">遊ぶときに使える話</h2>
+    <p>数字から実戦に持ち込める話は3つあります。</p>
+
+    <h3>① 詰まった気がしても、残りはたいてい20手以内</h3>
+    <p>「まとめて動かす」設定なら、<strong>97.78%の局面が20手以内でそろいます</strong>。途中でぐちゃぐちゃに見えても、正しく動かせば残りはせいぜい20手前後です。手詰まりということはありません（そもそも、そろわない並びは出てこない）。</p>
+
+    <h3>② 記録を狙うなら「まとめて動かす」を切るかどうか決めてから</h3>
+    <p>同じ盤面でも、設定しだいで必要な手数が変わります。<strong>3×3なら平均で5.42手、最悪で7手の差</strong>です。最短手数を競うなら、どちらで遊ぶかを先に決めておかないと比べられません。</p>
+
+    <h3>③ 1～3をまず横に並べる</h3>
+    <p>最も遠い盤面が「1・2・3が縦に並んでいる形」だったのは示唆的です。<strong>上の行を先に確定させる</strong>のが基本手順で、ここが崩れていると全体を組み直すことになります。逆に言えば、上1行さえ決まれば残りは小さな問題に分解できます。</p>
+
+    <h2 id="faq">よくある質問</h2>
+
+    <h3>混ぜ直したら、絶対にそろわない並びが出ることはありますか？</h3>
+    <p>ありません。当サイトは<strong>そろった形から正しい手を600回たどって混ぜている</strong>ので（3×3の場合）、出てくるのは必ずそろえられる並びです。数字をランダムに並べる方式だと半分が解けない並びになりますが、その方式は採用していません。</p>
+
+    <h3>31手というのは「最悪ここまでかかる」という意味ですか？</h3>
+    <p>そうです。正確には<strong>最短手順で解いた場合に最も手数がかかる局面が31手</strong>という意味です。へたに動かせば100手でも200手でもかかります。「31手以内で解ける」は、あくまで最善を尽くした場合の保証です。</p>
+
+    <h3>平均21.97手なら、だいたい22手で解けるということですか？</h3>
+    <p>最短手順を全部知っていればそうなります。実際に遊ぶと、ふつうはこれより多くかかります。<strong>この21.97手は「人間が解いたときの平均」ではなく、最短手数そのものの平均</strong>です。自分の手数がこれを下回ることはありません。</p>
+
+    <h3>「まとめて動かす」はずるくないですか？</h3>
+    <p>物理のパズルでも、指で2枚まとめて押すのは普通の操作です。ただし<strong>手数の数え方は確実に変わります</strong>。本来の数え方で遊びたいときは、設定からこのスイッチを切ってください。空きマスの隣の札しか動かせなくなります。</p>
+
+    <h3>4×4の80手はなぜここで計算しなかったのですか？</h3>
+    <p>局面数が約10兆あり、この記事で使った「全部に番号をつけていく」やり方ではメモリが足りないためです。研究者が使っているのは、必要な部分だけを深く探す専用のアルゴリズムで、同じ方法では数えられません。<strong>確かめていない数字を自分の計算結果のように書かないため、出典が他者の研究であることを明記しています</strong>。</p>
+
+    <h3>なぜちょうど半分が解けない並びになるのですか？</h3>
+    <p>札を2枚入れ替えるという操作が、解ける組と解けない組をかならず行き来させるからです。<strong>どんな並びからも、2枚入れ替えるだけで反対側の組にぴったり1対1で対応づけられます</strong>。対応づけができる以上、両方の組の大きさは同じになります。</p>
+
+    <h2 id="data">計算の方法と再現用コード</h2>
+    <p>この記事の数値は、すべて以下の方法で求めています。</p>
+    <ul>
+      <li><strong>対象</strong>：3×3のスライドパズル（8パズル）。そろった形は上から 1・2・3 / 4・5・6 / 7・8・空きマス。</li>
+      <li><strong>解ける／解けないの判定</strong>：9! = 362,880通りすべてについて、札の並び順の転倒数（入れ替え回数）の偶奇から判定。3×3は一辺が奇数なので、空きマスの位置は結果に影響しません。</li>
+      <li><strong>最短手数</strong>：そろった形を起点に、手数の小さいほうから順に局面を広げていく探索（幅優先探索）。各局面に初めてたどり着いたときの手数が最短手数になります。打ち切りや近似はしていません。</li>
+      <li><strong>手の定義</strong>：「1枚ずつ」は空きマスと隣り合う札1枚の移動。「まとめて動かす」は空きマスと同じ行・列にある札を押して間の札をまとめて動かすもので、ゲーム側の判定処理と同じ条件にそろえています。</li>
+      <li><strong>検算</strong>：到達した局面数が181,440で、偶奇判定による集計と一致すること、および1枚ずつでの最大手数31手が8パズルの既知の値と一致することを確認しました。</li>
+    </ul>
+    <p>計算に使ったプログラムは、サイトのソースコードと同じ場所（<code>hub/analysis/15puzzle/</code>）に置いてあります。同じ数字が出ることを確認できます。</p>
+    <p>なお、この記事は<strong>当サイトの8パズルの実装にあわせて数えたもの</strong>です。他サイトのスライドパズルは「まとめて動かす」の有無や混ぜ方が違うことがあるので、手数の数字がそのまま当てはまるとはかぎりません。</p>
+
+    <a href="https://boardgamecat.com/games/15puzzle" class="cta">
+      15パズル（8パズル）を今すぐ無料で遊ぶ →
+      <span class="cta-sub">登録不要・3×3／4×4／5×5が選べます</span>
+    </a>
+
+    <div class="author-box">
+      <p class="author-label">AUTHOR</p>
+      <p class="author-name">ねこまる</p>
+      <p class="author-bio">ボードゲーム歴10年以上の個人開発者。ブラウザで誰でも気軽に遊べるゲームを作りたくてボドゲ広場を開設。この記事の数値は、8パズルの全局面を展開する解析プログラムを自分で書いて集計したものです。局面数181,440と最大31手という既知の値と照合して検算しています。</p>
+      <p style="margin-top:10px;font-size:12px;"><a href="/about" style="color: #4e4113;text-decoration:underline;">運営者情報・執筆方針を見る →</a></p>
+    </div>
+
+    <div class="related">
+      <p class="related-title">関連記事</p>
+      <div class="related-list">
+        <a href="/blog/poko-light-complete-analysis.html" class="related-link">ポコっとライト全盤面解析｜解ける盤面の割合と最短手数</a>
+        <a href="/blog/marubatsu-complete-analysis.html" class="related-link">〇×ゲームの全255,168局を数えた｜先手勝率51.41%の内訳</a>
+        <a href="/blog/hitori-himatsubushi-game.html" class="related-link">ひとりの暇つぶしゲーム14選｜ブラウザで無料</a>
+        <a href="/blog/free-online-boardgames.html" class="related-link">無料で遊べるオンラインボードゲームまとめ</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- site-nav -->
+  <nav class="site-nav">
+      <div class="site-nav-col">
+        <p>収録ゲーム</p>
+        <a href="/games/bomb">BOMB</a>
+        <a href="/games/pig-tail">ぶたのしっぽ</a>
+        <a href="/games/keiba">バーチャル競馬</a>
+        <a href="/games/page-one">ページワン</a>
+        <a href="/games/coup">謀略</a>
+        <a href="/games/shinkei">神経衰弱</a>
+        <a href="/games/reversi">リバーシ</a>
+        <a href="/games/gomoku">五目並べ</a>
+        <a href="/games/marubatsu">まるばつ</a>
+        <a href="/games/daifugo">大富豪</a>
+        <a href="/games/babanuki">ババ抜き</a>
+        <a href="/games/sevens">7並べ</a>
+        <a href="/games/sugoroku">すごろく</a>
+        <a href="/games/poko-light">ポコっとライト</a>
+        <a href="/games/solitaire">ソリティア</a>
+        <a href="/games/hitblow">ヒットアンドブロー</a>
+        <a href="/games/yacht">ヤッツィー</a>
+        <a href="/games/blackjack">ブラックジャック</a>
+        <a href="/games/tripeaks">トライピークス</a>
+        <a href="/games/pyramid">ピラミッド</a>
+        <a href="/games/picross">お絵かきロジック</a>
+        <a href="/games/15puzzle">15パズル</a>
+        <a href="/games/2048">2048</a>
+        <a href="/games/mine">マインスイーパ</a>
+        <a href="/games/sudoku">ナンプレ</a>
+        <a href="/games/freecell">フリーセル</a>
+        <a href="/games/spider">スパイダーソリティア</a>
+        <a href="/games/neko">ねこさがし</a>
+      </div>
+      <div class="site-nav-col">
+        <p>ゲームを探す</p>
+        <a href="/list/">収録ゲーム一覧</a>
+        <a href="/list/hitori">ひとりで遊べる</a>
+        <a href="/list/minna">みんなで遊べる</a>
+        <a href="/list/online">オンライン対戦</a>
+        <a href="/list/trump">トランプゲーム</a>
+        <a href="/list/party">ブラフ・パーティー</a>
+      </div>
+      <div class="site-nav-col">
+        <p>ルール・攻略</p>
+        <a href="/blog/daifugo-rules.html">大富豪のルール完全ガイド</a>
+        <a href="/blog/sevens-rules.html">7並べのルールと勝ち方</a>
+        <a href="/blog/babanuki-rules.html">ババ抜きのルールとコツ</a>
+        <a href="/blog/pageone-rules.html">ページワンのルール</a>
+        <a href="/blog/trump-games-guide.html">トランプゲームの選び方</a>
+        <a href="/blog/free-online-boardgames.html">無料で遊べるボードゲーム</a>
+        <a href="/blog/hitori-himatsubushi-game.html">ひとりの暇つぶしゲーム14選</a>
+      </div>
+      <div class="site-nav-col">
+        <p>サイト情報</p>
+        <a href="/blog/">ブログ</a>
+        <a href="/about">企業情報</a>
+        <a href="/privacy-policy">プライバシーポリシー</a>
+        <a href="/terms">利用規約</a>
+        <a href="/contact">お問い合わせ</a>
+      </div>
+  </nav>
+  <!-- /site-nav -->
+  <footer>
+    <p class="footer-logo">ボドゲ広場</p>
+    <div class="footer-links">
+      <a href="/">トップ</a>
+      <a href="/blog/">ブログ</a>
+      <a href="/about">運営者情報</a>
+      <a href="/privacy-policy">プライバシーポリシー</a>
+      <a href="/terms">利用規約</a>
+      <a href="/contact">お問い合わせ</a>
+    </div>
+    <p class="footer-copy">© 2026 ボドゲ広場</p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ヒットアンドブローは10回で必ず当たる｜6通りの設定で全147,000個の答えを試した - ボドゲ広場</title>
+  <meta name="description" content="ヒットアンドブローの「10回まで」という制限で足りるのかを、桁数3・4・5×重複なし・ありの6通りすべてについて、起こりうる答えを1つ残らず解いて確かめました。どの設定でも10回を超える答えは1つもなく、初期設定の4桁・重複なしなら最悪7回・平均5.34回。最初の1手にゾロ目を出すと候補が2倍以上残ることも数字で示します。" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://boardgamecat.com/blog/hitblow-complete-analysis.html" />
+  <meta property="og:title" content="ヒットアンドブローは10回で必ず当たる｜6通りの設定で全147,000個の答えを試した - ボドゲ広場" />
+  <meta property="og:description" content="ヒットアンドブローの6通りの設定すべてで全147,000通りの答えを解きました。10回を超える答えは0。初期設定は最悪7回・平均5.34回。初手の選び方の差も数字で出しています。" />
+  <meta property="og:image" content="https://boardgamecat.com/og-image.png" />
+  <meta property="og:locale" content="ja_JP" />
+  <link rel="canonical" href="https://boardgamecat.com/blog/hitblow-complete-analysis.html" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5436923510883200" crossorigin="anonymous"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "ヒットアンドブローは10回で必ず当たる｜6通りの設定で全147,000個の答えを試した",
+  "description": "ヒットアンドブローの6通りの設定すべてで全147,000通りの答えを解きました。10回を超える答えは0。初期設定は最悪7回・平均5.34回。初手の選び方の差も数字で出しています。",
+  "url": "https://boardgamecat.com/blog/hitblow-complete-analysis.html",
+  "datePublished": "2026-12-20",
+  "dateModified": "2026-12-20",
+  "inLanguage": "ja",
+  "author": {
+    "@type": "Person",
+    "name": "ねこまる",
+    "url": "https://boardgamecat.com/about"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "ボドゲ広場",
+    "url": "https://boardgamecat.com"
+  },
+  "about": {
+    "@type": "Game",
+    "name": "ヒットアンドブロー",
+    "url": "https://boardgamecat.com/games/hitblow"
+  }
+}
+  </script>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #fffaf0; color: #4a3524; font-family: 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif; line-height: 1.8; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    header { background: #fffaf0; border-bottom: 2px solid rgba(74,53,36,0.17); padding: 14px 20px; position: sticky; top: 0; z-index: 10;  }
+    .header-inner { max-width: 720px; margin: 0 auto; display: flex; align-items: center; gap: 8px; }
+    .breadcrumb-link { font-size: 12px; color: #543f2b; }
+    .breadcrumb-link:hover { color: #633a18; }
+    .sep { color: #4c4235; font-size: 12px; }
+    .current-bc { font-size: 12px; color: #543f2b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .container { max-width: 720px; margin: 0 auto; padding: 0 20px 80px; }
+    .article-header { padding: 36px 0 28px; }
+    .tag { display: inline-block; font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: #633a18; background: #fb923c1a; border: 1px solid #fb923c4d; padding: 3px 10px; border-radius: 20px; margin-bottom: 14px; }
+    h1 { font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; font-size: 24px; font-weight: 900; color: #4a3524; line-height: 1.55; margin-bottom: 14px; }
+    .meta { font-size: 11px; color: #543f2b; }
+    .divider { height: 1px; background: linear-gradient(to right, transparent, rgba(74,53,36,0.24), transparent); margin: 0 0 28px; }
+    .lead { font-size: 14px; color: #856d42; background: #fffaf0; border-left: 3px solid #c6732f; padding: 14px 16px; border-radius: 0 8px 8px 0; margin-bottom: 32px; line-height: 1.8; }
+    .toc { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin-bottom: 32px; }
+    .toc-title { font-size: 11px; letter-spacing: 0.15em; color: #633a18; margin-bottom: 10px; font-weight: 700; }
+    .toc ol { padding-left: 20px; margin: 0; }
+    .toc li { font-size: 13px; color: #514328; margin-bottom: 5px; }
+    .toc a:hover { color: #4a3524; }
+    h2 { font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; font-size: 18px; font-weight: 700; color: #4a3524; margin: 36px 0 12px; padding-left: 12px; border-left: 3px solid #c6732f; line-height: 1.5; scroll-margin-top: 70px; }
+    h3 { font-size: 15px; font-weight: 700; color: #514328; margin: 24px 0 8px; }
+    p { font-size: 14px; color: #514328; margin-bottom: 16px; line-height: 1.85; }
+    ul, ol { padding-left: 22px; margin-bottom: 16px; }
+    li { font-size: 14px; color: #514328; margin-bottom: 6px; line-height: 1.8; }
+    strong { color: #514328; }
+    .info-box { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin: 20px 0; }
+    .info-box-title { font-size: 11px; letter-spacing: 0.15em; color: #633a18; margin-bottom: 10px; font-weight: 700; }
+    .table-wrap { overflow-x: auto; margin: 20px 0 28px; }
+    .card-table { width: 100%; border-collapse: collapse; min-width: 460px; }
+    .card-table th { font-size: 11px; letter-spacing: 0.1em; color: #633a18; font-weight: 700; padding: 8px 12px; border-bottom: 1px solid #fb923c40; text-align: left; white-space: nowrap; }
+    .card-table td { font-size: 13px; color: #514328; padding: 10px 12px; border-bottom: 1px solid rgba(74,53,36,0.14); line-height: 1.6; vertical-align: top; white-space: nowrap; }
+    .card-table tr:last-child td { border-bottom: none; }
+    .card-num { font-weight: 700; color: #633a18; font-size: 14px; white-space: nowrap; }
+    .hi { color: #633a18; font-weight: 700; }
+    .tip-box { background: #fb923c12; border: 1px solid #fb923c33; border-radius: 14px; padding: 16px 18px; margin: 24px 0; }
+    .tip-label { font-size: 10px; letter-spacing: 0.2em; color: #633a18; font-weight: 700; margin-bottom: 8px; }
+    .tip-box p { font-size: 13px; color: #514328; margin: 0; }
+    .warn-box { background: #fffaf0; border: 1px solid rgba(198, 161, 47, 0.2); border-radius: 14px; padding: 16px 18px; margin: 20px 0; }
+    .warn-label { font-size: 10px; letter-spacing: 0.2em; color: #534314; font-weight: 700; margin-bottom: 8px; }
+    .warn-box p { font-size: 13px; color: #514328; margin: 0; }
+    .diagram { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 12px; padding: 16px 18px; margin: 18px 0; font-size: 14px; line-height: 1.7; color: #856d42; overflow-x: auto; white-space: pre; }
+    .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 5px; font-size: 12px; }
+    .bar-label { width: 58px; text-align: right; color: #543f2b; flex-shrink: 0; }
+    .bar-track { flex: 1; background: #fffaf0; border-radius: 4px; height: 14px; overflow: hidden; }
+    .bar-fill { background: #ad5a29; height: 100%; border-radius: 4px; }
+    .bar-val { width: 92px; color: #543f2b; font-size: 11px; flex-shrink: 0; }
+    .cta { display: block; background: #ad5a29; color: #fffaf0; text-align: center; padding: 18px 24px; border-radius: 999px; font-weight: 700; font-size: 16px; margin: 36px 0 20px; box-shadow: 3px 3px 0 #4a3524; transition: opacity 0.2s; font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; }
+    .cta:hover { opacity: 0.9; }
+    .cta-sub { font-size: 11px; font-weight: 400; opacity: 0.8; display: block; margin-top: 4px; }
+    .author-box { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin: 32px 0; }
+    .author-label { font-size: 9px; letter-spacing: 0.2em; color: #543f2b; font-weight: 700; margin-bottom: 6px; }
+    .author-name { font-size: 14px; font-weight: 700; color: #4a3524; margin-bottom: 6px; }
+    .author-bio { font-size: 13px; color: #543f2b; line-height: 1.75; margin: 0; }
+    .related { margin-top: 48px; padding-top: 28px; border-top: 1px solid rgba(74,53,36,0.19); }
+    .related-title { font-size: 11px; letter-spacing: 0.2em; color: #543f2b; margin-bottom: 14px; }
+    .related-list { display: flex; flex-direction: column; gap: 10px; }
+    .related-link { background: #fffaf0; border: 1px solid rgba(74,53,36,0.19); border-radius: 14px; padding: 12px 16px; font-size: 13px; color: #856d42; transition: border-color 0.2s; }
+    .related-link:hover { border-color: #fb923c4d; color: #4a3524; }
+    footer { border-top: 2px solid rgba(74,53,36,0.14); padding: 32px 20px; text-align: center; }
+    .footer-logo { font-size: 11px; color: #4e4113; letter-spacing: 0.2em; margin-bottom: 10px; }
+    .footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 20px; margin-bottom: 14px; }
+    .footer-links a { font-size: 11px; color: #543f2b; white-space: nowrap; }
+    .footer-links a:hover { color: #514328; }
+    .footer-copy { font-size: 11px; color: #4f4335; }
+    .site-nav { max-width: 900px; margin: 0 auto 28px; display: flex; flex-wrap: wrap;
+      gap: 24px 40px; text-align: left; }
+    .site-nav-col { min-width: 140px; }
+    .site-nav-col p { font-size: 11px; letter-spacing: 0.12em; color: #543f2b;
+      font-weight: 700; margin-bottom: 8px; }
+    .site-nav-col a { display: block; font-size: 12px; color: #543f2b;
+      line-height: 1.9; white-space: nowrap; }
+    .site-nav-col a:hover { color: #514328; }
+  </style>
+  <!-- retro-theme -->
+  <link rel="stylesheet" href="/blog/article.css" />
+  <style>:root { --accent: #3b5bb5; }</style>
+  <!-- retro-theme -->
+
+  <!-- breadcrumb-jsonld -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ボドゲ広場","item":"https://boardgamecat.com/"},{"@type":"ListItem","position":2,"name":"ブログ","item":"https://boardgamecat.com/blog/"},{"@type":"ListItem","position":3,"name":"ヒットアンドブローは10回で必ず当たる｜6通りの設定で全147,000個の答えを試した","item":"https://boardgamecat.com/blog/hitblow-complete-analysis.html"}]}</script>
+  <!-- /breadcrumb-jsonld -->
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <a href="/" class="breadcrumb-link">ボドゲ広場</a>
+      <span class="sep">/</span>
+      <a href="/blog/" class="breadcrumb-link">ブログ</a>
+      <span class="sep">/</span>
+      <span class="current-bc">ヒットアンドブロー 全解析</span>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="article-header">
+      <span class="tag">データ解析</span>
+      <h1>ヒットアンドブローは10回で必ず当たる<br>6通りの設定で全147,000個の答えを試した</h1>
+      <p class="meta">2026.12.20 ｜ ボドゲ広場</p>
+    </div>
+    <div class="divider"></div>
+
+    <div class="lead">ヒットアンドブローの「10回まで」という制限を見て、足りるのか不安になったことはないでしょうか。桁数と重複ありなしの6通りすべてについて、<strong>起こりうる答えを1つ残らず試しました</strong>。結論は、<strong>どの設定でも10回を超える答えは1つもありません</strong>。いちばん難しい5桁・重複ありでも最悪8回、初期設定の4桁・重複なしなら最悪7回・平均5.34回で当たります。あわせて「最初の1手は何を出すのが得か」も数字で出しました。<strong>1111のようなゾロ目を出すと、0123に比べて候補が2倍以上残ります</strong>。</div>
+
+    <div class="toc">
+      <p class="toc-title">この記事の内容</p>
+      <ol>
+        <li><a href="#seigen">10回の制限は厳しいのか</a></li>
+        <li><a href="#kazoekata">数え方：最悪の残りを最小にする手を選ぶ</a></li>
+        <li><a href="#kekka">6つの設定の結果</a></li>
+        <li><a href="#shote">最初の1手は何を出すのが得か</a></li>
+        <li><a href="#hanno">初手0123の反応別・残り候補数</a></li>
+        <li><a href="#muzukashisa">桁数より「重複あり」のほうが効く</a></li>
+        <li><a href="#jissen">遊ぶときに使える話</a></li>
+        <li><a href="#faq">よくある質問</a></li>
+        <li><a href="#data">計算の方法と再現用コード</a></li>
+      </ol>
+    </div>
+
+    <h2 id="seigen">10回の制限は厳しいのか</h2>
+    <p>ボドゲ広場のヒットアンドブローは、初期設定で<strong>4桁・同じ数字は使わない・10回まで</strong>になっています。答えの候補は 10×9×8×7 = <strong>5,040通り</strong>。10回の質問で5,040通りを絞りきれるのか、というのがこの記事の出発点です。</p>
+    <p>答えを先に書きます。<strong>5,040通りすべてについて、10回を超えるものは1つもありませんでした</strong>。それどころか最悪でも7回、平均5.34回で当たります。制限にはまだ3回ぶんの余裕があります。</p>
+    <p>そして、桁数を増やしても重複ありにしても、この結論は変わりませんでした。6通りの設定すべてで、全部の答えを1つずつ確かめた結果です。</p>
+
+    <h2 id="kazoekata">数え方：最悪の残りを最小にする手を選ぶ</h2>
+    <p>「何回で当たるか」は、どう質問するかで変わります。そこで次の方針で質問を選ぶ手順を決めて、その手順で全部の答えを解かせました。</p>
+
+    <div class="info-box">
+      <p class="info-box-title">質問の選び方</p>
+      <ol>
+        <li>まだ答えの可能性が残っている候補の一覧を持っておく</li>
+        <li>出せる数字の組み合わせすべてについて、「その質問を出したとき、返ってくる反応ごとに候補が何通り残るか」を数える</li>
+        <li>そのうち<strong>いちばん悪い場合の残りがいちばん少なくなる質問</strong>を選ぶ</li>
+        <li>反応をもらって候補を絞り、1に戻る</li>
+      </ol>
+    </div>
+
+    <p>ポイントは2つあります。</p>
+    <p>1つめは、<strong>出す質問は候補の中からでなくてもよい</strong>ことです。「もう候補ではないと分かっている数字」をあえて出すほうが、情報を多く引き出せる場面があります。実際、候補の中からしか出さない方針で解かせると、4桁・重複なしで最悪8回かかりました。候補外も許すと7回に縮みます。</p>
+    <p>2つめは、<strong>最悪の場合を基準にしている</strong>ことです。平均が短くなる質問より、運が悪くても大丈夫な質問を優先しています。ゲーム側に回数制限がある以上、最悪ケースが何回かのほうが実用的な数字だからです。</p>
+
+    <div class="warn-box">
+      <p class="warn-label">この数字は「上限」です</p>
+      <p>ここで求めた回数は<strong>「この手順なら必ずこの回数以内で当たる」という保証</strong>であって、「これより短くできない」という証明ではありません。もっと賢い質問の選び方があれば、1回縮む可能性はあります。逆に言えば、<strong>この記事の回数より多くかかることは絶対にありません</strong>。</p>
+    </div>
+
+    <h2 id="kekka">6つの設定の結果</h2>
+    <p>桁数3・4・5 × 重複なし・ありの6通りすべてを計算しました。合計147,000通りの答えを1つずつ解いています。</p>
+
+    <div class="table-wrap">
+      <table class="card-table">
+        <thead>
+          <tr><th>設定</th><th>答えの候補</th><th>最初の1手</th><th>最悪</th><th>平均</th><th>10回超</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="card-num">3桁・重複なし</td><td>720通り</td><td>012</td><td class="hi">6回</td><td>5.12回</td><td>0</td></tr>
+          <tr><td class="card-num">3桁・重複あり</td><td>1,000通り</td><td>012</td><td>7回</td><td>5.40回</td><td>0</td></tr>
+          <tr><td class="card-num">4桁・重複なし<br><span style="font-size:11px;">（初期設定）</span></td><td>5,040通り</td><td>0123</td><td class="hi">7回</td><td class="hi">5.34回</td><td class="hi">0</td></tr>
+          <tr><td class="card-num">4桁・重複あり</td><td>10,000通り</td><td>0123</td><td>8回</td><td>5.76回</td><td>0</td></tr>
+          <tr><td class="card-num">5桁・重複なし</td><td>30,240通り</td><td>01234</td><td>8回</td><td>5.78回</td><td>0</td></tr>
+          <tr><td class="card-num">5桁・重複あり</td><td>100,000通り</td><td>00123</td><td>8回</td><td>6.21回</td><td>0</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>候補の数が720通りから100,000通りまで<strong>139倍</strong>に増えても、最悪の回数は6回から8回に<strong>2回しか増えません</strong>。1回の質問で候補が十数分の1に減っていくため、候補数が増えても必要な回数はゆっくりしか伸びないからです。</p>
+
+    <h3>初期設定（4桁・重複なし）の内訳</h3>
+    <p>いちばん遊ばれる設定について、何回目で当たったかの内訳です。</p>
+
+    <div class="bar-row"><span class="bar-label">1回</span><span class="bar-track"><span class="bar-fill" style="width:0.04%"></span></span><span class="bar-val">1通り</span></div>
+    <div class="bar-row"><span class="bar-label">2回</span><span class="bar-track"><span class="bar-fill" style="width:0.09%"></span></span><span class="bar-val">2通り</span></div>
+    <div class="bar-row"><span class="bar-label">3回</span><span class="bar-track"><span class="bar-fill" style="width:1.9%"></span></span><span class="bar-val">43通り</span></div>
+    <div class="bar-row"><span class="bar-label">4回</span><span class="bar-track"><span class="bar-fill" style="width:23.5%"></span></span><span class="bar-val">535通り</span></div>
+    <div class="bar-row"><span class="bar-label">5回</span><span class="bar-track"><span class="bar-fill" style="width:100%"></span></span><span class="bar-val">2,272通り（45.1%）</span></div>
+    <div class="bar-row"><span class="bar-label">6回</span><span class="bar-track"><span class="bar-fill" style="width:90.1%"></span></span><span class="bar-val">2,046通り（40.6%）</span></div>
+    <div class="bar-row"><span class="bar-label">7回</span><span class="bar-track"><span class="bar-fill" style="width:6.2%"></span></span><span class="bar-val">141通り（2.8%）</span></div>
+
+    <p style="margin-top:14px;"><strong>5回か6回で決まるものが全体の85.7%</strong>を占めます。7回までかかるのは141通り、わずか2.8%。4回以内で当たるのは581通り（11.5%）あり、これは運よく当たりを早く引けた場合です。</p>
+
+    <h2 id="shote">最初の1手は何を出すのが得か</h2>
+    <p>初手は情報がゼロの状態で出すので、どれを選ぶかで差が出ます。<strong>4桁・重複ありの10,000通り</strong>を使って、代表的な初手を比べました。「最悪の残り」は、いちばん悪い反応が返ってきたときに残る候補の数です。</p>
+
+    <div class="table-wrap">
+      <table class="card-table">
+        <thead>
+          <tr><th>最初の1手</th><th>返りうる反応</th><th>最悪の残り</th><th>平均の残り</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="card-num">0123（全部ちがう）</td><td>14種類</td><td class="hi">3,048通り</td><td class="hi">1,836.6通り</td></tr>
+          <tr><td class="card-num">0012（2つ同じ）</td><td>14種類</td><td>3,052通り</td><td>2,029.9通り</td></tr>
+          <tr><td class="card-num">0001（3つ同じ）</td><td>11種類</td><td>4,096通り</td><td>2,756.3通り</td></tr>
+          <tr><td class="card-num">1111（ゾロ目）</td><td>5種類</td><td>6,561通り</td><td>5,178.7通り</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>はっきり差が出ました。<strong>1111のようなゾロ目を出すと、最悪のとき6,561通りも残ります</strong>。0123の3,048通りの<strong>2.15倍</strong>です。平均で見ると差はさらに広がり、2.82倍になります。</p>
+    <p>理由は「返ってくる反応の種類」です。1111に対して返りうる反応は<strong>5種類しかありません</strong>（0ヒットから4ヒットまで。ブローは絶対に出ない）。つまり10,000通りを5つの箱にしか分けられません。対して0123は14種類の反応に分かれるので、14個の箱に分けられます。<strong>箱が多いほど、1箱あたりの中身が少なくなります</strong>。</p>
+
+    <div class="tip-box">
+      <p class="tip-label">覚えるならこれだけ</p>
+      <p><strong>最初の1手は、4つとも違う数字にする。</strong>0123でも4567でもかまいません（どの数字を選んでも対称なので結果は同じです）。やってはいけないのは1111や0001のような、同じ数字を重ねる手です。</p>
+    </div>
+
+    <p>なお初期設定（同じ数字は使わない）では、そもそも同じ数字を2回入力できないようになっています。この話が効いてくるのは「同じ数字は使わない」を切って遊ぶときです。</p>
+
+    <h3>5桁・重複ありだけ、初手が「00123」になる</h3>
+    <p>表をよく見ると、5桁・重複ありの初手だけ<strong>00123</strong>と、0が2つ入っています。桁数が5あると、<strong>「同じ数字を2つ使う」という情報も聞いておいたほうが得</strong>になるためです。残り3桁で別々の数字を試せるので、全部違う数字にするより反応が細かく分かれます。</p>
+    <p>ただしこれは5桁・重複ありという、候補が100,000通りある設定に限った話です。3桁・4桁では全部違う数字が最良でした。</p>
+
+    <h2 id="hanno">初手0123の反応別・残り候補数</h2>
+    <p>初期設定（4桁・重複なし、5,040通り）で0123を出したとき、返ってきた反応ごとに候補が何通り残るかの全表です。</p>
+
+    <div class="table-wrap">
+      <table class="card-table">
+        <thead>
+          <tr><th>反応</th><th>残る候補</th><th>割合</th><th>目安</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="card-num">4ヒット</td><td>1通り</td><td>0.02%</td><td>当たり</td></tr>
+          <tr><td class="card-num">3ヒット</td><td>24通り</td><td>0.48%</td><td>かなり近い</td></tr>
+          <tr><td class="card-num">2ヒット2ブロー</td><td>6通り</td><td>0.12%</td><td>あと2手ほど</td></tr>
+          <tr><td class="card-num">2ヒット1ブロー</td><td>72通り</td><td>1.43%</td><td></td></tr>
+          <tr><td class="card-num">2ヒット</td><td>180通り</td><td>3.57%</td><td></td></tr>
+          <tr><td class="card-num">1ヒット3ブロー</td><td>8通り</td><td>0.16%</td><td>あと2手ほど</td></tr>
+          <tr><td class="card-num">1ヒット2ブロー</td><td>216通り</td><td>4.29%</td><td></td></tr>
+          <tr><td class="card-num">1ヒット1ブロー</td><td>720通り</td><td>14.29%</td><td></td></tr>
+          <tr><td class="card-num">1ヒット</td><td>480通り</td><td>9.52%</td><td></td></tr>
+          <tr><td class="card-num">0ヒット4ブロー</td><td>9通り</td><td>0.18%</td><td>あと2手ほど</td></tr>
+          <tr><td class="card-num">0ヒット3ブロー</td><td>264通り</td><td>5.24%</td><td></td></tr>
+          <tr><td class="card-num">0ヒット2ブロー</td><td>1,260通り</td><td>25.00%</td><td></td></tr>
+          <tr><td class="card-num">0ヒット1ブロー</td><td class="hi">1,440通り</td><td class="hi">28.57%</td><td>最悪</td></tr>
+          <tr><td class="card-num">0ヒット0ブロー</td><td>360通り</td><td>7.14%</td><td>4～9に絞れる</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>いちばん情報が少ないのは<strong>「0ヒット1ブロー」で1,440通りが残ります</strong>。しかもこれが最も出やすい反応（28.57%）です。ヒットもブローも出ない「0ヒット0ブロー」は一見ハズレに見えますが、<strong>0・1・2・3がすべて答えに含まれないと分かる</strong>ので、候補は360通りまで一気に減ります。初手0123を出したときに残る候補数は平均931通りなので、それを大きく下回る当たりの反応です。</p>
+
+    <div class="tip-box">
+      <p class="tip-label">「何も当たらなかった」は実はいい知らせ</p>
+      <p>0ヒット0ブローが返ってきたら、使われている数字は<strong>4～9の6個のうち4個</strong>に確定します。残りは 6×5×4×3 = 360通り。ここから2手で十分に絞りきれます。がっかりする反応ではありません。</p>
+    </div>
+
+    <h2 id="muzukashisa">桁数より「重複あり」のほうが効く</h2>
+    <p>6つの設定を比べると、難しさを決めているのは桁数より<strong>重複の有無</strong>だと分かります。</p>
+
+    <div class="table-wrap">
+      <table class="card-table">
+        <thead>
+          <tr><th>比べる組</th><th>候補の増え方</th><th>平均回数の増え方</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="card-num">3桁→4桁（重複なし）</td><td>720 → 5,040（7.0倍）</td><td>5.12 → 5.34回（+0.22）</td></tr>
+          <tr><td class="card-num">4桁→5桁（重複なし）</td><td>5,040 → 30,240（6.0倍）</td><td>5.34 → 5.78回（+0.44）</td></tr>
+          <tr><td class="card-num">3桁 重複なし→あり</td><td>720 → 1,000（1.4倍）</td><td>5.12 → 5.40回（+0.28）</td></tr>
+          <tr><td class="card-num">4桁 重複なし→あり</td><td>5,040 → 10,000（2.0倍）</td><td>5.34 → 5.76回（+0.42）</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>注目してほしいのは<strong>3桁・重複あり（1,000通り）の平均5.40回が、4桁・重複なし（5,040通り）の5.34回より多い</strong>ことです。候補の数は5倍も違うのに、必要な回数は重複ありのほうが多くなります。</p>
+    <p>重複を許すと、同じ数字が2回出てくる可能性を常に考えなければならず、<strong>1回の反応から読み取れる情報が薄まる</strong>からです。候補の数ではなく、情報の質で難しさが決まっているわけです。</p>
+    <p>「もう少し手ごたえがほしい」ときは、桁数を増やすより<strong>「同じ数字は使わない」を切る</strong>ほうが体感の難度は上がります。</p>
+
+    <h2 id="jissen">遊ぶときに使える話</h2>
+
+    <h3>① 最初の1手は全部ちがう数字で</h3>
+    <p>0123でも3456でもかまいません。<strong>同じ数字を重ねないこと</strong>だけが大事です。重複ありで遊んでいるとき、ゾロ目を出すと最悪の残りが2倍以上になります。</p>
+
+    <h3>② 「0ヒット0ブロー」は当たりに近づいている</h3>
+    <p>4つとも外れた反応は、<strong>4つの数字を候補から丸ごと消せる</strong>という意味です。5,040通りが360通りになります。残り手数に余裕があるなら、むしろ歓迎していい反応です。</p>
+
+    <h3>③ 5回目に入ったら、残り候補を書き出す</h3>
+    <p>初期設定なら<strong>85.7%が5～6回目で決まります</strong>。5回目の時点で残っている候補はたいてい数個まで減っているので、紙に書き出せば残りは機械的に絞れます。ここで勘に頼ると7回・8回とかかります。</p>
+
+    <h3>④ 制限回数を外して練習できる</h3>
+    <p>設定で回数制限を切れば、何回でも試せます。<strong>最悪でも7回で終わる</strong>と分かっているので、8回以上かかったときは質問の選び方に改善の余地があったということです。回数制限を外して、何回で当てられるかを記録していくと上達が見えます。</p>
+
+    <h2 id="faq">よくある質問</h2>
+
+    <h3>10回で当たらないことは本当にないのですか？</h3>
+    <p>この記事の手順で質問を選ぶかぎり、ありません。6通りの設定すべて、合計147,000通りの答えを1つずつ試して確認しています。<strong>最悪でも8回（5桁の設定）で、10回には2回の余裕があります</strong>。ただしこれは最善に近い質問を選んだ場合の話で、思いつきで質問すると10回を超えることは普通にあります。</p>
+
+    <h3>最悪7回というのは「7回で必ず当たる」という意味ですか？</h3>
+    <p>初期設定（4桁・重複なし）では、<strong>この手順どおりに質問すれば必ず7回以内に当たります</strong>。5,040通りのうち7回かかるのは141通りで、残りは6回以内に終わります。</p>
+
+    <h3>初手は0123でないとだめですか？</h3>
+    <p>0123という具体的な数字に意味はありません。<strong>4つとも違う数字であれば、どれを選んでも結果は同じ</strong>です。数字の名前を付け替えただけの関係になるためです。4680でも2579でもかまいません。</p>
+
+    <h3>候補ではない数字をわざと出すのは意味がありますか？</h3>
+    <p>あります。4桁・重複なしで「候補の中からしか出さない」方針にすると最悪8回かかりますが、<strong>候補外も出してよいことにすると7回に縮みます</strong>。当てにいく手と、情報を取りにいく手を使い分けるのが効きます。ただし残り手数が少ないときは、当たる可能性のある手を出したほうが得です。</p>
+
+    <h3>平均5.34回ということは、だいたい5回で当たりますか？</h3>
+    <p>この手順を完璧になぞった場合の平均です。<strong>人が遊ぶとこれより多くかかるのが普通</strong>で、5.34回はいわば理論上の下限に近い目安です。自分の平均がこれを下回ることはまずありません。</p>
+
+    <h3>マスターマインドと同じゲームですか？</h3>
+    <p>仕組みはほぼ同じです。マスターマインドは色のピンを使い、ヒットを黒ピン、ブローを白ピンで表します。<strong>数字でやるものをヒットアンドブロー（ヌメロン、Bulls and Cows）と呼ぶのが一般的</strong>です。この記事の計算は数字版のルールに合わせています。</p>
+
+    <h2 id="data">計算の方法と再現用コード</h2>
+    <ul>
+      <li><strong>対象</strong>：桁数3・4・5 × 重複なし・あり の6通り。合計147,000通りの答えすべて。</li>
+      <li><strong>ヒットとブローの判定</strong>：ゲーム側の判定処理と同じ式を使っています。ヒットは位置も数字も一致した桁数、ブローは数字は使われているが位置が違うもの。同じ数字が複数ある場合の数え方もゲームと同じです。</li>
+      <li><strong>質問の選び方</strong>：残っている候補を、その質問に対する反応で分類し、<strong>いちばん大きい組がいちばん小さくなる質問</strong>を選びます。同点のときは、組の大きさの二乗和が小さいほう、次に「その質問自体がまだ候補である」ほうを優先しています。</li>
+      <li><strong>探索の範囲</strong>：質問は候補外からも選べます。1回目は、数字の付け替えで同じになる手をまとめて1つだけ試しています（0123と4567は同じ結果になるため）。2回目以降は、計算量を抑えるため1局面あたり試す質問数に上限を設けました（5桁は400通り）。</li>
+      <li><strong>上限であることの意味</strong>：試す質問を絞ると、結果は悪くなる方向にしか動きません。つまりここで出た回数は<strong>「必ずこの回数以内で当たる」という上限</strong>であり、最適であることの証明ではありません。4桁・重複なしの最悪7回は、このゲームについて広く知られている値と一致しています。</li>
+    </ul>
+    <p>計算に使ったプログラムは、サイトのソースコードと同じ場所（<code>hub/analysis/hitblow/</code>）に置いてあります。</p>
+    <p>なお、この記事は<strong>当サイトのヒットアンドブローの実装にあわせて数えたもの</strong>です。他のサイトやアプリは判定や回数制限が違うことがあるので、数字がそのまま当てはまるとはかぎりません。</p>
+
+    <a href="https://boardgamecat.com/games/hitblow" class="cta">
+      ヒットアンドブローを今すぐ無料で遊ぶ →
+      <span class="cta-sub">登録不要・3桁／4桁／5桁が選べます</span>
+    </a>
+
+    <div class="author-box">
+      <p class="author-label">AUTHOR</p>
+      <p class="author-name">ねこまる</p>
+      <p class="author-bio">ボードゲーム歴10年以上の個人開発者。ブラウザで誰でも気軽に遊べるゲームを作りたくてボドゲ広場を開設。この記事の数値は、ヒットアンドブローを解く手順を自分で書いて、全部の答えに対して走らせた結果です。4桁・重複なしで最悪7回という、このゲームについて知られている値と照合して検算しています。</p>
+      <p style="margin-top:10px;font-size:12px;"><a href="/about" style="color: #4e4113;text-decoration:underline;">運営者情報・執筆方針を見る →</a></p>
+    </div>
+
+    <div class="related">
+      <p class="related-title">関連記事</p>
+      <div class="related-list">
+        <a href="/blog/15puzzle-complete-analysis.html" class="related-link">8パズルの全181,440局面を数えた｜神の数字は31手</a>
+        <a href="/blog/marubatsu-complete-analysis.html" class="related-link">〇×ゲームの全255,168局を数えた｜先手勝率51.41%の内訳</a>
+        <a href="/blog/poko-light-complete-analysis.html" class="related-link">ポコっとライト全盤面解析｜解ける盤面の割合と最短手数</a>
+        <a href="/blog/hitori-himatsubushi-game.html" class="related-link">ひとりの暇つぶしゲーム14選｜ブラウザで無料</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- site-nav -->
+  <nav class="site-nav">
+      <div class="site-nav-col">
+        <p>収録ゲーム</p>
+        <a href="/games/bomb">BOMB</a>
+        <a href="/games/pig-tail">ぶたのしっぽ</a>
+        <a href="/games/keiba">バーチャル競馬</a>
+        <a href="/games/page-one">ページワン</a>
+        <a href="/games/coup">謀略</a>
+        <a href="/games/shinkei">神経衰弱</a>
+        <a href="/games/reversi">リバーシ</a>
+        <a href="/games/gomoku">五目並べ</a>
+        <a href="/games/marubatsu">まるばつ</a>
+        <a href="/games/daifugo">大富豪</a>
+        <a href="/games/babanuki">ババ抜き</a>
+        <a href="/games/sevens">7並べ</a>
+        <a href="/games/sugoroku">すごろく</a>
+        <a href="/games/poko-light">ポコっとライト</a>
+        <a href="/games/solitaire">ソリティア</a>
+        <a href="/games/hitblow">ヒットアンドブロー</a>
+        <a href="/games/yacht">ヤッツィー</a>
+        <a href="/games/blackjack">ブラックジャック</a>
+        <a href="/games/tripeaks">トライピークス</a>
+        <a href="/games/pyramid">ピラミッド</a>
+        <a href="/games/picross">お絵かきロジック</a>
+        <a href="/games/15puzzle">15パズル</a>
+        <a href="/games/2048">2048</a>
+        <a href="/games/mine">マインスイーパ</a>
+        <a href="/games/sudoku">ナンプレ</a>
+        <a href="/games/freecell">フリーセル</a>
+        <a href="/games/spider">スパイダーソリティア</a>
+        <a href="/games/neko">ねこさがし</a>
+      </div>
+      <div class="site-nav-col">
+        <p>ゲームを探す</p>
+        <a href="/list/">収録ゲーム一覧</a>
+        <a href="/list/hitori">ひとりで遊べる</a>
+        <a href="/list/minna">みんなで遊べる</a>
+        <a href="/list/online">オンライン対戦</a>
+        <a href="/list/trump">トランプゲーム</a>
+        <a href="/list/party">ブラフ・パーティー</a>
+      </div>
+      <div class="site-nav-col">
+        <p>ルール・攻略</p>
+        <a href="/blog/daifugo-rules.html">大富豪のルール完全ガイド</a>
+        <a href="/blog/sevens-rules.html">7並べのルールと勝ち方</a>
+        <a href="/blog/babanuki-rules.html">ババ抜きのルールとコツ</a>
+        <a href="/blog/pageone-rules.html">ページワンのルール</a>
+        <a href="/blog/trump-games-guide.html">トランプゲームの選び方</a>
+        <a href="/blog/free-online-boardgames.html">無料で遊べるボードゲーム</a>
+        <a href="/blog/hitori-himatsubushi-game.html">ひとりの暇つぶしゲーム14選</a>
+      </div>
+      <div class="site-nav-col">
+        <p>サイト情報</p>
+        <a href="/blog/">ブログ</a>
+        <a href="/about">企業情報</a>
+        <a href="/privacy-policy">プライバシーポリシー</a>
+        <a href="/terms">利用規約</a>
+        <a href="/contact">お問い合わせ</a>
+      </div>
+  </nav>
+  <!-- /site-nav -->
+  <footer>
+    <p class="footer-logo">ボドゲ広場</p>
+    <div class="footer-links">
+      <a href="/">トップ</a>
+      <a href="/blog/">ブログ</a>
+      <a href="/about">運営者情報</a>
+      <a href="/privacy-policy">プライバシーポリシー</a>
+      <a href="/terms">利用規約</a>
+      <a href="/contact">お問い合わせ</a>
+    </div>
+    <p class="footer-copy">© 2026 ボドゲ広場</p>
+  </footer>
+</body>
+</html>
