@@ -388,19 +388,40 @@ for (const page of INFO_PAGES) {
 
   // ブログは public/blog/ の静的HTMLがそのまま dist にコピーされる。
   // noindex を書いた記事は載せない。
+  // 記事の更新日。構造化データに書いてある dateModified（無ければ
+  // datePublished）をそのまま使う。どちらも手で書いて管理している日付なので、
+  // 「いつ直したか」として正しい。
+  const lastmod = new Map()
+
   const blogDir = resolve(dist, 'blog')
   for (const name of readdirSync(blogDir).sort()) {
     if (!name.endsWith('.html')) continue
     const html = readFileSync(resolve(blogDir, name), 'utf8')
     if (/<meta name="robots"[^>]*noindex/i.test(html)) continue
-    urls.push(name === 'index.html' ? '/blog/' : `/blog/${name}`)
+    const url = name === 'index.html' ? '/blog/' : `/blog/${name}`
+    urls.push(url)
+
+    const mod = html.match(/"dateModified"\s*:\s*"(\d{4}-\d{2}-\d{2})"/)
+    const pub = html.match(/"datePublished"\s*:\s*"(\d{4}-\d{2}-\d{2})"/)
+    const date = (mod || pub)?.[1]
+    if (date) lastmod.set(url, date)
   }
 
   // priority と changefreq は Google が無視するため出さない。
-  // lastmod も正確な更新日を持っていないので付けない。
+  //
+  // lastmod は、正しい日付を持っているページにだけ付ける。
+  // 記事は構造化データの更新日がそのまま使える。
+  // トップ・一覧・ゲームページは React から組み立てているので、
+  // 「そのURLの中身がいつ変わったか」を正確に出す材料が無い。
+  // ビルド日を入れれば全URLが毎回「今日更新」になり、嘘になるうえ、
+  // Google は信用できない lastmod を無視する。だから付けない。
+  // 一部のURLにだけ lastmod があるのは、仕様どおり問題ない。
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map(u => `  <url><loc>${ORIGIN}${u}</loc></url>`).join('\n')}
+${urls.map(u => {
+    const d = lastmod.get(u)
+    return `  <url><loc>${ORIGIN}${u}</loc>${d ? `<lastmod>${d}</lastmod>` : ''}</url>`
+  }).join('\n')}
 </urlset>
 `
   writeFileSync(resolve(dist, 'sitemap.xml'), xml)
