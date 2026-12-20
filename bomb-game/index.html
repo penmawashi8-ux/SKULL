@@ -43,6 +43,15 @@
     <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
 </head>
   <body>
+    <!--
+      ボドゲ広場の /games/bomb は、このアプリを iframe で埋め込んだうえで
+      親ページ側に「BOMB」の見出しを出している。枠の中でも同じ見出しを出すと
+      二重になるので、枠の中にいるときだけ目印を付けて隠す（index.css 参照）。
+      本文より先に実行させて、一瞬見えてから消えるのを防いでいる。
+      別ドメインからの埋め込みでは window.top を読むと例外になるので、
+      その場合も「枠の中」として扱う。
+    -->
+    <script>try{if(window.self!==window.top)document.documentElement.setAttribute('data-embed','1')}catch(e){document.documentElement.setAttribute('data-embed','1')}</script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

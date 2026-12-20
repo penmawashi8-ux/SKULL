@@ -55,7 +55,7 @@ export function HomeScreen() {
         </motion.div>
 
         {/* Title */}
-        <div>
+        <div data-embed-hide>
           <h1
             className="text-7xl font-black tracking-widest text-[#4a3524]"
             style={{
