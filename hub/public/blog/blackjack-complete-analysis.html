@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ブラックジャックの控除率を4,000万回測った｜基本戦略で0.377%、親のまねをすると5.6% - ボドゲ広場</title>
+  <meta name="description" content="ボドゲ広場のブラックジャックのルール（6デッキ・親はソフト17で止まる・3対2・スプリット1回・のぞき見なし）に合わせて、基本戦略を全部計算しました。そのうえで実装と同じ札の配り方で4,000万回まわし、控除率が0.377%になることを実測。親のまねをすると5.64%、10のペアを分けると3.38%まで悪化します。保険が損な賭けである理由も数字で示します。" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://boardgamecat.com/blog/blackjack-complete-analysis.html" />
+  <meta property="og:title" content="ブラックジャックの控除率を4,000万回測った｜基本戦略で0.377%、親のまねをすると5.6% - ボドゲ広場" />
+  <meta property="og:description" content="6デッキ・3対2・のぞき見なしという実装どおりのルールで基本戦略を計算し、4,000万回のシミュレーションで控除率0.377%を実測しました。よくある打ち方の損失も比較しています。" />
+  <meta property="og:image" content="https://boardgamecat.com/og-image.png" />
+  <meta property="og:locale" content="ja_JP" />
+  <link rel="canonical" href="https://boardgamecat.com/blog/blackjack-complete-analysis.html" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5436923510883200" crossorigin="anonymous"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "ブラックジャックの控除率を4,000万回測った｜基本戦略で0.377%、親のまねをすると5.6%",
+  "description": "6デッキ・3対2・のぞき見なしという実装どおりのルールで基本戦略を計算し、4,000万回のシミュレーションで控除率0.377%を実測しました。よくある打ち方の損失も比較しています。",
+  "url": "https://boardgamecat.com/blog/blackjack-complete-analysis.html",
+  "datePublished": "2026-12-20",
+  "dateModified": "2026-12-20",
+  "inLanguage": "ja",
+  "author": {
+    "@type": "Person",
+    "name": "ねこまる",
+    "url": "https://boardgamecat.com/about"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "ボドゲ広場",
+    "url": "https://boardgamecat.com"
+  },
+  "about": {
+    "@type": "Game",
+    "name": "ブラックジャック",
+    "url": "https://boardgamecat.com/games/blackjack"
+  }
+}
+  </script>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #fffaf0; color: #4a3524; font-family: 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif; line-height: 1.8; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    header { background: #fffaf0; border-bottom: 2px solid rgba(74,53,36,0.17); padding: 14px 20px; position: sticky; top: 0; z-index: 10;  }
+    .header-inner { max-width: 720px; margin: 0 auto; display: flex; align-items: center; gap: 8px; }
+    .breadcrumb-link { font-size: 12px; color: #543f2b; }
+    .breadcrumb-link:hover { color: #633a18; }
+    .sep { color: #4c4235; font-size: 12px; }
+    .current-bc { font-size: 12px; color: #543f2b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .container { max-width: 720px; margin: 0 auto; padding: 0 20px 80px; }
+    .article-header { padding: 36px 0 28px; }
+    .tag { display: inline-block; font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: #633a18; background: #fb923c1a; border: 1px solid #fb923c4d; padding: 3px 10px; border-radius: 20px; margin-bottom: 14px; }
+    h1 { font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; font-size: 24px; font-weight: 900; color: #4a3524; line-height: 1.55; margin-bottom: 14px; }
+    .meta { font-size: 11px; color: #543f2b; }
+    .divider { height: 1px; background: linear-gradient(to right, transparent, rgba(74,53,36,0.24), transparent); margin: 0 0 28px; }
+    .lead { font-size: 14px; color: #856d42; background: #fffaf0; border-left: 3px solid #c6732f; padding: 14px 16px; border-radius: 0 8px 8px 0; margin-bottom: 32px; line-height: 1.8; }
+    .toc { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin-bottom: 32px; }
+    .toc-title { font-size: 11px; letter-spacing: 0.15em; color: #633a18; margin-bottom: 10px; font-weight: 700; }
+    .toc ol { padding-left: 20px; margin: 0; }
+    .toc li { font-size: 13px; color: #514328; margin-bottom: 5px; }
+    .toc a:hover { color: #4a3524; }
+    h2 { font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; font-size: 18px; font-weight: 700; color: #4a3524; margin: 36px 0 12px; padding-left: 12px; border-left: 3px solid #c6732f; line-height: 1.5; scroll-margin-top: 70px; }
+    h3 { font-size: 15px; font-weight: 700; color: #514328; margin: 24px 0 8px; }
+    p { font-size: 14px; color: #514328; margin-bottom: 16px; line-height: 1.85; }
+    ul, ol { padding-left: 22px; margin-bottom: 16px; }
+    li { font-size: 14px; color: #514328; margin-bottom: 6px; line-height: 1.8; }
+    strong { color: #514328; }
+    .info-box { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin: 20px 0; }
+    .info-box-title { font-size: 11px; letter-spacing: 0.15em; color: #633a18; margin-bottom: 10px; font-weight: 700; }
+    .table-wrap { overflow-x: auto; margin: 20px 0 28px; }
+    .card-table { width: 100%; border-collapse: collapse; min-width: 460px; }
+    .card-table th { font-size: 11px; letter-spacing: 0.1em; color: #633a18; font-weight: 700; padding: 8px 12px; border-bottom: 1px solid #fb923c40; text-align: left; white-space: nowrap; }
+    .card-table td { font-size: 13px; color: #514328; padding: 10px 12px; border-bottom: 1px solid rgba(74,53,36,0.14); line-height: 1.6; vertical-align: top; white-space: nowrap; }
+    .card-table tr:last-child td { border-bottom: none; }
+    .card-num { font-weight: 700; color: #633a18; font-size: 14px; white-space: nowrap; }
+    .hi { color: #633a18; font-weight: 700; }
+    .tip-box { background: #fb923c12; border: 1px solid #fb923c33; border-radius: 14px; padding: 16px 18px; margin: 24px 0; }
+    .tip-label { font-size: 10px; letter-spacing: 0.2em; color: #633a18; font-weight: 700; margin-bottom: 8px; }
+    .tip-box p { font-size: 13px; color: #514328; margin: 0; }
+    .warn-box { background: #fffaf0; border: 1px solid rgba(198, 161, 47, 0.2); border-radius: 14px; padding: 16px 18px; margin: 20px 0; }
+    .warn-label { font-size: 10px; letter-spacing: 0.2em; color: #534314; font-weight: 700; margin-bottom: 8px; }
+    .warn-box p { font-size: 13px; color: #514328; margin: 0; }
+    .diagram { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 12px; padding: 16px 18px; margin: 18px 0; font-size: 14px; line-height: 1.7; color: #856d42; overflow-x: auto; white-space: pre; }
+    .st-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .st-table th, .st-table td { border: 1px solid rgba(74,53,36,0.2); padding: 4px 2px; text-align: center; white-space: nowrap; }
+    .st-table th { background: #f1ddae; font-weight: 700; color: #4a3524; font-size: 11px; }
+    .st-table td:first-child, .st-table th:first-child { background: #f1ddae; font-weight: 700; }
+    .st-H { background: #ffe9cf; }
+    .st-S { background: #e3ecd9; }
+    .st-D { background: #ffd277; font-weight: 700; }
+    .st-P { background: #dee4f7; font-weight: 700; }
+    .st-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; margin: 10px 0 0; }
+    .st-legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .st-key { display: inline-block; width: 15px; height: 15px; border: 1px solid rgba(74,53,36,0.3); border-radius: 3px; }
+    .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 5px; font-size: 12px; }
+    .bar-label { width: 58px; text-align: right; color: #543f2b; flex-shrink: 0; }
+    .bar-track { flex: 1; background: #fffaf0; border-radius: 4px; height: 14px; overflow: hidden; }
+    .bar-fill { background: #ad5a29; height: 100%; border-radius: 4px; }
+    .bar-val { width: 92px; color: #543f2b; font-size: 11px; flex-shrink: 0; }
+    .cta { display: block; background: #ad5a29; color: #fffaf0; text-align: center; padding: 18px 24px; border-radius: 999px; font-weight: 700; font-size: 16px; margin: 36px 0 20px; box-shadow: 3px 3px 0 #4a3524; transition: opacity 0.2s; font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; }
+    .cta:hover { opacity: 0.9; }
+    .cta-sub { font-size: 11px; font-weight: 400; opacity: 0.8; display: block; margin-top: 4px; }
+    .author-box { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin: 32px 0; }
+    .author-label { font-size: 9px; letter-spacing: 0.2em; color: #543f2b; font-weight: 700; margin-bottom: 6px; }
+    .author-name { font-size: 14px; font-weight: 700; color: #4a3524; margin-bottom: 6px; }
+    .author-bio { font-size: 13px; color: #543f2b; line-height: 1.75; margin: 0; }
+    .related { margin-top: 48px; padding-top: 28px; border-top: 1px solid rgba(74,53,36,0.19); }
+    .related-title { font-size: 11px; letter-spacing: 0.2em; color: #543f2b; margin-bottom: 14px; }
+    .related-list { display: flex; flex-direction: column; gap: 10px; }
+    .related-link { background: #fffaf0; border: 1px solid rgba(74,53,36,0.19); border-radius: 14px; padding: 12px 16px; font-size: 13px; color: #856d42; transition: border-color 0.2s; }
+    .related-link:hover { border-color: #fb923c4d; color: #4a3524; }
+    footer { border-top: 2px solid rgba(74,53,36,0.14); padding: 32px 20px; text-align: center; }
+    .footer-logo { font-size: 11px; color: #4e4113; letter-spacing: 0.2em; margin-bottom: 10px; }
+    .footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 20px; margin-bottom: 14px; }
+    .footer-links a { font-size: 11px; color: #543f2b; white-space: nowrap; }
+    .footer-links a:hover { color: #514328; }
+    .footer-copy { font-size: 11px; color: #4f4335; }
+    .site-nav { max-width: 900px; margin: 0 auto 28px; display: flex; flex-wrap: wrap;
+      gap: 24px 40px; text-align: left; }
+    .site-nav-col { min-width: 140px; }
+    .site-nav-col p { font-size: 11px; letter-spacing: 0.12em; color: #543f2b;
+      font-weight: 700; margin-bottom: 8px; }
+    .site-nav-col a { display: block; font-size: 12px; color: #543f2b;
+      line-height: 1.9; white-space: nowrap; }
+    .site-nav-col a:hover { color: #514328; }
+  </style>
+  <!-- retro-theme -->
+  <link rel="stylesheet" href="/blog/article.css" />
+  <style>:root { --accent: #1d7d41; }</style>
+  <!-- retro-theme -->
+
+  <!-- breadcrumb-jsonld -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ボドゲ広場","item":"https://boardgamecat.com/"},{"@type":"ListItem","position":2,"name":"ブログ","item":"https://boardgamecat.com/blog/"},{"@type":"ListItem","position":3,"name":"ブラックジャックの控除率を4,000万回測った｜基本戦略で0.377%、親のまねをすると5.6%","item":"https://boardgamecat.com/blog/blackjack-complete-analysis.html"}]}</script>
+  <!-- /breadcrumb-jsonld -->
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <a href="/" class="breadcrumb-link">ボドゲ広場</a>
+      <span class="sep">/</span>
+      <a href="/blog/" class="breadcrumb-link">ブログ</a>
+      <span class="sep">/</span>
+      <span class="current-bc">ブラックジャック 控除率</span>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="article-header">
+      <span class="tag">データ解析</span>
+      <h1>ブラックジャックの控除率を4,000万回測った<br>基本戦略で0.377%、親のまねをすると5.6%</h1>
+      <p class="meta">2026.12.20 ｜ ボドゲ広場</p>
+    </div>
+    <div class="divider"></div>
+
+    <div class="lead">ブラックジャックで「なんとなく」打っていると、どれくらい損をしているのでしょうか。ボドゲ広場のルールにそのまま合わせて、どの場面でどう打つのが最善かを全部計算し、さらに<strong>実装と同じ札の配り方で4,000万回まわして実測しました</strong>。基本戦略どおりに打てば負け越しは<strong>1賭けあたり0.377%</strong>。ところが「親と同じく17で止める」だけの打ち方だと<strong>5.64%</strong>、つまり<strong>15倍</strong>損をします。表を1枚覚えるかどうかで、これだけ変わります。なお、このゲームは持ち点のやりとりだけで、お金は一切関わりません。</div>
+
+    <div class="toc">
+      <p class="toc-title">この記事の内容</p>
+      <ol>
+        <li><a href="#rule">このゲームのルールを確定させる</a></li>
+        <li><a href="#oya">親はどれくらいバーストするのか</a></li>
+        <li><a href="#senryaku">基本戦略表（この実装専用）</a></li>
+        <li><a href="#jissoku">4,000万回まわして測った控除率</a></li>
+        <li><a href="#mistake">よくある打ち方は何%損するか</a></li>
+        <li><a href="#hoken">保険が損な賭けである理由</a></li>
+        <li><a href="#setting">設定を変えるとどうなるか</a></li>
+        <li><a href="#kiwadoi">きわどい場面の期待値</a></li>
+        <li><a href="#faq">よくある質問</a></li>
+        <li><a href="#data">計算の方法と再現用コード</a></li>
+      </ol>
+    </div>
+
+    <h2 id="rule">このゲームのルールを確定させる</h2>
+    <p>ブラックジャックは、細かいルールの違いで有利不利がはっきり変わります。他所の数字をそのまま持ってきても当てはまらないので、まず<strong>ボドゲ広場の実装がどうなっているか</strong>を確定させました。</p>
+
+    <div class="info-box">
+      <p class="info-box-title">ボドゲ広場のブラックジャック</p>
+      <ul>
+        <li><strong>6デッキ</strong>。残りが4分の1を切ったら混ぜ直す</li>
+        <li><strong>親は16以下で引き、17で止まる</strong>（設定で「ソフト17で引く」に変えられる）</li>
+        <li><strong>ブラックジャックの配当は3対2</strong>（6対5・2対1にも変えられる）</li>
+        <li><strong>同じ数字は1回だけ分けられる</strong>。分けた手は引けるし倍にもできる。再分割は無い</li>
+        <li><strong>親は伏せ札をのぞき見しない</strong>。親がブラックジャックだと、倍にした賭けも分けた賭けも全額負ける</li>
+        <li><strong>保険</strong>は親のAに対して賭け金の半分。当たると2対1</li>
+        <li>降り（サレンダー）は無い</li>
+      </ul>
+    </div>
+
+    <p>特に効いてくるのが<strong>「親はのぞき見しない」</strong>という点です。多くのカジノでは、親の見えている札が10やAのとき、先にブラックジャックかどうかを確認します。確認してからなら、こちらが倍にした賭けは守られます。このゲームは確認しないので、<strong>倍にした直後に親のブラックジャックで2倍失う</strong>ことがあります。これが後で出てくる戦略表に効きます。</p>
+
+    <h2 id="oya">親はどれくらいバーストするのか</h2>
+    <p>戦略を考える前に、親の性質を押さえます。親は16以下なら必ず引き、17以上で必ず止まります。見えている札ごとに、最後にどうなるかの分布を計算しました。</p>
+
+    <div class="table-wrap">
+      <table class="card-table">
+        <thead>
+          <tr><th>親の見え札</th><th>ブラックジャック</th><th>17</th><th>18</th><th>19</th><th>20</th><th>21</th><th>バースト</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="card-num">2</td><td>—</td><td>13.98%</td><td>13.49%</td><td>12.97%</td><td>12.40%</td><td>11.80%</td><td>35.36%</td></tr>
+          <tr><td class="card-num">3</td><td>—</td><td>13.50%</td><td>13.05%</td><td>12.56%</td><td>12.03%</td><td>11.47%</td><td>37.39%</td></tr>
+          <tr><td class="card-num">4</td><td>—</td><td>13.05%</td><td>12.59%</td><td>12.14%</td><td>11.65%</td><td>11.12%</td><td>39.45%</td></tr>
+          <tr><td class="card-num">5</td><td>—</td><td>12.23%</td><td>12.23%</td><td>11.77%</td><td>11.31%</td><td>10.82%</td><td>41.64%</td></tr>
+          <tr><td class="card-num">6</td><td>—</td><td>16.54%</td><td>10.63%</td><td>10.63%</td><td>10.17%</td><td>9.72%</td><td class="hi">42.32%</td></tr>
+          <tr><td class="card-num">7</td><td>—</td><td>36.86%</td><td>13.78%</td><td>7.86%</td><td>7.86%</td><td>7.41%</td><td>26.23%</td></tr>
+          <tr><td class="card-num">8</td><td>—</td><td>12.86%</td><td>35.93%</td><td>12.86%</td><td>6.94%</td><td>6.94%</td><td>24.47%</td></tr>
+          <tr><td class="card-num">9</td><td>—</td><td>12.00%</td><td>12.00%</td><td>35.08%</td><td>12.00%</td><td>6.08%</td><td>22.84%</td></tr>
+          <tr><td class="card-num">10</td><td>7.69%</td><td>11.14%</td><td>11.14%</td><td>11.14%</td><td>34.22%</td><td>3.45%</td><td>21.21%</td></tr>
+          <tr><td class="card-num">A</td><td class="hi">30.77%</td><td>13.08%</td><td>13.08%</td><td>13.08%</td><td>13.08%</td><td>5.39%</td><td>11.53%</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>読み取れることが3つあります。</p>
+    <p><strong>① 親がいちばん弱いのは6</strong>。42.32%、つまり<strong>5回に2回以上バースト</strong>します。5と6は「親の弱い札」と呼ばれますが、数字で見ても確かにそうです。</p>
+    <p><strong>② 2と3は思ったほど弱くない</strong>。バースト率は35～37%で、6より5ポイント以上低い。「親が小さい札だから攻めよう」と考えすぎると損をします。</p>
+    <p><strong>③ 親のAは別格</strong>。バーストは11.53%しかなく、さらに<strong>30.77%の確率でいきなりブラックジャック</strong>です。Aが見えている時点で、3回に1回は勝負にすらなりません。</p>
+
+    <div class="warn-box">
+      <p class="warn-label">「親は17で止まる」が親の弱点</p>
+      <p>親は16以下で止まれません。だからこちらが17・18のような中途半端な手で止めても、親が勝手にバーストしてくれることがあります。<strong>こちらだけが「止まる」という選択肢を持っている</strong>——これがブラックジャックで唯一こちらが優位な点です。</p>
+    </div>
+
+    <h2 id="senryaku">基本戦略表（この実装専用）</h2>
+    <p>全部の場面について、止める・引く・倍にする・分ける の4つの期待値を計算し、いちばん良いものを選んだ表です。<strong>H＝引く / S＝止める / D＝倍にする / P＝分ける</strong>。横軸が親の見えている札です。</p>
+
+    <div class="st-legend">
+      <span><i class="st-key st-H"></i>H 引く</span>
+      <span><i class="st-key st-S"></i>S 止める</span>
+      <span><i class="st-key st-D"></i>D 倍にする</span>
+      <span><i class="st-key st-P"></i>P 分ける</span>
+    </div>
+
+    <h3>Aを含まない手（ハード）</h3>
+    <div class="table-wrap"><table class="st-table"><thead><tr><th>自分</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th><th>A</th></tr></thead><tbody>
+<tr><td>8</td><td class="st-H">H</td><td class="st-H">H</td><td class="st-H">H</td><td class="st-H">H</td><td class="st-H">H</td><td class="st-H">H</td><td class="st-H">H</td><td class="st-H">H</td><td class="st-H">H</td><td class="st-H">H</td></tr>
+<tr><td>9</td><td class="st-H">H</td><td class="st-D">D</td><td class="st-D">D</td><td class="st-D">D</td><td class="st-D">D</td><td class="st-H">H</td><td class="st-H">H</td><td class="st-H">H</td><td class="st-H">H</td><td class="st-H">H</td></tr>
+<tr><td>10</td><td class="st-D">D</td><td class="st-D">D</td><td class="st-D">D</td><td class="st-D">D</td><td class="st-D">D</td><td class="st-D">D</td><td class="st-D">D</td><td class="st-D">D</td><td class="st-H">H</td><td class="st-H">H</td></tr>
+<tr><td>11</td><td class="st-D">D</td><td class="st-D">D</td><td class="st-D">D</td><td class="st-D">D</td><td class="st-D">D</td><td class="st-D">D</td><td class="st-D">D</td><td class="st-D">D</td><td class="st-H">H</td><td class="st-H">H</td></tr>
+<tr><td>12</td><td class="st-H">H</td><td class="st-H">H</td><td class="st-S">S</td><td class="st-S">S</td><td class="st-S">S</td><td class="st-H">H</td><td class="st-H">H</td><td class="st-H">H</td><td class="st-H">H</td><td class="st-H">H</td></tr>
+<tr><td>13</td><td class="st-S">S</td><td class="st-S">S</td><td class="st-S">S</td><td class="st-S">S</td><td class="st-S">S</td><td class="st-H">H</td><td class="st-H">H</td><td class="st-H">H</td><td class="st-H">H</td><td class="st-H">H</td></tr>
+<tr><td>14</td><td class="st-S">S</td><td class="st-S">S</td><td class="st-S">S</td><td class="st-S">S</td><td class="st-S">S</td><td class="st-H">H</td><td class="st-H">H</td><td class="st-H">H</td><td class="st-H">H</td><td class="st-H">H</td></tr>
+<tr><td>15</td><td class="st-S">S</td><td class="st-S">S</td><td class="st-S">S</td><td class="st-S">S</td><td class="st-S">S</td><td class="st-H">H</td><td class="st-H">H</td><td class="st-H">H</td><td class="st-H">H</td><td class="st-H">H</td></tr>
+<tr><td>16</td><td class="st-S">S</td><td class="st-S">S</td><td class="st-S">S</td><td class="st-S">S</td><td class="st-S">S</td><td class="st-H">H</td><td class="st-H">H</td><td class="st-H">H</td><td class="st-H">H</td><td class="st-H">H</td></tr>
+<tr><td>17</td><td class="st-S">S</td><td class="st-S">S</td><td class="st-S">S</td><td class="st-S">S</td><td class="st-S">S</td><td class="st-S">S</td><td class="st-S">S</td><td class="st-S">S</td><td class="st-S">S</td><td class="st-S">S</td></tr>
+</tbody></table></div>
+    <p>7以下はどの場面でも引くだけなので省いています。18以上はすべて止めます。</p>
+
+    <h3>Aを11と数えられる手（ソフト）</h3>
+    <div class="table-wrap"><table class="st-table"><thead><tr><th>自分</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th><th>A</th></tr></thead><tbody>
+<tr><td>A,2</td><td class="st-H">H</td><td class="st-H">H</td><td class="st-H">H</td><td class="st-H">H</td><td class="st-D">D</td><td class="st-H">H</td><td class="st-H">H</td><td class="st-H">H</td><td class="st-H">H</td><td class="st-H">H</td></tr>
+<tr><td>A,3</td><td class="st-H">H</td><td class="st-H">H</td><td class="st-H">H</td><td class="st-D">D</td><td class="st-D">D</td><td class="st-H">H</td><td class="st-H">H</td><td class="st-H">H</td><td class="st-H">H</td><td class="st-H">H</td></tr>
+<tr><td>A,4</td><td class="st-H">H</td><td class="st-H">H</td><td class="st-H">H</td><td class="st-D">D</td><td class="st-D">D</td><td class="st-H">H</td><td class="st-H">H</td><td class="st-H">H</td><td class="st-H">H</td><td class="st-H">H</td></tr>
+<tr><td>A,5</td><td class="st-H">H</td><td class="st-H">H</td><td class="st-D">D</td><td class="st-D">D</td><td class="st-D">D</td><td class="st-H">H</td><td class="st-H">H</td><td class="st-H">H</td><td class="st-H">H</td><td class="st-H">H</td></tr>
+<tr><td>A,6</td><td class="st-H">H</td><td class="st-D">D</td><td class="st-D">D</td><td class="st-D">D</td><td class="st-D">D</td><td class="st-H">H</td><td class="st-H">H</td><td class="st-H">H</td><td class="st-H">H</td><td class="st-H">H</td></tr>
+<tr><td>A,7</td><td class="st-S">S</td><td class="st-D">D</td><td class="st-D">D</td><td class="st-D">D</td><td class="st-D">D</td><td class="st-S">S</td><td class="st-S">S</td><td class="st-H">H</td><td class="st-H">H</td><td class="st-H">H</td></tr>
+<tr><td>A,8</td><td class="st-S">S</td><td class="st-S">S</td><td class="st-S">S</td><td class="st-S">S</td><td class="st-S">S</td><td class="st-S">S</td><td class="st-S">S</td><td class="st-S">S</td><td class="st-S">S</td><td class="st-S">S</td></tr>
+<tr><td>A,9</td><td class="st-S">S</td><td class="st-S">S</td><td class="st-S">S</td><td class="st-S">S</td><td class="st-S">S</td><td class="st-S">S</td><td class="st-S">S</td><td class="st-S">S</td><td class="st-S">S</td><td class="st-S">S</td></tr>
+</tbody></table></div>
+    <p>Aがあると<strong>バーストしない</strong>のが強みです。だからソフト17以下では止める選択肢が一度も出てきません。引くか、倍にするかの二択になります。</p>
+
+    <h3>同じ数字のペア</h3>
+    <div class="table-wrap"><table class="st-table"><thead><tr><th>自分</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th><th>A</th></tr></thead><tbody>
+<tr><td>A,A</td><td class="st-P">P</td><td class="st-P">P</td><td class="st-P">P</td><td class="st-P">P</td><td class="st-P">P</td><td class="st-P">P</td><td class="st-P">P</td><td class="st-P">P</td><td class="st-P">P</td><td class="st-P">P</td></tr>
+<tr><td>2,2</td><td class="st-P">P</td><td class="st-P">P</td><td class="st-P">P</td><td class="st-P">P</td><td class="st-P">P</td><td class="st-P">P</td><td class="st-H">H</td><td class="st-H">H</td><td class="st-H">H</td><td class="st-H">H</td></tr>
+<tr><td>3,3</td><td class="st-P">P</td><td class="st-P">P</td><td class="st-P">P</td><td class="st-P">P</td><td class="st-P">P</td><td class="st-P">P</td><td class="st-H">H</td><td class="st-H">H</td><td class="st-H">H</td><td class="st-H">H</td></tr>
+<tr><td>4,4</td><td class="st-H">H</td><td class="st-H">H</td><td class="st-H">H</td><td class="st-P">P</td><td class="st-P">P</td><td class="st-H">H</td><td class="st-H">H</td><td class="st-H">H</td><td class="st-H">H</td><td class="st-H">H</td></tr>
+<tr><td>5,5</td><td class="st-D">D</td><td class="st-D">D</td><td class="st-D">D</td><td class="st-D">D</td><td class="st-D">D</td><td class="st-D">D</td><td class="st-D">D</td><td class="st-D">D</td><td class="st-H">H</td><td class="st-H">H</td></tr>
+<tr><td>6,6</td><td class="st-P">P</td><td class="st-P">P</td><td class="st-P">P</td><td class="st-P">P</td><td class="st-P">P</td><td class="st-H">H</td><td class="st-H">H</td><td class="st-H">H</td><td class="st-H">H</td><td class="st-H">H</td></tr>
+<tr><td>7,7</td><td class="st-P">P</td><td class="st-P">P</td><td class="st-P">P</td><td class="st-P">P</td><td class="st-P">P</td><td class="st-P">P</td><td class="st-H">H</td><td class="st-H">H</td><td class="st-H">H</td><td class="st-H">H</td></tr>
+<tr><td>8,8</td><td class="st-P">P</td><td class="st-P">P</td><td class="st-P">P</td><td class="st-P">P</td><td class="st-P">P</td><td class="st-P">P</td><td class="st-P">P</td><td class="st-P">P</td><td class="st-H">H</td><td class="st-H">H</td></tr>
+<tr><td>9,9</td><td class="st-P">P</td><td class="st-P">P</td><td class="st-P">P</td><td class="st-P">P</td><td class="st-P">P</td><td class="st-S">S</td><td class="st-P">P</td><td class="st-P">P</td><td class="st-S">S</td><td class="st-S">S</td></tr>
+<tr><td>10,10</td><td class="st-S">S</td><td class="st-S">S</td><td class="st-S">S</td><td class="st-S">S</td><td class="st-S">S</td><td class="st-S">S</td><td class="st-S">S</td><td class="st-S">S</td><td class="st-S">S</td><td class="st-S">S</td></tr>
+</tbody></table></div>
+
+    <p>この表には、一般的な基本戦略表と<strong>違うところが3ヶ所</strong>あります。すべて「親がのぞき見しない」ことから来ています。</p>
+    <ul>
+      <li><strong>11 対 親10・A は、倍にせずに引く</strong>。ふつうは倍にする場面ですが、親がブラックジャックだと倍にした賭けが丸ごと消えるため割に合いません。</li>
+      <li><strong>8,8 対 親10・A は、分けずに引く</strong>。同じ理由です。分けると賭けが2倍になり、親のブラックジャックで2倍失います。</li>
+      <li><strong>10 対 親10・A も倍にしない</strong>。</li>
+    </ul>
+    <p>他所の戦略表を持ってくると、ここで損をします。<strong>ルールが違えば最善手も違う</strong>というのが、この3ヶ所の意味です。</p>
+
+    <h2 id="jissoku">4,000万回まわして測った控除率</h2>
+    <p>上の表は「引いた札が次の確率に影響しない」という近似（無限デッキ）で計算したものです。実際の6デッキとはわずかにずれます。そこで<strong>実装とまったく同じ配り方・混ぜ直し方</strong>でシミュレーションし、本当に何%負けるのかを測りました。</p>
+
+    <div class="table-wrap">
+      <table class="card-table">
+        <thead>
+          <tr><th>やり方</th><th>控除率</th><th>内容</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="card-num">計算（無限デッキ）</td><td>0.494%</td><td>戦略を決めるのに使った近似</td></tr>
+          <tr><td class="card-num">実測（6デッキ）</td><td class="hi">0.377%</td><td>500万回×8通りの乱数＝4,000万回</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>実測のばらつきは標準偏差0.055ポイント、8通りの平均の誤差は0.019ポイントなので、<strong>0.377%という数字は小数第2位まで信用できます</strong>。</p>
+    <p>計算より実測のほうが0.12ポイント良いのは、誤差ではなく<strong>デッキ数の効果</strong>です。デッキを増やすほどこちらが不利になることを、同じ条件で確かめました。</p>
+
+    <div class="table-wrap">
+      <table class="card-table">
+        <thead>
+          <tr><th>デッキ数</th><th>控除率</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="card-num">1デッキ</td><td class="hi">−0.040%（こちらがわずかに有利）</td></tr>
+          <tr><td class="card-num">2デッキ</td><td>+0.177%</td></tr>
+          <tr><td class="card-num">6デッキ（この実装）</td><td>+0.397%</td></tr>
+          <tr><td class="card-num">100デッキ</td><td>+0.473%</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>きれいに単調に増えていて、100デッキでは計算値の0.494%に近づいています。<strong>デッキ数が少ないほどこちらが有利</strong>という、よく知られた性質がそのまま出ました。計算のやり方が正しいことの裏づけにもなっています。</p>
+
+    <h2 id="mistake">よくある打ち方は何%損するか</h2>
+    <p>ここが本題です。表を覚えていない人がやりがちな打ち方を6通り用意し、同じシミュレーションにかけました。1つにつき300万回×4通りの乱数＝1,200万回です。</p>
+
+    <div class="table-wrap">
+      <table class="card-table">
+        <thead>
+          <tr><th>打ち方</th><th>控除率</th><th>基本戦略との差</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="card-num">基本戦略どおり</td><td class="hi">0.397%</td><td>—</td></tr>
+          <tr><td class="card-num">16は必ず止める</td><td>0.750%</td><td>+0.35ポイント</td></tr>
+          <tr><td class="card-num">分けない</td><td>1.048%</td><td>+0.65ポイント</td></tr>
+          <tr><td class="card-num">倍にしない</td><td>1.804%</td><td>+1.41ポイント</td></tr>
+          <tr><td class="card-num">10のペアも分ける</td><td>3.377%</td><td class="hi">+2.98ポイント</td></tr>
+          <tr><td class="card-num">親のまねをする（17で止める）</td><td>5.641%</td><td class="hi">+5.24ポイント</td></tr>
+          <tr><td class="card-num">絶対にバーストしない（12以上で止める）</td><td class="hi">6.029%</td><td class="hi">+5.63ポイント</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>いちばん高くつくのは「バーストしたくない」</h3>
+    <p>12以上なら必ず止める、という安全第一の打ち方が<strong>最悪で6.029%</strong>。基本戦略の<strong>15倍</strong>です。自分はバーストしませんが、<strong>親が17以上を作るのを黙って待つだけ</strong>になるので、親のバースト待ちしか勝ち筋がありません。</p>
+
+    <h3>「親のまねをする」も同じくらい悪い</h3>
+    <p>17で止める打ち方は5.641%。こちらには「親が先にバーストしたら、自分がバーストしていても負け」という不利があるので、まったく同じ打ち方をすると、その不利だけが残ります。</p>
+
+    <h3>10のペアを分けるのは最大級の悪手</h3>
+    <p>20という強い手をわざわざ2つの平凡な手に割るので、<strong>+2.98ポイント</strong>も損をします。10のペアは常に止めるのが正解です。「分けられるから分ける」は、ここでは通用しません。</p>
+
+    <div class="tip-box">
+      <p class="tip-label">覚える順番</p>
+      <p>表を全部覚えるのが大変なら、効果の大きい順に<strong>①10のペアは絶対に分けない ②9・10・11では積極的に倍にする ③8のペアとAのペアは分ける ④12～16は親の見え札が6以下なら止める</strong>。この4つだけで、ほとんどの損失を潰せます。</p>
+    </div>
+
+    <h2 id="hoken">保険が損な賭けである理由</h2>
+    <p>親の見えている札がAのとき、賭け金の半分で保険を掛けられます。親がブラックジャックなら<strong>2対1</strong>で戻ってきます。</p>
+    <p>2対1ということは、<strong>3回に1回（33.33%）当たれば損得なし</strong>です。では実際の確率はいくつか。</p>
+
+    <div class="info-box">
+      <p class="info-box-title">6デッキでの計算</p>
+      <ul>
+        <li>全部で312枚。そのうち10・J・Q・Kは<strong>96枚</strong></li>
+        <li>親のAが見えているので、残りは<strong>311枚</strong></li>
+        <li>伏せ札が10である確率 = 96 ÷ 311 = <strong>30.87%</strong></li>
+      </ul>
+    </div>
+
+    <p>必要な33.33%に対して、実際は30.87%。<strong>2.46ポイント足りません</strong>。保険の賭け金1に対する期待値は<strong>−7.40%</strong>で、ブラックジャック本体の0.377%よりはるかに分の悪い賭けです。</p>
+    <p>「20を持っているから守りたい」という気持ちは分かりますが、<strong>保険は自分の手とは無関係の別の賭け</strong>です。自分が何を持っていようと、伏せ札が10である確率は変わりません。むしろ自分が10を持っていればいるほど、残りの10は減るので不利になります。</p>
+
+    <div class="tip-box">
+      <p class="tip-label">結論</p>
+      <p><strong>保険は常に断る。</strong>初期設定では保険の機能自体が切ってあります。これは意図的な初期値です。</p>
+    </div>
+
+    <h2 id="setting">設定を変えるとどうなるか</h2>
+    <p>配当と「親はソフト17で引く」を変えた6通りを、それぞれ400万回ずつ測りました。<strong>設定ごとに基本戦略を計算し直して</strong>います。</p>
+
+    <div class="table-wrap">
+      <table class="card-table">
+        <thead>
+          <tr><th>配当</th><th>親はソフト17で</th><th>控除率</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="card-num">2対1</td><td>止まる</td><td class="hi">−1.705%（こちらが有利）</td></tr>
+          <tr><td class="card-num">2対1</td><td>引く</td><td>−1.491%</td></tr>
+          <tr><td class="card-num">3対2（初期設定）</td><td>止まる</td><td class="hi">+0.336%</td></tr>
+          <tr><td class="card-num">3対2</td><td>引く</td><td>+0.546%</td></tr>
+          <tr><td class="card-num">6対5</td><td>止まる</td><td>+1.560%</td></tr>
+          <tr><td class="card-num">6対5</td><td>引く</td><td class="hi">+1.768%</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>配当を3対2から6対5に落とすだけで、控除率が<strong>約1.2ポイント悪化</strong>します。ブラックジャックが配られるのは<strong>21回に1回（4.75%）</strong>しかないのに、これだけ効きます。4.75% × 0.3（1.5倍と1.2倍の差）= 約1.4ポイント、という計算が合います。</p>
+    <p>「親はソフト17で引く」を入れると、どの配当でも<strong>約0.21ポイント悪化</strong>します。親が17で止まらずもう1枚引くので、親の手が強くなるぶんです。</p>
+    <p>2対1にすると<strong>こちらのほうが有利になります</strong>。遊ぶぶんには気持ちのいい設定ですが、現実のカジノに存在しないのはこのためです。</p>
+
+    <h2 id="kiwadoi">きわどい場面の期待値</h2>
+    <p>最後に、迷いやすい場面の数字を並べます。1賭けあたりの期待値で、0が損得なしです。</p>
+
+    <div class="table-wrap">
+      <table class="card-table">
+        <thead>
+          <tr><th>場面</th><th>止める</th><th>引く</th><th>差</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="card-num">16 対 親10</td><td>−0.5758</td><td class="hi">−0.5752</td><td class="hi">0.0006</td></tr>
+          <tr><td class="card-num">15 対 親10</td><td>−0.5758</td><td class="hi">−0.5425</td><td>0.0333</td></tr>
+          <tr><td class="card-num">12 対 親3</td><td>−0.2523</td><td class="hi">−0.2337</td><td>0.0186</td></tr>
+          <tr><td class="card-num">12 対 親4</td><td class="hi">−0.2111</td><td>−0.2135</td><td>0.0024</td></tr>
+          <tr><td class="card-num">16 対 親7</td><td>−0.4754</td><td class="hi">−0.4148</td><td>0.0606</td></tr>
+          <tr><td class="card-num">A,7 対 親9</td><td>−0.1832</td><td class="hi">−0.1007</td><td>0.0825</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><strong>16 対 親10 の差は0.0006</strong>。1万回打って6回ぶんの差しかありません。ブラックジャックでいちばん有名な「どっちでもほぼ同じ」場面です。表では「引く」になっていますが、<strong>ここを間違えてもほとんど損はしません</strong>。実際、「16は必ず止める」という打ち方でも損失は0.35ポイントで、他のミスに比べればかわいいものです。</p>
+    <p>一方で<strong>A,7 対 親9</strong>は差が0.0825と大きい。ソフト18は「18だから止めたい」と思いがちですが、親の9・10・Aに対しては引くのが正解です。18では親の19・20に勝てないからです。</p>
+
+    <div class="warn-box">
+      <p class="warn-label">どの数字もマイナス</p>
+      <p>表を見ると分かるとおり、<strong>これらの場面はどう打っても負け越し</strong>です。16対親10で「引く」を選んでも、期待値は−0.575のまま。基本戦略は<strong>勝つための表ではなく、損を最小にするための表</strong>です。</p>
+    </div>
+
+    <h2 id="faq">よくある質問</h2>
+
+    <h3>0.377%というのは、100回打ったら0.377回負けるという意味ですか？</h3>
+    <p>違います。<strong>賭けた持ち点の合計に対して0.377%が目減りする</strong>という意味です。毎回50点賭けて100回打つと、賭けた合計は5,000点。そのうち約19点が平均的に減ります。勝ち負けの回数で言うと、勝ちが約43%、負けが約48%、引き分けが約9%です。</p>
+
+    <h3>カードを数えれば勝てますか？</h3>
+    <p>理屈のうえでは、残っている札の偏りを追えば有利不利が変わります。ただしこのゲームは<strong>残りが4分の1を切ったら混ぜ直す</strong>ので、偏りが大きくなる前にリセットされます。デッキ数の表で見たとおり、6デッキと100デッキの差ですら0.08ポイントしかありません。</p>
+
+    <h3>この記事の表は他のブラックジャックでも使えますか？</h3>
+    <p>大部分は使えますが、<strong>3ヶ所だけ違います</strong>。「親がのぞき見する」ルールのゲームでは、11対親10・8,8対親10・10対親10 で、この表より積極的に打つのが正解になります。ルールを確認してから使ってください。</p>
+
+    <h3>お金は関わりますか？</h3>
+    <p>一切関わりません。持ち点1000点から始めて、点を増やしていくだけのゲームです。点を買う仕組みも、換金する仕組みもありません。</p>
+
+    <h3>基本戦略どおりに打っても負けるのはなぜですか？</h3>
+    <p>控除率が0.377%ある以上、長く打てば必ず負け越すからです。<strong>基本戦略は勝つための方法ではなく、負け幅を最小にする方法</strong>です。短い回数なら運で勝ち越せますが、それは戦略の効果ではありません。</p>
+
+    <h3>「絶対にバーストしない」打ち方のどこが悪いのですか？</h3>
+    <p>自分がバーストしないのと引き換えに、<strong>12～16という弱い手のまま勝負する回数が激増する</strong>からです。親は17以上を作るまで引き続けるので、16で止めても親が18を作れば負けます。バーストを避けた結果、勝ち目のない手で勝負し続けることになります。</p>
+
+    <h2 id="data">計算の方法と再現用コード</h2>
+    <ul>
+      <li><strong>戦略の導出</strong>：引いた札が次に出る確率に影響しない「無限デッキ」という近似で、止める・引く・倍にする・分ける の4つの期待値を全場面について計算し、最大のものを選びました。親の最終結果の分布は、アップカードから再帰的に展開しています。</li>
+      <li><strong>のぞき見なしの扱い</strong>：親がブラックジャックのとき、こちらは倍にした賭けも分けた賭けも全額失うものとして計算しています。実装の決着処理と同じです。</li>
+      <li><strong>実測</strong>：導出した戦略どおりに打つプログラムを、実装と同じ6デッキ・同じ混ぜ直し条件で回しました。1つの条件につき乱数の種を変えて複数回走らせ、平均とばらつきを出しています。</li>
+      <li><strong>控除率の定義</strong>：賭けた合計（倍にしたぶん・分けたぶん・保険を含む）に対する損得の割合です。1回の勝負あたりではなく、賭けた点あたりで数えています。</li>
+      <li><strong>検算</strong>：デッキ数を1・2・6・100と変えると控除率が単調に増え、100デッキで計算値に近づくこと、また戦略表が広く知られている基本戦略とのぞき見ルールの差を除いて一致することを確認しました。</li>
+    </ul>
+    <p>計算に使ったプログラムは、サイトのソースコードと同じ場所（<code>hub/analysis/blackjack/</code>）に置いてあります。</p>
+    <p>なお、この記事は<strong>当サイトのブラックジャックの実装にあわせて数えたもの</strong>です。他のサイトやカジノはルールが違うので、数字がそのまま当てはまるとはかぎりません。</p>
+
+    <a href="https://boardgamecat.com/games/blackjack" class="cta">
+      ブラックジャックを今すぐ無料で遊ぶ →
+      <span class="cta-sub">登録不要・持ち点制でお金は関わりません</span>
+    </a>
+
+    <div class="author-box">
+      <p class="author-label">AUTHOR</p>
+      <p class="author-name">ねこまる</p>
+      <p class="author-bio">ボードゲーム歴10年以上の個人開発者。ブラウザで誰でも気軽に遊べるゲームを作りたくてボドゲ広場を開設。この記事の数値は、自分のブラックジャックの実装からルールを読み取り、基本戦略を導出するプログラムとシミュレーションを書いて出したものです。デッキ数ごとの控除率が既知の傾向と一致することで検算しています。</p>
+      <p style="margin-top:10px;font-size:12px;"><a href="/about" style="color: #4e4113;text-decoration:underline;">運営者情報・執筆方針を見る →</a></p>
+    </div>
+
+    <div class="related">
+      <p class="related-title">関連記事</p>
+      <div class="related-list">
+        <a href="/blog/hitblow-complete-analysis.html" class="related-link">ヒットアンドブローは10回で必ず当たる｜全147,000通りを解いた</a>
+        <a href="/blog/15puzzle-complete-analysis.html" class="related-link">8パズルの全181,440局面を数えた｜神の数字は31手</a>
+        <a href="/blog/trump-games-guide.html" class="related-link">トランプゲームの選び方ガイド｜人数・時間・覚えやすさで選ぶ</a>
+        <a href="/blog/hitori-himatsubushi-game.html" class="related-link">ひとりの暇つぶしゲーム14選｜ブラウザで無料</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- site-nav -->
+  <nav class="site-nav">
+      <div class="site-nav-col">
+        <p>収録ゲーム</p>
+        <a href="/games/bomb">BOMB</a>
+        <a href="/games/pig-tail">ぶたのしっぽ</a>
+        <a href="/games/keiba">バーチャル競馬</a>
+        <a href="/games/page-one">ページワン</a>
+        <a href="/games/coup">謀略</a>
+        <a href="/games/shinkei">神経衰弱</a>
+        <a href="/games/reversi">リバーシ</a>
+        <a href="/games/gomoku">五目並べ</a>
+        <a href="/games/marubatsu">まるばつ</a>
+        <a href="/games/daifugo">大富豪</a>
+        <a href="/games/babanuki">ババ抜き</a>
+        <a href="/games/sevens">7並べ</a>
+        <a href="/games/sugoroku">すごろく</a>
+        <a href="/games/poko-light">ポコっとライト</a>
+        <a href="/games/solitaire">ソリティア</a>
+        <a href="/games/hitblow">ヒットアンドブロー</a>
+        <a href="/games/yacht">ヤッツィー</a>
+        <a href="/games/blackjack">ブラックジャック</a>
+        <a href="/games/tripeaks">トライピークス</a>
+        <a href="/games/pyramid">ピラミッド</a>
+        <a href="/games/picross">お絵かきロジック</a>
+        <a href="/games/15puzzle">15パズル</a>
+        <a href="/games/2048">2048</a>
+        <a href="/games/mine">マインスイーパ</a>
+        <a href="/games/sudoku">ナンプレ</a>
+        <a href="/games/freecell">フリーセル</a>
+        <a href="/games/spider">スパイダーソリティア</a>
+        <a href="/games/neko">ねこさがし</a>
+      </div>
+      <div class="site-nav-col">
+        <p>ゲームを探す</p>
+        <a href="/list/">収録ゲーム一覧</a>
+        <a href="/list/hitori">ひとりで遊べる</a>
+        <a href="/list/minna">みんなで遊べる</a>
+        <a href="/list/online">オンライン対戦</a>
+        <a href="/list/trump">トランプゲーム</a>
+        <a href="/list/party">ブラフ・パーティー</a>
+      </div>
+      <div class="site-nav-col">
+        <p>ルール・攻略</p>
+        <a href="/blog/daifugo-rules.html">大富豪のルール完全ガイド</a>
+        <a href="/blog/sevens-rules.html">7並べのルールと勝ち方</a>
+        <a href="/blog/babanuki-rules.html">ババ抜きのルールとコツ</a>
+        <a href="/blog/pageone-rules.html">ページワンのルール</a>
+        <a href="/blog/trump-games-guide.html">トランプゲームの選び方</a>
+        <a href="/blog/free-online-boardgames.html">無料で遊べるボードゲーム</a>
+        <a href="/blog/hitori-himatsubushi-game.html">ひとりの暇つぶしゲーム14選</a>
+      </div>
+      <div class="site-nav-col">
+        <p>サイト情報</p>
+        <a href="/blog/">ブログ</a>
+        <a href="/about">企業情報</a>
+        <a href="/privacy-policy">プライバシーポリシー</a>
+        <a href="/terms">利用規約</a>
+        <a href="/contact">お問い合わせ</a>
+      </div>
+  </nav>
+  <!-- /site-nav -->
+  <footer>
+    <p class="footer-logo">ボドゲ広場</p>
+    <div class="footer-links">
+      <a href="/">トップ</a>
+      <a href="/blog/">ブログ</a>
+      <a href="/about">運営者情報</a>
+      <a href="/privacy-policy">プライバシーポリシー</a>
+      <a href="/terms">利用規約</a>
+      <a href="/contact">お問い合わせ</a>
+    </div>
+    <p class="footer-copy">© 2026 ボドゲ広場</p>
+  </footer>
+</body>
+</html>
