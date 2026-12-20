@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3×3の2048では2048が作れない｜盤の広さごとの最大の札を数えた - ボドゲ広場</title>
+  <meta name="description" content="2048で理論上どこまで大きい札が作れるのかを、盤のマス数から厳密に求めました。3×3の上限は1024。つまり3×3を選んだ時点で2048は作れません。2×2の全探索と3×3の探索で、この上限がぴったり達成できることも確かめています。点数が札の並びだけで決まる式、2048に必要な最低手数、盤の広さ別の到達率も公開します。" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://boardgamecat.com/blog/2048-complete-analysis.html" />
+  <meta property="og:title" content="3×3の2048では2048が作れない｜盤の広さごとの最大の札を数えた - ボドゲ広場" />
+  <meta property="og:description" content="2048で作れる最大の札は盤のマス数だけで決まります。3×3の上限は1024なので、2048は作れません。点数の式や盤サイズ別の到達率も数字で出しました。" />
+  <meta property="og:image" content="https://boardgamecat.com/og-image.png" />
+  <meta property="og:locale" content="ja_JP" />
+  <link rel="canonical" href="https://boardgamecat.com/blog/2048-complete-analysis.html" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5436923510883200" crossorigin="anonymous"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "3×3の2048では2048が作れない｜盤の広さごとの最大の札を数えた",
+  "description": "2048で作れる最大の札は盤のマス数だけで決まります。3×3の上限は1024なので、2048は作れません。点数の式や盤サイズ別の到達率も数字で出しました。",
+  "url": "https://boardgamecat.com/blog/2048-complete-analysis.html",
+  "datePublished": "2026-12-20",
+  "dateModified": "2026-12-20",
+  "inLanguage": "ja",
+  "author": {
+    "@type": "Person",
+    "name": "ねこまる",
+    "url": "https://boardgamecat.com/about"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "ボドゲ広場",
+    "url": "https://boardgamecat.com"
+  },
+  "about": {
+    "@type": "Game",
+    "name": "2048",
+    "url": "https://boardgamecat.com/games/2048"
+  }
+}
+  </script>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #fffaf0; color: #4a3524; font-family: 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif; line-height: 1.8; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    header { background: #fffaf0; border-bottom: 2px solid rgba(74,53,36,0.17); padding: 14px 20px; position: sticky; top: 0; z-index: 10;  }
+    .header-inner { max-width: 720px; margin: 0 auto; display: flex; align-items: center; gap: 8px; }
+    .breadcrumb-link { font-size: 12px; color: #543f2b; }
+    .breadcrumb-link:hover { color: #633a18; }
+    .sep { color: #4c4235; font-size: 12px; }
+    .current-bc { font-size: 12px; color: #543f2b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .container { max-width: 720px; margin: 0 auto; padding: 0 20px 80px; }
+    .article-header { padding: 36px 0 28px; }
+    .tag { display: inline-block; font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: #633a18; background: #fb923c1a; border: 1px solid #fb923c4d; padding: 3px 10px; border-radius: 20px; margin-bottom: 14px; }
+    h1 { font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; font-size: 24px; font-weight: 900; color: #4a3524; line-height: 1.55; margin-bottom: 14px; }
+    .meta { font-size: 11px; color: #543f2b; }
+    .divider { height: 1px; background: linear-gradient(to right, transparent, rgba(74,53,36,0.24), transparent); margin: 0 0 28px; }
+    .lead { font-size: 14px; color: #856d42; background: #fffaf0; border-left: 3px solid #c6732f; padding: 14px 16px; border-radius: 0 8px 8px 0; margin-bottom: 32px; line-height: 1.8; }
+    .toc { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin-bottom: 32px; }
+    .toc-title { font-size: 11px; letter-spacing: 0.15em; color: #633a18; margin-bottom: 10px; font-weight: 700; }
+    .toc ol { padding-left: 20px; margin: 0; }
+    .toc li { font-size: 13px; color: #514328; margin-bottom: 5px; }
+    .toc a:hover { color: #4a3524; }
+    h2 { font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; font-size: 18px; font-weight: 700; color: #4a3524; margin: 36px 0 12px; padding-left: 12px; border-left: 3px solid #c6732f; line-height: 1.5; scroll-margin-top: 70px; }
+    h3 { font-size: 15px; font-weight: 700; color: #514328; margin: 24px 0 8px; }
+    p { font-size: 14px; color: #514328; margin-bottom: 16px; line-height: 1.85; }
+    ul, ol { padding-left: 22px; margin-bottom: 16px; }
+    li { font-size: 14px; color: #514328; margin-bottom: 6px; line-height: 1.8; }
+    strong { color: #514328; }
+    .info-box { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin: 20px 0; }
+    .info-box-title { font-size: 11px; letter-spacing: 0.15em; color: #633a18; margin-bottom: 10px; font-weight: 700; }
+    .table-wrap { overflow-x: auto; margin: 20px 0 28px; }
+    .card-table { width: 100%; border-collapse: collapse; min-width: 460px; }
+    .card-table th { font-size: 11px; letter-spacing: 0.1em; color: #633a18; font-weight: 700; padding: 8px 12px; border-bottom: 1px solid #fb923c40; text-align: left; white-space: nowrap; }
+    .card-table td { font-size: 13px; color: #514328; padding: 10px 12px; border-bottom: 1px solid rgba(74,53,36,0.14); line-height: 1.6; vertical-align: top; white-space: nowrap; }
+    .card-table tr:last-child td { border-bottom: none; }
+    .card-num { font-weight: 700; color: #633a18; font-size: 14px; white-space: nowrap; }
+    .hi { color: #633a18; font-weight: 700; }
+    .tip-box { background: #fb923c12; border: 1px solid #fb923c33; border-radius: 14px; padding: 16px 18px; margin: 24px 0; }
+    .tip-label { font-size: 10px; letter-spacing: 0.2em; color: #633a18; font-weight: 700; margin-bottom: 8px; }
+    .tip-box p { font-size: 13px; color: #514328; margin: 0; }
+    .warn-box { background: #fffaf0; border: 1px solid rgba(198, 161, 47, 0.2); border-radius: 14px; padding: 16px 18px; margin: 20px 0; }
+    .warn-label { font-size: 10px; letter-spacing: 0.2em; color: #534314; font-weight: 700; margin-bottom: 8px; }
+    .warn-box p { font-size: 13px; color: #514328; margin: 0; }
+    .diagram { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 12px; padding: 16px 18px; margin: 18px 0; font-size: 14px; line-height: 1.7; color: #856d42; overflow-x: auto; white-space: pre; }
+    .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 5px; font-size: 12px; }
+    .bar-label { width: 58px; text-align: right; color: #543f2b; flex-shrink: 0; }
+    .bar-track { flex: 1; background: #fffaf0; border-radius: 4px; height: 14px; overflow: hidden; }
+    .bar-fill { background: #ad5a29; height: 100%; border-radius: 4px; }
+    .bar-val { width: 92px; color: #543f2b; font-size: 11px; flex-shrink: 0; }
+    .cta { display: block; background: #ad5a29; color: #fffaf0; text-align: center; padding: 18px 24px; border-radius: 999px; font-weight: 700; font-size: 16px; margin: 36px 0 20px; box-shadow: 3px 3px 0 #4a3524; transition: opacity 0.2s; font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; }
+    .cta:hover { opacity: 0.9; }
+    .cta-sub { font-size: 11px; font-weight: 400; opacity: 0.8; display: block; margin-top: 4px; }
+    .author-box { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin: 32px 0; }
+    .author-label { font-size: 9px; letter-spacing: 0.2em; color: #543f2b; font-weight: 700; margin-bottom: 6px; }
+    .author-name { font-size: 14px; font-weight: 700; color: #4a3524; margin-bottom: 6px; }
+    .author-bio { font-size: 13px; color: #543f2b; line-height: 1.75; margin: 0; }
+    .related { margin-top: 48px; padding-top: 28px; border-top: 1px solid rgba(74,53,36,0.19); }
+    .related-title { font-size: 11px; letter-spacing: 0.2em; color: #543f2b; margin-bottom: 14px; }
+    .related-list { display: flex; flex-direction: column; gap: 10px; }
+    .related-link { background: #fffaf0; border: 1px solid rgba(74,53,36,0.19); border-radius: 14px; padding: 12px 16px; font-size: 13px; color: #856d42; transition: border-color 0.2s; }
+    .related-link:hover { border-color: #fb923c4d; color: #4a3524; }
+    footer { border-top: 2px solid rgba(74,53,36,0.14); padding: 32px 20px; text-align: center; }
+    .footer-logo { font-size: 11px; color: #4e4113; letter-spacing: 0.2em; margin-bottom: 10px; }
+    .footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 20px; margin-bottom: 14px; }
+    .footer-links a { font-size: 11px; color: #543f2b; white-space: nowrap; }
+    .footer-links a:hover { color: #514328; }
+    .footer-copy { font-size: 11px; color: #4f4335; }
+    .site-nav { max-width: 900px; margin: 0 auto 28px; display: flex; flex-wrap: wrap;
+      gap: 24px 40px; text-align: left; }
+    .site-nav-col { min-width: 140px; }
+    .site-nav-col p { font-size: 11px; letter-spacing: 0.12em; color: #543f2b;
+      font-weight: 700; margin-bottom: 8px; }
+    .site-nav-col a { display: block; font-size: 12px; color: #543f2b;
+      line-height: 1.9; white-space: nowrap; }
+    .site-nav-col a:hover { color: #514328; }
+  </style>
+  <!-- retro-theme -->
+  <link rel="stylesheet" href="/blog/article.css" />
+  <style>:root { --accent: #995724; }</style>
+  <!-- retro-theme -->
+
+  <!-- breadcrumb-jsonld -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ボドゲ広場","item":"https://boardgamecat.com/"},{"@type":"ListItem","position":2,"name":"ブログ","item":"https://boardgamecat.com/blog/"},{"@type":"ListItem","position":3,"name":"3×3の2048では2048が作れない｜盤の広さごとの最大の札を数えた","item":"https://boardgamecat.com/blog/2048-complete-analysis.html"}]}</script>
+  <!-- /breadcrumb-jsonld -->
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <a href="/" class="breadcrumb-link">ボドゲ広場</a>
+      <span class="sep">/</span>
+      <a href="/blog/" class="breadcrumb-link">ブログ</a>
+      <span class="sep">/</span>
+      <span class="current-bc">2048 最大の札</span>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="article-header">
+      <span class="tag">データ解析</span>
+      <h1>3×3の2048では、2048が作れない<br>盤の広さごとの最大の札を数えた</h1>
+      <p class="meta">2026.12.20 ｜ ボドゲ広場</p>
+    </div>
+    <div class="divider"></div>
+
+    <div class="lead">2048で作れる札の大きさには、運やうまさとは関係のない<strong>絶対的な上限</strong>があります。しかもそれは<strong>盤のマス数だけで決まります</strong>。3×3の上限は1024。つまり<strong>3×3を選んだ時点で、2048の札は永遠に作れません</strong>。どんなに完璧に動かしても、どんなに運が良くても不可能です。この記事では、その上限がなぜマス数で決まるのかを説明し、2×2の全探索と3×3の探索で<strong>上限がぴったり達成できる</strong>ことを確かめた結果を出します。あわせて「点数は盤の札だけで決まる」という式と、盤の広さ別の到達率も公開します。</div>
+
+    <div class="toc">
+      <p class="toc-title">この記事の内容</p>
+      <ol>
+        <li><a href="#jougen">最大の札はマス数だけで決まる</a></li>
+        <li><a href="#hyou">盤の広さごとの上限</a></li>
+        <li><a href="#kenzan">上限が本当に達成できるのか確かめた</a></li>
+        <li><a href="#tensuu">点数は盤の札だけで決まる</a></li>
+        <li><a href="#tesuu">2048に必要な最低手数</a></li>
+        <li><a href="#ai">実際にどこまで行けるのか</a></li>
+        <li><a href="#yon">「4は出てこない」を入れるとどうなるか</a></li>
+        <li><a href="#faq">よくある質問</a></li>
+        <li><a href="#data">計算の方法と再現用コード</a></li>
+      </ol>
+    </div>
+
+    <h2 id="jougen">最大の札はマス数だけで決まる</h2>
+    <p>2048で新しく札が生まれるのは、次の2つの場合だけです。</p>
+    <ul>
+      <li><strong>同じ札を2枚ぶつけて合体させる</strong>（4は2が2枚、8は4が2枚…）</li>
+      <li><strong>空きマスに新しく出てくる</strong>（90%で2、10%で4）</li>
+    </ul>
+    <p>つまり<strong>8以上の札は、必ず合体でしか作れません</strong>。ここから上限が出ます。</p>
+
+    <h3>2048を作るには、何マス必要か</h3>
+    <p>2048を作るには1024が2枚必要です。1枚目の1024を作ったあと、それを盤に置いたまま2枚目の1024を作らなければなりません。<strong>1枚目は1マス占領したまま動きません</strong>。</p>
+    <p>同じことが下まで続きます。2枚目の1024を作るには512が2枚、1枚目の512を置いたまま2枚目の512を作る——。</p>
+
+    <div class="info-box">
+      <p class="info-box-title">必要なマス数の数え方</p>
+      <p style="font-size:13px;margin:0;">2 を作るのに必要なマス数を1とすると、<br>
+      4 を作るには「2を1枚置いたまま、もう1枚の2を作る」= 1 + 1 = <strong>2マス</strong><br>
+      8 を作るには「4を1枚置いたまま、もう1枚の4を作る」= 1 + 2 = <strong>3マス</strong><br>
+      16 を作るには = 1 + 3 = <strong>4マス</strong><br>
+      …<br>
+      2<sup>k</sup> を作るには <strong>k マス</strong></p>
+    </div>
+
+    <p>これが上限です。<strong>マス数が k なら、作れる最大の札は 2<sup>k</sup></strong>。</p>
+    <p>ただし、10%の確率で<strong>4が直接出てくる</strong>ので、その場合は1段ぶん得をします。4を1マスで作れるなら、8は2マス、16は3マス…と1つずつずれて、<strong>マス数が k なら 2<sup>k+1</sup></strong> が上限になります。</p>
+
+    <h2 id="hyou">盤の広さごとの上限</h2>
+
+    <div class="table-wrap">
+      <table class="card-table">
+        <thead>
+          <tr><th>盤</th><th>マス数</th><th>最大の札<br>（4が出る・初期設定）</th><th>最大の札<br>（4は出てこない）</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="card-num">2×2</td><td>4</td><td>32</td><td>16</td></tr>
+          <tr><td class="card-num">3×3</td><td>9</td><td class="hi">1,024</td><td>512</td></tr>
+          <tr><td class="card-num">4×4</td><td>16</td><td>131,072</td><td>65,536</td></tr>
+          <tr><td class="card-num">5×5</td><td>25</td><td>67,108,864</td><td>33,554,432</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="warn-box">
+      <p class="warn-label">3×3では2048は作れません</p>
+      <p>3×3の上限は<strong>1024</strong>です。2048を作るには最低10マス必要ですが、3×3には9マスしかありません。これは運やうまさの問題ではなく、<strong>ルールから出てくる数学的な結論</strong>です。3×3を選んだなら、目標は1024になります。</p>
+    </div>
+
+    <p>逆に4×4以上なら、上限は2048よりはるかに上です。4×4で131,072、5×5に至っては<strong>6,710万</strong>。実際にそこまで行くのは別の話ですが、理論上の壁は問題になりません。</p>
+
+    <h2 id="kenzan">上限が本当に達成できるのか確かめた</h2>
+    <p>上のマス数の数え方は「これ以上は作れない」という上限を示すだけで、「そこまでは必ず作れる」ことまでは保証しません。そこで実際に確かめました。</p>
+
+    <h3>2×2 は全部数えた</h3>
+    <p>2×2なら、起こりうる局面をすべて数えきれます。</p>
+
+    <div class="table-wrap">
+      <table class="card-table">
+        <thead>
+          <tr><th>設定</th><th>数えた局面</th><th>到達できた最大の札</th><th>計算した上限</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="card-num">4が出る</td><td>638通り</td><td class="hi">32</td><td class="hi">32</td></tr>
+          <tr><td class="card-num">4は出てこない</td><td>176通り</td><td class="hi">16</td><td class="hi">16</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><strong>ぴったり一致</strong>しました。上限は達成できる値です。</p>
+
+    <h3>3×3 は探索で確かめた</h3>
+    <p>3×3は全部は数えきれないので、<strong>札の出る場所と値も自分で選べる「いちばん運が良い場合」</strong>を探索しました。上限に届けば、その札は作れることが証明できます。</p>
+
+    <div class="table-wrap">
+      <table class="card-table">
+        <thead>
+          <tr><th>設定</th><th>探索で作れた最大の札</th><th>計算した上限</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="card-num">4が出る</td><td class="hi">1,024</td><td class="hi">1,024</td></tr>
+          <tr><td class="card-num">4は出てこない</td><td class="hi">512</td><td class="hi">512</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>こちらも一致。<strong>3×3の最大の札は1024で確定</strong>です。それ以上は作れず、1024ちょうどまでは（運が完璧なら）作れます。</p>
+    <p>4×4以上は、上限に届くまでに数万回の手数が必要になるため、同じ探索では確かめきれていません。<strong>4×4の131,072については、この記事の計算は「上限」までを示すもの</strong>で、達成可能かどうかはこちらでは確認していません。</p>
+
+    <h2 id="tensuu">点数は盤の札だけで決まる</h2>
+    <p>2048の点数は「合体するたびに、できた札の数だけ加算」です。ということは、点数は手順に依存しそうに見えます。ところが実際には、<strong>いま盤に乗っている札だけでほぼ決まります</strong>。</p>
+
+    <div class="info-box">
+      <p class="info-box-title">点数の式</p>
+      <p style="font-size:14px;margin:0;"><strong>点数 = Σ（札の数 × (log<sub>2</sub>（札の数）− 1)） − 4 × これまでに出てきた4の枚数</strong></p>
+    </div>
+
+    <p>言葉にすると、盤の各札について「その数 ×（2を何回かけた数か − 1）」を足し、そこから<strong>出てきた4の枚数×4</strong>を引く、ということです。たとえば2048の札1枚は 2048 ×（11 − 1）= <strong>20,480点</strong>ぶんの価値があります。</p>
+    <p>この式が本当に成り立つのか、<strong>512ゲームぶんの記録で1局ずつ確かめました</strong>。</p>
+
+    <div class="table-wrap">
+      <table class="card-table">
+        <thead>
+          <tr><th>盤</th><th>確かめた局数</th><th>式と点数がずれた局</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="card-num">3×3</td><td>300局</td><td class="hi">0局</td></tr>
+          <tr><td class="card-num">4×4</td><td>200局</td><td class="hi">0局</td></tr>
+          <tr><td class="card-num">5×5</td><td>12局</td><td class="hi">0局</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>512局すべてで、1点の誤差もなく一致しました。</p>
+
+    <div class="tip-box">
+      <p class="tip-label">ここから分かること</p>
+      <p>同じ盤面にたどり着いたなら、<strong>どんな手順を通ってきても点数はほぼ同じ</strong>です（違いが出るのは4が何枚出たかだけ）。つまり<strong>点数を伸ばす=大きい札を作る</strong>であって、点数稼ぎの小技のようなものは存在しません。</p>
+    </div>
+
+    <h2 id="tesuu">2048に必要な最低手数</h2>
+    <p>札は1手につき1枚しか出てきません。2048という数を作るには、出てきた札の数字の合計が最低でも2048必要です。</p>
+
+    <div class="table-wrap">
+      <table class="card-table">
+        <thead>
+          <tr><th>設定</th><th>必要な出現回数</th><th>最低手数</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="card-num">4は出てこない（全部2）</td><td>1,024回</td><td class="hi">1,022手</td></tr>
+          <tr><td class="card-num">4が出る（平均2.2）</td><td>約931回</td><td class="hi">約929手</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>最初に2枚置かれるので、そのぶんを引いた手数です。<strong>どんなに完璧に動かしても、2048を作るには約1,000手かかります</strong>。実測では、4×4で2048まで行ったゲームの平均手数は1,373手でした。理論上の最低より4割ほど多い、という感覚です。</p>
+
+    <h2 id="ai">実際にどこまで行けるのか</h2>
+    <p>理論上の上限とは別に、<strong>ふつうに遊んだらどこまで行けるのか</strong>も測りました。先読みをするプログラムに遊ばせています。</p>
+
+    <div class="warn-box">
+      <p class="warn-label">この数字はプログラムの強さに依存します</p>
+      <p>以下の到達率は「ここまでは行ける」という<strong>下限</strong>です。もっと強いプログラムならもっと上がります。上限の話（1024・131,072など）とは性質がまったく違うので、混同しないでください。</p>
+    </div>
+
+    <div class="table-wrap">
+      <table class="card-table">
+        <thead>
+          <tr><th>盤</th><th>局数</th><th>平均点</th><th>平均手数</th><th>最高の札</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="card-num">3×3</td><td>150局</td><td>2,540点</td><td>196手</td><td class="hi">512</td></tr>
+          <tr><td class="card-num">4×4</td><td>480局</td><td>26,016点</td><td>1,373手</td><td>4,096</td></tr>
+          <tr><td class="card-num">5×5</td><td>18局</td><td>180,708点</td><td>7,427手</td><td class="hi">16,384</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>札ごとの到達率はこうなります。</p>
+
+    <div class="table-wrap">
+      <table class="card-table">
+        <thead>
+          <tr><th>盤</th><th>512以上</th><th>1024以上</th><th>2048以上</th><th>4096以上</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="card-num">3×3</td><td>8.7%</td><td class="hi">0%（不可能）</td><td class="hi">0%（不可能）</td><td>—</td></tr>
+          <tr><td class="card-num">4×4</td><td>97.3%</td><td>90.0%</td><td class="hi">60.6%</td><td>6.9%</td></tr>
+          <tr><td class="card-num">5×5</td><td>100%</td><td>100%</td><td class="hi">100%</td><td>100%</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><strong>3×3は150局まわして最高が512</strong>。上限の1024には一度も届きませんでした。上限は「運が完璧なら作れる」という値であって、実際にはまず起きません。</p>
+    <p><strong>5×5は18局すべてで2048に到達</strong>し、27.8%が16,384まで行きました。マスが多いぶん組み直す余裕が大きく、難易度が別物になります。メニューで5×5が「やさしい」になっているのはこのためです。</p>
+
+    <h2 id="yon">「4は出てこない」を入れるとどうなるか</h2>
+    <p>設定で4の出現を切れます。一見すると「大きい札が出ないから不利」に思えますが、実際は逆でした。</p>
+
+    <div class="table-wrap">
+      <table class="card-table">
+        <thead>
+          <tr><th>4×4での設定</th><th>局数</th><th>2048到達率</th><th>平均点</th><th>平均手数</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="card-num">4が出る（初期設定）</td><td>480局</td><td>60.6%</td><td>26,016点</td><td>1,373手</td></tr>
+          <tr><td class="card-num">4は出てこない</td><td>300局</td><td class="hi">64.0%</td><td class="hi">28,499点</td><td>1,608手</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>4を切ったほうが<strong>到達率も平均点も少し上</strong>です。理由は<strong>手数が増えるから</strong>。1手で入ってくる数字が小さいほど盤が埋まるのが遅く、組み直す回数を稼げます。手数が1,373手から1,608手へ、17%増えています。</p>
+    <p>ただし<strong>上限は下がります</strong>。4×4なら131,072から65,536へ、3×3なら1,024から512へ。「上を目指すなら4あり、安定して2048を作りたいなら4なし」という使い分けになります。</p>
+
+    <h2 id="faq">よくある質問</h2>
+
+    <h3>3×3で2048が作れないのは、このゲームだけの制限ですか？</h3>
+    <p>いいえ。<strong>2048というゲームのルールそのものから出てくる結論</strong>なので、どの実装でも同じです。「8以上の札は合体でしか作れない」「合体には同じ札が2枚必要」という2点だけから導かれます。</p>
+
+    <h3>3×3で1024は実際に作れますか？</h3>
+    <p>理論上は作れます（探索で到達する手順を見つけました）。ただし<strong>札が出る場所と値がすべて都合よく来た場合</strong>の話です。実際に遊んだ150局では最高が512で、1024は一度も出ませんでした。現実的にはほぼ不可能と思っていいでしょう。</p>
+
+    <h3>4×4で131,072は実際に作れますか？</h3>
+    <p>この記事の計算で示したのは<strong>「それ以上は絶対に作れない」という上限</strong>だけです。実際に到達できるかどうかは確かめていません。2×2と3×3では上限がぴったり達成できたので、4×4でも達成できる可能性は高いと考えていますが、こちらで確認した事実ではありません。</p>
+
+    <h3>点数を効率よく稼ぐコツはありますか？</h3>
+    <p>ありません。点数は盤の札だけで決まる（出てきた4の枚数ぶんの差を除く）ので、<strong>大きい札を作ること以外に点数を伸ばす方法は存在しません</strong>。512ゲームで確かめたとおりです。</p>
+
+    <h3>1手もどすを使うのはずるいですか？</h3>
+    <p>3回まで使えます。使うかどうかは好みですが、<strong>上限の話には一切影響しません</strong>。何回もどしても、3×3で2048が作れるようにはなりません。</p>
+
+    <h3>5×5の上限6,710万という数字は現実的ですか？</h3>
+    <p>まったく現実的ではありません。その札を作るには3,000万回以上も札が出てくる必要があり、同じだけの手数がかかります。<strong>5×5では上限が事実上無関係</strong>という意味に取ってください。</p>
+
+    <h2 id="data">計算の方法と再現用コード</h2>
+    <ul>
+      <li><strong>上限の導出</strong>：「2<sup>k</sup> を作るには、2<sup>k-1</sup> を1枚置いたまま、もう1枚の 2<sup>k-1</sup> を作る必要がある」という関係から、必要マス数が1ずつ増えることを使っています。4が直接出てくる場合は出発点が1段ずれます。</li>
+      <li><strong>2×2の全探索</strong>：起こりうる局面を、札の出る場所と値もすべて分岐させて数えました。4ありで638局面、4なしで176局面です。</li>
+      <li><strong>3×3の探索</strong>：札の出る場所と値も自分で選べるものとして、盤の整い方を評価しながら幅を持たせて探索しました（同じ盤面は1つに潰しています）。この条件で到達できた札は、必ず作れる札です。</li>
+      <li><strong>点数の式</strong>：遊ばせた全局で、終了時の盤の札と出てきた4の枚数から式の値を計算し、実際の点数と突き合わせました。512局すべてで一致しています（最初に置かれる2枚も4の枚数に数えること）。</li>
+      <li><strong>到達率</strong>：先読みをするプログラムで遊ばせた結果です。盤の整い方・空きマスの数・隣り合う札の近さを見て手を選びます。<strong>プログラムの強さ次第で変わる数字</strong>なので、下限として読んでください。</li>
+      <li><strong>ゲームとの対応</strong>：新しい札は90%で2・10%で4、開始時に2枚、1手で同じ札が2回以上合体しない——すべて実装どおりです。</li>
+    </ul>
+    <p>計算に使ったプログラムは、サイトのソースコードと同じ場所（<code>hub/analysis/2048/</code>）に置いてあります。</p>
+
+    <a href="https://boardgamecat.com/games/2048" class="cta">
+      2048を今すぐ無料で遊ぶ →
+      <span class="cta-sub">登録不要・3×3／4×4／5×5が選べます</span>
+    </a>
+
+    <div class="author-box">
+      <p class="author-label">AUTHOR</p>
+      <p class="author-name">ねこまる</p>
+      <p class="author-bio">ボードゲーム歴10年以上の個人開発者。ブラウザで誰でも気軽に遊べるゲームを作りたくてボドゲ広場を開設。この記事の上限は、自分の2048の実装からルールを読み取って導き、2×2の全探索と3×3の探索で達成できることを確かめたものです。点数の式は512ゲームぶんの記録で検算しています。</p>
+      <p style="margin-top:10px;font-size:12px;"><a href="/about" style="color: #4e4113;text-decoration:underline;">運営者情報・執筆方針を見る →</a></p>
+    </div>
+
+    <div class="related">
+      <p class="related-title">関連記事</p>
+      <div class="related-list">
+        <a href="/blog/15puzzle-complete-analysis.html" class="related-link">8パズルの全181,440局面を数えた｜神の数字は31手</a>
+        <a href="/blog/yacht-complete-analysis.html" class="related-link">ヤッツィーの最適プレイを全部計算した｜期待点254.14</a>
+        <a href="/blog/blackjack-complete-analysis.html" class="related-link">ブラックジャックの控除率を4,000万回測った</a>
+        <a href="/blog/hitori-himatsubushi-game.html" class="related-link">ひとりの暇つぶしゲーム14選｜ブラウザで無料</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- site-nav -->
+  <nav class="site-nav">
+      <div class="site-nav-col">
+        <p>収録ゲーム</p>
+        <a href="/games/bomb">BOMB</a>
+        <a href="/games/pig-tail">ぶたのしっぽ</a>
+        <a href="/games/keiba">バーチャル競馬</a>
+        <a href="/games/page-one">ページワン</a>
+        <a href="/games/coup">謀略</a>
+        <a href="/games/shinkei">神経衰弱</a>
+        <a href="/games/reversi">リバーシ</a>
+        <a href="/games/gomoku">五目並べ</a>
+        <a href="/games/marubatsu">まるばつ</a>
+        <a href="/games/daifugo">大富豪</a>
+        <a href="/games/babanuki">ババ抜き</a>
+        <a href="/games/sevens">7並べ</a>
+        <a href="/games/sugoroku">すごろく</a>
+        <a href="/games/poko-light">ポコっとライト</a>
+        <a href="/games/solitaire">ソリティア</a>
+        <a href="/games/hitblow">ヒットアンドブロー</a>
+        <a href="/games/yacht">ヤッツィー</a>
+        <a href="/games/blackjack">ブラックジャック</a>
+        <a href="/games/tripeaks">トライピークス</a>
+        <a href="/games/pyramid">ピラミッド</a>
+        <a href="/games/picross">お絵かきロジック</a>
+        <a href="/games/15puzzle">15パズル</a>
+        <a href="/games/2048">2048</a>
+        <a href="/games/mine">マインスイーパ</a>
+        <a href="/games/sudoku">ナンプレ</a>
+        <a href="/games/freecell">フリーセル</a>
+        <a href="/games/spider">スパイダーソリティア</a>
+        <a href="/games/neko">ねこさがし</a>
+      </div>
+      <div class="site-nav-col">
+        <p>ゲームを探す</p>
+        <a href="/list/">収録ゲーム一覧</a>
+        <a href="/list/hitori">ひとりで遊べる</a>
+        <a href="/list/minna">みんなで遊べる</a>
+        <a href="/list/online">オンライン対戦</a>
+        <a href="/list/trump">トランプゲーム</a>
+        <a href="/list/party">ブラフ・パーティー</a>
+      </div>
+      <div class="site-nav-col">
+        <p>ルール・攻略</p>
+        <a href="/blog/daifugo-rules.html">大富豪のルール完全ガイド</a>
+        <a href="/blog/sevens-rules.html">7並べのルールと勝ち方</a>
+        <a href="/blog/babanuki-rules.html">ババ抜きのルールとコツ</a>
+        <a href="/blog/pageone-rules.html">ページワンのルール</a>
+        <a href="/blog/trump-games-guide.html">トランプゲームの選び方</a>
+        <a href="/blog/free-online-boardgames.html">無料で遊べるボードゲーム</a>
+        <a href="/blog/hitori-himatsubushi-game.html">ひとりの暇つぶしゲーム14選</a>
+      </div>
+      <div class="site-nav-col">
+        <p>サイト情報</p>
+        <a href="/blog/">ブログ</a>
+        <a href="/about">企業情報</a>
+        <a href="/privacy-policy">プライバシーポリシー</a>
+        <a href="/terms">利用規約</a>
+        <a href="/contact">お問い合わせ</a>
+      </div>
+  </nav>
+  <!-- /site-nav -->
+  <footer>
+    <p class="footer-logo">ボドゲ広場</p>
+    <div class="footer-links">
+      <a href="/">トップ</a>
+      <a href="/blog/">ブログ</a>
+      <a href="/about">運営者情報</a>
+      <a href="/privacy-policy">プライバシーポリシー</a>
+      <a href="/terms">利用規約</a>
+      <a href="/contact">お問い合わせ</a>
+    </div>
+    <p class="footer-copy">© 2026 ボドゲ広場</p>
+  </footer>
+</body>
+</html>
