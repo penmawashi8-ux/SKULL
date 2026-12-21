@@ -24,3 +24,10 @@ dist-ssr
 *.sln
 *.sw?
 .og-data.json
+
+# 解析プログラムをコンパイルした実行ファイル（ソースの .c だけを残す）
+analysis/*/kl
+analysis/*/sp
+analysis/*/fc
+analysis/*/tri
+analysis/*/pyr
