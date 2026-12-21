@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ナインメンズモリスは9点盤だと最初の1手で勝負がつく｜16点盤はどこに置いても引き分け - ボドゲ広場</title>
+  <meta name="description" content="ナインメンズモリスには運の要素がありません。小さい2つの盤を最後まで読み切ったところ、9点盤（3メンズモリス）は最初の1個をどこに置くかだけで勝ち・引き分け・負けがきれいに3つに分かれ、16点盤（6メンズモリス）は16点のどこに置いても引き分けでした。本家の24点盤を読み切っていないことと、その理由もそのまま書いています。オリジナルの追加ルール「まもりの点」が何を変えて何を変えなかったかも数えました。" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://boardgamecat.com/blog/morris-complete-analysis.html" />
+  <meta property="og:title" content="ナインメンズモリスは9点盤だと最初の1手で勝負がつく｜16点盤はどこに置いても引き分け - ボドゲ広場" />
+  <meta property="og:description" content="小さい2つの盤を読み切りました。9点盤は最初の1手で勝ち・引き分け・負けが分かれ、16点盤はどこに置いても引き分け。24点盤を読み切っていないことも書いています。" />
+  <meta property="og:image" content="https://boardgamecat.com/og-image.png" />
+  <meta property="og:locale" content="ja_JP" />
+  <link rel="canonical" href="https://boardgamecat.com/blog/morris-complete-analysis.html" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5436923510883200" crossorigin="anonymous"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "ナインメンズモリスは9点盤だと最初の1手で勝負がつく｜16点盤はどこに置いても引き分け",
+  "description": "小さい2つの盤を読み切りました。9点盤は最初の1手で勝ち・引き分け・負けが分かれ、16点盤はどこに置いても引き分け。24点盤を読み切っていないことも書いています。",
+  "url": "https://boardgamecat.com/blog/morris-complete-analysis.html",
+  "datePublished": "2026-12-21",
+  "dateModified": "2026-12-21",
+  "inLanguage": "ja",
+  "author": {
+    "@type": "Person",
+    "name": "ねこまる",
+    "url": "https://boardgamecat.com/about"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "ボドゲ広場",
+    "url": "https://boardgamecat.com"
+  },
+  "about": {
+    "@type": "Game",
+    "name": "ナインメンズモリス",
+    "url": "https://boardgamecat.com/games/morris"
+  }
+}
+  </script>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #fffaf0; color: #4a3524; font-family: 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif; line-height: 1.8; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    header { background: #fffaf0; border-bottom: 2px solid rgba(74,53,36,0.17); padding: 14px 20px; position: sticky; top: 0; z-index: 10;  }
+    .header-inner { max-width: 720px; margin: 0 auto; display: flex; align-items: center; gap: 8px; }
+    .breadcrumb-link { font-size: 12px; color: #543f2b; }
+    .breadcrumb-link:hover { color: #633a18; }
+    .sep { color: #4c4235; font-size: 12px; }
+    .current-bc { font-size: 12px; color: #543f2b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .container { max-width: 720px; margin: 0 auto; padding: 0 20px 80px; }
+    .article-header { padding: 36px 0 28px; }
+    .tag { display: inline-block; font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: #633a18; background: #fb923c1a; border: 1px solid #fb923c4d; padding: 3px 10px; border-radius: 20px; margin-bottom: 14px; }
+    h1 { font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; font-size: 24px; font-weight: 900; color: #4a3524; line-height: 1.55; margin-bottom: 14px; }
+    .meta { font-size: 11px; color: #543f2b; }
+    .divider { height: 1px; background: linear-gradient(to right, transparent, rgba(74,53,36,0.24), transparent); margin: 0 0 28px; }
+    .lead { font-size: 14px; color: #856d42; background: #fffaf0; border-left: 3px solid #c6732f; padding: 14px 16px; border-radius: 0 8px 8px 0; margin-bottom: 32px; line-height: 1.8; }
+    .toc { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin-bottom: 32px; }
+    .toc-title { font-size: 11px; letter-spacing: 0.15em; color: #633a18; margin-bottom: 10px; font-weight: 700; }
+    .toc ol { padding-left: 20px; margin: 0; }
+    .toc li { font-size: 13px; color: #514328; margin-bottom: 5px; }
+    .toc a:hover { color: #4a3524; }
+    h2 { font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; font-size: 18px; font-weight: 700; color: #4a3524; margin: 36px 0 12px; padding-left: 12px; border-left: 3px solid #c6732f; line-height: 1.5; scroll-margin-top: 70px; }
+    h3 { font-size: 15px; font-weight: 700; color: #514328; margin: 24px 0 8px; }
+    p { font-size: 14px; color: #514328; margin-bottom: 16px; line-height: 1.85; }
+    ul, ol { padding-left: 22px; margin-bottom: 16px; }
+    li { font-size: 14px; color: #514328; margin-bottom: 6px; line-height: 1.8; }
+    strong { color: #514328; }
+    .info-box { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin: 20px 0; }
+    .info-box-title { font-size: 11px; letter-spacing: 0.15em; color: #633a18; margin-bottom: 10px; font-weight: 700; }
+    .table-wrap { overflow-x: auto; margin: 20px 0 28px; }
+    .card-table { width: 100%; border-collapse: collapse; min-width: 460px; }
+    .card-table th { font-size: 11px; letter-spacing: 0.1em; color: #633a18; font-weight: 700; padding: 8px 12px; border-bottom: 1px solid #fb923c40; text-align: left; white-space: nowrap; }
+    .card-table td { font-size: 13px; color: #514328; padding: 10px 12px; border-bottom: 1px solid rgba(74,53,36,0.14); line-height: 1.6; vertical-align: top; white-space: nowrap; }
+    .card-table tr:last-child td { border-bottom: none; }
+    .card-num { font-weight: 700; color: #633a18; font-size: 14px; white-space: nowrap; }
+    .hi { color: #633a18; font-weight: 700; }
+    .tip-box { background: #fb923c12; border: 1px solid #fb923c33; border-radius: 14px; padding: 16px 18px; margin: 24px 0; }
+    .tip-label { font-size: 10px; letter-spacing: 0.2em; color: #633a18; font-weight: 700; margin-bottom: 8px; }
+    .tip-box p { font-size: 13px; color: #514328; margin: 0; }
+    .warn-box { background: #fffaf0; border: 1px solid rgba(198, 161, 47, 0.2); border-radius: 14px; padding: 16px 18px; margin: 20px 0; }
+    .warn-label { font-size: 10px; letter-spacing: 0.2em; color: #534314; font-weight: 700; margin-bottom: 8px; }
+    .warn-box p { font-size: 13px; color: #514328; margin: 0; }
+    .diagram { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 12px; padding: 16px 18px; margin: 18px 0; font-size: 14px; line-height: 1.7; color: #856d42; overflow-x: auto; white-space: pre; }
+    .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 5px; font-size: 12px; }
+    .bar-label { width: 58px; text-align: right; color: #543f2b; flex-shrink: 0; }
+    .bar-track { flex: 1; background: #fffaf0; border-radius: 4px; height: 14px; overflow: hidden; }
+    .bar-fill { background: #ad5a29; height: 100%; border-radius: 4px; }
+    .bar-val { width: 92px; color: #543f2b; font-size: 11px; flex-shrink: 0; }
+    .cta { display: block; background: #ad5a29; color: #fffaf0; text-align: center; padding: 18px 24px; border-radius: 999px; font-weight: 700; font-size: 16px; margin: 36px 0 20px; box-shadow: 3px 3px 0 #4a3524; transition: opacity 0.2s; font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; }
+    .cta:hover { opacity: 0.9; }
+    .cta-sub { font-size: 11px; font-weight: 400; opacity: 0.8; display: block; margin-top: 4px; }
+    .author-box { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin: 32px 0; }
+    .author-label { font-size: 9px; letter-spacing: 0.2em; color: #543f2b; font-weight: 700; margin-bottom: 6px; }
+    .author-name { font-size: 14px; font-weight: 700; color: #4a3524; margin-bottom: 6px; }
+    .author-bio { font-size: 13px; color: #543f2b; line-height: 1.75; margin: 0; }
+    .related { margin-top: 48px; padding-top: 28px; border-top: 1px solid rgba(74,53,36,0.19); }
+    .related-title { font-size: 11px; letter-spacing: 0.2em; color: #543f2b; margin-bottom: 14px; }
+    .related-list { display: flex; flex-direction: column; gap: 10px; }
+    .related-link { background: #fffaf0; border: 1px solid rgba(74,53,36,0.19); border-radius: 14px; padding: 12px 16px; font-size: 13px; color: #856d42; transition: border-color 0.2s; }
+    .related-link:hover { border-color: #fb923c4d; color: #4a3524; }
+    footer { border-top: 2px solid rgba(74,53,36,0.14); padding: 32px 20px; text-align: center; }
+    .footer-logo { font-size: 11px; color: #4e4113; letter-spacing: 0.2em; margin-bottom: 10px; }
+    .footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 20px; margin-bottom: 14px; }
+    .footer-links a { font-size: 11px; color: #543f2b; white-space: nowrap; }
+    .footer-links a:hover { color: #514328; }
+    .footer-copy { font-size: 11px; color: #4f4335; }
+    .site-nav { max-width: 900px; margin: 0 auto 28px; display: flex; flex-wrap: wrap;
+      gap: 24px 40px; text-align: left; }
+    .site-nav-col { min-width: 140px; }
+    .site-nav-col p { font-size: 11px; letter-spacing: 0.12em; color: #543f2b;
+      font-weight: 700; margin-bottom: 8px; }
+    .site-nav-col a { display: block; font-size: 12px; color: #543f2b;
+      line-height: 1.9; white-space: nowrap; }
+    .site-nav-col a:hover { color: #514328; }
+  </style>
+  <!-- retro-theme -->
+  <link rel="stylesheet" href="/blog/article.css" />
+  <style>:root { --accent: #4e6133; }</style>
+  <!-- retro-theme -->
+
+  <!-- breadcrumb-jsonld -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ボドゲ広場","item":"https://boardgamecat.com/"},{"@type":"ListItem","position":2,"name":"ブログ","item":"https://boardgamecat.com/blog/"},{"@type":"ListItem","position":3,"name":"ナインメンズモリスは9点盤だと最初の1手で勝負がつく｜16点盤はどこに置いても引き分け","item":"https://boardgamecat.com/blog/morris-complete-analysis.html"}]}</script>
+  <!-- /breadcrumb-jsonld -->
+</head>
+<body>
+  <style>
+    /* この記事の表は列が多いので、せまい画面でも横に出さずに収める */
+    .card-table { min-width: 0; }
+    .card-table th, .card-table td { padding-left: 7px; padding-right: 7px; }
+    .card-table th { letter-spacing: 0.04em; }
+    .card-table td.card-num { white-space: nowrap; }
+  </style>
+
+  <header>
+    <div class="header-inner">
+      <a href="/" class="breadcrumb-link">ボドゲ広場</a>
+      <span class="sep">/</span>
+      <a href="/blog/" class="breadcrumb-link">ブログ</a>
+      <span class="sep">/</span>
+      <span class="current-bc">最初の1手で決まる盤</span>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="article-header">
+      <span class="tag">データ解析</span>
+      <h1>ナインメンズモリスは<br>9点盤だと最初の1手で勝負がつく</h1>
+      <p class="meta">2026.12.21 ｜ ボドゲ広場</p>
+    </div>
+    <div class="divider"></div>
+
+    <div class="lead">ナインメンズモリスには、さいころもカードもありません。盤の大きさを決めてしまえば、<strong>双方が最善を尽くしたらどうなるか</strong>は遊ぶ前から決まっています。この記事では、小さいほうの2つの盤を最後まで読み切りました。<strong>9点盤は、最初の1個をどこに置くかだけで勝ち・引き分け・負けがきれいに3つに分かれます</strong>。いっぽう<strong>16点盤は、16点のどこに置いても引き分け</strong>でした。本家の24点盤は読み切っていません。読み切れない理由と、オリジナルの追加ルール「まもりの点」が<strong>何を変えて、何を変えなかったか</strong>も数えています。</div>
+
+    <div class="toc">
+      <p class="toc-title">この記事の内容</p>
+      <ol>
+        <li><a href="#wakaru">この記事で「確定していること」と「していないこと」</a></li>
+        <li><a href="#rule">どのルールで計算したか</a></li>
+        <li><a href="#ban">まず盤の形を数える</a></li>
+        <li><a href="#nine">9点盤：最初の1手で勝ち・引き分け・負けが分かれる</a></li>
+        <li><a href="#sixteen">16点盤：どこに置いても引き分け</a></li>
+        <li><a href="#naka">置き終わったあとの局面を全部数える</a></li>
+        <li><a href="#star">「まもりの点」は何を変えたか</a></li>
+        <li><a href="#yomikirenai">24点盤を読み切っていない理由</a></li>
+        <li><a href="#jissen">遊ぶときに使える話</a></li>
+        <li><a href="#faq">よくある質問</a></li>
+        <li><a href="#data">計算の方法と検算</a></li>
+      </ol>
+    </div>
+
+    <h2 id="wakaru">この記事で「確定していること」と「していないこと」</h2>
+    <p>ナインメンズモリスは、盤の上のことが全部おたがいに見えていて、運の要素がまったくありません。こういうゲームは、原理のうえでは<strong>最後まで読み切れば答えが出ます</strong>。問題は、読み切れる大きさかどうかだけです。</p>
+
+    <div class="info-box">
+      <p class="info-box-title">数字の読み方</p>
+      <p><strong>9点盤と16点盤の答えは確定です。</strong>下限でも目安でも、何回か対戦させた結果でもありません。その盤で双方が最善を尽くしたら誰が勝つか、そのものです。</p>
+      <p><strong>24点盤については、答えを出していません。</strong>局面の数が多すぎて、この方法では持てないためです。途中までの読みを「たぶんこうだろう」として載せてはいません。</p>
+    </div>
+
+    <h2 id="rule">どのルールで計算したか</h2>
+    <p>計算したのは、ボドゲ広場の<a href="/games/morris">ナインメンズモリス</a>に入れてあるルールそのものです。盤は3種類あります。</p>
+
+    <div class="info-box">
+      <p class="info-box-title">共通のルール</p>
+      <p>第1段階は、空いている点に交互に1個ずつ置いていく。置き終わったら第2段階で、<strong>線でつながったとなりの空いた点</strong>へ1手に1つだけ動かす。線の上に自分の駒が3つそろうと<strong>ミル</strong>で、そのたびに<strong>相手の駒を1個取る</strong>。ミルに入っている相手の駒は取れない（ただし相手の駒が全部ミルの中なら、そこから取ってよい）。<strong>相手が2個になったら勝ち。相手が1つも動かせなくなっても勝ち。</strong></p>
+    </div>
+
+    <div class="info-box">
+      <p class="info-box-title">盤ごとの違い</p>
+      <p><strong>9点盤（3メンズモリス）</strong>は3×3のマス目で、駒は各3個。ななめの線もミルになります。<strong>16点盤（6メンズモリス）</strong>は四角2重で、駒は各6個。<strong>24点盤（9メンズモリス）</strong>は四角3重で、駒は各9個。24点盤だけ、<strong>駒が3個になった側はどこへでも飛べます</strong>。小さい2つにこの救済はありません。</p>
+    </div>
+
+    <p>引き分けの扱いだけ、計算と画面で言いかたが違います。計算では<strong>「どちらも勝ちに持ち込めない局面」を引き分け</strong>としています。実際にはそこから無限に手が続くという意味です。画面のほうは人間が遊ぶものなので、駒を取らないまま<strong>おたがい50手ずつ</strong>進んだときと、<strong>同じ形が3回出た</strong>ときに引き分けで終わらせています。</p>
+
+    <h2 id="ban">まず盤の形を数える</h2>
+    <p>答えに入る前に、盤そのものを数えておきます。駒がどう動けるかは、全部ここから決まります。いちばん右は「駒が3個になったら、線を無視してどこへでも飛べるか」です。</p>
+
+    <div class="table-wrap">
+      <table class="card-table">
+        <thead>
+          <tr><th>盤</th><th>点</th><th>線</th><th>ミル</th><th>駒</th><th>3個で<br>飛ぶ</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="card-num">9点盤</td><td>9</td><td>16</td><td>8</td><td>3</td><td>×</td></tr>
+          <tr><td class="card-num">16点盤</td><td>16</td><td>20</td><td>8</td><td>6</td><td>×</td></tr>
+          <tr><td class="card-num">24点盤</td><td>24</td><td>32</td><td>16</td><td>9</td><td>○</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>おもしろいのは<strong>24点盤の均一さ</strong>です。24点のうち、<strong>どの点もちょうど2本のミルに乗っています</strong>。1本しか通っていない点も、3本通っている点もありません。つまり「ここを取れば一気に3本ねらえる」という特別な点が存在しない盤になっています。</p>
+
+    <div class="highlight">
+      <p>24点盤で点どうしに差がつくのは、<strong>隣の点がいくつあるか</strong>だけです。<br>
+      <strong>隣2つ＝12点（四角の角）／隣3つ＝8点（外と内の辺の真ん中）／隣4つ＝4点（まん中の四角の辺の真ん中）</strong><br>
+      いちばん自由がきくのは、橋が集まる4点です。</p>
+    </div>
+
+    <p>小さい2つの盤はそうなっていません。16点盤は、角の8点が2本ずつ・辺の真ん中の8点が1本ずつ。9点盤はもっと極端で、<strong>まん中の1点だけが4本のミルに乗っていて、隣も8点すべて</strong>です。この偏りが、このあとの答えにそのまま出てきます。</p>
+
+    <h2 id="nine">9点盤：最初の1手で勝ち・引き分け・負けが分かれる</h2>
+    <p>9点盤（3メンズモリス）を最後まで読み切りました。答えは<strong>先手の勝ち</strong>です。ただし、それは最善を打ったときの話。<strong>最初の1個をどこに置いたか</strong>で、結果はこう分かれます。</p>
+
+    <div class="table-wrap">
+      <table class="card-table">
+        <thead>
+          <tr><th>最初に置く点</th><th>読み切った答え</th><th>その点の性質</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="card-num">まん中（1点）</td><td class="hi">先手の勝ち</td><td>ミル4本<br>隣8点</td></tr>
+          <tr><td class="card-num">四すみ（4点）</td><td>引き分け</td><td>ミル3本<br>隣3点</td></tr>
+          <tr><td class="card-num">辺の真ん中（4点）</td><td class="hi">後手の勝ち</td><td>ミル2本<br>隣3点</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="highlight">
+      <p><strong>9点盤の先手は、まん中に置けば勝ち、四すみなら引き分け、辺の真ん中に置いたら負けます。</strong><br>
+      勝ち・引き分け・負けの3つが、最初の1手だけできれいに分かれる盤です。</p>
+    </div>
+
+    <p>同じ形の点どうしは、当然ながら全部同じ答えになりました。四すみ4点はどれも引き分け、辺の真ん中4点はどれも後手の勝ちです。<strong>これは計算が合っていることの手がかりにもなります</strong>。4つの点はプログラムの中ではまったく別々に読んでいるので、どこか1つでも読み違えていれば値がばらけます。</p>
+
+    <p>「まん中が強い」のは、上の表のいちばん右のとおりです。まん中はミル4本に乗っていて、しかも8点すべてと線でつながっています。〇×ゲームと同じ3×3のマス目ですが、〇×が引き分けのゲームなのに対し、こちらは<strong>駒が3個しかなく、置き終わったあとも動かし続ける</strong>ので、まん中を押さえた側がそのまま押し切ります。</p>
+
+    <h2 id="sixteen">16点盤：どこに置いても引き分け</h2>
+    <p>16点盤（6メンズモリス）も最後まで読み切りました。答えは<strong>引き分け</strong>です。そして最初の1手を変えても——</p>
+
+    <div class="table-wrap">
+      <table class="card-table">
+        <thead>
+          <tr><th>最初に置く点</th><th>読み切った答え</th><th>その点の性質</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="card-num">四角の角（8点）</td><td>引き分け</td><td>ミル2本<br>隣2点</td></tr>
+          <tr><td class="card-num">辺の真ん中（8点）</td><td>引き分け</td><td>ミル1本<br>隣3点</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="highlight">
+      <p><strong>16点盤では、16点のどこに置いても引き分けです。</strong><br>
+      9点盤では最初の1手が勝敗そのものだったのに、点を7つ足して駒を3個ずつ増やしただけで、<strong>最初の1手がまったく勝敗に効かなくなります</strong>。</p>
+    </div>
+
+    <p>これは「16点盤の序盤は何を置いても同じ」という意味ではありません。最善を打ち続けたときの行き先が全部引き分けだというだけで、<strong>1手でも最善を外せばそこから勝ち負けが生まれます</strong>。実際、置き終わったあとの局面を数えると、勝ちと負けのほうが引き分けよりずっと多い（次の章）という結果になっています。</p>
+
+    <h2 id="naka">置き終わったあとの局面を全部数える</h2>
+    <p>持ち駒を置き終わった時点の局面——つまり<strong>駒が全部盤に出ている形</strong>——を、ありうるかぎり全部並べて、ひとつずつ勝ち負けを確定させました。「手番の人から見てどうか」で数えています。</p>
+
+    <div class="table-wrap">
+      <table class="card-table">
+        <thead>
+          <tr><th>盤</th><th>手番の勝ち</th><th>手番の負け</th><th>引き分け</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="card-num">9点盤・3対3<br>3,360局面</td><td class="hi">1,984<br>59.0%</td><td>584<br>17.4%</td><td>792<br>23.6%</td></tr>
+          <tr><td class="card-num">16点盤・6対6<br>3,363,360局面</td><td class="hi">1,967,608<br>58.5%</td><td>862,728<br>25.7%</td><td>533,024<br>15.9%</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>どちらの盤でも、<strong>駒が同数で並んだ局面の6割近くは、手番の側が勝ちにできます</strong>。それでも最初から読むと9点盤は先手の勝ち、16点盤は引き分けになる。「よい形さえ作れば手番のほうが得」なのに、<strong>相手もそれを知っているので、よい形には連れていってもらえない</strong>ということです。</p>
+
+    <p>ここで数えた局面には、おたがいの駒が減った形もすべて含めてあります。16点盤では、駒2個対2個から6個対6個まで<strong>25通りの組み合わせ、合計4,149万3,816局面</strong>を確定させました。駒の数が少ないほうから順に片づけていけば、取る手で駒が減った先はすでに答えが出ている、という順番で進めています。</p>
+
+    <div class="info-box">
+      <p class="info-box-title">計算が合っている手がかり</p>
+      <p>「先手3個・後手4個」と「先手4個・後手3個」は、プログラムの中では別々に計算しています。にもかかわらず、どちらも<strong>局面80万0,800／勝ち44万4,696／負け35万6,104／引き分け0</strong> と完全に一致しました。先手と後手で盤も決まりも違わないので、こうなっていないと計算のどこかがおかしいことになります。駒の数が違う組み合わせすべてで一致しています。</p>
+    </div>
+
+    <h2 id="star">「まもりの点」は何を変えたか</h2>
+    <p>ボドゲ広場のオリジナルルール「まもりの点」は、盤の1点に星をつけて、<strong>そこに乗っている駒だけは取られない</strong>というものです。おたがい同じ1点なので、有利不利はつきません。では何が変わるのか。星の位置を1点ずつ動かして、全部読み切りました。</p>
+
+    <div class="table-wrap">
+      <table class="card-table">
+        <thead>
+          <tr><th>盤</th><th>星なし</th><th>星をどこに置いても</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="card-num">9点盤</td><td>先手の勝ち</td><td>先手の勝ち（9点すべて）</td></tr>
+          <tr><td class="card-num">16点盤</td><td>引き分け</td><td>引き分け（16点すべて）</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>最初から読んだ答えは、<strong>星をどこに置いても変わりませんでした</strong>。ここは正直に書いておきます。マンカラに入れた「おかわり穴」のときは、同じやりかたで調べて<a href="/blog/mancala-complete-analysis.html">41通りの盤で30回も勝つ人が入れ替わった</a>ので、こちらもそうなるかと思っていましたが、なりませんでした。</p>
+
+    <p>ただし、<strong>局面ひとつひとつを見ると話は別</strong>です。星があるときとないときで、勝ち負けの表がどれだけ書き換わるかを数えました。</p>
+
+    <div class="table-wrap">
+      <table class="card-table">
+        <thead>
+          <tr><th>盤と星の位置</th><th>数えた局面</th><th>値が変わった局面</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="card-num">9点盤・どこでも</td><td>9,912</td><td class="hi">0<br>0.000%</td></tr>
+          <tr><td class="card-num">16点盤・角</td><td>41,493,816</td><td>119,150<br>0.287%</td></tr>
+          <tr><td class="card-num">16点盤・辺の真ん中</td><td>41,493,816</td><td>146,184<br>0.352%</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="highlight">
+      <p><strong>9点盤では、まもりの点は1局面も変えません。</strong>偶然ではなく、理由があります。9点盤は駒が3個しかないので、ミルを作られた時点で相手は2個になって負けです。星があって1個は取れなくても、<strong>残り2個のどちらかは必ず取れる</strong>ので、取られる側が負けることに変わりがありません。星が効くのは「相手の駒が1個しかないとき」だけで、そんな場面は2個になった時点で勝負がついているので、やってきません。</p>
+    </div>
+
+    <p>16点盤では、14万6,184局面（0.35%）が書き換わります。しかも一方通行ではありません。<strong>勝ちが負けに変わった局面が5万6,260、負けが勝ちに変わった局面が2万2,084</strong>で、どちらの向きにも動いています。守られているのが自分の駒か相手の駒かで、得にも損にもなるということです。<strong>盤全体の結論は変えないけれど、途中の読みは確かに変えている</strong>——それがこのルールの正体でした。</p>
+
+    <p>星を辺の真ん中に置いたほうが、角に置くより変わる局面が多い（0.352%対0.287%）のも納得がいきます。16点盤の辺の真ん中は通っているミルが1本だけなので、<strong>ふだんから取られやすい点</strong>です。そこを守ると影響が大きくなります。</p>
+
+    <h2 id="yomikirenai">24点盤を読み切っていない理由</h2>
+    <p>本家の24点盤（9メンズモリス）は、この記事では読み切っていません。理由は単純で、<strong>局面を全部並べる場所が無い</strong>からです。</p>
+
+    <div class="info-box">
+      <p class="info-box-title">数えてみると</p>
+      <p>1点は「空・先手・後手」の3通り。24点なので <strong>3の24乗＝2,822億9,453万6,481通り</strong>。手番の分で2倍。1局面を1バイトで持っても<strong>約564GB</strong>になります。16点盤は3の16乗＝4,304万6,721通りで、同じ持ちかたでも86MBですから、点が8つ増えただけで6,500倍以上です。</p>
+    </div>
+
+    <p>使ったやりかた（終わっている局面から逆向きにたどる方法）は、<strong>全部の局面を同時に机の上に広げておく</strong>必要があります。16点盤までは広げられて、24点盤は広げられない。そのあいだに線を引いたのがこの記事です。</p>
+
+    <p>なお、ゲーム画面の「つよい」CPUは別物で、こちらは<strong>その場から先を読む</strong>やりかたです。24点盤でもちゃんと相手になりますが、読み切っているわけではないので、この記事の数字とは性質が違います。混ぜないように書き分けています。</p>
+
+    <h2 id="jissen">遊ぶときに使える話</h2>
+
+    <h3>9点盤は、まん中を取った人が勝つ</h3>
+    <p>読み切った結果がそのまま作戦になります。<strong>先手なら1手目はまん中</strong>。それ以外を置くと、引き分けか負けまで落ちます。後手に回ったら、相手がまん中を外した瞬間がこちらの番です。相手が辺の真ん中に置いたなら、そこから<strong>こちらの勝ち</strong>になっています。</p>
+
+    <h3>16点盤と24点盤は、最初の1手を気にしなくていい</h3>
+    <p>16点盤はどこに置いても引き分けと出ました。つまり<strong>序盤に「正解の点」をさがす必要はありません</strong>。勝負は、置き終わったあとに相手より先によい形を作れるかどうかです。24点盤は読み切っていませんが、どの点も通っているミルが2本ずつという均一な盤なので、同じ考えかたでよさそうです。</p>
+
+    <h3>ねらうのは「ひらきミル」</h3>
+    <p>2本のミルが1個の駒を共有する形を作ると、その駒を行ったり来たりさせるだけで<strong>毎手ミルが完成して、毎手1個取れます</strong>。上の表で「手番の側が6割近く勝ち」という数字が出たのは、ほとんどこの形のおかげです。置く段階からこの形を逆算しておいて、同時に<strong>相手のひらきミルの芽をつぶす</strong>のが要になります。</p>
+
+    <h3>駒を減らすだけが勝ちかたではない</h3>
+    <p>相手を動けなくしても勝ちです。とくに点の少ない盤では、相手の駒をすみに追いこんで出口をふさぐのが現実的なねらいになります。16点盤・24点盤では自分の持ち駒を置き終わる前に<strong>自分の逃げ道を1つ空けておく</strong>と、同じ目にあわずにすみます。</p>
+
+    <h2 id="faq">よくある質問</h2>
+
+    <h3>ナインメンズモリスは先手必勝ですか？</h3>
+    <p>盤によります。9点盤は読み切った結果<strong>先手の勝ち</strong>、16点盤は<strong>引き分け</strong>でした。24点盤については、この記事では答えを出していません。「ナインメンズモリスは〇〇である」とひとまとめに言えるものではなく、点の数と駒の数しだいで変わります。</p>
+
+    <h3>9点盤で、先手がまん中に置いたら後手はもう勝てないのですか？</h3>
+    <p>双方が最善を打ち続けるかぎり、後手に勝ちはありません。ただしこれは<strong>先手が最後まで一度もまちがえなかったら</strong>の話です。読み切った表では、駒が3個対3個で並んだ3,360局面のうち584局面は手番の側の負けになっています。先手にもまちがえる余地はちゃんとあります。</p>
+
+    <h3>16点盤が引き分けなら、遊んでもつまらないのでは？</h3>
+    <p>引き分けなのは<strong>双方が一度もまちがえなかったとき</strong>だけです。置き終わった時点の336万3,360局面のうち、引き分けは15.9%しかありません。残りの84%は、どちらかが勝ちにできる形です。人間どうしの対局が引き分けで終わることは、まずありません。</p>
+
+    <h3>「まもりの点」は入れる意味がありますか？</h3>
+    <p>勝ち負けの結論は変えません（9点盤でも16点盤でも、星をどこに置いても答えは同じでした）。変えるのは<strong>途中の局面</strong>で、16点盤では0.35%ほどが書き換わります。星の位置が毎回変わるぶん、序盤の置きかたが毎局変わるのが実際の効きめです。結論を動かすルールが欲しい方は、オフにしてもふつうに遊べます。</p>
+
+    <h3>この答えは、よそのナインメンズモリスにも当てはまりますか？</h3>
+    <p>決まりが同じなら当てはまります。ただし、よく見る異なる決まりが2つあります。ひとつは<strong>「3個になっても飛べない」</strong>（この記事では24点盤だけ飛べる扱い）、もうひとつは<strong>「ミルを作っても、ミルの中の駒はぜったいに取れない」</strong>（この記事では相手が全部ミルの中のときだけ取れる）です。どちらか1つでも変えると、答えは別物になります。</p>
+
+    <h3>24点盤はいつか読み切れますか？</h3>
+    <p>やりかたを変えれば可能性はあります。たとえば盤の対称性（回転と裏返しで8通り）を使えば局面はおよそ8分の1に、駒の数ごとに分けて1つずつディスクに書き出していけば、机に広げる量も減らせます。この記事では、そこまでの作りこみはしていません。<strong>やっていないことは、やっていないと書いています。</strong></p>
+
+    <h2 id="data">計算の方法と検算</h2>
+    <ul>
+      <li><strong>ルール</strong>：盤の形、線のつなぎかた、ミルの並び、取れる駒の決まり、飛ぶ決まりは、ゲーム本体（<code>hub/public/play/morris/index.html</code>）に合わせてあります。合っていることは、あとに書くとおり実際に突き合わせて確かめました。</li>
+      <li><strong>動かす段階（後退解析）</strong>：この段階は同じ局面に何度でも戻れるので、ふつうの深さ優先では正しい答えが出ません。そこで<strong>終わっている局面から逆向きにたどる</strong>やりかたを使いました。盤上の駒の数が少ない組から順に、2個対2個、2個対3個…と確定させていきます。取る手は駒が減るので、たどる先はすでに答えが出ています。組の中では、終わりの局面を種にして、<strong>まだ答えの出ていない手の本数</strong>を1つずつ減らしながら逆向きに広げます。ゼロになった局面が負けの確定です。最後まで確定しなかったものが引き分けです。</li>
+      <li><strong>置く段階</strong>：駒が増える一方でループしないので、こちらは前向きにαβ法で読み、置き終わった時点で後退解析の表を引きます。</li>
+      <li><strong>局面の持ちかた</strong>：1点を3進数1桁（空・先手・後手）とみなして、盤をそのまま番号にしています。16点盤で3の16乗＝4,304万6,721通り。駒の数を番号から割り算で出すと遅いので、3進数を1ずつ数え上げながら先に表にしておく形にしました。</li>
+      <li><strong>ゲーム本体との突き合わせ</strong>：ゲーム画面で実際に点をタップして打ち、同じ手順を解析プログラムにも打たせて、<strong>1手ごとに24点（16点・9点）の中身を全部比べました</strong>。盤3種×まもりの点あり／なし×3局ずつの<strong>18局、合計749手で差は0</strong>です。18局とも打ち切らずに終局まで進めています。手のえらびかたは決まった種から作る疑似乱数なので、同じ対局を何度でも流し直せます。</li>
+      <li><strong>検算（12項目）</strong>：(1) 隣どうしの線が両向きになっていること、ミルの3点が線でつながっていること、(2) ミルの判定（そろった／1つ足りない／色が混ざった／橋の縦ミル）、(3) 取れる駒の決まり（ミルの中は取れない・全部ミルなら取れる・まもりの点は取れない）、(4) <strong>手を作るのと逆向きにたどるのが合っていること</strong>（取らない手1万1,038通りで、戻した先に元の局面が必ず入っている）、(5) 24点盤で3個になったら飛べること、16点盤では飛べないこと、(6) <strong>後退解析の答えがそれ自体でつじつまが合っていること</strong>（勝ちには必ず負けへ進む手があり、負けはどこへ進んでも勝ち。9点盤を全数）、(7) 2個になったら負け・動けなくなったら負け、(8) <strong>まったく別のやりかたで出した答えと一致すること</strong>（全部不明から始めて分かるものを足していく繰り返しで作り直し、9点盤の3,360局面で食いちがい0）、(9) 置く段階が置換表の有無で同じ答えになること、(10) <strong>先手と後手を入れ替えても同じ答えになること</strong>（9,912局面）、(11) <strong>盤を回転・裏返ししても同じ答えになること</strong>（8通り×6万9,384局面）、(12) <strong>枝刈りも置換表もなしで素朴に読んでも同じ答えになること</strong>（置く段階を6万6,682局面すべて展開）。</li>
+      <li><strong>読み切っていない盤</strong>：24点盤。3の24乗＝2,822億9,453万6,481通りで、この持ちかたでは約564GB必要になるためです。この記事では答えを書いていません。</li>
+    </ul>
+    <p>計算に使ったプログラムは、サイトのソースコードと同じ場所（<code>hub/analysis/morris/</code>）に置いてあります。表に出した数字は、そこの出力ファイルがそのまま元になっています。</p>
+
+    <a href="https://boardgamecat.com/games/morris" class="cta">
+      ナインメンズモリスを今すぐ無料で遊ぶ →
+      <span class="cta-sub">登録不要・盤は9点／16点／24点から選べます</span>
+    </a>
+
+    <div class="author-box">
+      <p class="author-label">AUTHOR</p>
+      <p class="author-name">ねこまる</p>
+      <p class="author-bio">ボードゲーム歴10年以上の個人開発者。ブラウザで誰でも気軽に遊べるゲームを作りたくてボドゲ広場を開設。この記事の数値は、自分のナインメンズモリスのルールに合わせて書いたプログラムで出したものです。ゲーム本体と1手ずつ突き合わせたうえ、12項目の検算を通しています。</p>
+      <p style="margin-top:10px;font-size:12px;"><a href="/about" style="color: #4e4113;text-decoration:underline;">運営者情報・執筆方針を見る →</a></p>
+    </div>
+
+    <div class="related">
+      <p class="related-title">関連記事</p>
+      <div class="related-list">
+        <a href="/blog/mancala-complete-analysis.html" class="related-link">マンカラは石を1個足すだけで勝つ人が入れ替わる</a>
+        <a href="/blog/reversi-strategy.html" class="related-link">リバーシ攻略の基本｜「たくさん取ると負ける」理由と角の取り方</a>
+        <a href="/blog/marubatsu-complete-analysis.html" class="related-link">〇×ゲームの全255,168局を数えた</a>
+        <a href="/blog/two-player-online-boardgame.html" class="related-link">2人で遊べる無料オンラインボードゲームおすすめ7選</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- site-nav -->
+  <nav class="site-nav">
+      <div class="site-nav-col">
+        <p>収録ゲーム</p>
+        <a href="/games/bomb">BOMB</a>
+        <a href="/games/pig-tail">ぶたのしっぽ</a>
+        <a href="/games/keiba">バーチャル競馬</a>
+        <a href="/games/page-one">ページワン</a>
+        <a href="/games/coup">謀略</a>
+        <a href="/games/shinkei">神経衰弱</a>
+        <a href="/games/reversi">リバーシ</a>
+        <a href="/games/mancala">マンカラ</a>
+        <a href="/games/morris">ナインメンズモリス</a>
+        <a href="/games/gomoku">五目並べ</a>
+        <a href="/games/marubatsu">まるばつ</a>
+        <a href="/games/daifugo">大富豪</a>
+        <a href="/games/babanuki">ババ抜き</a>
+        <a href="/games/sevens">7並べ</a>
+        <a href="/games/sugoroku">すごろく</a>
+        <a href="/games/poko-light">ポコっとライト</a>
+        <a href="/games/solitaire">ソリティア</a>
+        <a href="/games/hitblow">ヒットアンドブロー</a>
+        <a href="/games/yacht">ヤッツィー</a>
+        <a href="/games/blackjack">ブラックジャック</a>
+        <a href="/games/tripeaks">トライピークス</a>
+        <a href="/games/pyramid">ピラミッド</a>
+        <a href="/games/picross">お絵かきロジック</a>
+        <a href="/games/15puzzle">15パズル</a>
+        <a href="/games/2048">2048</a>
+        <a href="/games/mine">マインスイーパ</a>
+        <a href="/games/sudoku">ナンプレ</a>
+        <a href="/games/freecell">フリーセル</a>
+        <a href="/games/spider">スパイダーソリティア</a>
+        <a href="/games/neko">ねこさがし</a>
+      </div>
+      <div class="site-nav-col">
+        <p>ゲームを探す</p>
+        <a href="/list/">収録ゲーム一覧</a>
+        <a href="/list/hitori">ひとりで遊べる</a>
+        <a href="/list/minna">みんなで遊べる</a>
+        <a href="/list/online">オンライン対戦</a>
+        <a href="/list/trump">トランプゲーム</a>
+        <a href="/list/party">ブラフ・パーティー</a>
+      </div>
+      <div class="site-nav-col">
+        <p>ルール・攻略</p>
+        <a href="/blog/daifugo-rules.html">大富豪のルール完全ガイド</a>
+        <a href="/blog/sevens-rules.html">7並べのルールと勝ち方</a>
+        <a href="/blog/babanuki-rules.html">ババ抜きのルールとコツ</a>
+        <a href="/blog/pageone-rules.html">ページワンのルール</a>
+        <a href="/blog/trump-games-guide.html">トランプゲームの選び方</a>
+        <a href="/blog/free-online-boardgames.html">無料で遊べるボードゲーム</a>
+        <a href="/blog/hitori-himatsubushi-game.html">ひとりの暇つぶしゲーム14選</a>
+      </div>
+      <div class="site-nav-col">
+        <p>サイト情報</p>
+        <a href="/blog/">ブログ</a>
+        <a href="/about">企業情報</a>
+        <a href="/privacy-policy">プライバシーポリシー</a>
+        <a href="/terms">利用規約</a>
+        <a href="/contact">お問い合わせ</a>
+      </div>
+  </nav>
+  <!-- /site-nav -->
+  <footer>
+    <p class="footer-logo">ボドゲ広場</p>
+    <div class="footer-links">
+      <a href="/">トップ</a>
+      <a href="/blog/">ブログ</a>
+      <a href="/about">運営者情報</a>
+      <a href="/privacy-policy">プライバシーポリシー</a>
+      <a href="/terms">利用規約</a>
+      <a href="/contact">お問い合わせ</a>
+    </div>
+    <p class="footer-copy">© 2026 ボドゲ広場</p>
+  </footer>
+</body>
+</html>
