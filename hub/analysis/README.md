@@ -9,6 +9,7 @@
 | --- | --- |
 | `15puzzle/` | [8パズルの全181,440局面を数えた](../public/blog/15puzzle-complete-analysis.html) |
 | `hitblow/` | [ヒットアンドブローは10回で必ず当たる](../public/blog/hitblow-complete-analysis.html) |
+| `connect4/` | [四目並べを読み切る](../public/blog/connect4-complete-analysis.html) |
 
 ## 動かし方
 

@@ -51,6 +51,7 @@ THEME = {
     'hitblow':    ('#dee4f7', '#3b5bb5'),
     'mancala':    ('#f6e8d2', '#a9701a'),
     'morris':     ('#e2e7d6', '#4e6133'),
+    'connect4':   ('#d8dbe6', '#363a66'),
 }
 
 
@@ -417,6 +418,20 @@ def draw(gid, accent):
             out += f'<circle cx="{cx}" cy="{cy}" r="7.8" fill="{A}" stroke="{INK}" stroke-width="3"/>'
         for cx, cy in ((32, 88), (69, 69)):                     # 相手の駒
             out += f'<circle cx="{cx}" cy="{cy}" r="7.8" fill="{CARD}" stroke="{INK}" stroke-width="3"/>'
+        return out
+
+    if gid == 'connect4':
+        # 穴のあいた板。下の段に4つそろっていて、上からもう1枚落ちてくるところ。
+        # 段をもっと増やすと 40px で穴がつぶれるので、2段だけにしてある。
+        out = (f'<rect x="30" y="46" width="60" height="46" rx="6" '
+               f'fill="none" stroke="{INK}" stroke-width="3.5"/>')
+        for cx in (41, 53, 65, 77):
+            out += (f'<circle cx="{cx}" cy="60" r="7.4" fill="{CARD}" '
+                    f'stroke="{INK}" stroke-width="3"/>')
+        for cx in (41, 53, 65, 77):
+            out += (f'<circle cx="{cx}" cy="79" r="7.4" fill="{A}" '
+                    f'stroke="{INK}" stroke-width="3"/>')
+        out += f'<circle cx="53" cy="33" r="7.4" fill="{A}" stroke="{INK}" stroke-width="3"/>'
         return out
 
     if gid == 'spider':
