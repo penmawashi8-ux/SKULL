@@ -50,6 +50,7 @@ THEME = {
     'yacht':      ('#f0dcec', '#8a4b7d'),
     'hitblow':    ('#dee4f7', '#3b5bb5'),
     'mancala':    ('#f6e8d2', '#a9701a'),
+    'morris':     ('#e2e7d6', '#4e6133'),
 }
 
 
@@ -401,6 +402,21 @@ def draw(gid, accent):
                         f'stroke="{INK}" stroke-width="3"/>')
                 if (row + i) % 2 == 0:
                     out += f'<circle cx="{cx}" cy="{cy}" r="2.6" fill="{INK}"/>'
+        return out
+
+    if gid == 'morris':
+        # 二重の四角と4本の橋。本物は三重だが、40px では線がつぶれるので2重にする。
+        # 上の辺に3つ並べて「ミル」が出来ているところを見せる。
+        out = ''
+        for a, b in ((32, 88), (51, 69)):
+            out += (f'<rect x="{a}" y="{a}" width="{b - a}" height="{b - a}" '
+                    f'fill="none" stroke="{INK}" stroke-width="3.5"/>')
+        for x1, y1, x2, y2 in ((60, 32, 60, 51), (88, 60, 69, 60), (60, 88, 60, 69), (32, 60, 51, 60)):
+            out += f'<path d="M{x1} {y1}L{x2} {y2}" stroke="{INK}" stroke-width="3.5"/>'
+        for cx, cy in ((32, 32), (60, 32), (88, 32)):          # そろったミル
+            out += f'<circle cx="{cx}" cy="{cy}" r="7.8" fill="{A}" stroke="{INK}" stroke-width="3"/>'
+        for cx, cy in ((32, 88), (69, 69)):                     # 相手の駒
+            out += f'<circle cx="{cx}" cy="{cy}" r="7.8" fill="{CARD}" stroke="{INK}" stroke-width="3"/>'
         return out
 
     if gid == 'spider':

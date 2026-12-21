@@ -1,0 +1,1235 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<!-- ゲーム本体（iframe埋め込み用）。SEO上の正規ページは /games/morris 側。 -->
+<meta name="robots" content="noindex" />
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+<title>ナインメンズモリス｜ボドゲ広場</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    font-family: 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
+    background: #dfe4d2;
+    color: #434e33;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .screen { width: 100%; max-width: 520px; padding: 20px 16px 32px; }
+  .hidden { display: none !important; }
+
+  /* ── メニュー ── */
+  .menu-title-en { font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase; color: #434e33; font-weight: 700; text-align: center; margin-bottom: 6px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+  .menu-title-en::before, .menu-title-en::after { content: ''; width: 22px; height: 1px; background: currentColor; opacity: 0.5; }
+  .menu-title { font-size: 27px; font-weight: 900; text-align: center; letter-spacing: 0.1em; margin-bottom: 4px; }
+  .menu-sub { font-size: 12px; color: #434e33; text-align: center; margin-bottom: 26px; line-height: 1.7; }
+  .section-label { font-size: 11px; font-weight: 700; color: #434e33; letter-spacing: 0.15em; margin: 18px 0 10px; }
+  .opt-row { display: flex; gap: 8px; }
+  .opt-btn {
+    flex: 1; padding: 13px 6px; border-radius: 14px; border: 2px solid rgba(67, 78, 51, 0.34);
+    background: rgba(67, 78, 51, 0.12); color: #434e33;
+    font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.15s; font-family: inherit;
+  }
+  .opt-btn.sel { background: rgba(90, 111, 60, 0.26); border-color: #434e33; color: #434e33; box-shadow: none; }
+  .opt-btn:active { transform: scale(0.96); }
+  .opt-btn small { display: block; font-size: 10px; font-weight: 400; margin-top: 2px; }
+
+  .rule-card {
+    margin-top: 6px; border-radius: 16px; padding: 14px 16px;
+    background: rgba(90, 111, 60, 0.09);
+    border: 1.5px solid rgba(90, 111, 60, 0.38);
+  }
+  .rule-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .rule-name { font-size: 14px; font-weight: 800; color: #434e33; }
+  .rule-tag { font-size: 9px; font-weight: 700; color: #fff; background: #5a6f3c; border-radius: 999px; padding: 2px 8px; letter-spacing: 0.08em; }
+  .rule-desc { font-size: 11.5px; color: #434e33; line-height: 1.75; margin-top: 8px; }
+  .toggle {
+    position: relative; width: 52px; height: 28px; border-radius: 999px; border: none; cursor: pointer;
+    background: rgba(67, 78, 51, 0.36); transition: background 0.2s; flex-shrink: 0;
+  }
+  .toggle::after {
+    content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%;
+    background: #fff; transition: transform 0.2s;
+  }
+  .toggle.on { background: #5a6f3c; }
+  .toggle.on::after { transform: translateX(24px); background: #e8ecdc; }
+
+  .start-btn {
+    display: block; width: 100%; margin-top: 26px; padding: 16px; border: none; border-radius: 999px;
+    background: #5a6f3c; color: #fff; font-size: 16px; font-weight: 900;
+    letter-spacing: 0.1em; cursor: pointer; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.26); font-family: inherit;
+    transition: transform 0.15s;
+  }
+  .start-btn:active { transform: scale(0.97); }
+  .start-btn:disabled { opacity: 0.4; cursor: default; }
+
+  /* ── オンライン対戦 ── */
+  .online-box { margin-top: 6px; display: flex; flex-direction: column; gap: 10px; }
+  .online-note { font-size: 11px; color: #434e33; line-height: 1.7; }
+  .join-row { display: flex; gap: 8px; }
+  .code-input {
+    flex: 1; min-width: 0; padding: 12px 14px; border-radius: 14px; border: 2px solid rgba(67, 78, 51, 0.38);
+    background: rgba(67, 78, 51, 0.14); color: #434e33; font-size: 16px; font-weight: 800; letter-spacing: 0.25em;
+    text-transform: uppercase; font-family: inherit; outline: none;
+  }
+  .code-input:focus { border-color: #434e33; }
+  .join-btn {
+    padding: 12px 20px; border-radius: 14px; border: 2px solid rgba(90, 111, 60, 0.55);
+    background: rgba(90, 111, 60, 0.16); color: #434e33; font-size: 13px; font-weight: 800;
+    cursor: pointer; font-family: inherit; flex-shrink: 0;
+  }
+  .online-status {
+    border-radius: 14px; padding: 14px 16px; background: rgba(67, 78, 51, 0.12);
+    border: 1.5px solid rgba(67, 78, 51, 0.29); font-size: 12px; line-height: 1.8;
+    color: #434e33; word-break: break-all;
+  }
+  .online-status .room-code { font-size: 26px; font-weight: 900; letter-spacing: 0.3em; color: #434e33; }
+  .copy-btn {
+    margin-top: 8px; padding: 9px 16px; border-radius: 999px; border: 1.5px solid rgba(90, 111, 60, 0.55);
+    background: rgba(90, 111, 60, 0.14); color: #434e33; font-size: 12px; font-weight: 800;
+    cursor: pointer; font-family: inherit;
+  }
+
+  /* ── ゲーム画面 ── */
+  .hud { display: flex; align-items: stretch; gap: 8px; margin-bottom: 10px; }
+  .p-chip {
+    flex: 1; border-radius: 14px; padding: 8px 12px; border: 2px solid rgba(67, 78, 51, 0.24);
+    background: rgba(67, 78, 51, 0.10); transition: all 0.25s; display: flex; align-items: center; gap: 10px;
+  }
+  .p-chip.active { border-color: #434e33; background: rgba(90, 111, 60, 0.18); }
+  .p-chip .mini-man { width: 18px; height: 18px; border-radius: 50%; flex-shrink: 0; }
+  .mini-man.dark { background: #3b3326; border: 1.5px solid rgba(67, 78, 51, 0.6); }
+  .mini-man.light { background: #f4f1e4; border: 1.5px solid rgba(67, 78, 51, 0.6); }
+  .p-chip .p-name { font-size: 10px; font-weight: 700; color: #434e33; }
+  .p-chip .p-score { font-size: 17px; font-weight: 900; line-height: 1.15; }
+  .p-chip .p-score small { font-size: 10px; font-weight: 700; margin-left: 1px; }
+  .hud-mid { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 54px; }
+  .hud-vs { font-size: 11px; font-weight: 900; color: #434e33; letter-spacing: 0.1em; }
+  .hud-rule { font-size: 9px; font-weight: 700; color: #434e33; margin-top: 2px; white-space: nowrap; }
+
+  .banner {
+    min-height: 34px; display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 800; margin-bottom: 10px; border-radius: 12px;
+    color: #434e33; background: rgba(67, 78, 51, 0.10);
+    padding: 6px 12px; text-align: center; line-height: 1.5; transition: all 0.2s;
+  }
+  .banner.good { color: #434e33; background: rgba(90, 111, 60, 0.20); }
+  .banner.bonus { color: #fff; background: #5a6f3c; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.3); }
+
+  /* 盤。点と線だけなので SVG で描く。 */
+  .board-wrap {
+    background: #c9d1b4; border: 4px solid #d6dcc3; border-radius: 18px; padding: 10px;
+    box-shadow: 0 8px 28px rgba(0,0,0,0.32), inset 0 0 20px rgba(0,0,0,0.16);
+  }
+  .board-wrap svg { display: block; width: 100%; height: auto; }
+  .ln { stroke: #7d8a63; stroke-linecap: round; }
+  .spot { fill: #aab593; stroke: #7d8a63; stroke-width: 0.5; }
+  .man { stroke: #3f4a30; }
+  .man.p0 { fill: #3b3326; }
+  .man.p1 { fill: #f4f1e4; }
+  .man.sel { stroke: #5a6f3c; }
+  .hit { fill: transparent; cursor: default; }
+  .hit.on { cursor: pointer; }
+  .ring { fill: none; stroke: #5a6f3c; }
+  .ring.pick { stroke-dasharray: 2.2 2.2; }
+  .ring.take { stroke: #a8402e; }
+  .star-mark { fill: #a97d1b; pointer-events: none; }
+  .mill-ln { stroke: #5a6f3c; stroke-linecap: round; }
+  @keyframes popin { 0% { transform: scale(0.2); } 60% { transform: scale(1.16); } 100% { transform: scale(1); } }
+  .man.new { transform-box: fill-box; transform-origin: center; animation: popin 0.26s ease; }
+  @keyframes fadeout { 0% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(0.3); } }
+  .man.gone { transform-box: fill-box; transform-origin: center; animation: fadeout 0.3s ease forwards; }
+
+  .hand-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; }
+  .hand-box { display: flex; align-items: center; gap: 5px; min-height: 18px; }
+  .hand-dot { width: 13px; height: 13px; border-radius: 50%; border: 1.5px solid rgba(67, 78, 51, 0.55); }
+  .hand-dot.p0 { background: #3b3326; }
+  .hand-dot.p1 { background: #f4f1e4; }
+  .hand-label { font-size: 9.5px; font-weight: 700; color: #434e33; opacity: 0.85; }
+  .side-note { font-size: 10px; text-align: center; margin-top: 8px; color: #434e33; opacity: 0.85; line-height: 1.6; }
+
+  .quit-row { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 16px; }
+  .icon-btn {
+    width: 36px; height: 36px; border-radius: 50%; display: inline-flex; align-items: center;
+    justify-content: center; cursor: pointer; font-family: inherit;
+    background: rgba(67, 78, 51, 0.14); border: 1px solid rgba(67, 78, 51, 0.29); color: #434e33;
+  }
+  .icon-btn.off { opacity: 0.55; }
+  .quit-btn {
+    background: rgba(67, 78, 51, 0.14); border: 1px solid rgba(67, 78, 51, 0.29); color: #434e33;
+    font-size: 11px; font-weight: 700; border-radius: 999px; padding: 8px 20px; cursor: pointer; font-family: inherit;
+  }
+
+  /* ── 結果オーバーレイ ── */
+  .overlay {
+    position: fixed; inset: 0; background: rgba(226, 231, 214, 0.84); z-index: 50;
+    display: flex; align-items: center; justify-content: center; padding: 24px;
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  }
+  .result-box {
+    width: 100%; max-width: 340px; border-radius: 22px; padding: 30px 24px; text-align: center;
+    background: #e8ecdc; border: 2px solid rgba(90, 111, 60, 0.45);
+    box-shadow: 0 12px 40px rgba(120, 132, 100, 0.4);
+  }
+  .result-title { font-size: 22px; font-weight: 900; margin-bottom: 6px; }
+  .result-detail { font-size: 13px; color: #434e33; margin-bottom: 22px; line-height: 1.7; }
+  .result-btns { display: flex; flex-direction: column; gap: 10px; }
+  .r-btn { padding: 13px; border-radius: 999px; border: none; font-size: 14px; font-weight: 800; cursor: pointer; font-family: inherit; }
+  .r-btn.primary { background: #5a6f3c; color: #fff; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.24); }
+  .r-btn.ghost { background: rgba(67, 78, 51, 0.17); color: #434e33; border: 1px solid rgba(67, 78, 51, 0.34); }
+  .home-link {
+    display: block; margin: 20px auto 0; text-align: center;
+    font-size: 12px; color: #434e33; text-decoration: underline;
+    text-underline-offset: 3px; padding: 8px;
+  }
+  .home-link:active { opacity: 0.6; }
+</style>
+</head>
+<body>
+
+<!-- ── メニュー画面 ── -->
+<div class="screen" id="menu">
+  <p class="menu-title-en"><span>Nine Men's Morris</span></p>
+  <h1 class="menu-title">ナインメンズモリス</h1>
+  <p class="menu-sub">駒を3つ並べて「ミル」を作り、相手の駒を取っていく線引きのボードゲーム。<br />相手を2個まで減らせば勝ち！</p>
+
+  <p class="section-label" data-icon="gamepad">あそびかた</p>
+  <div class="opt-row" id="mode-row">
+    <button class="opt-btn sel" data-mode="cpu">CPUと対戦</button>
+    <button class="opt-btn" data-mode="pvp">2人で対戦<small>（1台で交互に）</small></button>
+    <button class="opt-btn" data-mode="online">オンライン対戦<small>（離れた友達と）</small></button>
+  </div>
+
+  <div id="online-block" class="hidden">
+    <p class="section-label" data-icon="globe">オンライン対戦</p>
+    <div class="online-box">
+      <button class="join-btn" id="quick-btn" style="width:100%;padding:14px;" data-icon="dice">野良マッチで対戦相手を探す</button>
+      <input class="code-input" id="quick-pass" maxlength="12" placeholder="あいことば（任意）" autocomplete="off" style="letter-spacing:normal;font-size:13px;" />
+      <p class="online-note" style="margin:0;">あいことば無しなら誰とでも、入れると同じあいことばの人とだけマッチします。</p>
+      <div style="height:1px;background:rgba(67, 78, 51, 0.24);margin:4px 0;"></div>
+      <button class="join-btn" id="host-btn" style="width:100%;padding:14px;" data-icon="key">部屋を作って友達を招待する</button>
+      <div class="join-row">
+        <input class="code-input" id="join-code" maxlength="4" inputmode="numeric" pattern="[0-9]*" placeholder="数字4ケタ" autocomplete="off" />
+        <button class="join-btn" id="join-btn">参加する</button>
+      </div>
+      <div class="online-status hidden" id="online-status"></div>
+      <p class="online-note">
+        部屋を作ると数字4ケタの部屋コードが表示されます。友達に伝えて「参加する」に入力してもらえば対戦開始。
+        盤の大きさやルールの設定は部屋を作った側（野良マッチでは先に待っていた側）のものが適用されます。
+        ※P2P通信のため、一部のネットワーク環境では接続できないことがあります。
+      </p>
+    </div>
+  </div>
+
+  <div id="level-block">
+    <p class="section-label" data-icon="cpu">CPUの強さ</p>
+    <div class="opt-row" id="level-row">
+      <button class="opt-btn" data-level="1">よわい</button>
+      <button class="opt-btn sel" data-level="2">ふつう</button>
+      <button class="opt-btn" data-level="3">つよい</button>
+    </div>
+  </div>
+
+  <p class="section-label" data-icon="target">盤の大きさ</p>
+  <div class="opt-row" id="size-row">
+    <button class="opt-btn" data-size="3">小さい<small>9点・駒3つ</small></button>
+    <button class="opt-btn" data-size="6">ふつう<small>16点・駒6つ</small></button>
+    <button class="opt-btn sel" data-size="9">大きい<small>24点・駒9つ</small></button>
+  </div>
+
+  <p class="section-label" data-icon="star">ローカルルール</p>
+  <div class="rule-card">
+    <div class="rule-head">
+      <div>
+        <span class="rule-name" data-icon="star">まもりの点</span>
+        <span class="rule-tag">当サイトオリジナル</span>
+      </div>
+      <button class="toggle on" id="star-toggle" aria-label="まもりの点の有効・無効"></button>
+    </div>
+    <p class="rule-desc">
+      盤の1点に星がつきます。そこに乗っている駒は、ミルを作られても取られません。
+      おたがい同じ1点なので有利不利はありませんが、「どちらが先にそこを押さえるか」という
+      取り合いがひとつ増えます。位置は毎回ランダムです。
+    </p>
+  </div>
+
+  <button class="start-btn" id="start-btn" data-icon="play:17"><span>ゲームスタート</span></button>
+
+  <!-- 直接このページを開いた人が、ハブへ戻れるようにする。
+       記事の中（iframe）で開かれているときは、親のページごと移動させたいので _top -->
+  <a class="home-link" href="/" target="_top">← ボドゲ広場へもどる</a>
+</div>
+
+<!-- ── ゲーム画面 ── -->
+<div class="screen hidden" id="game">
+  <div class="hud">
+    <div class="p-chip" id="chip-0">
+      <span class="mini-man dark"></span>
+      <div>
+        <p class="p-name" id="name-0">あなた</p>
+        <p class="p-score" id="score-0">9<small>個</small></p>
+      </div>
+    </div>
+    <div class="hud-mid">
+      <span class="hud-vs">VS</span>
+      <span class="hud-rule hidden" id="hud-rule" data-icon="star">まもりの点</span>
+    </div>
+    <div class="p-chip" id="chip-1">
+      <span class="mini-man light"></span>
+      <div>
+        <p class="p-name" id="name-1">CPU</p>
+        <p class="p-score" id="score-1">9<small>個</small></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="banner" id="banner">あなたの番です</div>
+  <div class="board-wrap"><svg id="board" viewBox="0 0 100 100" aria-label="盤"></svg></div>
+  <div class="hand-row">
+    <div class="hand-box" id="hand-0"></div>
+    <div class="hand-box" id="hand-1" style="justify-content:flex-end;"></div>
+  </div>
+  <p class="side-note" id="side-note">空いている点をタップして駒を置きます。</p>
+
+  <div class="quit-row">
+    <button class="icon-btn" id="sfx-btn" title="音"></button>
+    <button class="quit-btn" id="quit-btn" data-icon="back:15"><span>メニューにもどる</span></button>
+  </div>
+</div>
+
+<!-- ── 結果 ── -->
+<div class="overlay hidden" id="overlay">
+  <div class="result-box">
+    <p class="result-title" id="result-title"></p>
+    <p class="result-detail" id="result-detail"></p>
+    <div class="result-btns">
+      <button class="r-btn primary" id="retry-btn">もう一度あそぶ</button>
+      <button class="r-btn ghost" id="menu-btn">メニューにもどる</button>
+    </div>
+  </div>
+</div>
+
+<!-- あそびかた（/play/lib/rules.js が読む） -->
+<template id="rules-body">
+  <p class="goal">線でつながった点に駒を置き、タテ・ヨコに3つ並べて「ミル」を作ります。ミルを作るたびに相手の駒を1個取れて、相手が2個になったら勝ちです。</p>
+  <h3>すすめかた</h3>
+  <ol>
+    <li><b>第1段階（ならべる）</b>　空いている点に、交互に1個ずつ置いていきます。持ち駒が無くなるまで。</li>
+    <li><b>第2段階（うごかす）</b>　置き終わったら、自分の駒を<b>線でつながったとなりの空いた点</b>へ1つ動かします。</li>
+    <li><b>第3段階（とぶ）</b>　駒が3個になったら、空いている点ならどこへでも飛べます（大きい盤だけの決まり）。</li>
+  </ol>
+  <h3>ミルと駒取り</h3>
+  <p>ミル（線の上に自分の駒が3つ）ができたら、<b>相手の駒を1個取ります</b>。ただし<b>ミルに入っている相手の駒は取れません</b>。相手の駒が全部ミルに入っているときだけ、そこから取ってよいことにしています。いちどミルをくずして、また作り直せば、何度でも取れます。</p>
+  <h3>勝ち負け</h3>
+  <p>相手の駒が<b>2個になったら勝ち</b>。相手が<b>1つも動かせなくなっても勝ち</b>です。駒を取らないまま<b>おたがい50手ずつ</b>進んだとき、または<b>同じ形が3回出た</b>ときは引き分けにしています。</p>
+  <h3>強くなる考え方</h3>
+  <p>ねらいは<b>「ひらきミル」</b>。2本のミルが1個の駒を共有する形を作ると、その駒を行ったり来たりさせるだけで<b>毎手ミルが完成して、毎手1個取れます</b>。こうなるとほぼ決まり。だから置く段階では、ミルを作ることそのものより、<b>自分の駒どうしがつながる場所</b>と<b>相手のひらきミルの芽をつぶす場所</b>を見ます。終盤に動けなくなるのも負けなので、自分の駒を一か所に固めすぎないように。</p>
+  <h3>この画面の見かた</h3>
+  <p>さわれる点は、まわりに輪が出ます。駒を選ぶと点線の輪、動かせる先は実線の輪。相手の駒を取る番になったら、取れる駒に赤い輪が出ます。下の列は、まだ置いていない持ち駒です。</p>
+</template>
+
+<script src="/play/lib/icons.js"></script>
+<script src="/play/lib/sfx.js"></script>
+<script src="/play/lib/peerjs.min.js"></script>
+<script src="/play/lib/p2p.js"></script>
+<script src="/play/lib/resume.js"></script>
+<script>
+(() => {
+  'use strict';
+
+  // 点の番号・線のつなぎかた・ミルの並びは、解析プログラム
+  // hub/analysis/morris/mo.c とまったく同じにしてある。
+  //   0..7   いちばん外の四角（左上から時計回り）
+  //   8..15  まん中の四角
+  //   16..23 いちばん内の四角（9メンズモリスだけ）
+  // 3メンズモリスだけは 3×3 のマス目で、番号は左上から右へ。
+
+  const V3 = {
+    size: 3, name: '3メンズモリス', n: 9, pieces: 3, fly: false, gmax: 2, pad: 15, r: 6.2,
+    xy: [[0,0],[1,0],[2,0],[0,1],[1,1],[2,1],[0,2],[1,2],[2,2]],
+    adj: [[1,3,4],[0,2,4],[1,5,4],[0,4,6],[0,1,2,3,5,6,7,8],[2,4,8],[3,4,7],[6,4,8],[5,4,7]],
+    mills: [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]],
+    // 引く線（ミルと同じ8本）
+    lines: [[0,2],[3,5],[6,8],[0,6],[1,7],[2,8],[0,8],[2,6]],
+  };
+
+  const V6 = {
+    size: 6, name: '6メンズモリス', n: 16, pieces: 6, fly: false, gmax: 4, pad: 9, r: 4.8,
+    xy: [[0,0],[2,0],[4,0],[4,2],[4,4],[2,4],[0,4],[0,2],
+         [1,1],[2,1],[3,1],[3,2],[3,3],[2,3],[1,3],[1,2]],
+    adj: [[1,7],[0,2,9],[1,3],[2,4,11],[3,5],[4,6,13],[5,7],[6,0,15],
+          [9,15],[8,10,1],[9,11],[10,12,3],[11,13],[12,14,5],[13,15],[14,8,7]],
+    mills: [[0,1,2],[2,3,4],[4,5,6],[6,7,0],[8,9,10],[10,11,12],[12,13,14],[14,15,8]],
+    lines: [[0,2],[2,4],[4,6],[6,0],[8,10],[10,12],[12,14],[14,8],[1,9],[3,11],[5,13],[7,15]],
+  };
+
+  const V9 = {
+    size: 9, name: '9メンズモリス', n: 24, pieces: 9, fly: true, gmax: 6, pad: 8, r: 4.1,
+    xy: [[0,0],[3,0],[6,0],[6,3],[6,6],[3,6],[0,6],[0,3],
+         [1,1],[3,1],[5,1],[5,3],[5,5],[3,5],[1,5],[1,3],
+         [2,2],[3,2],[4,2],[4,3],[4,4],[3,4],[2,4],[2,3]],
+    adj: [[1,7],[0,2,9],[1,3],[2,4,11],[3,5],[4,6,13],[5,7],[6,0,15],
+          [9,15],[8,10,1,17],[9,11],[10,12,3,19],[11,13],[12,14,5,21],[13,15],[14,8,7,23],
+          [17,23],[16,18,9],[17,19],[18,20,11],[19,21],[20,22,13],[21,23],[22,16,15]],
+    mills: [[0,1,2],[2,3,4],[4,5,6],[6,7,0],
+            [8,9,10],[10,11,12],[12,13,14],[14,15,8],
+            [16,17,18],[18,19,20],[20,21,22],[22,23,16],
+            [1,9,17],[3,11,19],[5,13,21],[7,15,23]],
+    lines: [[0,2],[2,4],[4,6],[6,0],[8,10],[10,12],[12,14],[14,8],
+            [16,18],[18,20],[20,22],[22,16],[1,17],[3,19],[5,21],[7,23]],
+  };
+
+  const VARIANTS = { 3: V3, 6: V6, 9: V9 };
+
+  const $ = id => document.getElementById(id);
+  const SVGNS = 'http://www.w3.org/2000/svg';
+
+  /** 音。鳴らせない環境でも進行は止めない。 */
+  const sfx = (n, a) => { try { bgSfx.play(n, a); } catch (e) { /* 音が出ないだけ */ } };
+  function renderSfxBtn() {
+    const off = bgSfx.muted();
+    const b = $('sfx-btn');
+    if (!b) return;
+    bgSetIcon(b, off ? 'mute' : 'sound', 17);
+    b.title = off ? '音を出す' : '音を消す';
+    b.classList.toggle('off', off);
+  }
+
+  // ── 盤ごとの下ごしらえ ──
+  // 点ごとに「その点を含むミルの番号」を先に作っておく。毎回さがすと遅い。
+  function prepare(V) {
+    if (V.atMill) return V;
+    V.atMill = [];
+    for (let i = 0; i < V.n; i++) V.atMill.push([]);
+    V.mills.forEach((m, k) => m.forEach(p => V.atMill[p].push(k)));
+    return V;
+  }
+  Object.values(VARIANTS).forEach(prepare);
+
+  // ── 決まりの計算（mo.c と同じ） ──
+
+  /** i の駒がミルに入っているか */
+  function inMill(V, B, i) {
+    const who = B[i];
+    if (!who) return false;
+    const at = V.atMill[i];
+    for (let k = 0; k < at.length; k++) {
+      const m = V.mills[at[k]];
+      if (B[m[0]] === who && B[m[1]] === who && B[m[2]] === who) return true;
+    }
+    return false;
+  }
+
+  function countOf(B, who) {
+    let c = 0;
+    for (let i = 0; i < B.length; i++) if (B[i] === who) c++;
+    return c;
+  }
+
+  /** 取れる相手の駒。ミルの中は取れないが、全部ミルの中なら取ってよい。
+   *  「まもりの点」の駒はいつでも取れない。 */
+  function capturable(V, B, foe, star) {
+    const free = [], all = [];
+    for (let i = 0; i < V.n; i++) {
+      if (B[i] !== foe) continue;
+      if (i === star) continue;
+      all.push(i);
+      if (!inMill(V, B, i)) free.push(i);
+    }
+    return free.length ? free : all;
+  }
+
+  /** いま打てる手を全部作る。手は {f, t, c}（f=-1 は置く手、c=-1 は取らない手）。 */
+  function genMoves(V, B, side, hand, star) {
+    const me = side + 1, foe = 2 - side;
+    const out = [];
+    const push = (f, t) => {
+      const q = B.slice();
+      if (f >= 0) q[f] = 0;
+      q[t] = me;
+      if (inMill(V, q, t)) {
+        const cs = capturable(V, q, foe, star);
+        if (!cs.length) out.push({ f: f, t: t, c: -1 });
+        else for (let k = 0; k < cs.length; k++) out.push({ f: f, t: t, c: cs[k] });
+      } else {
+        out.push({ f: f, t: t, c: -1 });
+      }
+    };
+    if (hand[side] > 0) {
+      for (let t = 0; t < V.n; t++) if (!B[t]) push(-1, t);
+      return out;
+    }
+    const mine = countOf(B, me);
+    const fly = V.fly && mine === 3;
+    for (let f = 0; f < V.n; f++) {
+      if (B[f] !== me) continue;
+      if (fly) {
+        for (let t = 0; t < V.n; t++) if (!B[t]) push(f, t);
+      } else {
+        const a = V.adj[f];
+        for (let k = 0; k < a.length; k++) if (!B[a[k]]) push(f, a[k]);
+      }
+    }
+    return out;
+  }
+
+  function applyMove(B, side, m) {
+    if (m.f >= 0) B[m.f] = 0;
+    B[m.t] = side + 1;
+    if (m.c >= 0) B[m.c] = 0;
+  }
+
+  // ── 対局の状態 ──
+  const settings = { mode: 'cpu', level: 2, size: 9, starRule: true };
+  let V = V9;
+  let B = [];                 // 盤。0=空 1=先手 2=後手
+  let hand = [9, 9];          // まだ置いていない持ち駒
+  let cur = 0;                // 手番（0=先手）
+  let star = -1;              // まもりの点
+  let sel = -1;               // 選んでいる自分の駒
+  let pending = null;         // 取る駒を選んでいる途中の手
+  let busy = false;           // 演出中・CPU思考中
+  let over = false;
+  let quiet = 0;              // 駒を取らずに進んだ手数
+  let seen = null;            // 同じ形が何回出たか
+  let mySide = 0;             // オンラインで自分がどちら側か
+  let net = null;
+  let remoteQueue = [];
+
+  const isOnline = () => settings.mode === 'online' && net;
+  const isCpuTurn = () => settings.mode === 'cpu' && cur === 1 && !over;
+  const total = s => hand[s] + countOf(B, s + 1);
+
+  function posKey() {
+    return B.join('') + '|' + cur + '|' + hand[0] + hand[1];
+  }
+
+  // ── メニューの操作 ──
+  document.querySelectorAll('#mode-row .opt-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#mode-row .opt-btn').forEach(b => b.classList.remove('sel'));
+      btn.classList.add('sel');
+      settings.mode = btn.dataset.mode;
+      $('level-block').classList.toggle('hidden', settings.mode !== 'cpu');
+      $('online-block').classList.toggle('hidden', settings.mode !== 'online');
+      $('start-btn').classList.toggle('hidden', settings.mode === 'online');
+    });
+  });
+  document.querySelectorAll('#level-row .opt-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#level-row .opt-btn').forEach(b => b.classList.remove('sel'));
+      btn.classList.add('sel');
+      settings.level = parseInt(btn.dataset.level, 10);
+    });
+  });
+  document.querySelectorAll('#size-row .opt-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#size-row .opt-btn').forEach(b => b.classList.remove('sel'));
+      btn.classList.add('sel');
+      settings.size = parseInt(btn.dataset.size, 10);
+    });
+  });
+  $('star-toggle').addEventListener('click', () => {
+    settings.starRule = !settings.starRule;
+    $('star-toggle').classList.toggle('on', settings.starRule);
+  });
+
+  function syncMenuToSettings() {
+    const pick = (sel2, val) => document.querySelectorAll(sel2).forEach(b => {
+      b.classList.toggle('sel', b.dataset[val[0]] === String(val[1]));
+    });
+    pick('#mode-row .opt-btn', ['mode', settings.mode]);
+    pick('#level-row .opt-btn', ['level', settings.level]);
+    pick('#size-row .opt-btn', ['size', settings.size]);
+    $('star-toggle').classList.toggle('on', settings.starRule);
+    $('level-block').classList.toggle('hidden', settings.mode !== 'cpu');
+    $('online-block').classList.toggle('hidden', settings.mode !== 'online');
+    $('start-btn').classList.toggle('hidden', settings.mode === 'online');
+  }
+
+  // ── 盤を描く ──
+  let spotXY = [];
+
+  function layout() {
+    const step = (100 - 2 * V.pad) / V.gmax;
+    spotXY = V.xy.map(([gx, gy]) => [V.pad + gx * step, V.pad + gy * step]);
+  }
+
+  function buildBoard() {
+    layout();
+    const svg = $('board');
+    svg.innerHTML = '';
+    const mk = (tag, attrs) => {
+      const e = document.createElementNS(SVGNS, tag);
+      for (const k in attrs) e.setAttribute(k, attrs[k]);
+      return e;
+    };
+    const lw = V.size === 9 ? 1.1 : V.size === 6 ? 1.3 : 1.5;
+    V.lines.forEach(([a, b]) => {
+      const [x1, y1] = spotXY[a], [x2, y2] = spotXY[b];
+      svg.appendChild(mk('line', { class: 'ln', x1, y1, x2, y2, 'stroke-width': lw }));
+    });
+    V.xy.forEach((_, i) => {
+      const [x, y] = spotXY[i];
+      svg.appendChild(mk('circle', { class: 'spot', cx: x, cy: y, r: V.r * 0.42 }));
+    });
+    // 駒・輪・星・あたり判定はここに入れ替えで描く
+    const g = mk('g', { id: 'layer' });
+    svg.appendChild(g);
+  }
+
+  function render(anim) {
+    const svg = $('board');
+    const old = $('layer');
+    const g = document.createElementNS(SVGNS, 'g');
+    g.setAttribute('id', 'layer');
+    const mk = (tag, attrs, cls) => {
+      const e = document.createElementNS(SVGNS, tag);
+      for (const k in attrs) e.setAttribute(k, attrs[k]);
+      if (cls) e.setAttribute('class', cls);
+      g.appendChild(e);
+      return e;
+    };
+
+    // いま完成しているミルを薄く光らせる
+    V.mills.forEach(m => {
+      const w = B[m[0]];
+      if (w && B[m[1]] === w && B[m[2]] === w) {
+        const [x1, y1] = spotXY[m[0]], [x2, y2] = spotXY[m[2]];
+        mk('line', { x1, y1, x2, y2, 'stroke-width': V.r * 0.7, opacity: 0.3 }, 'mill-ln');
+      }
+    });
+
+    if (star >= 0) {
+      const [x, y] = spotXY[star];
+      const s = V.r * 1.06;
+      let d = '';
+      for (let k = 0; k < 10; k++) {
+        const rr = k % 2 ? s * 0.40 : s;
+        const a = -Math.PI / 2 + k * Math.PI / 5;
+        d += (k ? 'L' : 'M') + (x + rr * Math.cos(a)).toFixed(2) + ' ' + (y + rr * Math.sin(a)).toFixed(2);
+      }
+      if (!B[star]) mk('path', { d: d + 'Z', opacity: 0.55 }, 'star-mark');
+    }
+
+    for (let i = 0; i < V.n; i++) {
+      if (!B[i]) continue;
+      const [x, y] = spotXY[i];
+      const cls = 'man p' + (B[i] - 1)
+        + (i === sel ? ' sel' : '')
+        + (anim && anim.born === i ? ' new' : '');
+      mk('circle', { cx: x, cy: y, r: V.r, 'stroke-width': i === sel ? V.r * 0.3 : V.r * 0.17 }, cls);
+      if (i === star) {
+        const s = V.r * 1.06;
+        let d = '';
+        for (let k = 0; k < 10; k++) {
+          const rr = k % 2 ? s * 0.40 : s;
+          const a = -Math.PI / 2 + k * Math.PI / 5;
+          d += (k ? 'L' : 'M') + (x + rr * Math.cos(a)).toFixed(2) + ' ' + (y + rr * Math.sin(a)).toFixed(2);
+        }
+        mk('path', { d: d + 'Z', opacity: 0.9 }, 'star-mark');
+      }
+    }
+
+    // さわれる場所に輪を出す
+    const t = tappable();
+    const faint = t.kind === 'place';
+    t.spots.forEach(i => {
+      const [x, y] = spotXY[i];
+      mk('circle', {
+        cx: x, cy: y,
+        r: V.r * (faint ? 1.1 : 1.28),
+        'stroke-width': V.r * (faint ? 0.12 : 0.2),
+        opacity: faint ? 0.42 : 1,
+      }, 'ring ' + (t.kind === 'take' ? 'take' : t.kind === 'from' ? 'pick' : ''));
+    });
+
+    for (let i = 0; i < V.n; i++) {
+      const [x, y] = spotXY[i];
+      const on = t.spots.includes(i);
+      const e = mk('circle', { cx: x, cy: y, r: Math.max(V.r * 1.5, 5.6), 'data-i': i }, 'hit' + (on ? ' on' : ''));
+      e.addEventListener('click', () => tap(i));
+    }
+
+    svg.replaceChild(g, old);
+
+    // HUD
+    for (let s = 0; s < 2; s++) {
+      $('score-' + s).innerHTML = total(s) + '<small>個</small>';
+      $('chip-' + s).classList.toggle('active', cur === s && !over);
+      const box = $('hand-' + s);
+      box.innerHTML = '';
+      const lab = document.createElement('span');
+      lab.className = 'hand-label';
+      lab.textContent = hand[s] ? '持ち駒' : '置き終わり';
+      if (s === 0) box.appendChild(lab);
+      for (let k = 0; k < hand[s]; k++) {
+        const d = document.createElement('span');
+        d.className = 'hand-dot p' + s;
+        box.appendChild(d);
+      }
+      if (s === 1) box.appendChild(lab);
+    }
+  }
+
+  /** いまタップできる点と、その意味 */
+  function tappable() {
+    if (over || busy) return { kind: '', spots: [] };
+    if (settings.mode === 'cpu' && cur === 1) return { kind: '', spots: [] };
+    if (isOnline() && cur !== mySide) return { kind: '', spots: [] };
+    const me = cur + 1, foe = 2 - cur;
+    if (pending) {
+      return { kind: 'take', spots: capturable(V, B, foe, star) };
+    }
+    if (hand[cur] > 0) {
+      const s = [];
+      for (let i = 0; i < V.n; i++) if (!B[i]) s.push(i);
+      return { kind: 'place', spots: s };
+    }
+    if (sel >= 0) {
+      const s = [sel];
+      const fly = V.fly && countOf(B, me) === 3;
+      if (fly) { for (let i = 0; i < V.n; i++) if (!B[i]) s.push(i); }
+      else V.adj[sel].forEach(i => { if (!B[i]) s.push(i); });
+      return { kind: 'to', spots: s };
+    }
+    const s = [];
+    const fly = V.fly && countOf(B, me) === 3;
+    for (let i = 0; i < V.n; i++) {
+      if (B[i] !== me) continue;
+      if (fly) { s.push(i); continue; }
+      if (V.adj[i].some(j => !B[j])) s.push(i);
+    }
+    return { kind: 'from', spots: s };
+  }
+
+  // ── タップ ──
+  function tap(i) {
+    const t = tappable();
+    if (!t.spots.includes(i)) return;
+    if (t.kind === 'take') {
+      finish({ f: pending.f, t: pending.t, c: i });
+      return;
+    }
+    if (t.kind === 'place') { tryMove({ f: -1, t: i, c: -1 }); return; }
+    if (t.kind === 'from') { sel = i; sfx('tap'); render(); return; }
+    if (t.kind === 'to') {
+      if (i === sel) { sel = -1; render(); return; }
+      tryMove({ f: sel, t: i, c: -1 });
+    }
+  }
+
+  /** 置く／動かすところまで進める。ミルができたら取る相手を選んでもらう。 */
+  function tryMove(m) {
+    const me = cur + 1, foe = 2 - cur;
+    const q = B.slice();
+    if (m.f >= 0) q[m.f] = 0;
+    q[m.t] = me;
+    if (inMill(V, q, m.t)) {
+      const cs = capturable(V, q, foe, star);
+      if (cs.length) {
+        // 盤はもう動かしておいて、取る駒だけ選んでもらう
+        B = q;
+        if (m.f < 0) hand[cur]--;
+        sel = -1;
+        pending = { f: m.f, t: m.t };
+        sfx('mill');
+        setBanner('ミル！　取る駒をえらんでください', 'bonus');
+        render({ born: m.t });
+        return;
+      }
+    }
+    finish(m);
+  }
+
+  /** 手を確定させて相手に渡す */
+  function finish(m) {
+    if (pending) {
+      // tryMove で盤と持ち駒はもう進めてある。取るところだけ。
+      if (m.c >= 0) B[m.c] = 0;
+      pending = null;
+      sfx('capture');
+    } else {
+      applyMove(B, cur, m);
+      if (m.f < 0) hand[cur]--;
+      sfx(m.f < 0 ? 'place' : 'slide');
+    }
+    sel = -1;
+    quiet = (m.c >= 0 || hand[0] > 0 || hand[1] > 0) ? 0 : quiet + 1;
+    if (isOnline() && cur === mySide) net.send({ t: 'move', f: m.f, to: m.t, c: m.c });
+    cur = 1 - cur;
+    const k = posKey();
+    seen.set(k, (seen.get(k) || 0) + 1);
+    render({ born: m.t });
+    afterMove();
+  }
+
+  function afterMove() {
+    const r = judge();
+    if (r) { showResult(r); return; }
+    setBanner(turnText(), '');
+    if (isCpuTurn()) cpuTurn();
+  }
+
+  /** 決着しているか。'win0' / 'win1' / 'draw' / null */
+  function judge() {
+    for (let s = 0; s < 2; s++) if (total(s) < 3) return 'win' + (1 - s);
+    if (hand[cur] === 0 && genMoves(V, B, cur, hand, star).length === 0) return 'win' + (1 - cur);
+    if (quiet >= 100) return 'draw';
+    if ((seen.get(posKey()) || 0) >= 3) return 'draw';
+    return null;
+  }
+
+  function turnText() {
+    const you = (settings.mode === 'cpu' && cur === 0) || (isOnline() && cur === mySide);
+    const who = settings.mode === 'pvp' ? (cur === 0 ? '先手' : '後手')
+      : you ? 'あなた' : (settings.mode === 'cpu' ? 'CPU' : '相手');
+    if (hand[cur] > 0) return who + 'の番です（あと' + hand[cur] + '個置けます）';
+    if (V.fly && countOf(B, cur + 1) === 3) return who + 'の番です（3個になったので、どこへでも飛べます）';
+    return who + 'の番です';
+  }
+
+  function setBanner(text, cls) {
+    const b = $('banner');
+    b.textContent = text;
+    b.className = 'banner' + (cls ? ' ' + cls : '');
+  }
+
+  // ── CPU ──
+
+  /** 局面の点数。先手から見た点。 */
+  function evalPos(Vv, Bb, hh) {
+    let sc = 0;
+    // 駒の数（持ち駒もふくめる）。いちばん大事。
+    sc += (hh[0] + countOf(Bb, 1) - hh[1] - countOf(Bb, 2)) * 120;
+    // できているミル、あと1個のミル、相手にふさがれている線
+    for (let k = 0; k < Vv.mills.length; k++) {
+      const m = Vv.mills[k];
+      let a = 0, b = 0;
+      for (let j = 0; j < 3; j++) {
+        if (Bb[m[j]] === 1) a++; else if (Bb[m[j]] === 2) b++;
+      }
+      if (a === 3) sc += 34;
+      else if (b === 3) sc -= 34;
+      else if (a === 2 && b === 0) sc += 11;
+      else if (b === 2 && a === 0) sc -= 11;
+      else if (a === 1 && b === 0) sc += 2;
+      else if (b === 1 && a === 0) sc -= 2;
+    }
+    // 動ける先の数。置き終わったあとだけ効かせる。
+    if (hh[0] === 0 && hh[1] === 0) {
+      let m0 = 0, m1 = 0;
+      for (let i = 0; i < Vv.n; i++) {
+        if (!Bb[i]) continue;
+        const a = Vv.adj[i];
+        let f = 0;
+        for (let j = 0; j < a.length; j++) if (!Bb[a[j]]) f++;
+        if (Bb[i] === 1) m0 += f; else m1 += f;
+      }
+      sc += (m0 - m1) * 5;
+    }
+    return sc;
+  }
+
+  const INF = 1e9;
+  let searchStop = 0, nodeCount = 0;
+
+  /** ネガマックス。side から見た点を返す。 */
+  function search(Bb, side, hh, depth, alpha, beta, path) {
+    if (total2(Bb, hh, 0) < 3) return side === 0 ? -INF + 1 : INF - 1;
+    if (total2(Bb, hh, 1) < 3) return side === 0 ? INF - 1 : -INF + 1;
+    const key = Bb.join('') + side + hh[0] + hh[1];
+    if (path.has(key)) return 0;                 // 同じ形にもどった＝千日手あつかい
+    if (depth <= 0) return side === 0 ? evalPos(V, Bb, hh) : -evalPos(V, Bb, hh);
+    if ((++nodeCount & 1023) === 0 && performance.now() > searchStop) throw 'timeup';
+    const ms = genMoves(V, Bb, side, hh, star);
+    if (!ms.length) return -INF + 1;             // 動けない＝負け
+    // 取る手から見る（よい手が先にくると枝が早く切れる）
+    ms.sort((p, q) => (q.c >= 0) - (p.c >= 0));
+    path.add(key);
+    let best = -INF;
+    for (let k = 0; k < ms.length; k++) {
+      const nb = Bb.slice();
+      const nh = hh.slice();
+      applyMove(nb, side, ms[k]);
+      if (ms[k].f < 0) nh[side]--;
+      const v = -search(nb, 1 - side, nh, depth - 1, -beta, -alpha, path);
+      if (v > best) best = v;
+      if (best > alpha) alpha = best;
+      if (alpha >= beta) break;
+    }
+    path.delete(key);
+    return best;
+  }
+
+  function total2(Bb, hh, s) { return hh[s] + countOf(Bb, s + 1); }
+
+  /** CPU の手をえらぶ */
+  function cpuPick() {
+    const ms = genMoves(V, B, cur, hand, star);
+    if (!ms.length) return null;
+    if (settings.level === 1) return ms[Math.floor(Math.random() * ms.length)];
+
+    const budget = settings.level === 2 ? 60 : 700;
+    const maxDepth = settings.level === 2 ? 2 : 18;
+    searchStop = performance.now() + budget;
+    nodeCount = 0;
+    let best = ms[0], bestVal = -INF;
+    const scores = new Map();
+    for (let d = 1; d <= maxDepth; d++) {
+      let localBest = null, localVal = -INF;
+      scores.clear();
+      try {
+        for (let k = 0; k < ms.length; k++) {
+          const nb = B.slice(), nh = hand.slice();
+          applyMove(nb, cur, ms[k]);
+          if (ms[k].f < 0) nh[cur]--;
+          const path = new Set([B.join('') + cur + hand[0] + hand[1]]);
+          const v = -search(nb, 1 - cur, nh, d - 1, -INF, INF, path);
+          scores.set(k, v);
+          if (v > localVal) { localVal = v; localBest = ms[k]; }
+        }
+      } catch (e) {
+        if (e !== 'timeup') throw e;
+        break;                                   // 時間切れ。前の深さの答えを使う
+      }
+      best = localBest; bestVal = localVal;
+      if (bestVal > INF / 2 || bestVal < -INF / 2) break;   // 勝ち負けが見えた
+      if (performance.now() > searchStop) break;
+    }
+    // ふつうは、ほぼ同じ点の手からランダムに選んで動きに幅を出す
+    if (settings.level === 2) {
+      const near = ms.filter((_, k) => (scores.get(k) || -INF) >= bestVal - 12);
+      if (near.length) return near[Math.floor(Math.random() * near.length)];
+    }
+    return best;
+  }
+
+  function cpuTurn() {
+    busy = true;
+    render();
+    setTimeout(() => {
+      if (over) { busy = false; return; }
+      const m = cpuPick();
+      busy = false;
+      if (!m) { afterMove(); return; }
+      if (m.c >= 0) {
+        // ミルの演出をはさんでから取る
+        const q = B.slice();
+        if (m.f >= 0) q[m.f] = 0;
+        q[m.t] = cur + 1;
+        B = q;
+        if (m.f < 0) hand[cur]--;
+        pending = { f: m.f, t: m.t };
+        sfx('mill');
+        setBanner('CPUがミルを作りました！', 'bonus');
+        render({ born: m.t });
+        busy = true;
+        setTimeout(() => { busy = false; finish(m); }, 620);
+      } else {
+        finish(m);
+      }
+    }, settings.level === 1 ? 320 : 420);
+  }
+
+  // ── 画面の切り替え ──
+  function startGame(initFromHost) {
+    if (initFromHost) {
+      settings.size = initFromHost.size;
+      settings.starRule = initFromHost.starRule;
+    }
+    V = VARIANTS[settings.size] || V9;
+    layout();
+    B = new Array(V.n).fill(0);
+    hand = [V.pieces, V.pieces];
+    cur = 0;
+    sel = -1;
+    pending = null;
+    over = false;
+    busy = false;
+    quiet = 0;
+    seen = new Map();
+    star = settings.starRule
+      ? (initFromHost ? initFromHost.star : Math.floor(Math.random() * V.n))
+      : -1;
+    if (!settings.starRule) star = -1;
+
+    if (isOnline() && net.isHost && !initFromHost) {
+      net.send({ t: 'init', size: settings.size, starRule: settings.starRule, star: star });
+    }
+    if (!isOnline()) mySide = 0;
+
+    $('name-0').textContent = settings.mode === 'pvp' ? '先手' : (isOnline() ? (mySide === 0 ? 'あなた' : '相手') : 'あなた');
+    $('name-1').textContent = settings.mode === 'pvp' ? '後手' : (isOnline() ? (mySide === 1 ? 'あなた' : '相手') : 'CPU');
+    $('hud-rule').classList.toggle('hidden', star < 0);
+    $('side-note').textContent = V.name + '：' + (V.fly ? '駒が3個になると、どこへでも飛べます。' : 'となりの空いた点へ1つずつ動かします。');
+    $('menu').classList.add('hidden');
+    $('game').classList.remove('hidden');
+    $('overlay').classList.add('hidden');
+    buildBoard();
+    seen.set(posKey(), 1);
+    setBanner(turnText(), '');
+    render();
+    if (isCpuTurn()) cpuTurn();
+  }
+
+  function showResult(r) {
+    over = true;
+    busy = false;
+    render();
+    const you = settings.mode === 'cpu' ? 0 : (isOnline() ? mySide : -1);
+    let title, detail;
+    if (r === 'draw') {
+      title = '引き分け';
+      detail = quiet >= 100 ? '駒を取らないまま、おたがい50手ずつ進みました。' : '同じ形が3回出ました。';
+      sfx('draw');
+    } else {
+      const w = r === 'win0' ? 0 : 1;
+      if (you < 0) { title = (w === 0 ? '先手' : '後手') + 'の勝ち！'; }
+      else { title = w === you ? 'あなたの勝ち！' : 'あなたの負け…'; }
+      const lost = 1 - w;
+      detail = total(lost) < 3
+        ? (w === 0 ? '後手' : '先手') + 'の駒が2個になりました。'
+        : (w === 0 ? '後手' : '先手') + 'が動かせなくなりました。';
+      sfx(you < 0 || w === you ? 'win' : 'lose');
+    }
+    $('result-title').textContent = title;
+    $('result-detail').textContent = detail;
+    $('overlay').classList.remove('hidden');
+  }
+
+  function showDisconnected() {
+    over = true;
+    $('result-title').textContent = '接続が切れました';
+    $('result-detail').textContent = '相手との通信が途切れました。メニューからやり直してください。';
+    $('overlay').classList.remove('hidden');
+  }
+
+  let backToMenu = function () {
+    if (net) { net.close(); net = null; }
+    over = true;
+    busy = false;
+    remoteQueue = [];
+    $('overlay').classList.add('hidden');
+    $('game').classList.add('hidden');
+    $('menu').classList.remove('hidden');
+    $('online-status').classList.add('hidden');
+  };
+
+  // ── オンライン対戦（PeerJS / WebRTC・サーバー設定不要） ──
+  function showStatus(html) {
+    const el = $('online-status');
+    el.classList.remove('hidden');
+    el.innerHTML = html;
+  }
+
+  function inviteUrl(code) {
+    const url = new URL(location.href);
+    url.search = '';
+    const keep = new URLSearchParams(location.search);
+    for (const k of ['peerhost', 'peerport', 'peerpath', 'peersecure']) {
+      if (keep.get(k)) url.searchParams.set(k, keep.get(k));
+    }
+    url.searchParams.set('room', code);
+    return url.toString();
+  }
+
+  function bindCancelBtn() {
+    const b = document.getElementById('cancel-btn');
+    if (b) b.addEventListener('click', () => {
+      if (net) { net.close(); net = null; }
+      $('online-status').classList.add('hidden');
+    });
+  }
+
+  function netHandlers() {
+    return {
+      onSearch(text) {
+        showStatus(text + '<br /><button class="copy-btn" id="cancel-btn">さがすのをやめる</button>');
+        bindCancelBtn();
+      },
+      onMatched(isHost) { mySide = isHost ? 0 : 1; },
+      onReady(code) {
+        const invite = inviteUrl(code);
+        showStatus(
+          '部屋コード <span class="room-code">' + code + '</span><br />' +
+          '友達はこの数字4ケタを「参加する」に入力してね。<br />' +
+          '<button class="copy-btn" id="copy-btn" data-icon="copy">招待URLをコピー</button>（URLから直接入ることもできます）<br />' +
+          '友達が来るのを待っています…',
+        );
+        document.getElementById('copy-btn').addEventListener('click', () => {
+          navigator.clipboard?.writeText(invite).then(
+            () => { document.getElementById('copy-btn').textContent = 'コピーしました！'; },
+            () => { /* 手動コピーにフォールバック */ },
+          );
+        });
+      },
+      onConnect() {
+        if (net && net.isHost) {
+          startGame(); // ホストが盤を作って init を送る
+        } else {
+          showStatus('接続しました！まもなく対戦が始まります…');
+        }
+      },
+      onData(d) {
+        if (!d || typeof d !== 'object') return;
+        if (d.t === 'init') { startGame(d); return; }
+        if (d.t === 'move' && typeof d.to === 'number') remoteQueue.push(d);
+      },
+      onClose() {
+        if (!isOnline()) return;
+        remoteQueue = [];
+        if (!$('game').classList.contains('hidden')) showDisconnected();
+        else showStatus('相手との接続が切れました。もう一度部屋を作り直してください。');
+      },
+      onError(e) {
+        showStatus('' + BGP2P.errorText(e));
+      },
+    };
+  }
+
+  function hostRoom() {
+    if (net) net.close();
+    showStatus('部屋を作成しています…');
+    net = BGP2P.host('morris', netHandlers());
+  }
+
+  function joinRoom(code) {
+    code = (code || '').trim();
+    if (!/^\d{4}$/.test(code)) { showStatus('数字4ケタの部屋コードを入力してください'); return; }
+    if (net) net.close();
+    showStatus('部屋 ' + code + ' に接続しています…');
+    net = BGP2P.join('morris', code, netHandlers());
+  }
+
+  function quickPlay() {
+    if (net) net.close();
+    net = BGP2P.quickMatch('morris', $('quick-pass').value.trim(), netHandlers());
+  }
+
+  /** 相手の手を盤に反映する。打てない手は捨てる（通信の取りこぼし対策）。 */
+  function playRemote(d) {
+    const m = { f: d.f, t: d.to, c: d.c };
+    const ok = genMoves(V, B, cur, hand, star).some(x => x.f === m.f && x.t === m.t && x.c === m.c);
+    if (!ok) return;
+    if (m.c >= 0) {
+      const q = B.slice();
+      if (m.f >= 0) q[m.f] = 0;
+      q[m.t] = cur + 1;
+      B = q;
+      if (m.f < 0) hand[cur]--;
+      pending = { f: m.f, t: m.t };
+      sfx('mill');
+      setBanner('相手がミルを作りました！', 'bonus');
+      render({ born: m.t });
+      busy = true;
+      setTimeout(() => { busy = false; finish(m); }, 620);
+    } else {
+      finish(m);
+    }
+  }
+
+  // 相手の手は演出が終わってから盤に反映する
+  setInterval(() => {
+    if (!isOnline() || busy || over) return;
+    if ($('game').classList.contains('hidden')) return;
+    if (remoteQueue.length && cur !== mySide) playRemote(remoteQueue.shift());
+  }, 120);
+
+  $('host-btn').addEventListener('click', hostRoom);
+  $('join-btn').addEventListener('click', () => joinRoom($('join-code').value));
+  $('quick-btn').addEventListener('click', quickPlay);
+
+  // 招待URL（?room=XXXX）から開いたら自動で参加
+  const roomParam = new URLSearchParams(location.search).get('room');
+  if (roomParam) {
+    document.querySelector('#mode-row [data-mode="online"]').click();
+    $('join-code').value = roomParam;
+    joinRoom(roomParam);
+  }
+
+  // ── 続きから（別タブ・再読み込み対策）──
+  // 詳しい経緯は /play/lib/resume.js のコメントを参照。
+  const resume = BodogeResume('morris', {
+    snapshot: () => {
+      const playing = !$('game').classList.contains('hidden');
+      // 相手の手番や演出の待ち中に保存すると、復元したとき誰も指さないまま止まる
+      if (!playing || isOnline() || busy || isCpuTurn() || pending) return null;
+      if (!$('overlay').classList.contains('hidden')) return null;
+      return { mode: settings.mode, level: settings.level, size: settings.size,
+        starRule: settings.starRule, star: star, B: B, hand: hand, cur: cur, quiet: quiet };
+    },
+    restore: s => {
+      if (!Array.isArray(s.B) || !Array.isArray(s.hand)) return false;
+      if (s.mode === 'online') return false;
+      const vv = VARIANTS[s.size];
+      if (!vv || s.B.length !== vv.n) return false;
+      settings.mode = s.mode;
+      settings.level = s.level;
+      settings.size = s.size;
+      settings.starRule = !!s.starRule;
+      syncMenuToSettings();
+      // startGame が画面と盤を作り直してくれるので、そのあと中身を差し替える
+      startGame();
+      B = s.B.slice();
+      hand = s.hand.slice();
+      cur = s.cur;
+      quiet = s.quiet || 0;
+      star = typeof s.star === 'number' ? s.star : -1;
+      sel = -1;
+      pending = null;
+      seen = new Map();
+      seen.set(posKey(), 1);
+      $('hud-rule').classList.toggle('hidden', star < 0);
+      busy = false;
+      setBanner(turnText(), '');
+      render();
+      if (isCpuTurn()) cpuTurn();
+      return true;
+    },
+  });
+
+  // 状態を見張って保存する。どの関数が呼ばれたかに頼ると、
+  // 演出の待ちや手番の進み方の違いで取りこぼす（resume.js の watch のコメント参照）。
+  resume.watch();
+
+  // メニューに戻ったら続きは捨てる（やめたはずの対戦に引き戻さないため）
+  const backToMenuOnly = backToMenu;
+  backToMenu = function () { resume.clear(); backToMenuOnly.apply(null, arguments); };
+
+  $('start-btn').addEventListener('click', () => startGame());
+  $('retry-btn').addEventListener('click', () => startGame());
+  $('menu-btn').addEventListener('click', backToMenu);
+  $('quit-btn').addEventListener('click', backToMenu);
+
+  if (!roomParam) resume.restore();
+
+  // ── 音 ──
+  $('sfx-btn').addEventListener('click', () => { bgSfx.toggle(); renderSfxBtn(); });
+  renderSfxBtn();
+  // 最初のタップで音の仕組みを起こす（勝手には鳴らせない決まりがある）
+  document.addEventListener('pointerdown', () => { try { bgSfx.arm(); } catch (e) { /* noop */ } }, { once: true });
+
+  // 照合用。解析プログラム ./mo moves と同じ並びで盤を取り出せるようにしておく。
+  window.__morris = {
+    state: () => ({ size: V.size, B: B.slice(), hand: hand.slice(), cur: cur,
+                    star: star, over: over, busy: busy, picking: !!pending }),
+    legal: () => genMoves(V, B, cur, hand, star),
+  };
+
+})();
+</script>
+<!-- 駄菓子屋レトロ: もとの指定を後ろから塗り替える -->
+<style>:root{--g-strong:#5a6f3c;--g-on:#ffffff;--g-pale:#e2e7d6}</style>
+<link rel="stylesheet" href="/play/lib/theme-b.css">
+<script src="/play/lib/fit.js"></script>
+<script src="/play/lib/icons-auto.js"></script>
+<script src="/play/lib/rules.js"></script>
+</body>
+</html>
