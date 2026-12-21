@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ソリティアは1枚めくりだと「おかわりシャッフル」が効かない｜計算で確かめた - ボドゲ広場</title>
+  <meta name="description" content="クロンダイクを1枚ずつめくる設定では、山札の札はもともと全部いつでも使えます。だから山札を混ぜ直しても、崩せる配りは1枚も増えません。このことを確かめたうえで、配られ方の性質（Aが1枚も表に出ていない配りが55.01%）と、崩す手順が見つかった配りの割合を測りました。スパイダーの「のぞき見」が出せる手を増やす場面も数えています。" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://boardgamecat.com/blog/klondike-spider-complete-analysis.html" />
+  <meta property="og:title" content="ソリティアは1枚めくりだと「おかわりシャッフル」が効かない｜計算で確かめた - ボドゲ広場" />
+  <meta property="og:description" content="1枚めくりでは山札を混ぜ直しても崩せる配りは増えません。配りの性質と、崩す手順が見つかった割合も測りました。" />
+  <meta property="og:image" content="https://boardgamecat.com/og-image.png" />
+  <meta property="og:locale" content="ja_JP" />
+  <link rel="canonical" href="https://boardgamecat.com/blog/klondike-spider-complete-analysis.html" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5436923510883200" crossorigin="anonymous"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "ソリティアは1枚めくりだと「おかわりシャッフル」が効かない｜計算で確かめた",
+  "description": "1枚めくりでは山札を混ぜ直しても崩せる配りは増えません。配りの性質と、崩す手順が見つかった割合も測りました。",
+  "url": "https://boardgamecat.com/blog/klondike-spider-complete-analysis.html",
+  "datePublished": "2026-12-21",
+  "dateModified": "2026-12-21",
+  "inLanguage": "ja",
+  "author": {
+    "@type": "Person",
+    "name": "ねこまる",
+    "url": "https://boardgamecat.com/about"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "ボドゲ広場",
+    "url": "https://boardgamecat.com"
+  },
+  "about": {
+    "@type": "Game",
+    "name": "ソリティア",
+    "url": "https://boardgamecat.com/games/solitaire"
+  }
+}
+  </script>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #fffaf0; color: #4a3524; font-family: 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif; line-height: 1.8; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    header { background: #fffaf0; border-bottom: 2px solid rgba(74,53,36,0.17); padding: 14px 20px; position: sticky; top: 0; z-index: 10;  }
+    .header-inner { max-width: 720px; margin: 0 auto; display: flex; align-items: center; gap: 8px; }
+    .breadcrumb-link { font-size: 12px; color: #543f2b; }
+    .breadcrumb-link:hover { color: #633a18; }
+    .sep { color: #4c4235; font-size: 12px; }
+    .current-bc { font-size: 12px; color: #543f2b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .container { max-width: 720px; margin: 0 auto; padding: 0 20px 80px; }
+    .article-header { padding: 36px 0 28px; }
+    .tag { display: inline-block; font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: #633a18; background: #fb923c1a; border: 1px solid #fb923c4d; padding: 3px 10px; border-radius: 20px; margin-bottom: 14px; }
+    h1 { font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; font-size: 24px; font-weight: 900; color: #4a3524; line-height: 1.55; margin-bottom: 14px; }
+    .meta { font-size: 11px; color: #543f2b; }
+    .divider { height: 1px; background: linear-gradient(to right, transparent, rgba(74,53,36,0.24), transparent); margin: 0 0 28px; }
+    .lead { font-size: 14px; color: #856d42; background: #fffaf0; border-left: 3px solid #c6732f; padding: 14px 16px; border-radius: 0 8px 8px 0; margin-bottom: 32px; line-height: 1.8; }
+    .toc { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin-bottom: 32px; }
+    .toc-title { font-size: 11px; letter-spacing: 0.15em; color: #633a18; margin-bottom: 10px; font-weight: 700; }
+    .toc ol { padding-left: 20px; margin: 0; }
+    .toc li { font-size: 13px; color: #514328; margin-bottom: 5px; }
+    .toc a:hover { color: #4a3524; }
+    h2 { font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; font-size: 18px; font-weight: 700; color: #4a3524; margin: 36px 0 12px; padding-left: 12px; border-left: 3px solid #c6732f; line-height: 1.5; scroll-margin-top: 70px; }
+    h3 { font-size: 15px; font-weight: 700; color: #514328; margin: 24px 0 8px; }
+    p { font-size: 14px; color: #514328; margin-bottom: 16px; line-height: 1.85; }
+    ul, ol { padding-left: 22px; margin-bottom: 16px; }
+    li { font-size: 14px; color: #514328; margin-bottom: 6px; line-height: 1.8; }
+    strong { color: #514328; }
+    .info-box { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin: 20px 0; }
+    .info-box-title { font-size: 11px; letter-spacing: 0.15em; color: #633a18; margin-bottom: 10px; font-weight: 700; }
+    .table-wrap { overflow-x: auto; margin: 20px 0 28px; }
+    .card-table { width: 100%; border-collapse: collapse; min-width: 460px; }
+    .card-table th { font-size: 11px; letter-spacing: 0.1em; color: #633a18; font-weight: 700; padding: 8px 12px; border-bottom: 1px solid #fb923c40; text-align: left; white-space: nowrap; }
+    .card-table td { font-size: 13px; color: #514328; padding: 10px 12px; border-bottom: 1px solid rgba(74,53,36,0.14); line-height: 1.6; vertical-align: top; white-space: nowrap; }
+    .card-table tr:last-child td { border-bottom: none; }
+    .card-num { font-weight: 700; color: #633a18; font-size: 14px; white-space: nowrap; }
+    .hi { color: #633a18; font-weight: 700; }
+    .tip-box { background: #fb923c12; border: 1px solid #fb923c33; border-radius: 14px; padding: 16px 18px; margin: 24px 0; }
+    .tip-label { font-size: 10px; letter-spacing: 0.2em; color: #633a18; font-weight: 700; margin-bottom: 8px; }
+    .tip-box p { font-size: 13px; color: #514328; margin: 0; }
+    .warn-box { background: #fffaf0; border: 1px solid rgba(198, 161, 47, 0.2); border-radius: 14px; padding: 16px 18px; margin: 20px 0; }
+    .warn-label { font-size: 10px; letter-spacing: 0.2em; color: #534314; font-weight: 700; margin-bottom: 8px; }
+    .warn-box p { font-size: 13px; color: #514328; margin: 0; }
+    .diagram { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 12px; padding: 16px 18px; margin: 18px 0; font-size: 14px; line-height: 1.7; color: #856d42; overflow-x: auto; white-space: pre; }
+    .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 5px; font-size: 12px; }
+    .bar-label { width: 58px; text-align: right; color: #543f2b; flex-shrink: 0; }
+    .bar-track { flex: 1; background: #fffaf0; border-radius: 4px; height: 14px; overflow: hidden; }
+    .bar-fill { background: #ad5a29; height: 100%; border-radius: 4px; }
+    .bar-val { width: 92px; color: #543f2b; font-size: 11px; flex-shrink: 0; }
+    .cta { display: block; background: #ad5a29; color: #fffaf0; text-align: center; padding: 18px 24px; border-radius: 999px; font-weight: 700; font-size: 16px; margin: 36px 0 20px; box-shadow: 3px 3px 0 #4a3524; transition: opacity 0.2s; font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; }
+    .cta:hover { opacity: 0.9; }
+    .cta-sub { font-size: 11px; font-weight: 400; opacity: 0.8; display: block; margin-top: 4px; }
+    .author-box { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin: 32px 0; }
+    .author-label { font-size: 9px; letter-spacing: 0.2em; color: #543f2b; font-weight: 700; margin-bottom: 6px; }
+    .author-name { font-size: 14px; font-weight: 700; color: #4a3524; margin-bottom: 6px; }
+    .author-bio { font-size: 13px; color: #543f2b; line-height: 1.75; margin: 0; }
+    .related { margin-top: 48px; padding-top: 28px; border-top: 1px solid rgba(74,53,36,0.19); }
+    .related-title { font-size: 11px; letter-spacing: 0.2em; color: #543f2b; margin-bottom: 14px; }
+    .related-list { display: flex; flex-direction: column; gap: 10px; }
+    .related-link { background: #fffaf0; border: 1px solid rgba(74,53,36,0.19); border-radius: 14px; padding: 12px 16px; font-size: 13px; color: #856d42; transition: border-color 0.2s; }
+    .related-link:hover { border-color: #fb923c4d; color: #4a3524; }
+    footer { border-top: 2px solid rgba(74,53,36,0.14); padding: 32px 20px; text-align: center; }
+    .footer-logo { font-size: 11px; color: #4e4113; letter-spacing: 0.2em; margin-bottom: 10px; }
+    .footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 20px; margin-bottom: 14px; }
+    .footer-links a { font-size: 11px; color: #543f2b; white-space: nowrap; }
+    .footer-links a:hover { color: #514328; }
+    .footer-copy { font-size: 11px; color: #4f4335; }
+    .site-nav { max-width: 900px; margin: 0 auto 28px; display: flex; flex-wrap: wrap;
+      gap: 24px 40px; text-align: left; }
+    .site-nav-col { min-width: 140px; }
+    .site-nav-col p { font-size: 11px; letter-spacing: 0.12em; color: #543f2b;
+      font-weight: 700; margin-bottom: 8px; }
+    .site-nav-col a { display: block; font-size: 12px; color: #543f2b;
+      line-height: 1.9; white-space: nowrap; }
+    .site-nav-col a:hover { color: #514328; }
+  </style>
+  <!-- retro-theme -->
+  <link rel="stylesheet" href="/blog/article.css" />
+  <style>:root { --accent: #1e6b4a; }</style>
+  <!-- retro-theme -->
+
+  <!-- breadcrumb-jsonld -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ボドゲ広場","item":"https://boardgamecat.com/"},{"@type":"ListItem","position":2,"name":"ブログ","item":"https://boardgamecat.com/blog/"},{"@type":"ListItem","position":3,"name":"ソリティアは1枚めくりだと「おかわりシャッフル」が効かない｜計算で確かめた","item":"https://boardgamecat.com/blog/klondike-spider-complete-analysis.html"}]}</script>
+  <!-- /breadcrumb-jsonld -->
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <a href="/" class="breadcrumb-link">ボドゲ広場</a>
+      <span class="sep">/</span>
+      <a href="/blog/" class="breadcrumb-link">ブログ</a>
+      <span class="sep">/</span>
+      <span class="current-bc">山札の扱いと崩せる配り</span>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="article-header">
+      <span class="tag">データ解析</span>
+      <h1>ソリティアは1枚めくりだと<br>「おかわりシャッフル」が効かない</h1>
+      <p class="meta">2026.12.21 ｜ ボドゲ広場</p>
+    </div>
+    <div class="divider"></div>
+
+    <div class="lead">ボドゲ広場のソリティア（クロンダイク）には、山札を混ぜ直せる<strong>おかわりシャッフル</strong>があります。ところが<strong>1枚ずつめくる設定では、これを使っても崩せる配りは1つも増えません</strong>。山札が尽きたら何度でも戻せるので、山札の札はもともと全部いつでも使えるからです。この記事では、そのことを確かめたうえで、配られ方そのものの性質（Aが1枚も表に出ていない配りが<strong>55.01%</strong>）と、崩す手順が見つかった配りの割合を測りました。あわせてスパイダーも調べ、こちらでは<strong>「のぞき見」が出せる手を増やす場面</strong>がどれくらいあるかを数えています。</div>
+
+    <div class="toc">
+      <p class="toc-title">この記事の内容</p>
+      <ol>
+        <li><a href="#wakaru">この記事で「確実に分かること」と「下限どまりのこと」</a></li>
+        <li><a href="#yamafuda">1枚めくりでは山札はただの「使える札の集まり」</a></li>
+        <li><a href="#kubari">クロンダイクの配られ方</a></li>
+        <li><a href="#te">最初に指せる手は1枚めくりで平均10手、3枚めくりで3手</a></li>
+        <li><a href="#kuzuseru">崩せる配りはどれくらいあるか</a></li>
+        <li><a href="#spider">スパイダーの配られ方</a></li>
+        <li><a href="#nozoki">「のぞき見」は何をしているのか</a></li>
+        <li><a href="#spsolve">スパイダーで手順が見つかった割合</a></li>
+        <li><a href="#jissen">遊ぶときに使える話</a></li>
+        <li><a href="#faq">よくある質問</a></li>
+        <li><a href="#data">計算の方法と再現用コード</a></li>
+      </ol>
+    </div>
+
+    <h2 id="wakaru">この記事で「確実に分かること」と「下限どまりのこと」</h2>
+    <p>クロンダイクもスパイダーも<strong>伏せ札</strong>があります。遊ぶ人から見れば中身は分かりませんが、計算するときは全部の札の位置が分かっているものとして扱えます。そのうえで「どう打てば崩せるか」を探しました。</p>
+
+    <div class="info-box">
+      <p class="info-box-title">数字の読み方</p>
+      <p><strong>配られ方の性質</strong>（Aの枚数、指せる手の数など）は、20万回配って数えた値です。計算で出せるものは計算値と突き合わせて、どれも一致しています。</p>
+      <p><strong>崩せる配りの割合</strong>は<strong>下限</strong>です。手順が見つかれば確実に崩せますが、見つからなかった配りは「このプログラムでは見つからなかった」というだけで、崩せないとは限りません。探索を途中で打ち切った配りと、最後まで調べて崩せないと確かめた配りは分けて数えています。</p>
+    </div>
+
+    <h2 id="yamafuda">1枚めくりでは山札はただの「使える札の集まり」</h2>
+    <p>ボドゲ広場のクロンダイクは、山札を<strong>1枚ずつ（やさしい）</strong>と<strong>3枚ずつ（むずかしい）</strong>から選べます。そして山札が尽きたら、めくった札をそのままの順で伏せて戻せます。この戻す回数に<strong>制限はありません</strong>。</p>
+    <p>ここから、1枚ずつめくる設定については次のことが言えます。</p>
+
+    <div class="info-box">
+      <p class="info-box-title">1枚ずつ＋戻し放題なら、山札の札はいつでも全部使える</p>
+      <p>1枚めくるごとに、めくった札がいちばん上に来ます。使わずにもう1枚めくれば、さきほどの札は下に残ったままです。山札が尽きたら順番どおりに戻るので、何周でもできます。つまり<strong>「いま使いたい札を使う」ことが、手数さえかければいつでもできます</strong>。</p>
+    </div>
+
+    <p>この性質から、おかわりシャッフルについてもそのまま結論が出ます。</p>
+
+    <div class="warn-box">
+      <p class="warn-box-title">1枚めくりでは、おかわりシャッフルを使っても崩せる配りは増えない</p>
+      <p>混ぜ直して変わるのは「どの札が何番目に出てくるか」だけです。もともと順番は関係ないので、<strong>崩せる配りが崩せないほうへ変わることも、その逆もありません</strong>。手数を減らせることはありますが、勝ち負けは変わりません。</p>
+    </div>
+
+    <p>実際に確かめてもいます。同じ配りの<strong>山札24枚だけを逆順に並べ替えて</strong>、崩せるかどうかの判定が変わるかを40配りで見たところ、<strong>40配りとも同じ答え</strong>でした。</p>
+    <p>3枚ずつめくる設定では話がまったく違います。3枚ずつだと、めくった束のいちばん上しか使えません。山札に残る24枚のうち、1周で手に取れるのは原則3枚ごとの札だけです。だから<strong>3枚めくりでは、山札の順番が結果を左右します</strong>。おかわりシャッフルが意味を持つのはこちらです。</p>
+
+    <h2 id="kubari">クロンダイクの配られ方</h2>
+    <p>52枚を7列へ 1,2,3,4,5,6,7 枚と配り、各列のいちばん手前の1枚だけを表にします。残る24枚が山札です。この配り方の性質を20万回配って数えました。</p>
+
+    <h3>最初から表に出ているAの枚数</h3>
+    <div class="table-wrap">
+      <table class="card-table">
+        <thead>
+          <tr><th>表に出ているAの枚数</th><th>割合</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="card-num">0枚</td><td class="hi">55.01%</td></tr>
+          <tr><td class="card-num">1枚</td><td>36.68%</td></tr>
+          <tr><td class="card-num">2枚</td><td>7.70%</td></tr>
+          <tr><td class="card-num">3枚</td><td>0.59%</td></tr>
+          <tr><td class="card-num">4枚</td><td>0.02%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>平均は<strong>0.539枚</strong>。計算で出すと 4 × 7 ÷ 52 = 0.538枚なので、測った値とぴたり合います。</p>
+    <p>つまり<strong>半分より多くの配りでは、Aが1枚も表に出ていない状態から始まります</strong>。最初にすることが「山札をめくる」になりやすいのは、こういう理由です。Aは平均して<strong>1.845枚</strong>が山札24枚のほうに入っています（計算値 4 × 24 ÷ 52 = 1.846枚）。</p>
+
+    <h3>最初から重ねられる組はどれくらいあるか</h3>
+    <p>表に出ている7枚どうしで「色が交互で1つ小さい」組になっているのは、平均<strong>1.5195組</strong>でした。計算で出すと 42 ×(12/13)×(2/51) = 1.5204組です。</p>
+    <p>Kが表に出ている枚数も平均<strong>0.538枚</strong>で、Aと同じです（どちらも4枚あって、表に出る7枚に入る確率が同じため）。<strong>列を空けてもKがなければ埋められない</strong>ので、ここは意外と効きます。</p>
+
+    <h2 id="te">最初に指せる手は1枚めくりで平均10手、3枚めくりで3手</h2>
+    <p>配った直後に指せる手の数を数えました（組札へ送る手と、山札をめくる手も含みます）。</p>
+
+    <div class="table-wrap">
+      <table class="card-table">
+        <thead>
+          <tr><th>めくり方</th><th>平均</th><th>いちばん少ないとき</th><th>いちばん多いとき</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="card-num">1枚ずつ</td><td class="hi">9.98手</td><td>1手</td><td>18手</td></tr>
+          <tr><td class="card-num">3枚ずつ</td><td class="hi">3.06手</td><td>1手</td><td>11手</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>差が大きいのは、1枚ずつなら<strong>山札の24枚すべてが「いま使える札」</strong>になるからです。3枚ずつでは、めくるまでは何も使えません。</p>
+    <p>3枚ずつのほうは<strong>8.72%の配りで、指せる手が「めくる」1つだけ</strong>でした。12回に1回ほど、最初の手がそもそも選べません。</p>
+
+    <h2 id="kuzuseru">崩せる配りはどれくらいあるか</h2>
+    <p>同じ300配りを、1枚ずつと3枚ずつの両方で調べました。1配りあたり2,000万手まで調べ、超えたら打ち切りです。</p>
+
+    <div class="table-wrap">
+      <table class="card-table">
+        <thead>
+          <tr><th>めくり方</th><th>崩す手順が見つかった</th><th>崩せないと確かめた</th><th>打ち切り</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="card-num">1枚ずつ</td><td class="hi">83.33%</td><td>5.33%</td><td>11.33%</td></tr>
+          <tr><td class="card-num">3枚ずつ</td><td class="hi">64.67%</td><td>13.67%</td><td>21.67%</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="info-box">
+      <p class="info-box-title">この表から確実に言えること</p>
+      <p>1枚ずつめくる設定で崩せる配りは、<strong>83.33%以上・94.67%以下</strong>です。手順が見つかった83.33%は確実に崩せ、崩せないと確かめた5.33%は確実に崩せません。残りの11.33%がどちらなのかは、この探索では決まりませんでした。</p>
+      <p>3枚ずつめくる設定なら<strong>64.67%以上・86.33%以下</strong>です。</p>
+    </div>
+
+    <p><strong>崩せないと確かめた配りが、1枚ずつの5.33%に対して3枚ずつでは13.67%</strong>。めくり方を変えるだけで、確実に崩せない配りが2倍以上に増えます。</p>
+
+    <h3>調べる手数を増やすとどこまで上がるか</h3>
+    <p>「見つかった割合」は探す手数しだいで動きます。同じ100配りを、手数の上限だけ変えて調べました（1枚ずつ）。</p>
+
+    <div class="table-wrap">
+      <table class="card-table">
+        <thead>
+          <tr><th>1配りあたりの上限</th><th>見つかった</th><th>崩せないと確かめた</th><th>打ち切り</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="card-num">100万手</td><td>77%</td><td>1%</td><td>22%</td></tr>
+          <tr><td class="card-num">500万手</td><td>80%</td><td>2%</td><td>18%</td></tr>
+          <tr><td class="card-num">2,000万手</td><td class="hi">87%</td><td>3%</td><td>10%</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>上限を増やすほど、見つかる割合も「崩せないと確かめた」割合も上がり、打ち切りが減ります。<strong>どちらの数字も、手数を増やせばまだ動きます</strong>。だからこの記事の割合は下限であって、本当の値ではありません。</p>
+
+    <h2 id="spider">スパイダーの配られ方</h2>
+    <p>スパイダーは104枚（マーク1種なら8組、2種なら各4組、4種なら各2組）を使います。10列へ 6,6,6,6,5,5,5,5,5,5 枚＝54枚を配り、各列のいちばん手前の1枚だけが表。残る50枚は10枚ずつ5回に分けて配ります。</p>
+    <p>こちらも20万回配って数えました。おもしろいのは、<strong>マークの種類を変えても変わらない数字があること</strong>です。</p>
+
+    <div class="table-wrap">
+      <table class="card-table">
+        <thead>
+          <tr><th>数えたもの</th><th>マーク1種</th><th>マーク2種</th><th>マーク4種</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="card-num">表の10枚どうしで置ける組</td><td>6.453組</td><td>6.453組</td><td>6.453組</td></tr>
+          <tr><td class="card-num">うちマークもつながる組</td><td class="hi">6.453組</td><td class="hi">3.227組</td><td class="hi">1.615組</td></tr>
+          <tr><td class="card-num">最初に出せる手の数</td><td>7.45手</td><td>7.45手</td><td>7.45手</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>「置ける組」が変わらないのは、スパイダーでは<strong>置くときだけマークを問わない</strong>からです。1つ上の数字でさえあれば、マークが違っても置けます。だから最初に出せる手の数も、マークの種類とは関係ありません（計算値も 90 ×(12/13)×(8/103) = 6.453組で一致します）。</p>
+    <p>変わるのは<strong>動かせるかどうか</strong>のほうです。まとめて動かせるのは「同じマークで1つずつ下がるひとつながり」だけなので、マークがつながる組はマークの種類が倍になるたびにきれいに半分になります。<strong>6.453 → 3.227 → 1.615</strong>。スパイダーの難しさが「置けるか」ではなく「あとで動かせるか」から来ていることが、この2行の差にそのまま出ています。</p>
+
+    <h2 id="nozoki">「のぞき見」は何をしているのか</h2>
+    <p>ボドゲ広場のスパイダーには、伏せ札を1枚だけ表にできる<strong>のぞき見</strong>が3回あります。これが「見えるだけ」なのか「打てる手が増える」のかを、実装にあたって調べました。</p>
+
+    <div class="info-box">
+      <p class="info-box-title">のぞき見で出せる手が増えるのは、1つの場合だけ</p>
+      <p>のぞき見でめくれるのは、その列の<strong>いちばん上の伏せ札</strong>、つまり表の札のすぐ下の1枚です。この札は、上の札を片づければ<strong>どのみち自動でめくれます</strong>。だから普通は、早く見えるだけで打てる手は増えません。</p>
+      <p>例外は、めくった札が<strong>すぐ上の札とひとつながりになっている</strong>ときです。まとめて動かせる判定は伏せ札で止まるので、表にすれば<strong>その札ごと動かせるようになります</strong>。</p>
+    </div>
+
+    <p>では、その「例外」はどれくらい起きるのか。配った直後の10列について数えました。</p>
+
+    <div class="table-wrap">
+      <table class="card-table">
+        <thead>
+          <tr><th></th><th>マーク1種</th><th>マーク2種</th><th>マーク4種</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="card-num">出せる手が増える列（10列中）</td><td>0.719列</td><td>0.361列</td><td>0.181列</td></tr>
+          <tr><td class="card-num">そういう列が1つ以上ある配り</td><td class="hi">52.47%</td><td class="hi">30.68%</td><td class="hi">16.71%</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>計算値はそれぞれ 10 ×(12/13)×(8/103) = 0.717列、0.359列、0.179列で、測った値と合います。</p>
+    <p>つまり<strong>マーク1種なら、配った時点で半分の配りに「のぞき見が手を増やす列」が1つはあります</strong>。マーク4種だと6回に1回まで減ります。残りの場合、のぞき見は打てる手を増やしません。<strong>そのぶん「次に何が出るか」の情報として使うものだ</strong>、と考えたほうがよさそうです。</p>
+    <p>なお、のぞき見が<strong>損になることはありません</strong>。使ってもいい手が1種類増えるだけなので、のぞき見なしで崩せる手順は、のぞき見ありの盤でもそのまま通ります。実際に、のぞき見0回で見つけた手順を、のぞき見3回ありの盤でなぞり直して確かめてあります。</p>
+
+    <h2 id="spsolve">スパイダーで手順が見つかった割合</h2>
+    <p>スパイダーは1手ごとの選択肢がクロンダイクよりずっと多く、しらみつぶしでは進みません。そこで<strong>見こみの良い盤を決まった数だけ残して1手ずつ進める</strong>探し方（ビームサーチ）を使いました。残す数を「ビーム幅」と呼びます。</p>
+
+    <div class="warn-box">
+      <p class="warn-box-title">この節の数字は、ゲームの難しさではなく「探し方の強さ」です</p>
+      <p>この探し方では<strong>「崩せない」ことは示せません</strong>。見つかった手順は本物ですが、見つからなかった配りについては何も言えません。とくに<strong>マーク4種の数字は、ほとんどがこの探し方の限界</strong>です。4種の配りが本当にその割合しか崩せない、という意味ではありません。</p>
+    </div>
+
+    <p>同じ200配りを、ビーム幅3,000で調べた結果です（のぞき見は初期設定の3回）。</p>
+
+    <div class="table-wrap">
+      <table class="card-table">
+        <thead>
+          <tr><th>マークの種類</th><th>手順が見つかった配り</th><th>見つかった手順の長さ</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="card-num">1種（やさしい）</td><td class="hi">69.00%</td><td>平均 108.2手</td></tr>
+          <tr><td class="card-num">2種（ふつう）</td><td class="hi">28.00%</td><td>平均 126.3手</td></tr>
+          <tr><td class="card-num">4種（むずかしい）</td><td class="hi">1.50%</td><td>平均 150.3手</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>この数字が探し方しだいで動くことは、残す数を増やしてみるとはっきりします。<strong>同じ100配り</strong>を、ビーム幅だけ変えて調べました。</p>
+
+    <div class="table-wrap">
+      <table class="card-table">
+        <thead>
+          <tr><th>マークの種類</th><th>ビーム幅 3,000</th><th>ビーム幅 8,000</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="card-num">1種</td><td>71%</td><td class="hi">81%</td></tr>
+          <tr><td class="card-num">2種</td><td>28%</td><td class="hi">50%</td></tr>
+          <tr><td class="card-num">4種</td><td>2%</td><td class="hi">2%</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>残す数を3,000から8,000へ増やしただけで、<strong>マーク2種は28%から50%へ跳ね上がりました</strong>。1種も71%から81%です。<strong>だからこの割合は、ゲームの性質ではなく、かけた手間の関数です</strong>。マーク4種だけは2%のまま動きませんでした。この探し方では4種の配りにまるで歯が立っていない、ということです。</p>
+    <p>それでも、同じ手間をかけたときに1種→2種→4種と急に見つからなくなることは、マークの種類が増えるほど「あとでまとめて動かせる並び」が作りにくくなる、という先ほどの話と向きが合っています。見つかった手順の長さも、1種の平均104手から4種の平均156手へと伸びています。</p>
+
+    <h3>のぞき見を使えるようにすると、探索はかえって当てにくくなった</h3>
+    <p>同じ200配りを、のぞき見0回と3回で比べました。</p>
+
+    <div class="table-wrap">
+      <table class="card-table">
+        <thead>
+          <tr><th>マークの種類</th><th>のぞき見0回</th><th>のぞき見3回</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="card-num">1種</td><td class="hi">71.50%</td><td>69.00%</td></tr>
+          <tr><td class="card-num">2種</td><td class="hi">29.00%</td><td>28.00%</td></tr>
+          <tr><td class="card-num">4種</td><td>1.50%</td><td>1.50%</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>のぞき見ありのほうが<strong>少し少ない</strong>という結果でした。ルールのうえでは、のぞき見は使ってもいい手が増えるだけなので損にはなりません（それは手順をなぞり直して確かめてあります）。<strong>にもかかわらず見つかる数が減るのは、選べる手が増えたぶん、残す盤の枠を取り合ってしまうからです</strong>。人が遊ぶときの話ではなく、この探し方の都合です。ここでも「この数字は探し方を測っている」ということがそのまま出ています。</p>
+
+    <h2 id="jissen">遊ぶときに使える話</h2>
+
+    <div class="tip">
+      <p class="tip-title">① 1枚めくりなら、おかわりシャッフルは手数を縮める道具</p>
+      <p>崩せる／崩せないは変わりません。変わるのは<strong>目当ての札にたどり着くまでのめくり回数</strong>だけです。「あの札さえ来れば」というときに使うと手が省けます。逆に、行きづまりを打開する道具ではありません。3枚めくりでは意味が変わり、こちらは勝ち負けそのものに効きます。</p>
+    </div>
+
+    <div class="tip">
+      <p class="tip-title">② 半分以上の配りは「Aが1枚も見えていない」ところから始まる</p>
+      <p>55.01%の配りがそうです。最初にAが見えていないのは<strong>引きが悪いのではなく、それが普通</strong>です。列を掘るより先に山札を一周させるほうが、Aに当たる確率は高くなります（Aは平均1.845枚が山札側にあります）。</p>
+    </div>
+
+    <div class="tip">
+      <p class="tip-title">③ 3枚めくりは最初の一手からして選べない</p>
+      <p>配った直後に指せる手は平均3.06手しかなく、8.72%の配りでは「めくる」1つだけです。1枚めくりの平均9.98手と比べると3分の1以下。<strong>むずかしいのは終盤ではなく最初から</strong>です。</p>
+    </div>
+
+    <div class="tip">
+      <p class="tip-title">④ スパイダーは「置けるか」より「動かせるか」で考える</p>
+      <p>置くときはマークを問いませんが、まとめて動かせるのは同じマークのひとつながりだけ。マークが混ざった山は置けても、あとで動かせません。<strong>置ける場所が2つあるなら、マークがつながるほうを選ぶ</strong>のが基本になります。</p>
+    </div>
+
+    <div class="tip">
+      <p class="tip-title">⑤ のぞき見は「手が増える列」に使うと得が大きい</p>
+      <p>めくった札がすぐ上の札とつながれば、その札ごと動かせるようになります。そうでなければ情報だけです。<strong>表の札のすぐ下にほしい数字が来ていそうな列</strong>——たとえば表が7で、同じマークの8が行方不明の列——に使うと、当たったときの見返りが大きくなります。</p>
+    </div>
+
+    <h2 id="faq">よくある質問</h2>
+
+    <h3>おかわりシャッフルは本当に意味がないのですか？</h3>
+    <p>1枚ずつめくる設定では、<strong>崩せるかどうかは変わりません</strong>。山札が尽きたら何度でも戻せるので、札の順番は結果に関係ないからです。ただし手数は減らせます。3枚ずつめくる設定では、山札の順番が結果を左右するので、こちらでは勝ち負けにも効きます。</p>
+
+    <h3>1枚めくりと3枚めくりで、同じ配りの結果が逆転することはありますか？</h3>
+    <p>「3枚めくりなら崩せるのに1枚めくりでは崩せない」ことは<strong>ありません</strong>。1枚めくりでは山札の札をいつでも使えるので、3枚めくりで打てる手はすべて1枚めくりでも打てるからです。逆向き——1枚めくりなら崩せるのに3枚めくりでは崩せない——は普通に起こります。</p>
+
+    <h3>「崩す手順が見つかった」と「崩せる」は違うのですか？</h3>
+    <p>違います。手順が見つかれば<strong>確実に崩せます</strong>が、見つからなかった配りは「このプログラムでは見つからなかった」というだけです。この記事では、探索を打ち切った配りと、最後まで調べて崩せないと確かめた配りを分けて数えています。</p>
+
+    <h3>スパイダーでマークの種類を増やすと、最初に出せる手は減りますか？</h3>
+    <p>減りません。平均7.45手で<strong>まったく同じ</strong>です。置くときはマークを問わないので、出せる手の数は数字の並びだけで決まります。変わるのは、そのあとまとめて動かせるかどうかです。</p>
+
+    <h3>のぞき見を使うと不利になることはありますか？</h3>
+    <p>ルールのうえではありません。使ってもいい手が増えるだけなので、のぞき見なしで崩せる手順はのぞき見ありでもそのまま通ります。これは実際に手順をなぞり直して確かめました。</p>
+
+    <h3>この数字は他のソリティアにも当てはまりますか？</h3>
+    <p>配られ方の性質は、7列へ順ぐりに配るやり方が同じなら同じです。崩せる割合は、<strong>めくり方（1枚か3枚か）と、山札を戻せる回数</strong>でまったく変わります。ボドゲ広場では戻す回数に制限がありません。回数に制限があるルールなら、崩せる配りはこれより少なくなります。</p>
+
+    <h2 id="data">計算の方法と再現用コード</h2>
+    <ul>
+      <li><strong>ルール</strong>：配り方・重ね方・めくり方・戻せる回数は、実装（<code>hub/public/play/solitaire/index.html</code> と <code>hub/public/play/spider/index.html</code>）に合わせてあります。クロンダイクのおかわりシャッフルは混ぜ方が毎回変わるため、崩せるかどうかの探索では使っていません（1枚めくりでは結果が変わらないことが分かっているため）。</li>
+      <li><strong>配りの性質</strong>：どちらのゲームも20万回配って数えました。計算で出せる値（クロンダイクの 4×7/52、42×(12/13)×(2/51)、スパイダーの 90×(12/13)×(8/103)、10×(12/13)×(8/103) など）と照らし合わせて、いずれも一致しています。</li>
+      <li><strong>クロンダイクの探索</strong>：深さ優先の探索です。同じ盤を2度調べないよう記録し、組札へ送っても損をしないと分かっている札は自動で送ります。1枚めくりでは山札を「使える札の集まり」として扱い、3枚めくりではどこまでめくったかも盤の状態に入れています。1配りあたり2,000万手まで。</li>
+      <li><strong>スパイダーの探索</strong>：見こみの良い盤を決まった数（ビーム幅）だけ残して1手ずつ進めるやり方です。見つかった手順は本物ですが、<strong>崩せないことは示せません</strong>。のぞき見は「いちばん上の伏せ札を表にする手」として、出せる手が増える場合だけ候補に入れています。</li>
+      <li><strong>検算（クロンダイク）</strong>：(1) 配った列の枚数が 1〜7 で52枚ちょうどになること、(2) <strong>見つかった手順60本を、盤の持ち方を変えて1手ずつなぞり直し</strong>、全部が52枚そろって終わること、(3) 組札へ送るだけで終わるように作った配りを「崩せる」と答えること、(4) 1枚めくりで山札の順番を入れ替えても判定が変わらないこと、(5) 手がひとつも出せないように作った配り（表を2とKだけにして、AとQを全部伏せ札に押し込んだもの）を「崩せない」と答えること。</li>
+      <li><strong>検算（スパイダー）</strong>：(1) 配った列の枚数が 6,6,6,6,5,5,5,5,5,5 で104枚ちょうどになること、(2) マークの種類ごとに札の枚数が合うこと、(3) 同じマークでK〜Aがそろったら消え、1枚でもマークが違えば消えないこと、(4) <strong>見つかった手順を全部なぞり直して8組そろうことを確かめる</strong>こと、(5) のぞき見なしの手順がのぞき見ありでもそのまま通ること。</li>
+      <li><strong>配った回数</strong>：性質の集計は各20万回。クロンダイクの探索は300配り（1枚めくり・3枚めくりとも同じ配り）、手数の上限を変える比較は100配り。スパイダーの探索は条件ごとに200配り。</li>
+      <li><strong>こちらで調べていないもの</strong>：クロンダイクの「本当の崩せる割合」は、この記事では決めていません。上の表は下限と上限です。</li>
+    </ul>
+    <p>計算に使ったプログラムは、サイトのソースコードと同じ場所（<code>hub/analysis/solitaire/</code> と <code>hub/analysis/spider/</code>）に置いてあります。</p>
+
+    <a href="https://boardgamecat.com/games/solitaire" class="cta">
+      ソリティアを今すぐ無料で遊ぶ →
+      <span class="cta-sub">登録不要・1枚めくり／3枚めくりが選べます</span>
+    </a>
+
+    <div class="author-box">
+      <p class="author-label">AUTHOR</p>
+      <p class="author-name">ねこまる</p>
+      <p class="author-bio">ボードゲーム歴10年以上の個人開発者。ブラウザで誰でも気軽に遊べるゲームを作りたくてボドゲ広場を開設。この記事の数値は、自分のソリティアとスパイダーのルールに合わせて書いたプログラムで出したものです。計算で出せる値と照らし合わせて検算しています。</p>
+      <p style="margin-top:10px;font-size:12px;"><a href="/about" style="color: #4e4113;text-decoration:underline;">運営者情報・執筆方針を見る →</a></p>
+    </div>
+
+    <div class="related">
+      <p class="related-title">関連記事</p>
+      <div class="related-list">
+        <a href="/blog/freecell-complete-analysis.html" class="related-link">フリーセルは列を1つ空けるたびに動かせる枚数が倍になる</a>
+        <a href="/blog/tripeaks-pyramid-complete-analysis.html" class="related-link">トライピークスは96.8%崩せる、ピラミッドは3.9%</a>
+        <a href="/blog/minesweeper-complete-analysis.html" class="related-link">マインスイーパは何%が運に頼らず解けるのか｜9×9で90.5%</a>
+        <a href="/blog/hitori-himatsubushi-game.html" class="related-link">ひとりの暇つぶしゲーム14選｜ブラウザで無料</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- site-nav -->
+  <nav class="site-nav">
+      <div class="site-nav-col">
+        <p>収録ゲーム</p>
+        <a href="/games/bomb">BOMB</a>
+        <a href="/games/pig-tail">ぶたのしっぽ</a>
+        <a href="/games/keiba">バーチャル競馬</a>
+        <a href="/games/page-one">ページワン</a>
+        <a href="/games/coup">謀略</a>
+        <a href="/games/shinkei">神経衰弱</a>
+        <a href="/games/reversi">リバーシ</a>
+        <a href="/games/gomoku">五目並べ</a>
+        <a href="/games/marubatsu">まるばつ</a>
+        <a href="/games/daifugo">大富豪</a>
+        <a href="/games/babanuki">ババ抜き</a>
+        <a href="/games/sevens">7並べ</a>
+        <a href="/games/sugoroku">すごろく</a>
+        <a href="/games/poko-light">ポコっとライト</a>
+        <a href="/games/solitaire">ソリティア</a>
+        <a href="/games/hitblow">ヒットアンドブロー</a>
+        <a href="/games/yacht">ヤッツィー</a>
+        <a href="/games/blackjack">ブラックジャック</a>
+        <a href="/games/tripeaks">トライピークス</a>
+        <a href="/games/pyramid">ピラミッド</a>
+        <a href="/games/picross">お絵かきロジック</a>
+        <a href="/games/15puzzle">15パズル</a>
+        <a href="/games/2048">2048</a>
+        <a href="/games/mine">マインスイーパ</a>
+        <a href="/games/sudoku">ナンプレ</a>
+        <a href="/games/freecell">フリーセル</a>
+        <a href="/games/spider">スパイダーソリティア</a>
+        <a href="/games/neko">ねこさがし</a>
+      </div>
+      <div class="site-nav-col">
+        <p>ゲームを探す</p>
+        <a href="/list/">収録ゲーム一覧</a>
+        <a href="/list/hitori">ひとりで遊べる</a>
+        <a href="/list/minna">みんなで遊べる</a>
+        <a href="/list/online">オンライン対戦</a>
+        <a href="/list/trump">トランプゲーム</a>
+        <a href="/list/party">ブラフ・パーティー</a>
+      </div>
+      <div class="site-nav-col">
+        <p>ルール・攻略</p>
+        <a href="/blog/daifugo-rules.html">大富豪のルール完全ガイド</a>
+        <a href="/blog/sevens-rules.html">7並べのルールと勝ち方</a>
+        <a href="/blog/babanuki-rules.html">ババ抜きのルールとコツ</a>
+        <a href="/blog/pageone-rules.html">ページワンのルール</a>
+        <a href="/blog/trump-games-guide.html">トランプゲームの選び方</a>
+        <a href="/blog/free-online-boardgames.html">無料で遊べるボードゲーム</a>
+        <a href="/blog/hitori-himatsubushi-game.html">ひとりの暇つぶしゲーム14選</a>
+      </div>
+      <div class="site-nav-col">
+        <p>サイト情報</p>
+        <a href="/blog/">ブログ</a>
+        <a href="/about">企業情報</a>
+        <a href="/privacy-policy">プライバシーポリシー</a>
+        <a href="/terms">利用規約</a>
+        <a href="/contact">お問い合わせ</a>
+      </div>
+  </nav>
+  <!-- /site-nav -->
+  <footer>
+    <p class="footer-logo">ボドゲ広場</p>
+    <div class="footer-links">
+      <a href="/">トップ</a>
+      <a href="/blog/">ブログ</a>
+      <a href="/about">運営者情報</a>
+      <a href="/privacy-policy">プライバシーポリシー</a>
+      <a href="/terms">利用規約</a>
+      <a href="/contact">お問い合わせ</a>
+    </div>
+    <p class="footer-copy">© 2026 ボドゲ広場</p>
+  </footer>
+</body>
+</html>
