@@ -555,6 +555,23 @@ static void cmd_board(void)
                 if (ok) lines++;
             }
     printf("4つ並びになりうる線 %d本\n", lines);
+    {
+        static const char *nm[4] = { "ヨコ", "タテ", "ナナメ／", "ナナメ＼" };
+        for (int d = 0; d < 4; d++) {
+            int n = 0;
+            for (int c = 0; c < W; c++)
+                for (int r = 0; r < H; r++) {
+                    int ok = 1;
+                    for (int k = 0; k < 4; k++) {
+                        int cc = c + dc[d] * k, rr = r + dr[d] * k;
+                        if (cc < 0 || cc >= W || rr < 0 || rr >= H) { ok = 0; break; }
+                        if (ROCKCOL >= 0 && cc == ROCKCOL && rr == 0) { ok = 0; break; }
+                    }
+                    if (ok) n++;
+                }
+            printf("  %s %d本\n", nm[d], n);
+        }
+    }
 
     /* マスごとに、そのマスを通る線が何本あるかを数える */
     int per[16][16];

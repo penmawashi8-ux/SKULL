@@ -95,6 +95,13 @@
       noise({ dur: 0.34, freq: 1200, q: 0.5, gain: 0.14, decay: 0.5 })
       tone({ from: 400, to: 900, dur: 0.3, type: 'triangle', gain: 0.12 })
     },
+    /** 配りはじめ・ゲーム開始。札を3枚つづけて繰る感じ。 */
+    deal: function () {
+      for (var i = 0; i < 3; i++) {
+        noise({ dur: 0.06, freq: 1900, q: 1.0, gain: 0.12, decay: 0.25, at: i * 0.055 })
+        tone({ from: vary(300 + i * 60), dur: 0.05, type: 'triangle', gain: 0.07, at: i * 0.055 })
+      }
+    },
     /** 1手もどす */
     undo: function () { tone({ from: vary(620), to: vary(380), dur: 0.14, type: 'triangle', gain: 0.11 }) },
     /** クリア */

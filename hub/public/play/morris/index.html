@@ -718,7 +718,7 @@
       return;
     }
     if (t.kind === 'place') { tryMove({ f: -1, t: i, c: -1 }); return; }
-    if (t.kind === 'from') { sel = i; sfx('tap'); render(); return; }
+    if (t.kind === 'from') { sel = i; sfx('pick'); render(); return; }
     if (t.kind === 'to') {
       if (i === sel) { sel = -1; render(); return; }
       tryMove({ f: sel, t: i, c: -1 });
@@ -739,7 +739,7 @@
         if (m.f < 0) hand[cur]--;
         sel = -1;
         pending = { f: m.f, t: m.t };
-        sfx('mill');
+        sfx('found');
         setBanner('ミル！　取る駒をえらんでください', 'bonus');
         render({ born: m.t });
         return;
@@ -754,11 +754,11 @@
       // tryMove で盤と持ち駒はもう進めてある。取るところだけ。
       if (m.c >= 0) B[m.c] = 0;
       pending = null;
-      sfx('capture');
+      sfx('flip');
     } else {
       applyMove(B, cur, m);
       if (m.f < 0) hand[cur]--;
-      sfx(m.f < 0 ? 'place' : 'slide');
+      sfx('place');
     }
     sel = -1;
     quiet = (m.c >= 0 || hand[0] > 0 || hand[1] > 0) ? 0 : quiet + 1;
@@ -927,7 +927,7 @@
         B = q;
         if (m.f < 0) hand[cur]--;
         pending = { f: m.f, t: m.t };
-        sfx('mill');
+        sfx('found');
         setBanner('CPUがミルを作りました！', 'bonus');
         render({ born: m.t });
         busy = true;
@@ -988,7 +988,7 @@
     if (r === 'draw') {
       title = '引き分け';
       detail = quiet >= 100 ? '駒を取らないまま、おたがい50手ずつ進みました。' : '同じ形が3回出ました。';
-      sfx('draw');
+      sfx('collect');
     } else {
       const w = r === 'win0' ? 0 : 1;
       if (you < 0) { title = (w === 0 ? '先手' : '後手') + 'の勝ち！'; }
@@ -997,7 +997,7 @@
       detail = total(lost) < 3
         ? (w === 0 ? '後手' : '先手') + 'の駒が2個になりました。'
         : (w === 0 ? '後手' : '先手') + 'が動かせなくなりました。';
-      sfx(you < 0 || w === you ? 'win' : 'lose');
+      sfx(you < 0 || w === you ? 'win' : 'bad');
     }
     $('result-title').textContent = title;
     $('result-detail').textContent = detail;
@@ -1125,7 +1125,7 @@
       B = q;
       if (m.f < 0) hand[cur]--;
       pending = { f: m.f, t: m.t };
-      sfx('mill');
+      sfx('found');
       setBanner('相手がミルを作りました！', 'bonus');
       render({ born: m.t });
       busy = true;
