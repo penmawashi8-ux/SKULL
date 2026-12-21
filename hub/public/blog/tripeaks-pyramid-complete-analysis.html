@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>トライピークスは96.8%崩せる、ピラミッドは本来のルールだと3.9%｜配りを厳密に調べた - ボドゲ広場</title>
+  <meta name="description" content="トライピークスとピラミッドで「最後まで崩せる配り」がどれくらいあるのかを、1回ずつ厳密に判定して測りました。トライピークスはAとKをつなげる初期設定で96.8%、つなげないと73.4%。ピラミッドはめくり直し1回（本来のルール）だと3.9%しかなく、3回にすると67.8%まで跳ね上がります。設定ひとつで別のゲームになる、という話です。" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://boardgamecat.com/blog/tripeaks-pyramid-complete-analysis.html" />
+  <meta property="og:title" content="トライピークスは96.8%崩せる、ピラミッドは本来のルールだと3.9%｜配りを厳密に調べた - ボドゲ広場" />
+  <meta property="og:description" content="崩せる配りの割合を厳密に判定して測りました。トライピークスは96.8%、ピラミッドは本来のルールだと3.9%、めくり直し3回で67.8%。" />
+  <meta property="og:image" content="https://boardgamecat.com/og-image.png" />
+  <meta property="og:locale" content="ja_JP" />
+  <link rel="canonical" href="https://boardgamecat.com/blog/tripeaks-pyramid-complete-analysis.html" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5436923510883200" crossorigin="anonymous"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "トライピークスは96.8%崩せる、ピラミッドは本来のルールだと3.9%｜配りを厳密に調べた",
+  "description": "崩せる配りの割合を厳密に判定して測りました。トライピークスは96.8%、ピラミッドは本来のルールだと3.9%、めくり直し3回で67.8%。",
+  "url": "https://boardgamecat.com/blog/tripeaks-pyramid-complete-analysis.html",
+  "datePublished": "2026-12-21",
+  "dateModified": "2026-12-21",
+  "inLanguage": "ja",
+  "author": {
+    "@type": "Person",
+    "name": "ねこまる",
+    "url": "https://boardgamecat.com/about"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "ボドゲ広場",
+    "url": "https://boardgamecat.com"
+  },
+  "about": {
+    "@type": "Game",
+    "name": "トライピークス",
+    "url": "https://boardgamecat.com/games/tripeaks"
+  }
+}
+  </script>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #fffaf0; color: #4a3524; font-family: 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif; line-height: 1.8; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    header { background: #fffaf0; border-bottom: 2px solid rgba(74,53,36,0.17); padding: 14px 20px; position: sticky; top: 0; z-index: 10;  }
+    .header-inner { max-width: 720px; margin: 0 auto; display: flex; align-items: center; gap: 8px; }
+    .breadcrumb-link { font-size: 12px; color: #543f2b; }
+    .breadcrumb-link:hover { color: #633a18; }
+    .sep { color: #4c4235; font-size: 12px; }
+    .current-bc { font-size: 12px; color: #543f2b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .container { max-width: 720px; margin: 0 auto; padding: 0 20px 80px; }
+    .article-header { padding: 36px 0 28px; }
+    .tag { display: inline-block; font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: #633a18; background: #fb923c1a; border: 1px solid #fb923c4d; padding: 3px 10px; border-radius: 20px; margin-bottom: 14px; }
+    h1 { font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; font-size: 24px; font-weight: 900; color: #4a3524; line-height: 1.55; margin-bottom: 14px; }
+    .meta { font-size: 11px; color: #543f2b; }
+    .divider { height: 1px; background: linear-gradient(to right, transparent, rgba(74,53,36,0.24), transparent); margin: 0 0 28px; }
+    .lead { font-size: 14px; color: #856d42; background: #fffaf0; border-left: 3px solid #c6732f; padding: 14px 16px; border-radius: 0 8px 8px 0; margin-bottom: 32px; line-height: 1.8; }
+    .toc { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin-bottom: 32px; }
+    .toc-title { font-size: 11px; letter-spacing: 0.15em; color: #633a18; margin-bottom: 10px; font-weight: 700; }
+    .toc ol { padding-left: 20px; margin: 0; }
+    .toc li { font-size: 13px; color: #514328; margin-bottom: 5px; }
+    .toc a:hover { color: #4a3524; }
+    h2 { font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; font-size: 18px; font-weight: 700; color: #4a3524; margin: 36px 0 12px; padding-left: 12px; border-left: 3px solid #c6732f; line-height: 1.5; scroll-margin-top: 70px; }
+    h3 { font-size: 15px; font-weight: 700; color: #514328; margin: 24px 0 8px; }
+    p { font-size: 14px; color: #514328; margin-bottom: 16px; line-height: 1.85; }
+    ul, ol { padding-left: 22px; margin-bottom: 16px; }
+    li { font-size: 14px; color: #514328; margin-bottom: 6px; line-height: 1.8; }
+    strong { color: #514328; }
+    .info-box { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin: 20px 0; }
+    .info-box-title { font-size: 11px; letter-spacing: 0.15em; color: #633a18; margin-bottom: 10px; font-weight: 700; }
+    .table-wrap { overflow-x: auto; margin: 20px 0 28px; }
+    .card-table { width: 100%; border-collapse: collapse; min-width: 460px; }
+    .card-table th { font-size: 11px; letter-spacing: 0.1em; color: #633a18; font-weight: 700; padding: 8px 12px; border-bottom: 1px solid #fb923c40; text-align: left; white-space: nowrap; }
+    .card-table td { font-size: 13px; color: #514328; padding: 10px 12px; border-bottom: 1px solid rgba(74,53,36,0.14); line-height: 1.6; vertical-align: top; white-space: nowrap; }
+    .card-table tr:last-child td { border-bottom: none; }
+    .card-num { font-weight: 700; color: #633a18; font-size: 14px; white-space: nowrap; }
+    .hi { color: #633a18; font-weight: 700; }
+    .tip-box { background: #fb923c12; border: 1px solid #fb923c33; border-radius: 14px; padding: 16px 18px; margin: 24px 0; }
+    .tip-label { font-size: 10px; letter-spacing: 0.2em; color: #633a18; font-weight: 700; margin-bottom: 8px; }
+    .tip-box p { font-size: 13px; color: #514328; margin: 0; }
+    .warn-box { background: #fffaf0; border: 1px solid rgba(198, 161, 47, 0.2); border-radius: 14px; padding: 16px 18px; margin: 20px 0; }
+    .warn-label { font-size: 10px; letter-spacing: 0.2em; color: #534314; font-weight: 700; margin-bottom: 8px; }
+    .warn-box p { font-size: 13px; color: #514328; margin: 0; }
+    .diagram { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 12px; padding: 16px 18px; margin: 18px 0; font-size: 14px; line-height: 1.7; color: #856d42; overflow-x: auto; white-space: pre; }
+    .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 5px; font-size: 12px; }
+    .bar-label { width: 58px; text-align: right; color: #543f2b; flex-shrink: 0; }
+    .bar-track { flex: 1; background: #fffaf0; border-radius: 4px; height: 14px; overflow: hidden; }
+    .bar-fill { background: #ad5a29; height: 100%; border-radius: 4px; }
+    .bar-val { width: 92px; color: #543f2b; font-size: 11px; flex-shrink: 0; }
+    .cta { display: block; background: #ad5a29; color: #fffaf0; text-align: center; padding: 18px 24px; border-radius: 999px; font-weight: 700; font-size: 16px; margin: 36px 0 20px; box-shadow: 3px 3px 0 #4a3524; transition: opacity 0.2s; font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; }
+    .cta:hover { opacity: 0.9; }
+    .cta-sub { font-size: 11px; font-weight: 400; opacity: 0.8; display: block; margin-top: 4px; }
+    .author-box { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin: 32px 0; }
+    .author-label { font-size: 9px; letter-spacing: 0.2em; color: #543f2b; font-weight: 700; margin-bottom: 6px; }
+    .author-name { font-size: 14px; font-weight: 700; color: #4a3524; margin-bottom: 6px; }
+    .author-bio { font-size: 13px; color: #543f2b; line-height: 1.75; margin: 0; }
+    .related { margin-top: 48px; padding-top: 28px; border-top: 1px solid rgba(74,53,36,0.19); }
+    .related-title { font-size: 11px; letter-spacing: 0.2em; color: #543f2b; margin-bottom: 14px; }
+    .related-list { display: flex; flex-direction: column; gap: 10px; }
+    .related-link { background: #fffaf0; border: 1px solid rgba(74,53,36,0.19); border-radius: 14px; padding: 12px 16px; font-size: 13px; color: #856d42; transition: border-color 0.2s; }
+    .related-link:hover { border-color: #fb923c4d; color: #4a3524; }
+    footer { border-top: 2px solid rgba(74,53,36,0.14); padding: 32px 20px; text-align: center; }
+    .footer-logo { font-size: 11px; color: #4e4113; letter-spacing: 0.2em; margin-bottom: 10px; }
+    .footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 20px; margin-bottom: 14px; }
+    .footer-links a { font-size: 11px; color: #543f2b; white-space: nowrap; }
+    .footer-links a:hover { color: #514328; }
+    .footer-copy { font-size: 11px; color: #4f4335; }
+    .site-nav { max-width: 900px; margin: 0 auto 28px; display: flex; flex-wrap: wrap;
+      gap: 24px 40px; text-align: left; }
+    .site-nav-col { min-width: 140px; }
+    .site-nav-col p { font-size: 11px; letter-spacing: 0.12em; color: #543f2b;
+      font-weight: 700; margin-bottom: 8px; }
+    .site-nav-col a { display: block; font-size: 12px; color: #543f2b;
+      line-height: 1.9; white-space: nowrap; }
+    .site-nav-col a:hover { color: #514328; }
+  </style>
+  <!-- retro-theme -->
+  <link rel="stylesheet" href="/blog/article.css" />
+  <style>:root { --accent: #1f7a6e; }</style>
+  <!-- retro-theme -->
+
+  <!-- breadcrumb-jsonld -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ボドゲ広場","item":"https://boardgamecat.com/"},{"@type":"ListItem","position":2,"name":"ブログ","item":"https://boardgamecat.com/blog/"},{"@type":"ListItem","position":3,"name":"トライピークスは96.8%崩せる、ピラミッドは本来のルールだと3.9%｜配りを厳密に調べた","item":"https://boardgamecat.com/blog/tripeaks-pyramid-complete-analysis.html"}]}</script>
+  <!-- /breadcrumb-jsonld -->
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <a href="/" class="breadcrumb-link">ボドゲ広場</a>
+      <span class="sep">/</span>
+      <a href="/blog/" class="breadcrumb-link">ブログ</a>
+      <span class="sep">/</span>
+      <span class="current-bc">崩せる配りの割合</span>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="article-header">
+      <span class="tag">データ解析</span>
+      <h1>トライピークスは96.8%崩せる<br>ピラミッドは本来のルールだと3.9%</h1>
+      <p class="meta">2026.12.21 ｜ ボドゲ広場</p>
+    </div>
+    <div class="divider"></div>
+
+    <div class="lead">1人用のトランプで崩しきれなかったとき、腕が足りなかったのか、そもそも無理な配りだったのか。これは調べられます。どちらのゲームも裏の札がないので、<strong>その配りが最後まで崩せるかどうかを厳密に判定できる</strong>からです。実際に判定プログラムを書いて測りました。トライピークスは初期設定（AとKをつなげる）で<strong>96.8%</strong>、つなげないと<strong>73.4%</strong>。ピラミッドはめくり直し1回（本来のルール）だとたったの<strong>3.9%</strong>で、3回にすると<strong>67.8%</strong>まで跳ね上がります。</div>
+
+    <div class="toc">
+      <p class="toc-title">この記事の内容</p>
+      <ol>
+        <li><a href="#genmitsu">「崩せるかどうか」は厳密に決まる</a></li>
+        <li><a href="#tri">トライピークス：96.8%</a></li>
+        <li><a href="#wrap">AとKをつなげる設定の重さ</a></li>
+        <li><a href="#pyr">ピラミッド：本来のルールだと3.9%</a></li>
+        <li><a href="#pass">めくり直しの回数で全部変わる</a></li>
+        <li><a href="#check">ゲーム内の「崩せる配り探し」はどれくらい当たるか</a></li>
+        <li><a href="#jissen">遊ぶときに使える話</a></li>
+        <li><a href="#faq">よくある質問</a></li>
+        <li><a href="#data">計算の方法と再現用コード</a></li>
+      </ol>
+    </div>
+
+    <h2 id="genmitsu">「崩せるかどうか」は厳密に決まる</h2>
+    <p>トライピークスもピラミッドも、<strong>最初から全部の札が見えています</strong>（引き札の順番も、配った時点で決まっています）。ということは、打てる手をすべてたどれば「崩せる並べ方が1つでもあるか」を間違いなく決められます。運の要素は<strong>配られ方だけ</strong>で、打ち方には運がありません。</p>
+    <p>そこで、打てる手を全部たどるプログラムを書きました。同じ状態を2度調べないようにすれば、1配りあたり数ミリ秒〜数秒で答えが出ます。</p>
+
+    <div class="info-box">
+      <p class="info-box-title">ボドゲ広場のこの2つ</p>
+      <ul>
+        <li><strong>トライピークス</strong>…3つの山（28枚）＋引き札23枚。めくり札と1つ違いの札を取る。引き札のやり直しは無い。「AとKをつなげる」設定が初期設定で入り</li>
+        <li><strong>ピラミッド</strong>…7段のピラミッド28枚＋引き札24枚。合わせて13になる2枚を取る（Kは1枚で13）。めくり直しは1回／3回／何回でもから選べ、初期設定は3回</li>
+        <li>どちらも「崩せる配りを探してから配る」設定が初期設定で入り</li>
+      </ul>
+    </div>
+
+    <h2 id="tri">トライピークス：96.8%</h2>
+    <p>2,000回ずつ配って、1回ずつ厳密に判定しました。打ち切りは0回、つまり<strong>全部の配りについて白黒がついています</strong>。</p>
+
+    <div class="table-wrap">
+      <table class="card-table">
+        <thead>
+          <tr><th>設定</th><th>配った回数</th><th>崩せる配り</th><th>崩せない配り</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="card-num">AとKをつなげる（初期設定）</td><td>2,000回</td><td class="hi">96.75%</td><td>3.25%</td></tr>
+          <tr><td class="card-num">つなげない</td><td>2,000回</td><td class="hi">73.35%</td><td>26.65%</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="bar-row"><span class="bar-label">つなげる</span><span class="bar-track"><span class="bar-fill" style="width:96.75%"></span></span><span class="bar-val">96.8%</span></div>
+    <div class="bar-row"><span class="bar-label">つなげない</span><span class="bar-track"><span class="bar-fill" style="width:73.35%"></span></span><span class="bar-val">73.4%</span></div>
+
+    <p style="margin-top:14px;">初期設定では<strong>30回に1回ほどしか「どうやっても無理な配り」は出ません</strong>。しかも、このゲームは崩せる配りを探してから配るので、実際に遊んでいて出会う無理な配りはもっと少なくなります。<strong>崩せなかったら、たいていは打ち方の問題</strong>ということです。</p>
+
+    <h2 id="wrap">AとKをつなげる設定の重さ</h2>
+    <p>「AとKをつなげる」は、A の上に K を置ける（K の上に A も置ける）という設定です。札の並びを A-2-3-…-K-A-… と輪にする、ということでもあります。</p>
+    <p>この1行の設定で、<strong>崩せる配りが73.4%から96.8%へ、23.4ポイント上がります</strong>。崩せない配りで見ると26.65%から3.25%へ、<strong>8分の1</strong>です。</p>
+
+    <div class="tip-box">
+      <p class="tip-label">なぜこれほど効くのか</p>
+      <p>つなげない場合、A の隣は 2 だけ、K の隣は Q だけで、この2枚は<strong>行き止まり</strong>になります。A が出たら次は 2 しか置けず、2 がどこにも無ければそこで手が止まります。つなげると A も K も両隣を持つようになり、行き止まりが消えます。52枚のうち8枚（A と K）の性質が変わるだけですが、<strong>手が途切れる場所がなくなる</strong>という意味がとても大きいわけです。</p>
+    </div>
+
+    <h2 id="pyr">ピラミッド：本来のルールだと3.9%</h2>
+    <p>ピラミッドは様子がまったく違いました。</p>
+
+    <div class="table-wrap">
+      <table class="card-table">
+        <thead>
+          <tr><th>めくり直し</th><th>配った回数</th><th>崩せる配り</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="card-num">1回（本来のルール）</td><td>9,000回</td><td class="hi">3.93%</td></tr>
+          <tr><td class="card-num">3回（ふつう・初期設定）</td><td>3,000回</td><td class="hi">67.77%</td></tr>
+          <tr><td class="card-num">何回でも（やさしい）</td><td>1,000回</td><td>64.60%</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="warn-box">
+      <p class="warn-label">本来のルールは25回に1回</p>
+      <p>引き札を一周しかできない本来のルールでは、<strong>崩せる配りは25回に1回ほど</strong>しかありません。残り96%は、どんなに正しく打っても途中で止まります。ピラミッドが「運のゲーム」と言われるのは、このためです。</p>
+    </div>
+
+    <h2 id="pass">めくり直しの回数で全部変わる</h2>
+    <p>1回から3回にするだけで、3.9%から67.8%へ<strong>17倍</strong>になります。これは「少し易しくなる」という話ではなく、別のゲームになるということです。</p>
+
+    <div class="bar-row"><span class="bar-label">1回</span><span class="bar-track"><span class="bar-fill" style="width:3.93%"></span></span><span class="bar-val">3.9%</span></div>
+    <div class="bar-row"><span class="bar-label">3回</span><span class="bar-track"><span class="bar-fill" style="width:67.77%"></span></span><span class="bar-val">67.8%</span></div>
+    <div class="bar-row"><span class="bar-label">何回でも</span><span class="bar-track"><span class="bar-fill" style="width:64.6%"></span></span><span class="bar-val">64.6%</span></div>
+    <p style="text-align:center;font-size:12px;color:#5c4733;margin-bottom:16px;">崩せる配りの割合（それぞれ別の配りで測ったもの）</p>
+
+    <p>表で「何回でも」が「3回」より低く出ていますが、これは<strong>測った配りが違うから</strong>です。理屈のうえでは、めくり直しの回数を増やして崩せなくなることはありえません。そこで、<strong>同じ300配りについて3通りの設定で判定し直しました</strong>。</p>
+
+    <div class="table-wrap">
+      <table class="card-table">
+        <thead>
+          <tr><th>同じ300配りで</th><th>崩せた配り</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="card-num">1回</td><td>20配り（6.7%）</td></tr>
+          <tr><td class="card-num">3回</td><td>184配り（61.3%）</td></tr>
+          <tr><td class="card-num">何回でも</td><td class="hi">188配り（62.7%）</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>同じ配りで比べると、<strong>「3回」から「何回でも」で増えるのは4配りだけ</strong>（300配り中）でした。つまり<strong>3回めくり直せれば、ほぼ何回でもと同じ</strong>ということです。4周目以降が効く配りは、ほとんどありません。</p>
+    <p>そして「1回→3回」で164配り増えるのに対し、「3回→何回でも」は4配りだけ。<strong>効くのは2周目と3周目に集中している</strong>わけです。</p>
+
+    <div class="tip-box">
+      <p class="tip-label">この順序が逆転しないことを確かめた</p>
+      <p>「1回で崩せるのに3回では崩せない」というようなことが起きれば、判定プログラムのどこかが壊れています。同じ300配りについて3通りを調べ、<strong>逆転が1回も起きないこと</strong>を確かめました。「めくり札どうしでも組める」設定についても、入れて崩せなくなる配りが無いことを200配りで確かめています。</p>
+    </div>
+
+    <h2 id="check">ゲーム内の「崩せる配り探し」はどれくらい当たるか</h2>
+    <p>どちらのゲームにも「崩せる配りを探してから配る」設定があり、初期設定で入っています。この探し方は、<strong>実際に手を打ってみて崩しきれたら「崩せる」とする</strong>というものです（トライピークスは260回、ピラミッドは320回まで試し打ちします）。崩した手順そのものを見つけているので、<strong>「崩せる」と言ったときは必ず本当に崩せます</strong>。</p>
+    <p>逆に、本当は崩せるのに試し打ちでは見つからないことはあります。そこで、厳密な判定と突き合わせて取りこぼしを測りました。</p>
+
+    <div class="table-wrap">
+      <table class="card-table">
+        <thead>
+          <tr><th></th><th>トライピークス</th><th>ピラミッド（3回）</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="card-num">調べた配り</td><td>600回</td><td>400回</td></tr>
+          <tr><td class="card-num">厳密に崩せる配り</td><td>586</td><td>247</td></tr>
+          <tr><td class="card-num">試し打ちでも見つかった</td><td class="hi">91.0%</td><td class="hi">87.9%</td></tr>
+          <tr><td class="card-num">取りこぼし</td><td>9.0%</td><td>12.1%</td></tr>
+          <tr><td class="card-num">崩せないのに「崩せる」と言った</td><td class="hi">0回</td><td class="hi">0回</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>嘘は1回もありませんでした。取りこぼしは9〜12%ありますが、取りこぼした配りは<strong>「崩せない配り」として捨てられて配り直されるだけ</strong>なので、遊ぶ人には影響しません。少し損をしているのは、崩せる配りを探すのにかかる時間だけです。</p>
+
+    <h2 id="jissen">遊ぶときに使える話</h2>
+
+    <h3>① トライピークスで崩せなかったら、打ち方を疑う</h3>
+    <p>初期設定で無理な配りは3.25%。しかも「崩せる配りを探す」が入っていれば、出てくるのはほぼ崩せる配りです。<strong>詰まったのは、たいてい取る順番のせい</strong>です。</p>
+
+    <h3>② トライピークスは深い段から掘る</h3>
+    <p>判定プログラムでも、<strong>いちばん下の段の札を優先して取る</strong>ようにすると崩せる筋に当たりやすくなりました。同じ数の札が2枚取れるなら、下の段のほうを取ったほうが、上の札が早く開きます。</p>
+
+    <h3>③ ピラミッドは「どの札を引き札に残すか」</h3>
+    <p>ピラミッドの難しさは、組む相手が引き札の中にしかない札をどうするかに集まります。<strong>めくり札の上の札は、急いで使わない</strong>のが基本です。使ってしまうと、その下の札が表に出てきて、戻せなくなります。</p>
+
+    <h3>④ ピラミッドでKは見つけ次第すぐ取る</h3>
+    <p>K は1枚で13なので、相手を必要としません。<strong>残しておいて得をすることは理屈のうえで一度もありません</strong>（判定プログラムでも、取れるKは必ずすぐ取るようにしていて、それで答えが変わらないことを使っています）。めくり札の一番上がKのときも同じで、すぐ取れば下の札が出てきます。</p>
+
+    <h3>⑤ 本来のルールで遊ぶなら、崩せなくて当たり前</h3>
+    <p>めくり直し1回は25回に1回しか崩せません。<strong>崩せたら、それは相当に運が良かったということ</strong>です。歯ごたえを求めるならこの設定、気持ちよく崩したいなら3回をおすすめします。</p>
+
+    <h2 id="faq">よくある質問</h2>
+
+    <h3>「崩せる配り」というのは、最善に打てば必ず崩せるという意味ですか？</h3>
+    <p>はい。打てる手をすべてたどって、<strong>最後まで崩せる打ち方が1つでも存在するか</strong>を調べています。存在すれば「崩せる配り」です。もちろん、そこにたどりつく打ち方を見つけるのは別の話です。</p>
+
+    <h3>「崩せる配りを探す」を切るとどうなりますか？</h3>
+    <p>上の表の割合そのままの配りが出ます。トライピークスなら3.25%、ピラミッド（3回）なら32.2%が、どうやっても崩せない配りになります。</p>
+
+    <h3>ピラミッドで「何回でも」にしても64.6%なのはなぜですか？</h3>
+    <p>めくり直しを無限に許しても、<strong>引き札の順番は変わらない</strong>からです。ピラミッドの札と組める相手がめくり札の奥に埋まっていて、その上の札をどうしても取れない、という形になると、何周しても状況は変わりません。同じ300配りで比べると、3回から何回でもにして増えたのは4配りだけでした。</p>
+
+    <h3>トライピークスの「AとKをつなげる」は本来のルールですか？</h3>
+    <p>一般的なトライピークスではつなげる形が多く見られます。このゲームでは初期設定で入っていて、切ることもできます。切ると崩せる配りは73.4%まで落ちます。</p>
+
+    <h3>この数字は他のトライピークス／ピラミッドにも当てはまりますか？</h3>
+    <p>配る枚数と引き札の扱いが同じなら、だいたい同じになるはずです。<strong>特にピラミッドは、めくり直しの回数で結果がまったく変わる</strong>ので、そこを確認してください。「めくり札どうしでも組める」ルールを入れているものもあり、それも結果を変えます。</p>
+
+    <h2 id="data">計算の方法と再現用コード</h2>
+    <ul>
+      <li><strong>ルール</strong>：配り方・取り方・引き札の扱いは、実装（<code>hub/public/play/tripeaks/</code> と <code>hub/public/play/pyramid/</code>）に合わせてあります。</li>
+      <li><strong>厳密な判定</strong>：打てる手をすべてたどる深さ優先の探索です。状態（盤に残っている札・引き札の残り・めくった位置・残りの周回数）を記録して、同じ状態は2度調べません。ピラミッドでは「取れるKはすぐ取る」「引き札はその場で使える札までまとめてめくる」という2つの決め打ちで探索を軽くしています。どちらも損をしない手であることが理屈で言えます。</li>
+      <li><strong>打ち切り</strong>：探索が大きくなりすぎた配りは、白黒をつけずに「打ち切り」としています。割合は<strong>打ち切りも分母に入れたまま、崩せると確かめられた配りの数で出している</strong>ので、本当の割合はここに書いた数より少しだけ高いことになります。トライピークスは4,000配りすべてで打ち切りなし。ピラミッドは3回が3,000配り中14配り（0.47%）、何回でもが1,000配り中1配り、1回は9,000配りすべてで打ち切りなしでした。</li>
+      <li><strong>検算</strong>：(1) 盤の形（最初から取れるのが何枚か）、(2) 必ず崩せるように作った並びで「崩せる」と答えるか、(3) 数の上で絶対に崩せない並びで「崩せない」と答えるか（トライピークス）、(4) めくり直しの回数を増やして崩せなくなる配りが無いか、(5) 「めくり札どうしも組める」を入れて崩せなくなる配りが無いか（ピラミッド）——を確かめています。さらに、<strong>実際に崩した手順を見つける試し打ち判定と突き合わせ、1,000配りで食い違いが0であること</strong>も確かめました。崩した手順があるのに「崩せない」と答えたら、そこで止まるようにしてあります。</li>
+      <li><strong>配った回数</strong>：トライピークスは設定ごとに2,000回、ピラミッドは1回が9,000回、3回が3,000回、何回でもが1,000回。割合の誤差はおよそ ±0.4〜±3.0ポイントです。</li>
+    </ul>
+    <p>計算に使ったプログラムは、サイトのソースコードと同じ場所（<code>hub/analysis/tripeaks/</code> と <code>hub/analysis/pyramid/</code>）に置いてあります。</p>
+
+    <a href="https://boardgamecat.com/games/tripeaks" class="cta">
+      トライピークスを今すぐ無料で遊ぶ →
+      <span class="cta-sub">登録不要・ピラミッドも同じ場所にあります</span>
+    </a>
+
+    <div class="author-box">
+      <p class="author-label">AUTHOR</p>
+      <p class="author-name">ねこまる</p>
+      <p class="author-bio">ボードゲーム歴10年以上の個人開発者。ブラウザで誰でも気軽に遊べるゲームを作りたくてボドゲ広場を開設。この記事の数値は、自分のトライピークスとピラミッドのルールに合わせて、打てる手をすべてたどる判定プログラムを書いて測ったものです。実際に崩した手順と食い違ったら止まる仕組みを入れて検算しています。</p>
+      <p style="margin-top:10px;font-size:12px;"><a href="/about" style="color: #4e4113;text-decoration:underline;">運営者情報・執筆方針を見る →</a></p>
+    </div>
+
+    <div class="related">
+      <p class="related-title">関連記事</p>
+      <div class="related-list">
+        <a href="/blog/sudoku-complete-analysis.html" class="related-link">ナンプレ「鬼」の半分は24ヒントに届かない</a>
+        <a href="/blog/minesweeper-complete-analysis.html" class="related-link">マインスイーパは何%が運に頼らず解けるのか｜9×9で90.5%</a>
+        <a href="/blog/blackjack-complete-analysis.html" class="related-link">ブラックジャックの基本戦略を全部計算した</a>
+        <a href="/blog/hitori-himatsubushi-game.html" class="related-link">ひとりの暇つぶしゲーム14選｜ブラウザで無料</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- site-nav -->
+  <nav class="site-nav">
+      <div class="site-nav-col">
+        <p>収録ゲーム</p>
+        <a href="/games/bomb">BOMB</a>
+        <a href="/games/pig-tail">ぶたのしっぽ</a>
+        <a href="/games/keiba">バーチャル競馬</a>
+        <a href="/games/page-one">ページワン</a>
+        <a href="/games/coup">謀略</a>
+        <a href="/games/shinkei">神経衰弱</a>
+        <a href="/games/reversi">リバーシ</a>
+        <a href="/games/gomoku">五目並べ</a>
+        <a href="/games/marubatsu">まるばつ</a>
+        <a href="/games/daifugo">大富豪</a>
+        <a href="/games/babanuki">ババ抜き</a>
+        <a href="/games/sevens">7並べ</a>
+        <a href="/games/sugoroku">すごろく</a>
+        <a href="/games/poko-light">ポコっとライト</a>
+        <a href="/games/solitaire">ソリティア</a>
+        <a href="/games/hitblow">ヒットアンドブロー</a>
+        <a href="/games/yacht">ヤッツィー</a>
+        <a href="/games/blackjack">ブラックジャック</a>
+        <a href="/games/tripeaks">トライピークス</a>
+        <a href="/games/pyramid">ピラミッド</a>
+        <a href="/games/picross">お絵かきロジック</a>
+        <a href="/games/15puzzle">15パズル</a>
+        <a href="/games/2048">2048</a>
+        <a href="/games/mine">マインスイーパ</a>
+        <a href="/games/sudoku">ナンプレ</a>
+        <a href="/games/freecell">フリーセル</a>
+        <a href="/games/spider">スパイダーソリティア</a>
+        <a href="/games/neko">ねこさがし</a>
+      </div>
+      <div class="site-nav-col">
+        <p>ゲームを探す</p>
+        <a href="/list/">収録ゲーム一覧</a>
+        <a href="/list/hitori">ひとりで遊べる</a>
+        <a href="/list/minna">みんなで遊べる</a>
+        <a href="/list/online">オンライン対戦</a>
+        <a href="/list/trump">トランプゲーム</a>
+        <a href="/list/party">ブラフ・パーティー</a>
+      </div>
+      <div class="site-nav-col">
+        <p>ルール・攻略</p>
+        <a href="/blog/daifugo-rules.html">大富豪のルール完全ガイド</a>
+        <a href="/blog/sevens-rules.html">7並べのルールと勝ち方</a>
+        <a href="/blog/babanuki-rules.html">ババ抜きのルールとコツ</a>
+        <a href="/blog/pageone-rules.html">ページワンのルール</a>
+        <a href="/blog/trump-games-guide.html">トランプゲームの選び方</a>
+        <a href="/blog/free-online-boardgames.html">無料で遊べるボードゲーム</a>
+        <a href="/blog/hitori-himatsubushi-game.html">ひとりの暇つぶしゲーム14選</a>
+      </div>
+      <div class="site-nav-col">
+        <p>サイト情報</p>
+        <a href="/blog/">ブログ</a>
+        <a href="/about">企業情報</a>
+        <a href="/privacy-policy">プライバシーポリシー</a>
+        <a href="/terms">利用規約</a>
+        <a href="/contact">お問い合わせ</a>
+      </div>
+  </nav>
+  <!-- /site-nav -->
+  <footer>
+    <p class="footer-logo">ボドゲ広場</p>
+    <div class="footer-links">
+      <a href="/">トップ</a>
+      <a href="/blog/">ブログ</a>
+      <a href="/about">運営者情報</a>
+      <a href="/privacy-policy">プライバシーポリシー</a>
+      <a href="/terms">利用規約</a>
+      <a href="/contact">お問い合わせ</a>
+    </div>
+    <p class="footer-copy">© 2026 ボドゲ広場</p>
+  </footer>
+</body>
+</html>
