@@ -49,6 +49,7 @@ THEME = {
     'blackjack':  ('#d6e8dc', '#1d6b4a'),
     'yacht':      ('#f0dcec', '#8a4b7d'),
     'hitblow':    ('#dee4f7', '#3b5bb5'),
+    'mancala':    ('#f6e8d2', '#a9701a'),
 }
 
 
@@ -384,6 +385,22 @@ def draw(gid, accent):
             out += (f'<rect x="{x}" y="42" width="17" height="24" rx="3.5" fill="{fill}" '
                     f'stroke="{INK}" stroke-width="2.5"/>')
             out += txt(x + 8.5, 60, ch, 15, fg)
+        return out
+
+    if gid == 'mancala':
+        # 横長の盤、両はしのゴール、2段の穴。
+        # 40px では穴の数は数えられないので、段が2つあることだけが伝わればいい
+        out = (f'<rect x="20" y="38" width="80" height="44" rx="14" fill="{A}" '
+               f'stroke="{INK}" stroke-width="4"/>')
+        for cx in (31, 89):
+            out += (f'<ellipse cx="{cx}" cy="60" rx="6.5" ry="13" fill="{CARD}" '
+                    f'stroke="{INK}" stroke-width="3"/>')
+        for row, cy in enumerate((50, 70)):
+            for i, cx in enumerate((48, 60, 72)):
+                out += (f'<circle cx="{cx}" cy="{cy}" r="6.5" fill="{CARD}" '
+                        f'stroke="{INK}" stroke-width="3"/>')
+                if (row + i) % 2 == 0:
+                    out += f'<circle cx="{cx}" cy="{cy}" r="2.6" fill="{INK}"/>'
         return out
 
     if gid == 'spider':

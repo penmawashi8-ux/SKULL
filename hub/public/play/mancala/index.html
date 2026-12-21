@@ -1,0 +1,1037 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<!-- ゲーム本体（iframe埋め込み用）。SEO上の正規ページは /games/mancala 側。 -->
+<meta name="robots" content="noindex" />
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+<title>マンカラ｜ボドゲ広場</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    font-family: 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
+    background: #eaddc1;
+    color: #5c4733;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .screen { width: 100%; max-width: 520px; padding: 20px 16px 32px; }
+  .hidden { display: none !important; }
+
+  /* ── メニュー ── */
+  .menu-title-en { font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase; color: #5c4733; font-weight: 700; text-align: center; margin-bottom: 6px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+  .menu-title-en::before, .menu-title-en::after { content: ''; width: 22px; height: 1px; background: currentColor; opacity: 0.5; }
+  .menu-title { font-size: 30px; font-weight: 900; text-align: center; letter-spacing: 0.14em; margin-bottom: 4px; }
+  .menu-sub { font-size: 12px; color: #5c4733; text-align: center; margin-bottom: 26px; line-height: 1.7; }
+  .section-label { font-size: 11px; font-weight: 700; color: #5c4733; letter-spacing: 0.15em; margin: 18px 0 10px; }
+  .opt-row { display: flex; gap: 8px; }
+  .opt-btn {
+    flex: 1; padding: 13px 6px; border-radius: 14px; border: 2px solid rgba(74, 53, 36, 0.34);
+    background: rgba(74, 53, 36, 0.12); color: #5c4733;
+    font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.15s; font-family: inherit;
+  }
+  .opt-btn.sel { background: rgba(235, 155, 46, 0.18); border-color: #5c4733; color: #5c4733; box-shadow: none; }
+  .opt-btn:active { transform: scale(0.96); }
+  .opt-btn small { display: block; font-size: 10px; font-weight: 400; margin-top: 2px; }
+
+  .rule-card {
+    margin-top: 6px; border-radius: 16px; padding: 14px 16px;
+    background: rgba(202, 158, 53, 0.07);
+    border: 1.5px solid rgba(202, 158, 53, 0.35);
+  }
+  .rule-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .rule-name { font-size: 14px; font-weight: 800; color: #5c4733; }
+  .rule-tag { font-size: 9px; font-weight: 700; color: #5c4733; background: #ca9e35; border-radius: 999px; padding: 2px 8px; letter-spacing: 0.08em; }
+  .rule-desc { font-size: 11.5px; color: #5c4733; line-height: 1.75; margin-top: 8px; }
+  .toggle {
+    position: relative; width: 52px; height: 28px; border-radius: 999px; border: none; cursor: pointer;
+    background: rgba(74, 53, 36, 0.36); transition: background 0.2s; flex-shrink: 0;
+  }
+  .toggle::after {
+    content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%;
+    background: #fff; transition: transform 0.2s;
+  }
+  .toggle.on { background: #ca9e35; }
+  .toggle.on::after { transform: translateX(24px); background: #eaddc1; }
+
+  .start-btn {
+    display: block; width: 100%; margin-top: 26px; padding: 16px; border: none; border-radius: 999px;
+    background: rgba(235, 155, 46, 0.92); color: #5c4733; font-size: 16px; font-weight: 900;
+    letter-spacing: 0.1em; cursor: pointer; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.32); font-family: inherit;
+    transition: transform 0.15s;
+  }
+  .start-btn:active { transform: scale(0.97); }
+  .start-btn:disabled { opacity: 0.4; cursor: default; }
+
+  /* ── オンライン対戦 ── */
+  .online-box { margin-top: 6px; display: flex; flex-direction: column; gap: 10px; }
+  .online-note { font-size: 11px; color: #5c4733; line-height: 1.7; }
+  .join-row { display: flex; gap: 8px; }
+  .code-input {
+    flex: 1; min-width: 0; padding: 12px 14px; border-radius: 14px; border: 2px solid rgba(74, 53, 36, 0.38);
+    background: rgba(74, 53, 36, 0.14); color: #5c4733; font-size: 16px; font-weight: 800; letter-spacing: 0.25em;
+    text-transform: uppercase; font-family: inherit; outline: none;
+  }
+  .code-input:focus { border-color: #5c4733; }
+  .join-btn {
+    padding: 12px 20px; border-radius: 14px; border: none; background: rgba(235, 155, 46, 0.18);
+    color: #5c4733; border: 2px solid rgba(235, 155, 46, 0.5); font-size: 13px; font-weight: 800;
+    cursor: pointer; font-family: inherit; flex-shrink: 0;
+  }
+  .online-status {
+    border-radius: 14px; padding: 14px 16px; background: rgba(74, 53, 36, 0.12);
+    border: 1.5px solid rgba(74, 53, 36, 0.29); font-size: 12px; line-height: 1.8;
+    color: #5c4733; word-break: break-all;
+  }
+  .online-status .room-code { font-size: 26px; font-weight: 900; letter-spacing: 0.3em; color: #5c4733; }
+  .copy-btn {
+    margin-top: 8px; padding: 9px 16px; border-radius: 999px; border: 1.5px solid rgba(235, 155, 46, 0.5);
+    background: rgba(235, 155, 46, 0.14); color: #5c4733; font-size: 12px; font-weight: 800;
+    cursor: pointer; font-family: inherit;
+  }
+
+  /* ── ゲーム画面 ── */
+  .hud { display: flex; align-items: stretch; gap: 8px; margin-bottom: 10px; }
+  .p-chip {
+    flex: 1; border-radius: 14px; padding: 8px 12px; border: 2px solid rgba(74, 53, 36, 0.24);
+    background: rgba(74, 53, 36, 0.10); transition: all 0.25s; display: flex; align-items: center; gap: 10px;
+  }
+  .p-chip.active { border-color: #5c4733; background: rgba(235, 155, 46, 0.14); box-shadow: none; }
+  .p-chip .mini-seed { width: 18px; height: 18px; border-radius: 50%; flex-shrink: 0; }
+  .mini-seed.me { background: #b8762a; border: 1.5px solid rgba(74, 53, 36, 0.55); }
+  .mini-seed.you { background: #6f8aa6; border: 1.5px solid rgba(74, 53, 36, 0.45); }
+  .p-chip .p-name { font-size: 10px; font-weight: 700; color: #5c4733; }
+  .p-chip .p-score { font-size: 18px; font-weight: 900; line-height: 1.1; }
+  .hud-mid { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 56px; }
+  .hud-vs { font-size: 11px; font-weight: 900; color: #5c4733; letter-spacing: 0.1em; }
+  .hud-rule { font-size: 9px; font-weight: 700; color: #5c4733; margin-top: 2px; white-space: nowrap; }
+
+  .banner {
+    min-height: 34px; display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 800; margin-bottom: 10px; border-radius: 12px;
+    color: #5c4733; background: rgba(74, 53, 36, 0.10);
+    padding: 6px 12px; text-align: center; line-height: 1.5; transition: all 0.2s;
+  }
+  .banner.good { color: #5c4733; background: rgba(235, 155, 46, 0.14); }
+  .banner.bonus { color: #5c4733; background: #cd9d32; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.36); }
+
+  /* 盤。左右のゴールが縦2段ぶん、まん中が穴2段。 */
+  .board {
+    display: grid; gap: 6px; align-items: stretch;
+    background: #e0d2b7; border: 4px solid #e7dabe; border-radius: 18px; padding: 8px;
+    box-shadow: 0 8px 28px rgba(0,0,0,0.45), inset 0 0 20px rgba(0,0,0,0.3);
+  }
+  .store {
+    grid-row: 1 / 3; border-radius: 999px; background: #c6b394;
+    border: 2.5px solid rgba(74, 53, 36, 0.38);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    padding: 8px 4px; min-width: 44px;
+  }
+  .store .store-label { font-size: 9px; font-weight: 700; opacity: 0.8; writing-mode: horizontal-tb; }
+  .store .count { font-size: 20px; font-weight: 900; }
+  .store.mine { background: #d2b58a; }
+  .pit {
+    aspect-ratio: 1; border-radius: 50%; background: #bdae95; cursor: default;
+    border: 2.5px solid rgba(74, 53, 36, 0.30); position: relative;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .pit.tappable { cursor: pointer; border-color: #5c4733; background: #cbbb9d; }
+  .pit.tappable:active { transform: scale(0.95); }
+  .pit.empty-pit { background: #b2a289; }
+  .pit .count {
+    font-size: clamp(14px, 4.6vw, 20px); font-weight: 900; line-height: 1; position: relative; z-index: 2;
+  }
+  .pit .seeds {
+    position: absolute; inset: 11%; display: flex; flex-wrap: wrap; align-content: center;
+    justify-content: center; gap: 2px; z-index: 1; opacity: 0.75; pointer-events: none;
+  }
+  .pit .seed { width: 19%; aspect-ratio: 1; border-radius: 50%; background: #7a5423; }
+  .pit.top .seed { background: #6f8aa6; }
+  .pit .star {
+    position: absolute; top: -2px; right: -2px; width: 34%; aspect-ratio: 1; z-index: 3;
+    color: #a9761b; pointer-events: none;
+  }
+  .pit .star svg { width: 100%; height: 100%; display: block; }
+  .pit.drop { animation: dropseed 0.3s ease; }
+  @keyframes dropseed {
+    0% { transform: scale(1); }
+    45% { transform: scale(1.14); }
+    100% { transform: scale(1); }
+  }
+  .store.drop { animation: dropseed 0.3s ease; }
+  .pit.grabbed { animation: grabpit 0.26s ease; }
+  @keyframes grabpit {
+    0% { transform: scale(1); }
+    50% { transform: scale(0.86); }
+    100% { transform: scale(1); }
+  }
+  .side-note { font-size: 10px; text-align: center; margin-top: 8px; color: #5c4733; opacity: 0.85; line-height: 1.6; }
+
+  .quit-row { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 16px; }
+  .icon-btn {
+    width: 36px; height: 36px; border-radius: 50%; display: inline-flex; align-items: center;
+    justify-content: center; cursor: pointer; font-family: inherit;
+    background: rgba(74, 53, 36, 0.14); border: 1px solid rgba(74, 53, 36, 0.29); color: #5c4733;
+  }
+  .icon-btn.off { opacity: 0.55; }
+  .quit-btn {
+    background: rgba(74, 53, 36, 0.14); border: 1px solid rgba(74, 53, 36, 0.29); color: #5c4733;
+    font-size: 11px; font-weight: 700; border-radius: 999px; padding: 8px 20px; cursor: pointer; font-family: inherit;
+  }
+
+  /* ── 結果オーバーレイ ── */
+  .overlay {
+    position: fixed; inset: 0; background: rgba(246, 233, 205, 0.82); z-index: 50;
+    display: flex; align-items: center; justify-content: center; padding: 24px;
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  }
+  .result-box {
+    width: 100%; max-width: 340px; border-radius: 22px; padding: 30px 24px; text-align: center;
+    background: #e6d9be; border: 2px solid rgba(235, 155, 46, 0.4);
+    box-shadow: 0 12px 40px rgba(255, 243, 214, 0.5);
+  }
+  .result-title { font-size: 22px; font-weight: 900; margin-bottom: 6px; }
+  .result-detail { font-size: 13px; color: #5c4733; margin-bottom: 22px; line-height: 1.7; }
+  .result-btns { display: flex; flex-direction: column; gap: 10px; }
+  .r-btn { padding: 13px; border-radius: 999px; border: none; font-size: 14px; font-weight: 800; cursor: pointer; font-family: inherit; }
+  .r-btn.primary { background: rgba(235, 155, 46, 0.92); color: #5c4733; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28); }
+  .r-btn.ghost { background: rgba(74, 53, 36, 0.17); color: #5c4733; border: 1px solid rgba(74, 53, 36, 0.34); }
+  .home-link {
+    display: block; margin: 20px auto 0; text-align: center;
+    font-size: 12px; color: #5c4733; text-decoration: underline;
+    text-underline-offset: 3px; padding: 8px;
+  }
+  .home-link:active { opacity: 0.6; }
+</style>
+</head>
+<body>
+
+<!-- ── メニュー画面 ── -->
+<div class="screen" id="menu">
+  <p class="menu-title-en"><span>Mancala</span></p>
+  <h1 class="menu-title">マンカラ</h1>
+  <p class="menu-sub">穴の石をひとつずつまいていく、世界でいちばん古いボードゲームのひとつ。<br />自分のゴールに石をたくさん集めたほうの勝ち！</p>
+
+  <p class="section-label" data-icon="gamepad">あそびかた</p>
+  <div class="opt-row" id="mode-row">
+    <button class="opt-btn sel" data-mode="cpu">CPUと対戦</button>
+    <button class="opt-btn" data-mode="pvp">2人で対戦<small>（1台で交互に）</small></button>
+    <button class="opt-btn" data-mode="online">オンライン対戦<small>（離れた友達と）</small></button>
+  </div>
+
+  <div id="online-block" class="hidden">
+    <p class="section-label" data-icon="globe">オンライン対戦</p>
+    <div class="online-box">
+      <button class="join-btn" id="quick-btn" style="width:100%;padding:14px;" data-icon="dice">野良マッチで対戦相手を探す</button>
+      <input class="code-input" id="quick-pass" maxlength="12" placeholder="あいことば（任意）" autocomplete="off" style="letter-spacing:normal;font-size:13px;" />
+      <p class="online-note" style="margin:0;">あいことば無しなら誰とでも、入れると同じあいことばの人とだけマッチします。</p>
+      <div style="height:1px;background:rgba(74, 53, 36, 0.24);margin:4px 0;"></div>
+      <button class="join-btn" id="host-btn" style="width:100%;padding:14px;" data-icon="key">部屋を作って友達を招待する</button>
+      <div class="join-row">
+        <input class="code-input" id="join-code" maxlength="4" inputmode="numeric" pattern="[0-9]*" placeholder="数字4ケタ" autocomplete="off" />
+        <button class="join-btn" id="join-btn">参加する</button>
+      </div>
+      <div class="online-status hidden" id="online-status"></div>
+      <p class="online-note">
+        部屋を作ると数字4ケタの部屋コードが表示されます。友達に伝えて「参加する」に入力してもらえば対戦開始。
+        盤の大きさやルールの設定は部屋を作った側（野良マッチでは先に待っていた側）のものが適用されます。
+        ※P2P通信のため、一部のネットワーク環境では接続できないことがあります。
+      </p>
+    </div>
+  </div>
+
+  <div id="level-block">
+    <p class="section-label" data-icon="cpu">CPUの強さ</p>
+    <div class="opt-row" id="level-row">
+      <button class="opt-btn" data-level="1">よわい</button>
+      <button class="opt-btn sel" data-level="2">ふつう</button>
+      <button class="opt-btn" data-level="3">つよい</button>
+    </div>
+  </div>
+
+  <p class="section-label" data-icon="target">盤の大きさ</p>
+  <div class="opt-row" id="size-row">
+    <button class="opt-btn" data-pits="4" data-seeds="3">小さい<small>穴4つ・石3個</small></button>
+    <button class="opt-btn sel" data-pits="6" data-seeds="4">ふつう<small>穴6つ・石4個</small></button>
+    <button class="opt-btn" data-pits="6" data-seeds="6">大きい<small>穴6つ・石6個</small></button>
+  </div>
+
+  <p class="section-label" data-icon="book">ルール</p>
+  <div class="opt-row" id="rule-row">
+    <button class="opt-btn sel" data-rule="kalah">カラハ<small>石を取り合う</small></button>
+    <button class="opt-btn" data-rule="basic">ベーシック<small>先に空にする</small></button>
+  </div>
+
+  <p class="section-label" data-icon="star">ローカルルール</p>
+  <div class="rule-card">
+    <div class="rule-head">
+      <div>
+        <span class="rule-name" data-icon="star">おかわり穴</span>
+        <span class="rule-tag">当サイトオリジナル</span>
+      </div>
+      <button class="toggle on" id="star-toggle" aria-label="おかわり穴の有効・無効"></button>
+    </div>
+    <p class="rule-desc">
+      おたがいの穴の1つに、同じ位置で星がつきます。最後の1個が自分の星の穴に入ったら、
+      続けてもう1手打てる！　ゴールで止まる以外にも「もう1手」の道ができるので、
+      まく数の数えかたが変わります。位置は毎回ランダム、おたがい同じ場所なので有利不利はありません。
+    </p>
+  </div>
+
+  <button class="start-btn" id="start-btn" data-icon="play:17"><span>ゲームスタート</span></button>
+
+  <!-- 直接このページを開いた人が、ハブへ戻れるようにする。
+       記事の中（iframe）で開かれているときは、親のページごと移動させたいので _top -->
+  <a class="home-link" href="/" target="_top">← ボドゲ広場へもどる</a>
+</div>
+
+<!-- ── ゲーム画面 ── -->
+<div class="screen hidden" id="game">
+  <div class="hud">
+    <div class="p-chip" id="chip-0">
+      <span class="mini-seed me"></span>
+      <div>
+        <p class="p-name" id="name-0">あなた</p>
+        <p class="p-score" id="score-0">0</p>
+      </div>
+    </div>
+    <div class="hud-mid">
+      <span class="hud-vs">VS</span>
+      <span class="hud-rule hidden" id="hud-rule" data-icon="star">おかわり穴</span>
+    </div>
+    <div class="p-chip" id="chip-1">
+      <span class="mini-seed you"></span>
+      <div>
+        <p class="p-name" id="name-1">CPU</p>
+        <p class="p-score" id="score-1">0</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="banner" id="banner">あなたの番です</div>
+  <div class="board" id="board"></div>
+  <p class="side-note" id="side-note">下の列があなたの穴。石をまく向きは右まわり（→）です。</p>
+
+  <div class="quit-row">
+    <button class="icon-btn" id="sfx-btn" title="音"></button>
+    <button class="quit-btn" id="quit-btn" data-icon="back:15"><span>メニューにもどる</span></button>
+  </div>
+</div>
+
+<!-- ── 結果 ── -->
+<div class="overlay hidden" id="overlay">
+  <div class="result-box">
+    <p class="result-title" id="result-title"></p>
+    <p class="result-detail" id="result-detail"></p>
+    <div class="result-btns">
+      <button class="r-btn primary" id="retry-btn">もう一度あそぶ</button>
+      <button class="r-btn ghost" id="menu-btn">メニューにもどる</button>
+    </div>
+  </div>
+</div>
+
+<!-- あそびかた（/play/lib/rules.js が読む） -->
+<template id="rules-body">
+  <p class="goal">自分の穴から石を取って、ひとつずつまいていきます。自分のゴール（右はし）に石をたくさん集めたほうの勝ちです。</p>
+  <h3>すすめかた</h3>
+  <ol>
+    <li>下の列があなたの穴、上の列が相手の穴です。右はしがあなたのゴール、左はしが相手のゴール。</li>
+    <li>自分の番は、<b>自分の穴のうち石が入っているものを1つ</b>えらびます。</li>
+    <li>その穴の石を全部手に取り、<b>右まわりに、となりの穴からひとつずつ</b>置いていきます。</li>
+    <li>自分のゴールは通ります。<b>相手のゴールは飛ばします</b>（相手のゴールには1個も入りません）。</li>
+    <li>最後の1個が<b>自分のゴール</b>に入ったら、続けてもう1手打てます。</li>
+  </ol>
+  <h3>カラハ（石を取り合うルール）</h3>
+  <p>最後の1個が<b>自分側の空だった穴</b>に入ったら、その1個と、<b>真向かいにある相手の穴の石を全部</b>、自分のゴールへ入れます（向かいが空のときは何も起きません）。どちらかの側の穴が全部空になったら終わり。残った石は、その石がある側の人のゴールに入ります。<b>石の多いほうの勝ち</b>です。</p>
+  <h3>ベーシック（取りなしのルール）</h3>
+  <p>取りはありません。<b>先に自分側の穴を全部空にしたほうの勝ち</b>です。</p>
+  <h3>強くなる考え方</h3>
+  <p>まず「ちょうどゴールで止まる穴」をさがします。ゴールのとなりの穴に1個なら必ず止まるので、もう1手打てます。この<b>もう1手を続けてつなげる</b>のがいちばん大きい。カラハでは、<b>自分の空の穴に止まる手</b>を作って向かいの山をいただくのがねらい目。逆に、自分の穴に石をためすぎると、相手に向かいから取られます。</p>
+  <h3>この画面の見かた</h3>
+  <p>えらべる穴は、ふちが濃くなります。穴の中の数字が石の数です。上の札は、それぞれのゴールに入った石の数です。</p>
+</template>
+
+<script src="/play/lib/icons.js"></script>
+<script src="/play/lib/sfx.js"></script>
+<script src="/play/lib/peerjs.min.js"></script>
+<script src="/play/lib/p2p.js"></script>
+<script src="/play/lib/resume.js"></script>
+<script>
+(() => {
+  'use strict';
+
+  // 盤の位置の番号。穴がP個のとき
+  //   0 .. P-1      先手（下の列）の穴
+  //   P             先手のゴール
+  //   P+1 .. 2P     後手（上の列）の穴
+  //   2P+1          後手のゴール
+  // 石は番号が増える向きにまく。相手のゴールは飛ばす。
+  // 解析プログラム hub/analysis/mancala/mc.c と同じ並べかた。
+
+  const $ = id => document.getElementById(id);
+
+  /** 音。鳴らせない環境でも進行は止めない。 */
+  const sfx = (n, a) => { try { bgSfx.play(n, a); } catch (e) { /* 音が出ないだけ */ } };
+  function renderSfxBtn() {
+    const off = bgSfx.muted();
+    const b = $('sfx-btn');
+    if (!b) return;
+    bgSetIcon(b, off ? 'mute' : 'sound', 17);
+    b.title = off ? '音を出す' : '音を消す';
+    b.classList.toggle('off', off);
+  }
+
+  // ── 設定（メニュー） ──
+  const settings = { mode: 'cpu', level: 2, pits: 6, seeds: 4, rule: 'kalah', starRule: true };
+
+  document.querySelectorAll('#mode-row .opt-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#mode-row .opt-btn').forEach(b => b.classList.remove('sel'));
+      btn.classList.add('sel');
+      settings.mode = btn.dataset.mode;
+      $('level-block').classList.toggle('hidden', settings.mode !== 'cpu');
+      $('online-block').classList.toggle('hidden', settings.mode !== 'online');
+      $('start-btn').classList.toggle('hidden', settings.mode === 'online');
+    });
+  });
+  document.querySelectorAll('#level-row .opt-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#level-row .opt-btn').forEach(b => b.classList.remove('sel'));
+      btn.classList.add('sel');
+      settings.level = parseInt(btn.dataset.level, 10);
+    });
+  });
+  document.querySelectorAll('#size-row .opt-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#size-row .opt-btn').forEach(b => b.classList.remove('sel'));
+      btn.classList.add('sel');
+      settings.pits = parseInt(btn.dataset.pits, 10);
+      settings.seeds = parseInt(btn.dataset.seeds, 10);
+    });
+  });
+  document.querySelectorAll('#rule-row .opt-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#rule-row .opt-btn').forEach(b => b.classList.remove('sel'));
+      btn.classList.add('sel');
+      settings.rule = btn.dataset.rule;
+    });
+  });
+  $('star-toggle').addEventListener('click', () => {
+    settings.starRule = !settings.starRule;
+    $('star-toggle').classList.toggle('on', settings.starRule);
+  });
+
+  // ── ゲーム状態 ──
+  let P = 6, NPOS = 14, STORE0 = 6, STORE1 = 13;
+  let cells = [];        // 石の数（位置の番号で引く）
+  let current = 0;       // 0=下の列の人 1=上の列の人
+  let star = -1;         // おかわり穴（穴の何番目か。-1なら無し）
+  let busy = false;
+  let pitEls = [], storeEls = [];
+
+  // ── オンライン対戦の状態 ──
+  let net = null;
+  let mySide = 0;          // オンライン時の自分（ホスト=0＝下の列）
+  let remoteQueue = [];
+
+  const isOnline = () => settings.mode === 'online';
+  const isCpuTurn = () => settings.mode === 'cpu' && current === 1;
+  const isMyTurn = () => !isOnline() || current === mySide;
+
+  const storeOf = side => (side === 0 ? STORE0 : STORE1);
+  const ownPit = (side, i) => (side === 0 ? (i >= 0 && i < P) : (i > P && i < STORE1));
+  const oppositePit = i => 2 * P - i;        // 0↔2P, 1↔2P-1, …
+  /** おかわり穴の位置。穴のならびの何番目かを、側ごとの位置の番号に直す */
+  const starPos = side => (star < 0 ? -1 : (side === 0 ? star : P + 1 + star));
+
+  function sideEmpty(b, side) {
+    const lo = side === 0 ? 0 : P + 1, hi = side === 0 ? P : STORE1;
+    for (let i = lo; i < hi; i++) if (b[i]) return false;
+    return true;
+  }
+
+  /** 残った石を、その石がある側のゴールへ入れる（カラハの終わりかた） */
+  function sweep(b) {
+    for (let i = 0; i < P; i++) { b[STORE0] += b[i]; b[i] = 0; }
+    for (let i = P + 1; i < STORE1; i++) { b[STORE1] += b[i]; b[i] = 0; }
+  }
+
+  /**
+   * 1手打つ。盤 b を書きかえ、次の手番の側を返す。
+   * steps に「石が1個ずつ置かれた位置」を順に積む（アニメーション用）。
+   * 返り値 { next, ended, extra, capture } 。
+   */
+  function applyMove(b, side, pit, steps) {
+    const skip = storeOf(1 - side);
+    let seeds = b[pit], i = pit;
+    b[pit] = 0;
+    while (seeds > 0) {
+      i = (i + 1) % NPOS;
+      if (i === skip) continue;
+      b[i]++; seeds--;
+      if (steps) steps.push(i);
+    }
+    let capture = null, extra = false, extraReason = '';
+    if (i === storeOf(side)) {
+      extra = true; extraReason = 'store';
+    } else if (settings.rule === 'kalah' && ownPit(side, i) && b[i] === 1 && b[oppositePit(i)] > 0) {
+      const got = b[i] + b[oppositePit(i)];
+      capture = { pit: i, from: oppositePit(i), got: got };
+      b[storeOf(side)] += got;
+      b[i] = 0; b[oppositePit(i)] = 0;
+    }
+    if (!extra && starPos(side) >= 0 && i === starPos(side)) { extra = true; extraReason = 'star'; }
+
+    let ended = false, next = extra ? side : 1 - side;
+    if (settings.rule === 'kalah') {
+      if (sideEmpty(b, 0) || sideEmpty(b, 1)) { sweep(b); ended = true; }
+    } else {
+      // ベーシック: 自分側を先に空にしたほうの勝ち
+      if (sideEmpty(b, side)) { ended = true; next = side; }
+      else if (sideEmpty(b, 1 - side)) { ended = true; next = 1 - side; }
+    }
+    if (!ended && legalMoves(b, next).length === 0) {
+      // 打てる手が無い（カラハ・ベーシックとも、ふつうは起きない）
+      sweep(b); ended = true;
+    }
+    return { next: next, ended: ended, extra: extra, extraReason: extraReason, capture: capture };
+  }
+
+  function legalMoves(b, side) {
+    const lo = side === 0 ? 0 : P + 1, hi = side === 0 ? P : STORE1;
+    const out = [];
+    for (let i = lo; i < hi; i++) if (b[i]) out.push(i);
+    return out;
+  }
+
+  // ── 画面を組み立てる ──
+  function buildBoard() {
+    const el = $('board');
+    el.innerHTML = '';
+    el.style.gridTemplateColumns = 'auto repeat(' + P + ', 1fr) auto';
+    pitEls = []; storeEls = [];
+
+    // 左はし: 相手（上の列）のゴール
+    const s1 = document.createElement('div');
+    s1.className = 'store';
+    s1.innerHTML = '<span class="store-label">あいて</span><span class="count">0</span>';
+    s1.style.gridColumn = '1';
+    el.appendChild(s1);
+
+    // 上の列（相手）。右から左へ番号が増えるので、表示は逆順
+    for (let k = 0; k < P; k++) {
+      const idx = STORE1 - 1 - k;        // 2P, 2P-1, … P+1
+      const d = document.createElement('div');
+      d.className = 'pit top';
+      d.style.gridRow = '1';
+      d.style.gridColumn = String(2 + k);
+      d.addEventListener('click', () => onPitTap(idx));
+      el.appendChild(d);
+      pitEls[idx] = d;
+    }
+
+    // 下の列（自分）。左から右へ番号が増える
+    for (let k = 0; k < P; k++) {
+      const idx = k;
+      const d = document.createElement('div');
+      d.className = 'pit bottom';
+      d.style.gridRow = '2';
+      d.style.gridColumn = String(2 + k);
+      d.addEventListener('click', () => onPitTap(idx));
+      el.appendChild(d);
+      pitEls[idx] = d;
+    }
+
+    // 右はし: 自分（下の列）のゴール
+    const s0 = document.createElement('div');
+    s0.className = 'store mine';
+    s0.innerHTML = '<span class="store-label">じぶん</span><span class="count">0</span>';
+    s0.style.gridColumn = String(P + 2);
+    el.appendChild(s0);
+
+    storeEls[STORE0] = s0;
+    storeEls[STORE1] = s1;
+  }
+
+  const STAR_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.3 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg>';
+
+  function render() {
+    const tappable = (!busy && isMyTurn() && !isCpuTurn())
+      ? new Set(legalMoves(cells, current)) : new Set();
+    for (let i = 0; i < NPOS; i++) {
+      if (i === STORE0 || i === STORE1) continue;
+      const d = pitEls[i];
+      if (!d) continue;
+      const n = cells[i];
+      const dots = Math.min(n, 12);
+      let html = '<span class="seeds">';
+      for (let k = 0; k < dots; k++) html += '<span class="seed"></span>';
+      html += '</span><span class="count">' + n + '</span>';
+      if (starPos(0) === i || starPos(1) === i) html += '<span class="star">' + STAR_SVG + '</span>';
+      d.innerHTML = html;
+      d.classList.toggle('tappable', tappable.has(i));
+      d.classList.toggle('empty-pit', n === 0);
+    }
+    storeEls[STORE0].querySelector('.count').textContent = cells[STORE0];
+    storeEls[STORE1].querySelector('.count').textContent = cells[STORE1];
+    $('score-0').textContent = cells[STORE0];
+    $('score-1').textContent = cells[STORE1];
+    $('chip-0').classList.toggle('active', current === 0);
+    $('chip-1').classList.toggle('active', current === 1);
+  }
+
+  function flash(i) {
+    const d = (i === STORE0 || i === STORE1) ? storeEls[i] : pitEls[i];
+    if (!d) return;
+    d.classList.remove('drop');
+    void d.offsetWidth;
+    d.classList.add('drop');
+  }
+
+  // ── 進行 ──
+  function startGame(initData) {
+    P = settings.pits;
+    NPOS = 2 * P + 2; STORE0 = P; STORE1 = 2 * P + 1;
+    cells = new Array(NPOS).fill(0);
+    for (let i = 0; i < P; i++) cells[i] = settings.seeds;
+    for (let i = P + 1; i < STORE1; i++) cells[i] = settings.seeds;
+    current = 0;
+    busy = false;
+    remoteQueue = [];
+
+    if (initData) {
+      // オンラインのゲスト側: ホストの設定を受け取る
+      settings.pits = initData.pits; settings.seeds = initData.seeds;
+      settings.rule = initData.rule === 'basic' ? 'basic' : 'kalah';
+      settings.starRule = !!initData.starRule;
+      P = settings.pits; NPOS = 2 * P + 2; STORE0 = P; STORE1 = 2 * P + 1;
+      cells = new Array(NPOS).fill(0);
+      for (let i = 0; i < P; i++) cells[i] = settings.seeds;
+      for (let i = P + 1; i < STORE1; i++) cells[i] = settings.seeds;
+      star = typeof initData.star === 'number' ? initData.star : -1;
+      syncMenuToSettings();
+    } else {
+      star = settings.starRule ? Math.floor(Math.random() * P) : -1;
+      if (isOnline() && net) {
+        net.send({ t: 'init', pits: settings.pits, seeds: settings.seeds,
+          rule: settings.rule, starRule: settings.starRule, star: star });
+      }
+    }
+
+    if (isOnline()) {
+      $('name-0').textContent = mySide === 0 ? 'あなた（下）' : '相手（下）';
+      $('name-1').textContent = mySide === 1 ? 'あなた（上）' : '相手（上）';
+    } else {
+      $('name-0').textContent = settings.mode === 'cpu' ? 'あなた（下）' : 'プレイヤー1（下）';
+      $('name-1').textContent = settings.mode === 'cpu' ? 'CPU（上）' : 'プレイヤー2（上）';
+    }
+    $('hud-rule').classList.toggle('hidden', star < 0);
+    $('side-note').textContent = (settings.rule === 'kalah'
+      ? 'カラハ（取りあり）。' : 'ベーシック（取りなし・先に空にしたら勝ち）。')
+      + '石をまく向きは右まわりです。';
+
+    buildBoard();
+    $('menu').classList.add('hidden');
+    $('game').classList.remove('hidden');
+    $('overlay').classList.add('hidden');
+    setBanner(turnText(), '');
+    render();
+    if (isCpuTurn()) cpuTurn();
+  }
+
+  /** オンラインでホストの設定を受け取ったとき、メニューの見た目も合わせる */
+  function syncMenuToSettings() {
+    document.querySelectorAll('#size-row .opt-btn').forEach(b => {
+      b.classList.toggle('sel', +b.dataset.pits === settings.pits && +b.dataset.seeds === settings.seeds);
+    });
+    document.querySelectorAll('#rule-row .opt-btn').forEach(b => {
+      b.classList.toggle('sel', b.dataset.rule === settings.rule);
+    });
+    $('star-toggle').classList.toggle('on', settings.starRule);
+  }
+
+  function turnText() {
+    if (settings.mode === 'cpu') return current === 0 ? 'あなたの番！穴をえらんでね' : 'CPUが考えています…';
+    if (isOnline()) return current === mySide ? 'あなたの番！穴をえらんでね' : '相手の番です…';
+    return (current === 0 ? '下の列' : '上の列') + 'の番！穴をえらんでね';
+  }
+
+  function setBanner(text, tone) {
+    const b = $('banner');
+    b.textContent = text;
+    b.className = 'banner' + (tone ? ' ' + tone : '');
+  }
+
+  function onPitTap(idx) {
+    if (busy || isCpuTurn() || !isMyTurn()) return;
+    if (!ownPit(current, idx) || !cells[idx]) return;
+    if (isOnline() && net) net.send({ t: 'move', i: idx });
+    play(idx);
+  }
+
+  function play(pit) {
+    if (busy) return;
+    if (!ownPit(current, pit) || !cells[pit]) return;
+    busy = true;
+    const side = current;
+    const steps = [];
+    const before = cells.slice();
+    const res = applyMove(cells, side, pit, steps);
+
+    // まく様子を1個ずつ見せる。石の数が多いほど1個あたりを短くする
+    const per = steps.length > 14 ? 70 : steps.length > 8 ? 95 : 130;
+    pitEls[pit].classList.remove('grabbed');
+    void pitEls[pit].offsetWidth;
+    pitEls[pit].classList.add('grabbed');
+    sfx('deal');
+
+    // 画面はいったん「取る前」に戻してから、1個ずつ増やしていく
+    const shown = before.slice();
+    shown[pit] = 0;
+    const saved = cells.slice();
+    cells = shown;
+    render();
+
+    let k = 0;
+    const tick = () => {
+      if (k < steps.length) {
+        cells[steps[k]]++;
+        render();
+        flash(steps[k]);
+        sfx('place');
+        k++;
+        setTimeout(tick, per);
+        return;
+      }
+      cells = saved;            // 取りや掃き寄せを含む、本当の結果へ
+      render();
+      if (res.capture) {
+        sfx('collect');
+        flash(storeOf(side));
+        setBanner('ぱくり！　向かいの' + (res.capture.got - 1) + '個といっしょに ' + res.capture.got + '個いただき！', 'good');
+        setTimeout(() => finishMove(side, res), 1100);
+        return;
+      }
+      finishMove(side, res);
+    };
+    setTimeout(tick, 260);
+  }
+
+  function finishMove(side, res) {
+    if (res.ended) {
+      render();
+      setTimeout(showResult, 500);
+      return;
+    }
+    current = res.next;
+    if (res.extra) {
+      sfx('special');
+      setBanner(res.extraReason === 'star'
+        ? 'おかわり穴に止まった！　もう1手打てる！'
+        : 'ゴールで止まった！　もう1手打てる！', 'bonus');
+      setTimeout(() => {
+        setBanner(turnText(), '');
+        busy = false;
+        render();
+        if (isCpuTurn()) cpuTurn();
+      }, 1000);
+      return;
+    }
+    setBanner(turnText(), '');
+    busy = false;
+    render();
+    if (isCpuTurn()) cpuTurn();
+  }
+
+  // ── CPU ──
+  // 評価はいつも「下の列（0）から見た得」。先手が最大化、後手が最小化する。
+  function evaluate(b) {
+    let mine = 0, yours = 0;
+    for (let i = 0; i < P; i++) mine += b[i];
+    for (let i = P + 1; i < STORE1; i++) yours += b[i];
+    if (settings.rule === 'basic') return (yours - mine) * 10;
+    return (b[STORE0] - b[STORE1]) * 10 + (mine - yours);
+  }
+
+  /** αβ。もう1手のときは手番が変わらないので、符号を反転させない書きかたにする。 */
+  function search(b, side, depth, alpha, beta) {
+    if (depth <= 0) return evaluate(b);
+    const moves = legalMoves(b, side);
+    if (!moves.length) { const c = b.slice(); sweep(c); return evaluate(c); }
+    let best = side === 0 ? -Infinity : Infinity;
+    for (const m of moves) {
+      const c = b.slice();
+      const r = applyMove(c, side, m, null);
+      let v;
+      if (r.ended) {
+        if (settings.rule === 'kalah') v = (c[STORE0] - c[STORE1]) * 1000;
+        else v = r.next === 0 ? 100000 : -100000;
+      } else {
+        v = search(c, r.next, depth - 1, alpha, beta);
+      }
+      if (side === 0) { if (v > best) best = v; if (best > alpha) alpha = best; }
+      else { if (v < best) best = v; if (best < beta) beta = best; }
+      if (alpha >= beta) break;
+    }
+    return best;
+  }
+
+  function cpuPick() {
+    const moves = legalMoves(cells, 1);
+    if (!moves.length) return -1;
+    if (settings.level === 1) return moves[Math.floor(Math.random() * moves.length)];
+
+    const depth = settings.level === 2 ? 2 : (P <= 4 ? 10 : 7);
+    let best = moves[0], bestV = Infinity;
+    for (const m of moves) {
+      const c = cells.slice();
+      const r = applyMove(c, 1, m, null);
+      let v;
+      if (r.ended) {
+        if (settings.rule === 'kalah') v = (c[STORE0] - c[STORE1]) * 1000;
+        else v = r.next === 0 ? 100000 : -100000;
+      } else {
+        v = search(c, r.next, depth - 1, -Infinity, Infinity);
+      }
+      // ふつうは、同じ点なら気まぐれに選ぶ（毎回同じ手にならないように）
+      if (settings.level === 2) v += (Math.random() - 0.5) * 3;
+      if (v < bestV) { bestV = v; best = m; }
+    }
+    return best;
+  }
+
+  function cpuTurn() {
+    busy = true;
+    setBanner('CPUが考えています…', '');
+    render();
+    setTimeout(() => {
+      const m = cpuPick();
+      busy = false;
+      if (m < 0) return;
+      play(m);
+    }, 700);
+  }
+
+  // ── 結果 ──
+  function showResult() {
+    const a = cells[STORE0], b = cells[STORE1];
+    const mine = settings.mode === 'cpu' ? 0 : (isOnline() ? mySide : 0);
+    let winner;      // 0 / 1 / -1=引き分け
+    if (settings.rule === 'kalah') winner = a === b ? -1 : (a > b ? 0 : 1);
+    else winner = sideEmpty(cells, 0) ? 0 : 1;
+
+    sfx(winner === mine ? 'win' : 'collect');
+    let title;
+    if (winner < 0) title = '引き分け！';
+    else if (settings.mode === 'cpu') title = winner === 0 ? 'あなたの勝ち！' : 'CPUの勝ち…';
+    else if (isOnline()) title = winner === mySide ? 'あなたの勝ち！' : '相手の勝ち…';
+    else title = (winner === 0 ? '下の列' : '上の列') + 'の勝ち！';
+
+    $('result-title').textContent = title;
+    $('result-detail').textContent =
+      (settings.rule === 'kalah' ? 'ゴールの石 ' + a + ' ─ ' + b : '先に自分側を空にしたほうの勝ち') +
+      '（穴' + P + 'つ・石' + settings.seeds + '個' + (star >= 0 ? '・おかわり穴あり' : '') + '）' +
+      (isOnline() && net && !net.isHost ? '　※部屋を作った人が「もう一度」を押すと再戦できます' : '');
+    $('retry-btn').classList.toggle('hidden', isOnline() && !(net && net.isHost));
+    $('overlay').classList.remove('hidden');
+  }
+
+  function showDisconnected() {
+    $('result-title').textContent = '接続が切れました';
+    $('result-detail').textContent = '相手が退出したか、通信が途切れました。';
+    $('retry-btn').classList.add('hidden');
+    $('overlay').classList.remove('hidden');
+  }
+
+  function backToMenu() {
+    if (net) { net.close(); net = null; }
+    remoteQueue = [];
+    $('online-status').classList.add('hidden');
+    $('retry-btn').classList.remove('hidden');
+    $('game').classList.add('hidden');
+    $('overlay').classList.add('hidden');
+    $('menu').classList.remove('hidden');
+  }
+
+  // ── オンライン対戦（PeerJS / WebRTC・サーバー設定不要） ──
+  function showStatus(html) {
+    const el = $('online-status');
+    el.classList.remove('hidden');
+    el.innerHTML = html;
+  }
+
+  function inviteUrl(code) {
+    const url = new URL(location.href);
+    url.search = '';
+    const keep = new URLSearchParams(location.search);
+    for (const k of ['peerhost', 'peerport', 'peerpath', 'peersecure']) {
+      if (keep.get(k)) url.searchParams.set(k, keep.get(k));
+    }
+    url.searchParams.set('room', code);
+    return url.toString();
+  }
+
+  function bindCancelBtn() {
+    const b = document.getElementById('cancel-btn');
+    if (b) b.addEventListener('click', () => {
+      if (net) { net.close(); net = null; }
+      $('online-status').classList.add('hidden');
+    });
+  }
+
+  function netHandlers() {
+    return {
+      onSearch(text) {
+        showStatus(text + '<br /><button class="copy-btn" id="cancel-btn">さがすのをやめる</button>');
+        bindCancelBtn();
+      },
+      onMatched(isHost) { mySide = isHost ? 0 : 1; },
+      onReady(code) {
+        const invite = inviteUrl(code);
+        showStatus(
+          '部屋コード <span class="room-code">' + code + '</span><br />' +
+          '友達はこの数字4ケタを「参加する」に入力してね。<br />' +
+          '<button class="copy-btn" id="copy-btn" data-icon="copy">招待URLをコピー</button>（URLから直接入ることもできます）<br />' +
+          '友達が来るのを待っています…',
+        );
+        document.getElementById('copy-btn').addEventListener('click', () => {
+          navigator.clipboard?.writeText(invite).then(
+            () => { document.getElementById('copy-btn').textContent = 'コピーしました！'; },
+            () => { /* 手動コピーにフォールバック */ },
+          );
+        });
+      },
+      onConnect() {
+        if (net && net.isHost) {
+          startGame(); // ホストが盤を作って init を送る
+        } else {
+          showStatus('接続しました！まもなく対戦が始まります…');
+        }
+      },
+      onData(d) {
+        if (!d || typeof d !== 'object') return;
+        if (d.t === 'init') { startGame(d); return; }
+        if (d.t === 'move' && typeof d.i === 'number') remoteQueue.push(d.i);
+      },
+      onClose() {
+        if (!isOnline()) return;
+        remoteQueue = [];
+        if (!$('game').classList.contains('hidden')) showDisconnected();
+        else showStatus('相手との接続が切れました。もう一度部屋を作り直してください。');
+      },
+      onError(e) {
+        showStatus('' + BGP2P.errorText(e));
+      },
+    };
+  }
+
+  function hostRoom() {
+    if (net) net.close();
+    showStatus('部屋を作成しています…');
+    net = BGP2P.host('mancala', netHandlers());
+  }
+
+  function joinRoom(code) {
+    code = (code || '').trim();
+    if (!/^\d{4}$/.test(code)) { showStatus('数字4ケタの部屋コードを入力してください'); return; }
+    if (net) net.close();
+    showStatus('部屋 ' + code + ' に接続しています…');
+    net = BGP2P.join('mancala', code, netHandlers());
+  }
+
+  function quickPlay() {
+    if (net) net.close();
+    net = BGP2P.quickMatch('mancala', $('quick-pass').value.trim(), netHandlers());
+  }
+
+  // 相手の手は演出が終わってから盤に反映する
+  setInterval(() => {
+    if (!isOnline() || busy) return;
+    if ($('game').classList.contains('hidden')) return;
+    if (remoteQueue.length && current !== mySide) play(remoteQueue.shift());
+  }, 120);
+
+  $('host-btn').addEventListener('click', hostRoom);
+  $('join-btn').addEventListener('click', () => joinRoom($('join-code').value));
+  $('quick-btn').addEventListener('click', quickPlay);
+
+  // 招待URL（?room=XXXX）から開いたら自動で参加
+  const roomParam = new URLSearchParams(location.search).get('room');
+  if (roomParam) {
+    document.querySelector('#mode-row [data-mode="online"]').click();
+    $('join-code').value = roomParam;
+    joinRoom(roomParam);
+  }
+
+  // ── 続きから（別タブ・再読み込み対策）──
+  // 詳しい経緯は /play/lib/resume.js のコメントを参照。
+  const resume = BodogeResume('mancala', {
+    snapshot: () => {
+      const playing = !$('game').classList.contains('hidden');
+      // 相手の手番や演出の待ち中に保存すると、復元したとき誰も指さないまま止まる
+      if (!playing || isOnline() || busy || isCpuTurn() || !$('overlay').classList.contains('hidden')) return null;
+      return { mode: settings.mode, level: settings.level, pits: settings.pits, seeds: settings.seeds,
+        rule: settings.rule, starRule: settings.starRule, star: star, cells: cells, current: current };
+    },
+    restore: s => {
+      if (!Array.isArray(s.cells)) return false;
+      if (s.mode === 'online') return false;
+      if (!(s.pits >= 2 && s.pits <= 8) || s.cells.length !== 2 * s.pits + 2) return false;
+      settings.mode = s.mode;
+      settings.level = s.level;
+      settings.pits = s.pits;
+      settings.seeds = s.seeds;
+      settings.rule = s.rule === 'basic' ? 'basic' : 'kalah';
+      settings.starRule = !!s.starRule;
+      syncMenuToSettings();
+      // startGame が画面と穴を作り直してくれるので、そのあと盤を差し替える
+      startGame();
+      cells = s.cells.slice();
+      current = s.current;
+      star = typeof s.star === 'number' ? s.star : -1;
+      $('hud-rule').classList.toggle('hidden', star < 0);
+      busy = false;
+      setBanner(turnText(), '');
+      render();
+      if (isCpuTurn()) cpuTurn();
+      return true;
+    },
+  });
+
+  // 状態を見張って保存する。どの関数が呼ばれたかに頼ると、
+  // 演出の待ちや手番の進み方の違いで取りこぼす（resume.js の watch のコメント参照）。
+  resume.watch();
+
+  // メニューに戻ったら続きは捨てる（やめたはずの対戦に引き戻さないため）
+  const backToMenuOnly = backToMenu;
+  backToMenu = function () { resume.clear(); backToMenuOnly.apply(null, arguments); };
+
+  $('start-btn').addEventListener('click', () => startGame());
+  $('retry-btn').addEventListener('click', () => startGame());
+  $('menu-btn').addEventListener('click', backToMenu);
+  $('quit-btn').addEventListener('click', backToMenu);
+
+  if (!roomParam) resume.restore();
+
+  // ── 音 ──
+  $('sfx-btn').addEventListener('click', () => { bgSfx.toggle(); renderSfxBtn(); });
+  renderSfxBtn();
+  // 最初のタップで音の仕組みを起こす（勝手には鳴らせない決まりがある）
+  document.addEventListener('pointerdown', () => { try { bgSfx.arm(); } catch (e) { /* noop */ } }, { once: true });
+
+})();
+</script>
+<!-- 駄菓子屋レトロ: もとの指定を後ろから塗り替える -->
+<style>:root{--g-strong:#eb9b2e;--g-on:#4a3524;--g-pale:#f6e8d2}</style>
+<link rel="stylesheet" href="/play/lib/theme-b.css">
+<script src="/play/lib/fit.js"></script>
+<script src="/play/lib/icons-auto.js"></script>
+<script src="/play/lib/rules.js"></script>
+</body>
+</html>
