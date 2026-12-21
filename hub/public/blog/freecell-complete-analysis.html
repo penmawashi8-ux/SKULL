@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>フリーセルは列を1つ空けるたびに動かせる枚数が倍になる｜計算で確かめた - ボドゲ広場</title>
+  <meta name="description" content="フリーセルで一度に動かせる枚数は（空きセル+1）×2の（空き列の数）乗で決まります。空きセルを1つ空けると1枚増えるだけですが、列を1つ空けると倍になります。この表を全部出したうえで、配りそのものの性質（Aがすぐ送れるのは平均0.62枚、半分の配りでは0枚）と、崩せる配りの割合も測りました。" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://boardgamecat.com/blog/freecell-complete-analysis.html" />
+  <meta property="og:title" content="フリーセルは列を1つ空けるたびに動かせる枚数が倍になる｜計算で確かめた - ボドゲ広場" />
+  <meta property="og:description" content="一度に動かせる枚数の表を全部出し、配りの性質と崩せる配りの割合も測りました。列を1つ空けると動かせる枚数は倍になります。" />
+  <meta property="og:image" content="https://boardgamecat.com/og-image.png" />
+  <meta property="og:locale" content="ja_JP" />
+  <link rel="canonical" href="https://boardgamecat.com/blog/freecell-complete-analysis.html" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5436923510883200" crossorigin="anonymous"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "フリーセルは列を1つ空けるたびに動かせる枚数が倍になる｜計算で確かめた",
+  "description": "一度に動かせる枚数の表を全部出し、配りの性質と崩せる配りの割合も測りました。列を1つ空けると動かせる枚数は倍になります。",
+  "url": "https://boardgamecat.com/blog/freecell-complete-analysis.html",
+  "datePublished": "2026-12-21",
+  "dateModified": "2026-12-21",
+  "inLanguage": "ja",
+  "author": {
+    "@type": "Person",
+    "name": "ねこまる",
+    "url": "https://boardgamecat.com/about"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "ボドゲ広場",
+    "url": "https://boardgamecat.com"
+  },
+  "about": {
+    "@type": "Game",
+    "name": "フリーセル",
+    "url": "https://boardgamecat.com/games/freecell"
+  }
+}
+  </script>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #fffaf0; color: #4a3524; font-family: 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif; line-height: 1.8; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    header { background: #fffaf0; border-bottom: 2px solid rgba(74,53,36,0.17); padding: 14px 20px; position: sticky; top: 0; z-index: 10;  }
+    .header-inner { max-width: 720px; margin: 0 auto; display: flex; align-items: center; gap: 8px; }
+    .breadcrumb-link { font-size: 12px; color: #543f2b; }
+    .breadcrumb-link:hover { color: #633a18; }
+    .sep { color: #4c4235; font-size: 12px; }
+    .current-bc { font-size: 12px; color: #543f2b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .container { max-width: 720px; margin: 0 auto; padding: 0 20px 80px; }
+    .article-header { padding: 36px 0 28px; }
+    .tag { display: inline-block; font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: #633a18; background: #fb923c1a; border: 1px solid #fb923c4d; padding: 3px 10px; border-radius: 20px; margin-bottom: 14px; }
+    h1 { font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; font-size: 24px; font-weight: 900; color: #4a3524; line-height: 1.55; margin-bottom: 14px; }
+    .meta { font-size: 11px; color: #543f2b; }
+    .divider { height: 1px; background: linear-gradient(to right, transparent, rgba(74,53,36,0.24), transparent); margin: 0 0 28px; }
+    .lead { font-size: 14px; color: #856d42; background: #fffaf0; border-left: 3px solid #c6732f; padding: 14px 16px; border-radius: 0 8px 8px 0; margin-bottom: 32px; line-height: 1.8; }
+    .toc { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin-bottom: 32px; }
+    .toc-title { font-size: 11px; letter-spacing: 0.15em; color: #633a18; margin-bottom: 10px; font-weight: 700; }
+    .toc ol { padding-left: 20px; margin: 0; }
+    .toc li { font-size: 13px; color: #514328; margin-bottom: 5px; }
+    .toc a:hover { color: #4a3524; }
+    h2 { font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; font-size: 18px; font-weight: 700; color: #4a3524; margin: 36px 0 12px; padding-left: 12px; border-left: 3px solid #c6732f; line-height: 1.5; scroll-margin-top: 70px; }
+    h3 { font-size: 15px; font-weight: 700; color: #514328; margin: 24px 0 8px; }
+    p { font-size: 14px; color: #514328; margin-bottom: 16px; line-height: 1.85; }
+    ul, ol { padding-left: 22px; margin-bottom: 16px; }
+    li { font-size: 14px; color: #514328; margin-bottom: 6px; line-height: 1.8; }
+    strong { color: #514328; }
+    .info-box { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin: 20px 0; }
+    .info-box-title { font-size: 11px; letter-spacing: 0.15em; color: #633a18; margin-bottom: 10px; font-weight: 700; }
+    .table-wrap { overflow-x: auto; margin: 20px 0 28px; }
+    .card-table { width: 100%; border-collapse: collapse; min-width: 460px; }
+    .card-table th { font-size: 11px; letter-spacing: 0.1em; color: #633a18; font-weight: 700; padding: 8px 12px; border-bottom: 1px solid #fb923c40; text-align: left; white-space: nowrap; }
+    .card-table td { font-size: 13px; color: #514328; padding: 10px 12px; border-bottom: 1px solid rgba(74,53,36,0.14); line-height: 1.6; vertical-align: top; white-space: nowrap; }
+    .card-table tr:last-child td { border-bottom: none; }
+    .card-num { font-weight: 700; color: #633a18; font-size: 14px; white-space: nowrap; }
+    .hi { color: #633a18; font-weight: 700; }
+    .tip-box { background: #fb923c12; border: 1px solid #fb923c33; border-radius: 14px; padding: 16px 18px; margin: 24px 0; }
+    .tip-label { font-size: 10px; letter-spacing: 0.2em; color: #633a18; font-weight: 700; margin-bottom: 8px; }
+    .tip-box p { font-size: 13px; color: #514328; margin: 0; }
+    .warn-box { background: #fffaf0; border: 1px solid rgba(198, 161, 47, 0.2); border-radius: 14px; padding: 16px 18px; margin: 20px 0; }
+    .warn-label { font-size: 10px; letter-spacing: 0.2em; color: #534314; font-weight: 700; margin-bottom: 8px; }
+    .warn-box p { font-size: 13px; color: #514328; margin: 0; }
+    .diagram { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 12px; padding: 16px 18px; margin: 18px 0; font-size: 14px; line-height: 1.7; color: #856d42; overflow-x: auto; white-space: pre; }
+    .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 5px; font-size: 12px; }
+    .bar-label { width: 58px; text-align: right; color: #543f2b; flex-shrink: 0; }
+    .bar-track { flex: 1; background: #fffaf0; border-radius: 4px; height: 14px; overflow: hidden; }
+    .bar-fill { background: #ad5a29; height: 100%; border-radius: 4px; }
+    .bar-val { width: 92px; color: #543f2b; font-size: 11px; flex-shrink: 0; }
+    .cta { display: block; background: #ad5a29; color: #fffaf0; text-align: center; padding: 18px 24px; border-radius: 999px; font-weight: 700; font-size: 16px; margin: 36px 0 20px; box-shadow: 3px 3px 0 #4a3524; transition: opacity 0.2s; font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; }
+    .cta:hover { opacity: 0.9; }
+    .cta-sub { font-size: 11px; font-weight: 400; opacity: 0.8; display: block; margin-top: 4px; }
+    .author-box { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin: 32px 0; }
+    .author-label { font-size: 9px; letter-spacing: 0.2em; color: #543f2b; font-weight: 700; margin-bottom: 6px; }
+    .author-name { font-size: 14px; font-weight: 700; color: #4a3524; margin-bottom: 6px; }
+    .author-bio { font-size: 13px; color: #543f2b; line-height: 1.75; margin: 0; }
+    .related { margin-top: 48px; padding-top: 28px; border-top: 1px solid rgba(74,53,36,0.19); }
+    .related-title { font-size: 11px; letter-spacing: 0.2em; color: #543f2b; margin-bottom: 14px; }
+    .related-list { display: flex; flex-direction: column; gap: 10px; }
+    .related-link { background: #fffaf0; border: 1px solid rgba(74,53,36,0.19); border-radius: 14px; padding: 12px 16px; font-size: 13px; color: #856d42; transition: border-color 0.2s; }
+    .related-link:hover { border-color: #fb923c4d; color: #4a3524; }
+    footer { border-top: 2px solid rgba(74,53,36,0.14); padding: 32px 20px; text-align: center; }
+    .footer-logo { font-size: 11px; color: #4e4113; letter-spacing: 0.2em; margin-bottom: 10px; }
+    .footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 20px; margin-bottom: 14px; }
+    .footer-links a { font-size: 11px; color: #543f2b; white-space: nowrap; }
+    .footer-links a:hover { color: #514328; }
+    .footer-copy { font-size: 11px; color: #4f4335; }
+    .site-nav { max-width: 900px; margin: 0 auto 28px; display: flex; flex-wrap: wrap;
+      gap: 24px 40px; text-align: left; }
+    .site-nav-col { min-width: 140px; }
+    .site-nav-col p { font-size: 11px; letter-spacing: 0.12em; color: #543f2b;
+      font-weight: 700; margin-bottom: 8px; }
+    .site-nav-col a { display: block; font-size: 12px; color: #543f2b;
+      line-height: 1.9; white-space: nowrap; }
+    .site-nav-col a:hover { color: #514328; }
+  </style>
+  <!-- retro-theme -->
+  <link rel="stylesheet" href="/blog/article.css" />
+  <style>:root { --accent: #9c5a1e; }</style>
+  <!-- retro-theme -->
+
+  <!-- breadcrumb-jsonld -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ボドゲ広場","item":"https://boardgamecat.com/"},{"@type":"ListItem","position":2,"name":"ブログ","item":"https://boardgamecat.com/blog/"},{"@type":"ListItem","position":3,"name":"フリーセルは列を1つ空けるたびに動かせる枚数が倍になる｜計算で確かめた","item":"https://boardgamecat.com/blog/freecell-complete-analysis.html"}]}</script>
+  <!-- /breadcrumb-jsonld -->
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <a href="/" class="breadcrumb-link">ボドゲ広場</a>
+      <span class="sep">/</span>
+      <a href="/blog/" class="breadcrumb-link">ブログ</a>
+      <span class="sep">/</span>
+      <span class="current-bc">動かせる枚数と配りの性質</span>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="article-header">
+      <span class="tag">データ解析</span>
+      <h1>フリーセルは列を1つ空けるたびに<br>動かせる枚数が倍になる</h1>
+      <p class="meta">2026.12.21 ｜ ボドゲ広場</p>
+    </div>
+    <div class="divider"></div>
+
+    <div class="lead">フリーセルで一度に動かせる枚数は、はっきりした式で決まっています。<strong>（空きセル+1）× 2の（空いている列の数）乗</strong>。空きセルを1つ空けると動かせる枚数は<strong>1枚増えるだけ</strong>ですが、列を1つ空けると<strong>倍</strong>になります。この差を知っているかどうかで、打ち方がまったく変わります。この記事ではその表を全部出したうえで、配られ方そのものの性質（Aがすぐ組札へ送れるのは平均0.62枚、半分の配りでは0枚）と、崩せる配りの割合も測りました。</div>
+
+    <div class="toc">
+      <p class="toc-title">この記事の内容</p>
+      <ol>
+        <li><a href="#shiki">動かせる枚数の式</a></li>
+        <li><a href="#hyou">全部の組み合わせの表</a></li>
+        <li><a href="#kara">空の列へ動かすときだけ割引がある</a></li>
+        <li><a href="#kubari">配られ方そのものの性質</a></li>
+        <li><a href="#kuzuseru">崩せる配りはどれくらいあるか</a></li>
+        <li><a href="#jissen">遊ぶときに使える話</a></li>
+        <li><a href="#faq">よくある質問</a></li>
+        <li><a href="#data">計算の方法と再現用コード</a></li>
+      </ol>
+    </div>
+
+    <h2 id="shiki">動かせる枚数の式</h2>
+    <p>フリーセルでは、色が交互で1つずつ小さい並びを<strong>まとめて動かせます</strong>。ただし実際には、1枚ずつ空きセルや空き列を経由して動かしているだけなので、動かせる枚数には上限があります。</p>
+
+    <div class="info-box">
+      <p class="info-box-title">一度に動かせる枚数</p>
+      <p style="font-size:17px;font-weight:700;text-align:center;margin:10px 0;">（空きセルの数 + 1）× 2 の（空いている列の数）乗</p>
+      <p>空の列へ動かすときは、<strong>その列は数に入れません</strong>（これから埋めてしまう列なので、通り道には使えないため）。</p>
+    </div>
+
+    <p>ボドゲ広場のフリーセルでは、空きセルの数を<strong>3つ／4つ（標準）／5つ</strong>から選べます。画面の上に「いま動かせる枚数」が出ているので、迷ったらそこを見てください。</p>
+
+    <h2 id="hyou">全部の組み合わせの表</h2>
+    <p>空きセル4つの標準設定で、全部の組み合わせを並べるとこうなります。</p>
+
+    <div class="table-wrap">
+      <table class="card-table">
+        <thead>
+          <tr><th>空きセル</th><th>空き列 0</th><th>空き列 1</th><th>空き列 2</th><th>空き列 3</th><th>空き列 4</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="card-num">0つ</td><td>1枚</td><td>2枚</td><td>4枚</td><td>8枚</td><td>16枚</td></tr>
+          <tr><td class="card-num">1つ</td><td>2枚</td><td>4枚</td><td>8枚</td><td>16枚</td><td>32枚</td></tr>
+          <tr><td class="card-num">2つ</td><td>3枚</td><td>6枚</td><td>12枚</td><td>24枚</td><td>48枚</td></tr>
+          <tr><td class="card-num">3つ</td><td>4枚</td><td>8枚</td><td>16枚</td><td>32枚</td><td>64枚</td></tr>
+          <tr><td class="card-num">4つ</td><td class="hi">5枚</td><td class="hi">10枚</td><td class="hi">20枚</td><td>40枚</td><td>80枚</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>この表の読み方で大事なのは<strong>横に動くときと、縦に動くときの差</strong>です。</p>
+
+    <div class="table-wrap">
+      <table class="card-table">
+        <thead>
+          <tr><th>いまの状態</th><th>動かせる枚数</th><th>変化</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="card-num">空きセル2つ・空き列0</td><td>3枚</td><td>—</td></tr>
+          <tr><td class="card-num">空きセルを1つ増やす</td><td>4枚</td><td>+1枚</td></tr>
+          <tr><td class="card-num">列を1つ空ける</td><td class="hi">6枚</td><td class="hi">2倍</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tip-box">
+      <p class="tip-label">列を1つ空けるのは、セルを3つ空けるより強い</p>
+      <p>空きセル0・空き列0なら1枚しか動かせません。ここからセルを4つ全部空けても<strong>5枚</strong>ですが、列を3つ空けると<strong>8枚</strong>になります。セルは足し算、列は掛け算です。<strong>列を空けることだけが、動かせる枚数を倍々に増やします。</strong></p>
+    </div>
+
+    <h2 id="kara">空の列へ動かすときだけ割引がある</h2>
+    <p>式の「空の列へ動かすときはその列を数に入れない」という部分は、実際にはかなり効きます。</p>
+
+    <div class="table-wrap">
+      <table class="card-table">
+        <thead>
+          <tr><th>状態</th><th>札のある列へ</th><th>空の列へ</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="card-num">空きセル4つ・空き列1</td><td class="hi">10枚</td><td class="hi">5枚</td></tr>
+          <tr><td class="card-num">空きセル4つ・空き列2</td><td>20枚</td><td>10枚</td></tr>
+          <tr><td class="card-num">空きセル2つ・空き列3</td><td>24枚</td><td>12枚</td></tr>
+          <tr><td class="card-num">空きセル0つ・空き列2</td><td>4枚</td><td>2枚</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>空の列へ動かすときは、いつもちょうど<strong>半分</strong>になります。空き列が1つしかないときに、そこへ10枚動かそうとして「5枚まで」と言われるのはこのためです。<strong>空き列を使い切る手は、見た目より損をしています。</strong></p>
+
+    <h2 id="kubari">配られ方そのものの性質</h2>
+    <p>52枚を8列へ順ぐりに配ります。0〜3列目が7枚、4〜7列目が6枚です。この配り方の性質を、20万回配って数えました。</p>
+
+    <h3>すぐ組札へ送れるAの枚数</h3>
+    <div class="table-wrap">
+      <table class="card-table">
+        <thead>
+          <tr><th>最初から送れるAの枚数</th><th>割合</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="card-num">0枚</td><td class="hi">50.08%</td></tr>
+          <tr><td class="card-num">1枚</td><td>39.05%</td></tr>
+          <tr><td class="card-num">2枚</td><td>9.94%</td></tr>
+          <tr><td class="card-num">3枚</td><td>0.91%</td></tr>
+          <tr><td class="card-num">4枚</td><td class="hi">0.0265%</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>平均は<strong>0.618枚</strong>。式で出すと 4 × 8 ÷ 52 = 0.615枚なので、測った値とぴたり合います。4枚ともすぐ送れる配りは<strong>3,800回に1回</strong>（計算値 0.0259%）です。</p>
+    <p>つまり<strong>半分の配りでは、Aが1枚も出ていない状態から始まります</strong>。「まずAを掘り出す」が最初の仕事になるのは、こういう理由です。</p>
+
+    <h3>Aはどれくらい深く埋まっているか</h3>
+    <p>4枚のAについて、その上に乗っている札の枚数は平均<strong>2.77枚</strong>です。もっと大事なのは「いちばん深いA」で、その分布がこちらです。</p>
+
+    <div class="table-wrap">
+      <table class="card-table">
+        <thead>
+          <tr><th>いちばん深いAの上に乗っている枚数</th><th>割合</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="card-num">0枚（4枚ともすぐ送れる）</td><td>0.03%</td></tr>
+          <tr><td class="card-num">1枚</td><td>0.66%</td></tr>
+          <tr><td class="card-num">2枚</td><td>3.31%</td></tr>
+          <tr><td class="card-num">3枚</td><td>9.50%</td></tr>
+          <tr><td class="card-num">4枚</td><td>20.37%</td></tr>
+          <tr><td class="card-num">5枚</td><td class="hi">37.99%</td></tr>
+          <tr><td class="card-num">6枚（列のいちばん下）</td><td class="hi">28.14%</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><strong>3分の2以上の配りで、どこかのAの上に5枚以上が乗っています。</strong> 28.14%では、Aが列の一番下にいます。最後のAを掘り出すのに手間がかかるのは、たまたまではなく毎回そうなのです。</p>
+
+    <h3>最初から指せる手の数</h3>
+    <p>配った直後に指せる手は、平均<strong>10.7通り</strong>（最小8・最大18）でした。思ったより少なく、最初の数手はかなり限られています。</p>
+    <p>また、配った時点ですでにできている「色が交互で1つずつ小さい並び」は、2枚以上が平均<strong>0.29列</strong>、3枚以上は平均0.011列。<strong>10回に3回は、どこか1列にいきなり2枚の階段ができている</strong>計算です。3枚の階段は100回に1回しか出ません。</p>
+
+    <h2 id="kuzuseru">崩せる配りはどれくらいあるか</h2>
+    <p>崩す手順を探すプログラムを書いて、300配りずつ試しました。</p>
+
+    <div class="table-wrap">
+      <table class="card-table">
+        <thead>
+          <tr><th>空きセル</th><th>崩す手順が見つかった配り</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="card-num">3つ（むずかしい）</td><td>97.67%</td></tr>
+          <tr><td class="card-num">4つ（標準）</td><td class="hi">99.00%</td></tr>
+          <tr><td class="card-num">5つ（やさしい）</td><td class="hi">99.33%</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="warn-box">
+      <p class="warn-label">この数字は「下限」です</p>
+      <p>見つからなかった配りのほとんどは、<strong>探索を途中で打ち切った</strong>ものです。「崩せない」と確かめられたわけではありません。本当の割合はこれより高くなります。はっきり「崩せない」と確かめられたのは、空きセル3つの300配りのうち<strong>1配りだけ</strong>でした。</p>
+    </div>
+
+    <p>フリーセルは、1人用のトランプのなかでも<strong>ほとんどの配りが崩せる</strong>ゲームとして知られています。広く使われている3万2千通りの配りのうち、崩せないものが1つだけ見つかっている——という調査が知られていますが、<strong>これはこちらで確かめた結果ではなく、他の方の調査です</strong>。ここで出した97〜99%という数字は、こちらのプログラムが実際に崩す手順を見つけられた割合です。</p>
+
+    <h2 id="jissen">遊ぶときに使える話</h2>
+
+    <h3>① 列を空けることを最優先に考える</h3>
+    <p>動かせる枚数が倍になるのは、列を空けたときだけです。たとえば<strong>空きセル4つ・空き列0（5枚）</strong>の状態から、セルを2つ使って列を1つ空けると<strong>空きセル2つ・空き列1（3×2＝6枚）</strong>。セルを2つ失っても、動かせる枚数は増えています。<strong>セルは足し算、列は掛け算</strong>なので、交換レートはたいてい列のほうが有利です。</p>
+
+    <h3>② 空き列は「置き場」ではなく「通り道」</h3>
+    <p>空の列へ動かすと、動かせる枚数が半分になります。しかも埋めた瞬間に空き列が1つ減るので、次からの計算も下がります。<strong>空き列に何かを置くのは、置いたあとどう出すかを決めてから</strong>にしてください。</p>
+
+    <h3>③ セルは早めに空ける、でも順番を考える</h3>
+    <p>空きセルは足し算にしか効きませんが、0にしてしまうと<strong>1枚ずつしか動かせなくなります</strong>。4つ全部埋めた状態で長く進めると、ほぼ身動きが取れません。</p>
+
+    <h3>④ 半分の配りは「Aゼロ」から始まる</h3>
+    <p>最初から送れるAが0枚なのは50.08%です。<strong>はじめの数手でAが見えないのは普通のこと</strong>なので、あわてずに浅いところから掘ってください。指せる手も平均10.7通りしかありません。</p>
+
+    <h3>⑤ いちばん深いAを先に見る</h3>
+    <p>いちばん深いAの上には、3分の2の配りで5枚以上が乗っています。<strong>最後に回すと、空きセルも空き列も使い切ったあとで6枚どかす羽目になります</strong>。深いAのある列は、余裕のあるうちに手をつけるのが安全です。</p>
+
+    <h3>⑥ お助けセルは詰まってから</h3>
+    <p>1ゲームに1回だけ使える臨時の置き場は、入れている間は空きセルが1つ増えた扱いになります。札を出した時点で閉じるので、<strong>本当に詰まってから使う</strong>のが得です。</p>
+
+    <h2 id="faq">よくある質問</h2>
+
+    <h3>なぜ「2の空き列乗」なのですか？</h3>
+    <p>空き列を1つ使うと、そこへ「いまのセルで動かせる枚数」をいったん置けるからです。たとえばセルが4つなら5枚を空き列へ、さらに5枚を目的の列へ、で10枚動かせます。空き列が2つなら、その手順をもう一度入れ子にできて20枚。<strong>列が1つ増えるたびに、手順がまるごと入れ子になる</strong>ので、倍々になります。</p>
+
+    <h3>空きセルの数を変えると、どれくらい変わりますか？</h3>
+    <p>3つから5つに増やすと、空き列0のときに動かせる枚数は4枚から6枚になります。崩す手順が見つかった配りの割合は97.67%から99.33%でした（ただし、どちらも下限です）。</p>
+
+    <h3>「崩す手順が見つかった」と「崩せる」は違うのですか？</h3>
+    <p>違います。手順が見つかれば<strong>確実に崩せます</strong>が、見つからなかった配りは「このプログラムでは見つからなかった」というだけで、崩せないとは限りません。この記事では、探索を打ち切った配りと、最後まで調べて崩せないと確かめた配りを分けて数えています。</p>
+
+    <h3>Aが4枚ともすぐ送れる配りは、どれくらいの確率ですか？</h3>
+    <p>0.0265%、およそ<strong>3,800回に1回</strong>です。計算で出すと 8×7×6×5 ÷ (52×51×50×49) = 0.0259% で、20万回配った実測値とよく合いました。</p>
+
+    <h3>この数字は他のフリーセルにも当てはまりますか？</h3>
+    <p>動かせる枚数の式は、同じ式を使っているなら同じです。配りの性質（Aの深さなど）は、8列に順ぐりに配るやり方が同じなら同じになります。崩せる割合は、探す力の強さによって見かけが変わります。</p>
+
+    <h2 id="data">計算の方法と再現用コード</h2>
+    <ul>
+      <li><strong>ルール</strong>：配り方・重ね方・一度に動かせる枚数の式は、実装（<code>hub/public/play/freecell/index.html</code>）に合わせてあります。「お助けセル」はこの解析では使っていません。</li>
+      <li><strong>動かせる枚数の表</strong>：式そのものを計算したものです。実装の式と同じ結果になることを、6通りの組み合わせについて確かめました。</li>
+      <li><strong>配りの性質</strong>：20万回配って数えました。Aがすぐ送れる枚数の平均と「4枚とも」の確率は、計算で出せる値（4×8/52 と 8×7×6×5/(52×51×50×49)）と照らし合わせて、どちらも一致しています。</li>
+      <li><strong>崩す手順の探索</strong>：深さ優先の探索です。同じ盤（列の順番とセルの順番は区別しない）を2度調べないよう記録し、組札へ送っても損をしないと分かっている札は自動で送ります。1配りあたり3,000万手まで調べ、超えたら打ち切りとしています。</li>
+      <li><strong>検算</strong>：(1) 配った列の枚数が 7,7,7,7,6,6,6,6 になること、(2) 動かせる枚数の式が6通りの組み合わせで正しいこと、(3) 最初から全部そろえてある配りを「崩せる」と答えること、(4) どの手も指せないように作った配りを「崩せない」と答えること——を確かめています。</li>
+      <li><strong>配った回数</strong>：性質の集計は20万回、崩す手順の探索は空きセルごとに300回。</li>
+      <li><strong>こちらで調べていないもの</strong>：広く使われている3万2千通りの配りについての調査結果は、他の方のものです。</li>
+    </ul>
+    <p>計算に使ったプログラムは、サイトのソースコードと同じ場所（<code>hub/analysis/freecell/</code>）に置いてあります。</p>
+
+    <a href="https://boardgamecat.com/games/freecell" class="cta">
+      フリーセルを今すぐ無料で遊ぶ →
+      <span class="cta-sub">登録不要・空きセル3つ／4つ／5つが選べます</span>
+    </a>
+
+    <div class="author-box">
+      <p class="author-label">AUTHOR</p>
+      <p class="author-name">ねこまる</p>
+      <p class="author-bio">ボードゲーム歴10年以上の個人開発者。ブラウザで誰でも気軽に遊べるゲームを作りたくてボドゲ広場を開設。この記事の数値は、自分のフリーセルのルールに合わせて書いたプログラムで出したものです。計算で出せる値と照らし合わせて検算しています。</p>
+      <p style="margin-top:10px;font-size:12px;"><a href="/about" style="color: #4e4113;text-decoration:underline;">運営者情報・執筆方針を見る →</a></p>
+    </div>
+
+    <div class="related">
+      <p class="related-title">関連記事</p>
+      <div class="related-list">
+        <a href="/blog/tripeaks-pyramid-complete-analysis.html" class="related-link">トライピークスは96.8%崩せる、ピラミッドは3.9%</a>
+        <a href="/blog/minesweeper-complete-analysis.html" class="related-link">マインスイーパは何%が運に頼らず解けるのか｜9×9で90.5%</a>
+        <a href="/blog/sudoku-complete-analysis.html" class="related-link">ナンプレ「鬼」の半分は24ヒントに届かない</a>
+        <a href="/blog/hitori-himatsubushi-game.html" class="related-link">ひとりの暇つぶしゲーム14選｜ブラウザで無料</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- site-nav -->
+  <nav class="site-nav">
+      <div class="site-nav-col">
+        <p>収録ゲーム</p>
+        <a href="/games/bomb">BOMB</a>
+        <a href="/games/pig-tail">ぶたのしっぽ</a>
+        <a href="/games/keiba">バーチャル競馬</a>
+        <a href="/games/page-one">ページワン</a>
+        <a href="/games/coup">謀略</a>
+        <a href="/games/shinkei">神経衰弱</a>
+        <a href="/games/reversi">リバーシ</a>
+        <a href="/games/gomoku">五目並べ</a>
+        <a href="/games/marubatsu">まるばつ</a>
+        <a href="/games/daifugo">大富豪</a>
+        <a href="/games/babanuki">ババ抜き</a>
+        <a href="/games/sevens">7並べ</a>
+        <a href="/games/sugoroku">すごろく</a>
+        <a href="/games/poko-light">ポコっとライト</a>
+        <a href="/games/solitaire">ソリティア</a>
+        <a href="/games/hitblow">ヒットアンドブロー</a>
+        <a href="/games/yacht">ヤッツィー</a>
+        <a href="/games/blackjack">ブラックジャック</a>
+        <a href="/games/tripeaks">トライピークス</a>
+        <a href="/games/pyramid">ピラミッド</a>
+        <a href="/games/picross">お絵かきロジック</a>
+        <a href="/games/15puzzle">15パズル</a>
+        <a href="/games/2048">2048</a>
+        <a href="/games/mine">マインスイーパ</a>
+        <a href="/games/sudoku">ナンプレ</a>
+        <a href="/games/freecell">フリーセル</a>
+        <a href="/games/spider">スパイダーソリティア</a>
+        <a href="/games/neko">ねこさがし</a>
+      </div>
+      <div class="site-nav-col">
+        <p>ゲームを探す</p>
+        <a href="/list/">収録ゲーム一覧</a>
+        <a href="/list/hitori">ひとりで遊べる</a>
+        <a href="/list/minna">みんなで遊べる</a>
+        <a href="/list/online">オンライン対戦</a>
+        <a href="/list/trump">トランプゲーム</a>
+        <a href="/list/party">ブラフ・パーティー</a>
+      </div>
+      <div class="site-nav-col">
+        <p>ルール・攻略</p>
+        <a href="/blog/daifugo-rules.html">大富豪のルール完全ガイド</a>
+        <a href="/blog/sevens-rules.html">7並べのルールと勝ち方</a>
+        <a href="/blog/babanuki-rules.html">ババ抜きのルールとコツ</a>
+        <a href="/blog/pageone-rules.html">ページワンのルール</a>
+        <a href="/blog/trump-games-guide.html">トランプゲームの選び方</a>
+        <a href="/blog/free-online-boardgames.html">無料で遊べるボードゲーム</a>
+        <a href="/blog/hitori-himatsubushi-game.html">ひとりの暇つぶしゲーム14選</a>
+      </div>
+      <div class="site-nav-col">
+        <p>サイト情報</p>
+        <a href="/blog/">ブログ</a>
+        <a href="/about">企業情報</a>
+        <a href="/privacy-policy">プライバシーポリシー</a>
+        <a href="/terms">利用規約</a>
+        <a href="/contact">お問い合わせ</a>
+      </div>
+  </nav>
+  <!-- /site-nav -->
+  <footer>
+    <p class="footer-logo">ボドゲ広場</p>
+    <div class="footer-links">
+      <a href="/">トップ</a>
+      <a href="/blog/">ブログ</a>
+      <a href="/about">運営者情報</a>
+      <a href="/privacy-policy">プライバシーポリシー</a>
+      <a href="/terms">利用規約</a>
+      <a href="/contact">お問い合わせ</a>
+    </div>
+    <p class="footer-copy">© 2026 ボドゲ広場</p>
+  </footer>
+</body>
+</html>
