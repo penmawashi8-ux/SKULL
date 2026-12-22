@@ -388,7 +388,7 @@
 (() => {
   'use strict';
   const $ = (id) => document.getElementById(id);
-  const sfx = (name) => { try { window.BodogeSfx && BodogeSfx.play(name); } catch (e) {} };
+  const sfx = (name) => { try { bgSfx.play(name); } catch (e) { /* 音が出ないだけ */ } };
 
   /* ══════════════ ピースを作る ══════════════
      21個のピースを手で書き写すとまちがえるので、1マスから育てて作る。
@@ -838,7 +838,7 @@
     lastCells = cells;
     selPiece = -1; selShape = null; ghost = null; tokenMode = false;
     legalAnchors = null;
-    sfx(shape.length >= 5 ? 'place-big' : 'place');
+    sfx('place');
     if (fromMe && net) net.send({ t: 'mv', pid: pid, sh: shape, dr: dr, dc: dc, tk: !!usedToken });
     drawBoard();
     cur = who ^ 1;
@@ -892,7 +892,9 @@
       $('result-title').textContent = title;
       $('result-detail').textContent = detail;
       $('overlay').classList.remove('hidden');
-      sfx(d === 0 ? 'draw' : ((d > 0 ? 0 : 1) === mySide || mode === 'pvp' ? 'win' : 'lose'));
+      if (d === 0) sfx('collect');
+      else if (mode === 'pvp' || (d > 0 ? 0 : 1) === mySide) sfx('win');
+      else sfx('bad');
     }, 650);
   }
 
@@ -1154,22 +1156,32 @@
   }
   function netHandlers() {
     return {
-      onRoom(code) {
-        showStatus('部屋コード <span class="room-code">' + code + '</span><br />' +
-                   'この4ケタを友達に伝えてください。' +
-                   '<button class="copy-btn" id="copy-code">コピーする</button>');
-        const cb = $('copy-code');
-        if (cb) cb.addEventListener('click', () => {
-          try { navigator.clipboard.writeText(code); cb.textContent = 'コピーしました'; } catch (e) {}
+      onSearch(text) {
+        showStatus(text + '<br /><button class="copy-btn" id="cancel-btn">さがすのをやめる</button>');
+        $('cancel-btn').addEventListener('click', () => {
+          if (net) { net.close(); net = null; }
+          $('online-status').classList.add('hidden');
         });
       },
-      onWait(msg) { showStatus(msg || '相手を待っています…'); },
-      onStart(info) {
-        mySide = info.host ? 0 : 1;
-        if (info.host) {
+      onMatched(isHost) { mySide = isHost ? 0 : 1; },
+      onReady(code) {
+        const url = new URL(location.href);
+        url.searchParams.set('room', code);
+        showStatus('部屋コード <span class="room-code">' + code + '</span><br />' +
+                   '友達はこの数字4ケタを「参加する」に入力してね。<br />' +
+                   '<button class="copy-btn" id="copy-btn">招待URLをコピー</button>（URLから直接入ることもできます）<br />' +
+                   '友達が来るのを待っています…');
+        $('copy-btn').addEventListener('click', () => {
+          navigator.clipboard?.writeText(url.toString()).then(
+            () => { $('copy-btn').textContent = 'コピーしました！'; },
+            () => { /* 手でコピーしてもらう */ });
+        });
+      },
+      onConnect() {
+        if (net && net.isHost) {
           net.send({ t: 'cfg', size: sizeKey, small: useSmall, token: useToken });
           startGame({ size: sizeKey, small: useSmall, token: useToken });
-        }
+        } else showStatus('接続しました！まもなく対戦が始まります…');
       },
       onData(d) {
         if (!d || typeof d !== 'object') return;
@@ -1188,7 +1200,18 @@
           doPlace(who, d.pid, d.sh, d.dr, d.dc, !!d.tk, false);
         }
       },
-      onClose() { if (!over) { showStatus('接続が切れました。'); backToMenu(); } },
+      onClose() {
+        if (mode !== 'online') return;
+        if ($('game').classList.contains('hidden')) {
+          showStatus('相手との接続が切れました。もう一度部屋を作り直してください。');
+          return;
+        }
+        if (over) return;           // 決着のあとに相手が抜けただけ
+        over = true;
+        $('result-title').textContent = '接続が切れました';
+        $('result-detail').textContent = 'あいてとの通信が切れてしまいました。メニューから入り直してください。';
+        $('overlay').classList.remove('hidden');
+      },
       onError(e) { showStatus('' + BGP2P.errorText(e)); }
     };
   }
@@ -1264,15 +1287,13 @@
   /* ══════════════ 音 ══════════════ */
   const sfxBtn = $('sfx-btn');
   function paintSfx() {
-    const on = !window.BodogeSfx || BodogeSfx.enabled();
-    sfxBtn.classList.toggle('off', !on);
-    sfxBtn.setAttribute('data-icon', on ? 'sound:17' : 'mute:17');
-    if (window.BodogeIcons) BodogeIcons.apply(sfxBtn);
+    const off = bgSfx.muted();
+    bgSetIcon(sfxBtn, off ? 'mute' : 'sound', 17);
+    sfxBtn.title = off ? '音を出す' : '音を消す';
+    sfxBtn.classList.toggle('off', off);
   }
-  sfxBtn.addEventListener('click', () => {
-    if (window.BodogeSfx) BodogeSfx.toggle();
-    paintSfx();
-  });
+  sfxBtn.addEventListener('click', () => { bgSfx.toggle(); paintSfx(); });
+  document.addEventListener('pointerdown', () => { try { bgSfx.arm(); } catch (e) { /* noop */ } }, { once: true });
   paintSfx();
 
   /* ══════════════ 自動テスト用の窓口 ══════════════ */

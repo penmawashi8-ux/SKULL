@@ -1,0 +1,45 @@
+// オンライン対戦を、ブラウザ2つで実際につないで遊ばせる。
+// 使い方: 1) PeerServer を 127.0.0.1:9000 で立てる（npm の peer、path は /）
+//         2) public/ を 127.0.0.1:8807 で配る
+//         3) node online-test.cjs blokus [room|quick]
+const { chromium } = require('playwright');
+const Q = '?peerhost=127.0.0.1&peerport=9000&peerpath=/&peersecure=0';
+const [game = 'blokus', way = 'room'] = process.argv.slice(2);
+(async () => {
+  const b = await chromium.launch({ args: ['--disable-features=WebRtcHideLocalIpsWithMdns'] });
+  const errs = [], pages = [];
+  for (let i = 0; i < 2; i++) {
+    const p = await (await b.newContext()).newPage();
+    p.on('pageerror', e => errs.push(`${i}: ${e.message}`));
+    await p.goto(`http://127.0.0.1:8807/play/${game}/${Q}`);
+    await p.click('#mode-row [data-mode="online"]');
+    pages.push(p);
+  }
+  const [h, g] = pages;
+  if (way === 'quick') {
+    await h.click('#quick-btn'); await h.waitForFunction(() => /待って/.test(document.getElementById('online-status').textContent), null, { timeout: 30000 });
+    await g.click('#quick-btn');
+  } else {
+    await h.click('#host-btn');
+    const code = await (await h.waitForSelector('.room-code', { timeout: 15000 })).textContent();
+    await g.fill('#join-code', code); await g.click('#join-btn');
+  }
+  for (const p of pages) await p.waitForSelector('#game:not(.hidden)', { timeout: 20000 });
+  console.log(`${game}/${way}: 両方とも対局画面に入った`);
+  if (game === 'blokus') {
+    let plies = 0;
+    for (;;) {
+      const s = await Promise.all(pages.map(p => p.evaluate(() => window.__blokus.state())));
+      if (JSON.stringify(s[0].B) !== JSON.stringify(s[1].B)) throw new Error('盤がずれた');
+      if (s[0].over && s[1].over) { console.log(`  終局 ${plies}手  点 ${s[0].score} / ${s[1].score}  盤は一致`); break; }
+      const t = pages[s[0].cur === s[0].mySide ? 0 : 1], other = pages[t === h ? 1 : 0];
+      await t.evaluate(() => { const m = __blokus.moves(); __blokus.play(m[Math.floor(Math.random() * m.length)]); });
+      const want = JSON.stringify((await t.evaluate(() => __blokus.state())).B);
+      await other.waitForFunction(w => JSON.stringify(__blokus.state().B) === w, want, { timeout: 5000 });
+      plies++;
+    }
+  }
+  if (game === 'obake') await require('./obake-play.cjs')(pages);
+  console.log('  JSエラー', errs.length, errs.slice(0, 3).join(' / '));
+  await b.close(); if (errs.length) process.exit(1);
+})().catch(e => { console.error('失敗:', e.message.split('\n')[0]); process.exit(1); });
