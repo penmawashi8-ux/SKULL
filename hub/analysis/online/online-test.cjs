@@ -2,6 +2,7 @@
 // 使い方: 1) PeerServer を 127.0.0.1:9000 で立てる（npm の peer、path は /）
 //         2) public/ を 127.0.0.1:8807 で配る
 //         3) node online-test.cjs blokus [room|quick]
+//            obake は3つめに cheat と書くと、色をごまかす相手を演じる
 const { chromium } = require('playwright');
 const Q = '?peerhost=127.0.0.1&peerport=9000&peerpath=/&peersecure=0';
 const [game = 'blokus', way = 'room'] = process.argv.slice(2);
@@ -16,6 +17,7 @@ const [game = 'blokus', way = 'room'] = process.argv.slice(2);
     pages.push(p);
   }
   const [h, g] = pages;
+  if (game === 'obake') await h.click('#peek-toggle');
   if (way === 'quick') {
     await h.click('#quick-btn'); await h.waitForFunction(() => /待って/.test(document.getElementById('online-status').textContent), null, { timeout: 30000 });
     await g.click('#quick-btn');
@@ -39,7 +41,7 @@ const [game = 'blokus', way = 'room'] = process.argv.slice(2);
       plies++;
     }
   }
-  if (game === 'obake') await require('./obake-play.cjs')(pages);
+  if (game === 'obake') await require('./obake-play.cjs')(pages, process.argv[4] === 'cheat');
   console.log('  JSエラー', errs.length, errs.slice(0, 3).join(' / '));
   await b.close(); if (errs.length) process.exit(1);
 })().catch(e => { console.error('失敗:', e.message.split('\n')[0]); process.exit(1); });

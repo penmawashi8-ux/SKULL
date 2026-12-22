@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ガイスターの終盤を正体が隠れたまま解いた｜だますべき割合は計算で決まる - ボドゲ広場</title>
+  <meta name="description" content="相手の駒の正体が見えないガイスター。残り4個の終盤353,430局面を、6×6の盤で正体が隠れたまま解きました。すみへ走る駒は青だけだといちばん損で、赤を半分ほどまぜるのが最善。相手の色が見えると得はほぼ2倍になる一方、自分の色がばれても損は小さめでした。" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://boardgamecat.com/blog/obake-complete-analysis.html" />
+  <meta property="og:title" content="ガイスターの終盤を正体が隠れたまま解いた｜だますべき割合は計算で決まる - ボドゲ広場" />
+  <meta property="og:description" content="相手の駒の正体が見えないガイスター。残り4個の終盤353,430局面を、6×6の盤で正体が隠れたまま解きました。すみへ走る駒は青だけだといちばん損で、赤を半分ほどまぜるのが最善。相手の色が見えると得はほぼ2倍になる一方、自分の色がばれても損は小さめでした。" />
+  <meta property="og:image" content="https://boardgamecat.com/og-image.png" />
+  <meta property="og:locale" content="ja_JP" />
+  <link rel="canonical" href="https://boardgamecat.com/blog/obake-complete-analysis.html" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5436923510883200" crossorigin="anonymous"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "ガイスターの終盤を正体が隠れたまま解いた｜だますべき割合は計算で決まる",
+  "description": "相手の駒の正体が見えないガイスター。残り4個の終盤353,430局面を、6×6の盤で正体が隠れたまま解きました。すみへ走る駒は青だけだといちばん損で、赤を半分ほどまぜるのが最善。相手の色が見えると得はほぼ2倍になる一方、自分の色がばれても損は小さめでした。",
+  "url": "https://boardgamecat.com/blog/obake-complete-analysis.html",
+  "datePublished": "2026-12-22",
+  "dateModified": "2026-12-22",
+  "inLanguage": "ja",
+  "author": {
+    "@type": "Person",
+    "name": "ねこまる",
+    "url": "https://boardgamecat.com/about"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "ボドゲ広場",
+    "url": "https://boardgamecat.com"
+  },
+  "about": {
+    "@type": "Game",
+    "name": "おばけ合戦",
+    "url": "https://boardgamecat.com/games/obake"
+  }
+}
+  </script>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #fffaf0; color: #4a3524; font-family: 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif; line-height: 1.8; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    header { background: #fffaf0; border-bottom: 2px solid rgba(74,53,36,0.17); padding: 14px 20px; position: sticky; top: 0; z-index: 10;  }
+    .header-inner { max-width: 720px; margin: 0 auto; display: flex; align-items: center; gap: 8px; }
+    .breadcrumb-link { font-size: 12px; color: #543f2b; }
+    .breadcrumb-link:hover { color: #633a18; }
+    .sep { color: #4c4235; font-size: 12px; }
+    .current-bc { font-size: 12px; color: #543f2b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .container { max-width: 720px; margin: 0 auto; padding: 0 20px 80px; }
+    .article-header { padding: 36px 0 28px; }
+    .tag { display: inline-block; font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: #633a18; background: #fb923c1a; border: 1px solid #fb923c4d; padding: 3px 10px; border-radius: 20px; margin-bottom: 14px; }
+    h1 { font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; font-size: 24px; font-weight: 900; color: #4a3524; line-height: 1.55; margin-bottom: 14px; }
+    .meta { font-size: 11px; color: #543f2b; }
+    .divider { height: 1px; background: linear-gradient(to right, transparent, rgba(74,53,36,0.24), transparent); margin: 0 0 28px; }
+    .lead { font-size: 14px; color: #856d42; background: #fffaf0; border-left: 3px solid #c6732f; padding: 14px 16px; border-radius: 0 8px 8px 0; margin-bottom: 32px; line-height: 1.8; }
+    .toc { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin-bottom: 32px; }
+    .toc-title { font-size: 11px; letter-spacing: 0.15em; color: #633a18; margin-bottom: 10px; font-weight: 700; }
+    .toc ol { padding-left: 20px; margin: 0; }
+    .toc li { font-size: 13px; color: #514328; margin-bottom: 5px; }
+    .toc a:hover { color: #4a3524; }
+    h2 { font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; font-size: 18px; font-weight: 700; color: #4a3524; margin: 36px 0 12px; padding-left: 12px; border-left: 3px solid #c6732f; line-height: 1.5; scroll-margin-top: 70px; }
+    h3 { font-size: 15px; font-weight: 700; color: #514328; margin: 24px 0 8px; }
+    p { font-size: 14px; color: #514328; margin-bottom: 16px; line-height: 1.85; }
+    ul, ol { padding-left: 22px; margin-bottom: 16px; }
+    li { font-size: 14px; color: #514328; margin-bottom: 6px; line-height: 1.8; }
+    strong { color: #514328; }
+    .info-box { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin: 20px 0; }
+    .info-box-title { font-size: 11px; letter-spacing: 0.15em; color: #633a18; margin-bottom: 10px; font-weight: 700; }
+    .table-wrap { overflow-x: auto; margin: 20px 0 28px; }
+    .card-table { width: 100%; border-collapse: collapse; min-width: 460px; }
+    .card-table th { font-size: 11px; letter-spacing: 0.1em; color: #633a18; font-weight: 700; padding: 8px 12px; border-bottom: 1px solid #fb923c40; text-align: left; white-space: nowrap; }
+    .card-table td { font-size: 13px; color: #514328; padding: 10px 12px; border-bottom: 1px solid rgba(74,53,36,0.14); line-height: 1.6; vertical-align: top; white-space: nowrap; }
+    .card-table tr:last-child td { border-bottom: none; }
+    .card-num { font-weight: 700; color: #633a18; font-size: 14px; white-space: nowrap; }
+    .hi { color: #633a18; font-weight: 700; }
+    .tip-box { background: #fb923c12; border: 1px solid #fb923c33; border-radius: 14px; padding: 16px 18px; margin: 24px 0; }
+    .tip-label { font-size: 10px; letter-spacing: 0.2em; color: #633a18; font-weight: 700; margin-bottom: 8px; }
+    .tip-box p { font-size: 13px; color: #514328; margin: 0; }
+    .warn-box { background: #fffaf0; border: 1px solid rgba(198, 161, 47, 0.2); border-radius: 14px; padding: 16px 18px; margin: 20px 0; }
+    .warn-label { font-size: 10px; letter-spacing: 0.2em; color: #534314; font-weight: 700; margin-bottom: 8px; }
+    .warn-box p { font-size: 13px; color: #514328; margin: 0; }
+    .diagram { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 12px; padding: 16px 18px; margin: 18px 0; font-size: 14px; line-height: 1.7; color: #856d42; overflow-x: auto; white-space: pre; }
+    .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 5px; font-size: 12px; }
+    .bar-label { width: 58px; text-align: right; color: #543f2b; flex-shrink: 0; }
+    .bar-track { flex: 1; background: #fffaf0; border-radius: 4px; height: 14px; overflow: hidden; }
+    .bar-fill { background: #2f5d73; height: 100%; border-radius: 4px; }
+    .bar-val { width: 92px; color: #543f2b; font-size: 11px; flex-shrink: 0; }
+    .cta { display: block; background: #ad5a29; color: #fffaf0; text-align: center; padding: 18px 24px; border-radius: 999px; font-weight: 700; font-size: 16px; margin: 36px 0 20px; box-shadow: 3px 3px 0 #4a3524; transition: opacity 0.2s; font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; }
+    .cta:hover { opacity: 0.9; }
+    .cta-sub { font-size: 11px; font-weight: 400; opacity: 0.8; display: block; margin-top: 4px; }
+    .author-box { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin: 32px 0; }
+    .author-label { font-size: 9px; letter-spacing: 0.2em; color: #543f2b; font-weight: 700; margin-bottom: 6px; }
+    .author-name { font-size: 14px; font-weight: 700; color: #4a3524; margin-bottom: 6px; }
+    .author-bio { font-size: 13px; color: #543f2b; line-height: 1.75; margin: 0; }
+    .related { margin-top: 48px; padding-top: 28px; border-top: 1px solid rgba(74,53,36,0.19); }
+    .related-title { font-size: 11px; letter-spacing: 0.2em; color: #543f2b; margin-bottom: 14px; }
+    .related-list { display: flex; flex-direction: column; gap: 10px; }
+    .related-link { background: #fffaf0; border: 1px solid rgba(74,53,36,0.19); border-radius: 14px; padding: 12px 16px; font-size: 13px; color: #856d42; transition: border-color 0.2s; }
+    .related-link:hover { border-color: #fb923c4d; color: #4a3524; }
+    footer { border-top: 2px solid rgba(74,53,36,0.14); padding: 32px 20px; text-align: center; }
+    .footer-logo { font-size: 11px; color: #4e4113; letter-spacing: 0.2em; margin-bottom: 10px; }
+    .footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 20px; margin-bottom: 14px; }
+    .footer-links a { font-size: 11px; color: #543f2b; white-space: nowrap; }
+    .footer-links a:hover { color: #514328; }
+    .footer-copy { font-size: 11px; color: #4f4335; }
+    .site-nav { max-width: 900px; margin: 0 auto 28px; display: flex; flex-wrap: wrap;
+      gap: 24px 40px; text-align: left; }
+    .site-nav-col { min-width: 140px; }
+    .site-nav-col p { font-size: 11px; letter-spacing: 0.12em; color: #543f2b;
+      font-weight: 700; margin-bottom: 8px; }
+    .site-nav-col a { display: block; font-size: 12px; color: #543f2b;
+      line-height: 1.9; white-space: nowrap; }
+    .site-nav-col a:hover { color: #514328; }
+  </style>
+  <!-- retro-theme -->
+  <link rel="stylesheet" href="/blog/article.css" />
+  <style>:root { --accent: #2f5d73; }</style>
+  <!-- retro-theme -->
+
+  
+  <!-- breadcrumb-jsonld -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ボドゲ広場","item":"https://boardgamecat.com/"},{"@type":"ListItem","position":2,"name":"ブログ","item":"https://boardgamecat.com/blog/"},{"@type":"ListItem","position":3,"name":"ガイスターの終盤を正体が隠れたまま解いた｜だますべき割合は計算で決まる","item":"https://boardgamecat.com/blog/obake-complete-analysis.html"}]}</script>
+  <!-- /breadcrumb-jsonld -->
+</head>
+<body>
+  <style>
+    /* この記事の表は列が多いので、せまい画面でも横に出さずに収める */
+    .card-table { min-width: 0; }
+    .card-table th, .card-table td { padding-left: 7px; padding-right: 7px; }
+    .card-table th { letter-spacing: 0.04em; }
+    .card-table td.card-num { white-space: nowrap; }
+    .card-table th, .card-table td { white-space: normal; }
+    .obfig { padding: 14px 8px; }
+    .obfig text { font-size: 12px; fill: #514328; }
+  </style>
+
+  <header>
+    <div class="header-inner">
+      <a href="/" class="breadcrumb-link">ボドゲ広場</a>
+      <span class="sep">/</span>
+      <a href="/blog/" class="breadcrumb-link">ブログ</a>
+      <span class="sep">/</span>
+      <span class="current-bc">ガイスターの終盤を解く</span>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="article-header">
+      <span class="tag">データ解析</span>
+      <h1>ガイスターの終盤を<br>正体が隠れたまま解いた</h1>
+      <p class="meta">2026.12.22 ｜ ボドゲ広場</p>
+    </div>
+    <div class="divider"></div>
+
+    <div class="lead">ガイスターは、相手の駒の正体が見えない2人用のボードゲームです。見えないのだから運と勘だけ、ではありません。終盤を全部計算すると、<strong>「どのくらいの割合で相手をだますべきか」まで数字で決まります</strong>。このサイトの「おばけ合戦」（ガイスターと同じ決まり）で、残り4個になった終盤<strong>353,430局面</strong>を、正体が隠れたまま解きました。</div>
+<div class="toc"><p class="toc-title">この記事の内容</p><ol><li><a href="#wakaru">この記事で「確定していること」と「していないこと」</a></li><li><a href="#rule">どのルールで計算したか</a></li><li><a href="#mazeru">「読み切る」の意味が変わる</a></li><li><a href="#damasu">走らせるのは、青か、赤か</a></li><li><a href="#saki">ただし、先まで読むと赤は減る</a></li><li><a href="#mieru">正体が見えると、どれだけ得か</a></li><li><a href="#start">自分の陣地に戻してならべると、引き分け</a></li><li><a href="#kagiri">手数の上限をなくすとどうなるか</a></li><li><a href="#cpu">このサイトのCPUはどのくらい強いか</a></li><li><a href="#jissen">遊ぶときに使える話</a></li><li><a href="#faq">よくある質問</a></li><li><a href="#data">計算の方法と検算</a></li></ol></div>
+
+<h2 id="wakaru">この記事で「確定していること」と「していないこと」</h2>
+<div class="info-box"><p class="info-box-title">対象は「最後の4個」</p>
+<p>おたがいに青1個・赤1個だけになった、いちばん短い終盤です。盤は本来と同じ6×6。ここから先は、次に1個取られた時点で必ず勝負がつきます。</p>
+<p><strong>おたがい8個で始まる本来の1局は解けていません。</strong>8個のうちどれが青かだけで70通りあり、正体の組み合わせも盤の形も多すぎるためです。この記事の数字を、序盤にそのまま当てはめることはできません。</p></div>
+<p>値はすべて「勝ち＝+1、引き分け＝0、負け＝−1」で、双方が最善を尽くしたときに手番の人が平均でどれだけ得をするかを表します。とくに断りがなければ、だれも取られないまま100手で引き分け、という遊べるゲームと同じ決まりの値です。</p>
+
+<h2 id="rule">どのルールで計算したか</h2>
+<ul><li>交互に自分のおばけを1個、上下左右に1マス動かします。</li>
+<li>相手がいるマスへ動くと取れます。<strong>相手の青を取りつくすと勝ち、赤を取りつくすと負け</strong>です。</li>
+<li>青が相手側のすみにいて自分の番が来たら、外へ出て勝ちです。赤は出られません。</li>
+<li>正体は、取られるまで持ち主にしか分かりません。</li></ul>
+<p>最後の4個では、青も赤も1個ずつです。だから<strong>青を取れば即勝ち、赤を取れば即負け</strong>。取れる場所に相手が来ても、うかつに取れません。</p>
+
+<h2 id="mazeru">「読み切る」の意味が変わる</h2>
+<p>ヘックスや四目並べのように全部見えているゲームなら、答えは「この手」と1つに決まります。正体が隠れていると、そうはいきません。いつも青で走る人は、走ったおばけを必ず取られます。いつも赤で走る人は、二度と取ってもらえません。</p>
+<p>だから最善の答えは<strong>「この手を何割、あの手を何割」という配合</strong>になります。じゃんけんの答えが「3つを同じ割合で」になるのと同じです。</p>
+<p>実際、上限なしでも値が確定した303,381局面のうち、<strong>104,181局面（34%）は、値が勝ち・引き分け・負けのどれでもない半端な数</strong>になりました。配合しだいで勝ったり負けたりする局面が、それだけあるということです。</p>
+
+<h2 id="damasu">走らせるのは、青か、赤か</h2>
+<p>いちばん分かりやすい場面がこれです。青い丸が自分（上へ攻める）、灰色が相手。自分の1個がすみの手前まで来ていて、相手の1個がそのすみのとなりで見張っています。</p>
+<svg viewBox="0 0 252 252" role="img" aria-label="例の局面" style="width:min(100%,280px);height:auto;display:block;margin:0 auto"><rect x="0" y="210" width="42" height="42" fill="#fffaf0" stroke="#4a3524" stroke-opacity=".4"/><rect x="42" y="210" width="42" height="42" fill="#fffaf0" stroke="#4a3524" stroke-opacity=".4"/><rect x="84" y="210" width="42" height="42" fill="#fffaf0" stroke="#4a3524" stroke-opacity=".4"/><rect x="126" y="210" width="42" height="42" fill="#fffaf0" stroke="#4a3524" stroke-opacity=".4"/><circle cx="147" cy="225" r="10" fill="#0b7ab8"/><text x="147" y="247" text-anchor="middle" style="font-size:9.5px">もう1個</text><rect x="168" y="210" width="42" height="42" fill="#fffaf0" stroke="#4a3524" stroke-opacity=".4"/><rect x="210" y="210" width="42" height="42" fill="#fffaf0" stroke="#4a3524" stroke-opacity=".4"/><rect x="0" y="168" width="42" height="42" fill="#fffaf0" stroke="#4a3524" stroke-opacity=".4"/><rect x="42" y="168" width="42" height="42" fill="#fffaf0" stroke="#4a3524" stroke-opacity=".4"/><rect x="84" y="168" width="42" height="42" fill="#fffaf0" stroke="#4a3524" stroke-opacity=".4"/><rect x="126" y="168" width="42" height="42" fill="#fffaf0" stroke="#4a3524" stroke-opacity=".4"/><rect x="168" y="168" width="42" height="42" fill="#fffaf0" stroke="#4a3524" stroke-opacity=".4"/><rect x="210" y="168" width="42" height="42" fill="#fffaf0" stroke="#4a3524" stroke-opacity=".4"/><rect x="0" y="126" width="42" height="42" fill="#fffaf0" stroke="#4a3524" stroke-opacity=".4"/><rect x="42" y="126" width="42" height="42" fill="#fffaf0" stroke="#4a3524" stroke-opacity=".4"/><rect x="84" y="126" width="42" height="42" fill="#fffaf0" stroke="#4a3524" stroke-opacity=".4"/><rect x="126" y="126" width="42" height="42" fill="#fffaf0" stroke="#4a3524" stroke-opacity=".4"/><rect x="168" y="126" width="42" height="42" fill="#fffaf0" stroke="#4a3524" stroke-opacity=".4"/><rect x="210" y="126" width="42" height="42" fill="#fffaf0" stroke="#4a3524" stroke-opacity=".4"/><rect x="0" y="84" width="42" height="42" fill="#fffaf0" stroke="#4a3524" stroke-opacity=".4"/><rect x="42" y="84" width="42" height="42" fill="#fffaf0" stroke="#4a3524" stroke-opacity=".4"/><rect x="84" y="84" width="42" height="42" fill="#fffaf0" stroke="#4a3524" stroke-opacity=".4"/><rect x="126" y="84" width="42" height="42" fill="#fffaf0" stroke="#4a3524" stroke-opacity=".4"/><rect x="168" y="84" width="42" height="42" fill="#fffaf0" stroke="#4a3524" stroke-opacity=".4"/><rect x="210" y="84" width="42" height="42" fill="#fffaf0" stroke="#4a3524" stroke-opacity=".4"/><circle cx="231" cy="99" r="10" fill="#8a7a68"/><text x="231" y="121" text-anchor="middle" style="font-size:9.5px">もう1個</text><rect x="0" y="42" width="42" height="42" fill="#fffaf0" stroke="#4a3524" stroke-opacity=".4"/><circle cx="21" cy="57" r="10" fill="#0b7ab8"/><text x="21" y="79" text-anchor="middle" style="font-size:9.5px">走る1個</text><rect x="42" y="42" width="42" height="42" fill="#fffaf0" stroke="#4a3524" stroke-opacity=".4"/><rect x="84" y="42" width="42" height="42" fill="#fffaf0" stroke="#4a3524" stroke-opacity=".4"/><rect x="126" y="42" width="42" height="42" fill="#fffaf0" stroke="#4a3524" stroke-opacity=".4"/><rect x="168" y="42" width="42" height="42" fill="#fffaf0" stroke="#4a3524" stroke-opacity=".4"/><rect x="210" y="42" width="42" height="42" fill="#fffaf0" stroke="#4a3524" stroke-opacity=".4"/><rect x="0" y="0" width="42" height="42" fill="#bcd9c4" stroke="#4a3524" stroke-opacity=".4"/><rect x="42" y="0" width="42" height="42" fill="#fffaf0" stroke="#4a3524" stroke-opacity=".4"/><circle cx="63" cy="15" r="10" fill="#8a7a68"/><text x="63" y="37" text-anchor="middle" style="font-size:9.5px">守り</text><rect x="84" y="0" width="42" height="42" fill="#fffaf0" stroke="#4a3524" stroke-opacity=".4"/><rect x="126" y="0" width="42" height="42" fill="#fffaf0" stroke="#4a3524" stroke-opacity=".4"/><rect x="168" y="0" width="42" height="42" fill="#fffaf0" stroke="#4a3524" stroke-opacity=".4"/><rect x="210" y="0" width="42" height="42" fill="#bcd9c4" stroke="#4a3524" stroke-opacity=".4"/></svg>
+<p style="margin-top:14px">すみへ入った次の番に、それが青なら外へ出て勝ちです。相手は「取る」か「見のがす」かを決めないといけません。</p>
+<div class="table-wrap"><table class="card-table"><thead><tr><th></th><th>相手が取る</th><th>相手が見のがす</th></tr></thead><tbody><tr><td>走ったのが青</td><td class="card-num">負け（−1）</td><td class="card-num">勝ち（+1）</td></tr><tr><td>走ったのが赤</td><td class="card-num">勝ち（+1）</td><td class="card-num">まだ続く（0とする）</td></tr></tbody></table></div>
+<p>まず、見のがしたあとは引き分けとみなして手で計算してみます。相手が取る割合を c とすると、青で走ったときの平均は 1−2c、赤で走ったときは c。相手はこの2つが同じになるように c を選ぶのがいちばん安全なので、<strong>c＝1/3</strong>。守る側は<strong>3回に1回だけ取る</strong>のが最善です。</p>
+<p>走る側も同じように、取られても見のがされても損得が変わらない配合を選びます。赤の割合を r とすると、取られたときの平均は 2r−1、見のがされたときは 1−r。つり合うのは<strong>r＝2/3</strong>です。</p>
+<div class="tip-box"><p class="tip-label">手計算の答え</p><p>すみへ走るおばけは<strong>3回に2回が赤</strong>。青で走るのは3回に1回だけ。これで平均+1/3の得になります。プログラムにこの局面を4手先まで読ませた値も 0.3333 で、一致しました。</p></div>
+
+<h2 id="saki">ただし、先まで読むと赤は減る</h2>
+<p>上の計算には、ごまかしが1つあります。「見のがしたら引き分け」としたところです。実際には、すみに着いたのに外へ出なかった時点で<strong>「あれは赤だった」とばれます</strong>。すると、残った1個が青だともばれる。そのあとの勝負は自分に不利です。</p>
+<p>そこで、これと同じ形の局面を6×6の盤から全部集めて（1,288局面）、100手先まで読んだ値と比べました。</p>
+<div class="info-box obfig"><svg viewBox="0 0 356 300" role="img" aria-label="赤の割合と平均の値の折れ線" style="width:100%;height:auto;display:block"><line x1="46" x2="342" y1="204.0" y2="204.0" stroke="#4a3524" stroke-opacity="0.13"/><text x="40" y="208.0" text-anchor="end">−0.2</text><line x1="46" x2="342" y1="168.0" y2="168.0" stroke="#4a3524" stroke-opacity="0.13"/><text x="40" y="172.0" text-anchor="end">−0.1</text><line x1="46" x2="342" y1="132.0" y2="132.0" stroke="#4a3524" stroke-opacity="0.5"/><text x="40" y="136.0" text-anchor="end">±0</text><line x1="46" x2="342" y1="96.0" y2="96.0" stroke="#4a3524" stroke-opacity="0.13"/><text x="40" y="100.0" text-anchor="end">+0.1</text><line x1="46" x2="342" y1="60.0" y2="60.0" stroke="#4a3524" stroke-opacity="0.13"/><text x="40" y="64.0" text-anchor="end">+0.2</text><text x="46.0" y="264" text-anchor="middle">全部青</text><text x="119.5" y="264" text-anchor="middle">1/4</text><text x="193.0" y="264" text-anchor="middle">半々</text><text x="251.8" y="264" text-anchor="middle">2/3</text><text x="325.3" y="264" text-anchor="middle">全部赤</text><text x="194" y="288" text-anchor="middle">すみへ走るおばけが赤である割合</text><polyline fill="none" stroke="#0b7ab8" stroke-width="2.5" stroke-linejoin="round" points="46.0,177.8 70.5,159.5 95.0,141.2 119.5,122.9 144.0,104.5 168.5,86.2 193.0,67.8 217.5,52.2 242.0,36.6 266.5,67.0 291.0,97.4 315.5,127.9 340.0,158.3"/><circle cx="46.0" cy="177.8" r="3" fill="#0b7ab8" stroke="#fffaf0" stroke-width="2"/><circle cx="46.0" cy="177.8" r="14" fill="transparent"><title>赤 0/12：−0.127</title></circle><circle cx="70.5" cy="159.5" r="3" fill="#0b7ab8" stroke="#fffaf0" stroke-width="2"/><circle cx="70.5" cy="159.5" r="14" fill="transparent"><title>赤 1/12：−0.076</title></circle><circle cx="95.0" cy="141.2" r="3" fill="#0b7ab8" stroke="#fffaf0" stroke-width="2"/><circle cx="95.0" cy="141.2" r="14" fill="transparent"><title>赤 2/12：−0.025</title></circle><circle cx="119.5" cy="122.9" r="3" fill="#0b7ab8" stroke="#fffaf0" stroke-width="2"/><circle cx="119.5" cy="122.9" r="14" fill="transparent"><title>赤 3/12：+0.025</title></circle><circle cx="144.0" cy="104.5" r="3" fill="#0b7ab8" stroke="#fffaf0" stroke-width="2"/><circle cx="144.0" cy="104.5" r="14" fill="transparent"><title>赤 4/12：+0.076</title></circle><circle cx="168.5" cy="86.2" r="3" fill="#0b7ab8" stroke="#fffaf0" stroke-width="2"/><circle cx="168.5" cy="86.2" r="14" fill="transparent"><title>赤 5/12：+0.127</title></circle><circle cx="193.0" cy="67.8" r="3" fill="#0b7ab8" stroke="#fffaf0" stroke-width="2"/><circle cx="193.0" cy="67.8" r="14" fill="transparent"><title>赤 6/12：+0.178</title></circle><circle cx="217.5" cy="52.2" r="3" fill="#0b7ab8" stroke="#fffaf0" stroke-width="2"/><circle cx="217.5" cy="52.2" r="14" fill="transparent"><title>赤 7/12：+0.222</title></circle><circle cx="242.0" cy="36.6" r="6" fill="#0b7ab8" stroke="#fffaf0" stroke-width="2"/><circle cx="242.0" cy="36.6" r="14" fill="transparent"><title>赤 8/12：+0.265</title></circle><circle cx="266.5" cy="67.0" r="3" fill="#0b7ab8" stroke="#fffaf0" stroke-width="2"/><circle cx="266.5" cy="67.0" r="14" fill="transparent"><title>赤 9/12：+0.180</title></circle><circle cx="291.0" cy="97.4" r="3" fill="#0b7ab8" stroke="#fffaf0" stroke-width="2"/><circle cx="291.0" cy="97.4" r="14" fill="transparent"><title>赤 10/12：+0.096</title></circle><circle cx="315.5" cy="127.9" r="3" fill="#0b7ab8" stroke="#fffaf0" stroke-width="2"/><circle cx="315.5" cy="127.9" r="14" fill="transparent"><title>赤 11/12：+0.011</title></circle><circle cx="340.0" cy="158.3" r="3" fill="#0b7ab8" stroke="#fffaf0" stroke-width="2"/><circle cx="340.0" cy="158.3" r="14" fill="transparent"><title>赤 12/12：−0.073</title></circle><polyline fill="none" stroke="#c2522b" stroke-width="2.5" stroke-linejoin="round" points="46.0,203.1 70.5,186.7 95.0,170.3 119.5,154.5 144.0,139.2 168.5,124.9 193.0,111.0 217.5,110.7 242.0,117.2 266.5,131.2 291.0,146.5 315.5,163.2 340.0,180.3"/><circle cx="46.0" cy="203.1" r="3" fill="#c2522b" stroke="#fffaf0" stroke-width="2"/><circle cx="46.0" cy="203.1" r="14" fill="transparent"><title>赤 0/12：−0.198</title></circle><circle cx="70.5" cy="186.7" r="3" fill="#c2522b" stroke="#fffaf0" stroke-width="2"/><circle cx="70.5" cy="186.7" r="14" fill="transparent"><title>赤 1/12：−0.152</title></circle><circle cx="95.0" cy="170.3" r="3" fill="#c2522b" stroke="#fffaf0" stroke-width="2"/><circle cx="95.0" cy="170.3" r="14" fill="transparent"><title>赤 2/12：−0.106</title></circle><circle cx="119.5" cy="154.5" r="3" fill="#c2522b" stroke="#fffaf0" stroke-width="2"/><circle cx="119.5" cy="154.5" r="14" fill="transparent"><title>赤 3/12：−0.062</title></circle><circle cx="144.0" cy="139.2" r="3" fill="#c2522b" stroke="#fffaf0" stroke-width="2"/><circle cx="144.0" cy="139.2" r="14" fill="transparent"><title>赤 4/12：−0.020</title></circle><circle cx="168.5" cy="124.9" r="3" fill="#c2522b" stroke="#fffaf0" stroke-width="2"/><circle cx="168.5" cy="124.9" r="14" fill="transparent"><title>赤 5/12：+0.020</title></circle><circle cx="193.0" cy="111.0" r="3" fill="#c2522b" stroke="#fffaf0" stroke-width="2"/><circle cx="193.0" cy="111.0" r="14" fill="transparent"><title>赤 6/12：+0.058</title></circle><circle cx="217.5" cy="110.7" r="6" fill="#c2522b" stroke="#fffaf0" stroke-width="2"/><circle cx="217.5" cy="110.7" r="14" fill="transparent"><title>赤 7/12：+0.059</title></circle><circle cx="242.0" cy="117.2" r="3" fill="#c2522b" stroke="#fffaf0" stroke-width="2"/><circle cx="242.0" cy="117.2" r="14" fill="transparent"><title>赤 8/12：+0.041</title></circle><circle cx="266.5" cy="131.2" r="3" fill="#c2522b" stroke="#fffaf0" stroke-width="2"/><circle cx="266.5" cy="131.2" r="14" fill="transparent"><title>赤 9/12：+0.002</title></circle><circle cx="291.0" cy="146.5" r="3" fill="#c2522b" stroke="#fffaf0" stroke-width="2"/><circle cx="291.0" cy="146.5" r="14" fill="transparent"><title>赤 10/12：−0.040</title></circle><circle cx="315.5" cy="163.2" r="3" fill="#c2522b" stroke="#fffaf0" stroke-width="2"/><circle cx="315.5" cy="163.2" r="14" fill="transparent"><title>赤 11/12：−0.087</title></circle><circle cx="340.0" cy="180.3" r="3" fill="#c2522b" stroke="#fffaf0" stroke-width="2"/><circle cx="340.0" cy="180.3" r="14" fill="transparent"><title>赤 12/12：−0.134</title></circle><text x="252.0" y="38.6" font-weight="700">4手先まで</text><text x="164.5" y="160.9" font-weight="700">100手先まで</text></svg></div>
+<div class="table-wrap"><table class="card-table"><thead><tr><th>走るのが赤の割合</th><th>4手先まで</th><th>100手先まで</th></tr></thead><tbody><tr><td>全部青</td><td class="card-num">−0.127</td><td class="card-num">−0.198</td></tr><tr><td>1/4</td><td class="card-num">+0.025</td><td class="card-num">−0.062</td></tr><tr><td>1/3</td><td class="card-num">+0.076</td><td class="card-num">−0.020</td></tr><tr><td>半々</td><td class="card-num">+0.178</td><td class="card-num">+0.058</td></tr><tr><td>7/12</td><td class="card-num">+0.222</td><td class="card-num">+0.059</td></tr><tr><td>2/3</td><td class="card-num">+0.265</td><td class="card-num">+0.041</td></tr><tr><td>3/4</td><td class="card-num">+0.180</td><td class="card-num">+0.002</td></tr><tr><td>全部赤</td><td class="card-num">−0.073</td><td class="card-num">−0.134</td></tr></tbody></table></div>
+<p>4手先までなら、1,288局面のうち<strong>1,168局面で2/3がいちばん得</strong>でした。手計算のとおりです。ところが100手先まで読むと、平均の山は<strong>+0.059（7/12）</strong>まで下がり、半々のときの+0.058とほとんど変わりません。走ったあとの不利まで数えると、最善は<strong>「半分か、それより少しだけ赤が多い」</strong>あたりです。</p>
+<p>どちらにも共通しているのは、<strong>正直に青だけで走るのがいちばん悪い</strong>ことです。100手先までの平均で−0.198。全部赤の−0.134よりも損です。</p>
+<div class="warn-box"><p class="warn-label">集めた局面の条件</p><p>走る1個がすみのとなりにいて、相手のちょうど1個がそのすみに手が届く。もう1個の自分は手前の2列にいて、いますぐの取り合いは起きていない。この4つを満たす局面です。もう1個も前に出ているような形では、答えは変わります。</p></div>
+
+<h2 id="mieru">正体が見えると、どれだけ得か</h2>
+<p>計算なら「見えていたらどうなるか」も比べられます。6×6の353,430局面すべてで、見えかただけを変えた平均です。</p>
+<div class="table-wrap"><table class="card-table"><thead><tr><th>見えかた</th><th>手番の人の平均</th><th>手番が有利な局面</th></tr></thead><tbody><tr><td>おたがい見えない（ふつうの遊び）</td><td class="card-num">+0.166</td><td class="card-num">39%</td></tr><tr><td>自分だけ相手の色が見える</td><td class="card-num">+0.318</td><td class="card-num">64%</td></tr><tr><td>自分の色だけばれている</td><td class="card-num">+0.133</td><td class="card-num">37%</td></tr><tr><td>おたがい見えている</td><td class="card-num">+0.269</td><td class="card-num">54%</td></tr></tbody></table></div>
+<p>相手の色が見えると、平均は+0.166から<strong>+0.318</strong>へ、ほぼ2倍になりました。ところが自分の色がばれても、+0.133までしか下がりません。<strong>隠す工夫より、見抜く工夫のほうがずっと効く</strong>、というのが終盤の姿です。</p>
+<div class="table-wrap"><table class="card-table"><thead><tr><th>盤</th><th>見えない</th><th>自分だけ見える</th><th>自分がばれている</th><th>おたがい見える</th></tr></thead><tbody><tr><td>3×3</td><td class="card-num">+0.290</td><td class="card-num">+0.648</td><td class="card-num">+0.284</td><td class="card-num">+0.614</td></tr><tr><td>4×4</td><td class="card-num">+0.240</td><td class="card-num">+0.482</td><td class="card-num">+0.223</td><td class="card-num">+0.442</td></tr><tr><td>5×5</td><td class="card-num">+0.196</td><td class="card-num">+0.387</td><td class="card-num">+0.170</td><td class="card-num">+0.340</td></tr><tr><td>6×6</td><td class="card-num">+0.166</td><td class="card-num">+0.318</td><td class="card-num">+0.133</td><td class="card-num">+0.269</td></tr></tbody></table></div>
+<p>盤を小さくしても順番は同じでした。盤がせまいほど手番の得が大きいのは、すぐにぶつかるからです。</p>
+
+<h2 id="start">自分の陣地に戻してならべると、引き分け</h2>
+<p>4個を、それぞれの手前の列のまん中に2個ずつ置いた形から始めるとどうなるか。ゲームの「さいごの4個」はこの形です。</p>
+<div class="table-wrap"><table class="card-table"><thead><tr><th>見えかた</th><th>4×4</th><th>5×5</th><th>6×6</th></tr></thead><tbody><tr><td>おたがい見えない</td><td class="card-num">0</td><td class="card-num">0</td><td class="card-num">0</td></tr><tr><td>おたがい見えている</td><td class="card-num">0</td><td class="card-num">0</td><td class="card-num">0</td></tr><tr><td>先手だけ相手の色が見える</td><td class="card-num">+1/3</td><td class="card-num">+1/3</td><td class="card-num">+1/3</td></tr><tr><td>先手の色だけばれている</td><td class="card-num">0</td><td class="card-num">0</td><td class="card-num">0</td></tr></tbody></table></div>
+<p>ふつうに遊ぶと、<strong>先手も後手も有利になりません</strong>。それが、先手だけ相手の色を知っていると<strong>ぴったり1/3の得</strong>になります。盤の大きさを変えても同じ値でした。</p>
+<p>このサイトのオリジナルルール「のぞき見」は、1手を使って相手1個の正体を見る、というものです。最後の4個で1個が見えれば、もう1個も分かります。つまり上の表の「見えている側」に回れる、ということ。ただし1手遅れるぶんは、この表の値には入っていません。</p>
+
+<h2 id="kagiri">手数の上限をなくすとどうなるか</h2>
+<p>「100手で引き分け」という決まりがなければ、答えは変わるでしょうか。確かめるために、<strong>何手か先で「手番の人の負け」とみなした計算と「勝ち」とみなした計算の両方</strong>をして、はさみうちにしました。両方が同じ値になれば、上限がなくてもその値です。</p>
+<p>6×6で240手先まで計算すると、353,430局面のうち<strong>303,381局面（86%）で上下が一致</strong>しました。残りは、240手先まで読んでも上下の値が離れたままの局面です。</p>
+<p>開始の形は、4×4では上限なしでも引き分けと確定しました。6×6は、<strong>先手が損をしないことまでは確定</strong>、得をするとしても平均+0.061以下、というところまでです。ぴったり0とは言い切れていません。</p>
+
+<h2 id="cpu">このサイトのCPUはどのくらい強いか</h2>
+<p>CPUには、プレイヤーと同じく<strong>相手の正体を渡していません</strong>。動きかたの癖（取られそうなときに逃げたか、すみに着いたのに出なかったか）だけから推測します。「つよい」は最後の4個になると、この記事と同じ計算を5手先まで行い、割合に従って手を混ぜます。先手と後手を1局ごとに入れかえて対戦させました。</p>
+<div class="table-wrap"><table class="card-table"><thead><tr><th>大きさ</th><th>対戦</th><th>勝ち</th><th>負け</th><th>引き分け</th><th>平均手数</th></tr></thead><tbody><tr><td>さいごの4個</td><td class="card-num">よわい 対 でたらめ</td><td class="card-num">309</td><td class="card-num">91</td><td class="card-num">0</td><td class="card-num">30手</td></tr><tr><td>さいごの4個</td><td class="card-num">ふつう 対 よわい</td><td class="card-num">346</td><td class="card-num">54</td><td class="card-num">0</td><td class="card-num">22手</td></tr><tr><td>さいごの4個</td><td class="card-num">つよい 対 ふつう</td><td class="card-num">319</td><td class="card-num">23</td><td class="card-num">58</td><td class="card-num">33手</td></tr><tr><td>小さい 5×5</td><td class="card-num">よわい 対 でたらめ</td><td class="card-num">174</td><td class="card-num">26</td><td class="card-num">0</td><td class="card-num">39手</td></tr><tr><td>小さい 5×5</td><td class="card-num">ふつう 対 よわい</td><td class="card-num">168</td><td class="card-num">32</td><td class="card-num">0</td><td class="card-num">40手</td></tr><tr><td>小さい 5×5</td><td class="card-num">つよい 対 ふつう</td><td class="card-num">64</td><td class="card-num">34</td><td class="card-num">2</td><td class="card-num">44手</td></tr><tr><td>本来の 6×6</td><td class="card-num">よわい 対 でたらめ</td><td class="card-num">184</td><td class="card-num">16</td><td class="card-num">0</td><td class="card-num">70手</td></tr><tr><td>本来の 6×6</td><td class="card-num">ふつう 対 よわい</td><td class="card-num">166</td><td class="card-num">33</td><td class="card-num">1</td><td class="card-num">68手</td></tr><tr><td>本来の 6×6</td><td class="card-num">つよい 対 ふつう</td><td class="card-num">67</td><td class="card-num">32</td><td class="card-num">1</td><td class="card-num">59手</td></tr></tbody></table></div>
+<p>「つよい」どうしの差を細かく比べられる局数ではないので、強さの順番の目安として見てください。</p>
+
+<h2 id="jissen">遊ぶときに使える話</h2>
+<ul><li><strong>赤も青と同じように走らせる。</strong>青しか走らない人は、走った瞬間に取られます。終盤の計算では、走るのが青だけのときがいちばん損でした。</li>
+<li><strong>守るときは、毎回は取らない。</strong>すみへ来たおばけを必ず取る人は、赤を送りこまれます。手計算の例では、取るのは3回に1回でした。</li>
+<li><strong>すみに着いて出なかったおばけは赤。</strong>青なら出れば勝ちなので、もう疑う必要はありません。そのまま放っておけます。</li>
+<li><strong>迷ったら、見抜くほうに手を使う。</strong>自分の色がばれる損より、相手の色が分かる得のほうが大きいからです。</li></ul>
+
+<h2 id="faq">よくある質問</h2>
+<h3>おばけ合戦は、ガイスターとどこが違いますか？</h3>
+<p>動かしかたと勝ち負けの決まりは同じです。盤の小さい設定、最後の4個から始める設定、1回だけ正体を見られる「のぞき見」、100手で引き分けの決まりは、このサイトで加えました。公式のゲームではありません。</p>
+<h3>割合どおりに指せば、必ず勝てますか？</h3>
+<p>勝てません。割合どおりに指すことで守られるのは「どんな相手にも、平均でこの値より悪くならない」ことです。1局ごとの勝ち負けは変わります。相手に癖があるなら、それを突くほうが得になることもあります。</p>
+<h3>赤2個・青1個のような、もう少し多い終盤は？</h3>
+<p>この記事では計算していません。1個ふえると「どれが青か」の通りが増えて、同じやりかたでは格子の目が一気に増えます。</p>
+
+<h2 id="data">計算の方法と検算</h2>
+<p>局面ごとに「自分の1個目が青である見込み」と「相手の1個目が青である見込み」を細かく区切り、その全部の組み合わせで値を求めています。手番の人は正体ごとに手の割合を変えられるので、値のグラフは見込みについて上にふくらんだ形になります。1手ごとに「いちばん得な手の値をとり、へこみを直線でうめる」をくり返すと、配合まで含めた最善の値になります。</p>
+<p>6×6は見込みを12等分、4×4以下は24等分しています。</p>
+<div class="info-box"><p class="info-box-title">別の解きかたとの照合</p>
+<p>同じ問題を、<strong>見込みの区切りも、上の計算法も使わない別のプログラム</strong>で解き直しました。ゲームの木を全部ひらき、作戦そのものを変数にした線形計画です。ルールも別に書いています。<b>200局面</b>（うち168局面は半端な値）で、<b>差は最大 0.000000</b>。ただしこの方法は木が大きくなりすぎるので、比べたのは4〜6手先までの読みです。</p></div>
+<div class="info-box"><p class="info-box-title">遊べるゲームとの照合</p>
+<p>ゲームが使っている決まりを、別に書いたPythonの決まりと<b>180局・のべ17,328手</b>で突き合わせて、ちがい<b>0</b>。CPUの読みの値も<b>180局面</b>で解析プログラムと一致しました。</p>
+<p>CPUが正体を盗み見ていないかも調べました。相手の色だけを入れかえた盤を2つ用意し、同じ乱数で指させて<b>191回</b>くらべ、手が変わったのは<b>0回</b>です。</p></div>
+<h3>公開しているもの</h3>
+<ul><li><code>hub/analysis/obake/obake.c</code> — 解析プログラム本体</li><li><code>hub/analysis/obake/verify-lp.py</code> — 線形計画での検算</li><li><code>hub/analysis/obake/make-article.py</code> — 出力からこの記事の数字と図を作る</li><li><code>hub/analysis/obake/browser/</code> — ゲームとの照合と、CPUの強さ測定</li></ul>
+<a href="/games/obake" class="cta">おばけ合戦であそぶ<span class="cta-sub">無料・登録不要。「さいごの4個」からも始められます</span></a>
+
+
+    <div class="author-box">
+      <p class="author-label">この記事について</p>
+      <p class="author-name">ボドゲ広場</p>
+      <p class="author-bio">このサイトで遊べるゲームを、自分たちで解析して書いています。数字はすべて公開しているプログラムの出力で、よそから持ってきたものはありません。読み切れなかったものは、読み切れなかったと書いています。</p>
+    </div>
+
+    <div class="related">
+      <p class="related-title">関連記事</p>
+      <div class="related-list">
+        <a class="related-link" href="/blog/blokus-complete-analysis.html">ブロックス・デュオを7×7まで読み切った</a>
+        <a class="related-link" href="/blog/hex-complete-analysis.html">ヘックスの5×5を読み切った</a>
+        <a class="related-link" href="/blog/bluff-game-tips.html">ブラフゲームのコツ</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- site-nav -->
+  <nav class="site-nav">
+      <div class="site-nav-col">
+        <p>収録ゲーム</p>
+        <a href="/games/bomb">BOMB</a>
+        <a href="/games/pig-tail">ぶたのしっぽ</a>
+        <a href="/games/keiba">バーチャル競馬</a>
+        <a href="/games/page-one">ページワン</a>
+        <a href="/games/coup">謀略</a>
+        <a href="/games/shinkei">神経衰弱</a>
+        <a href="/games/reversi">リバーシ</a>
+        <a href="/games/mancala">マンカラ</a>
+        <a href="/games/morris">ナインメンズモリス</a>
+        <a href="/games/obake">おばけ合戦</a>
+        <a href="/games/blokus">ブロックス・デュオ</a>
+        <a href="/games/hex">ヘックス</a>
+        <a href="/games/connect4">四目並べ</a>
+        <a href="/games/gomoku">五目並べ</a>
+        <a href="/games/marubatsu">まるばつ</a>
+        <a href="/games/daifugo">大富豪</a>
+        <a href="/games/babanuki">ババ抜き</a>
+        <a href="/games/sevens">7並べ</a>
+        <a href="/games/sugoroku">すごろく</a>
+        <a href="/games/poko-light">ポコっとライト</a>
+        <a href="/games/solitaire">ソリティア</a>
+        <a href="/games/hitblow">ヒットアンドブロー</a>
+        <a href="/games/yacht">ヤッツィー</a>
+        <a href="/games/blackjack">ブラックジャック</a>
+        <a href="/games/tripeaks">トライピークス</a>
+        <a href="/games/pyramid">ピラミッド</a>
+        <a href="/games/picross">お絵かきロジック</a>
+        <a href="/games/15puzzle">15パズル</a>
+        <a href="/games/2048">2048</a>
+        <a href="/games/mine">マインスイーパ</a>
+        <a href="/games/sudoku">ナンプレ</a>
+        <a href="/games/freecell">フリーセル</a>
+        <a href="/games/spider">スパイダーソリティア</a>
+        <a href="/games/neko">ねこさがし</a>
+      </div>
+      <div class="site-nav-col">
+        <p>ゲームを探す</p>
+        <a href="/list/">収録ゲーム一覧</a>
+        <a href="/list/hitori">ひとりで遊べる</a>
+        <a href="/list/minna">みんなで遊べる</a>
+        <a href="/list/online">オンライン対戦</a>
+        <a href="/list/trump">トランプゲーム</a>
+        <a href="/list/party">ブラフ・パーティー</a>
+      </div>
+      <div class="site-nav-col">
+        <p>ルール・攻略</p>
+        <a href="/blog/daifugo-rules.html">大富豪のルール完全ガイド</a>
+        <a href="/blog/sevens-rules.html">7並べのルールと勝ち方</a>
+        <a href="/blog/babanuki-rules.html">ババ抜きのルールとコツ</a>
+        <a href="/blog/pageone-rules.html">ページワンのルール</a>
+        <a href="/blog/trump-games-guide.html">トランプゲームの選び方</a>
+        <a href="/blog/free-online-boardgames.html">無料で遊べるボードゲーム</a>
+        <a href="/blog/hitori-himatsubushi-game.html">ひとりの暇つぶしゲーム14選</a>
+      </div>
+      <div class="site-nav-col">
+        <p>サイト情報</p>
+        <a href="/blog/">ブログ</a>
+        <a href="/about">企業情報</a>
+        <a href="/privacy-policy">プライバシーポリシー</a>
+        <a href="/terms">利用規約</a>
+        <a href="/contact">お問い合わせ</a>
+      </div>
+  </nav>
+  <!-- /site-nav -->
+  <footer>
+    <p class="footer-logo">ボドゲ広場</p>
+    <div class="footer-links">
+      <a href="/">トップ</a>
+      <a href="/blog/">ブログ</a>
+      <a href="/about">運営者情報</a>
+      <a href="/privacy-policy">プライバシーポリシー</a>
+      <a href="/terms">利用規約</a>
+      <a href="/contact">お問い合わせ</a>
+    </div>
+    <p class="footer-copy">© 2026 ボドゲ広場</p>
+  </footer>
+</body>
+</html>

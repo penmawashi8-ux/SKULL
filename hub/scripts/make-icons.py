@@ -53,6 +53,7 @@ THEME = {
     'morris':     ('#e2e7d6', '#4e6133'),
     'connect4':   ('#d8dbe6', '#363a66'),
     'hex':        ('#d0dcda', '#1d6660'),
+    'obake':      ('#cfdfe4', '#4f93cf'),
     'blokus':     ('#ded6ef', '#4a3a85'),
 }
 
@@ -439,6 +440,20 @@ def draw(gid, accent):
                 fill = A if r + c == 2 else CARD          # ななめ一列だけ自分の色
                 out += f'<polygon points="{pts}" fill="{fill}" stroke="{INK}" stroke-width="3"/>'
         return out
+
+    if gid == 'obake':
+        # 色のちがう2体が重なって立っている。手前は正体が見えず、うしろに赤がのぞく。
+        def ghost(x, y, k, fill, horn):
+            p = f'M{x} {y + 46 * k}V{y + 20 * k}a{20 * k} {20 * k} 0 0 1 {40 * k} 0v{26 * k}l{-10 * k} {-6 * k}l{-10 * k} {6 * k}l{-10 * k} {-6 * k}z'
+            o = ''
+            if horn:
+                o += (f'<path d="M{x + 5 * k} {y + 9 * k}l{-3 * k} {-13 * k}l{12 * k} {6 * k}z'
+                      f'M{x + 35 * k} {y + 9 * k}l{3 * k} {-13 * k}l{-12 * k} {6 * k}z" fill="{fill}" stroke="{INK}" stroke-width="3.5" stroke-linejoin="round"/>')
+            o += f'<path d="{p}" fill="{fill}" stroke="{INK}" stroke-width="3.5" stroke-linejoin="round"/>'
+            for e in (13, 27):
+                o += f'<circle cx="{x + e * k}" cy="{y + 21 * k}" r="{3.4 * k}" fill="{INK}"/>'
+            return o
+        return ghost(56, 30, 1, '#d9604c', True) + ghost(24, 40, 1.08, CARD, False)
 
     if gid == 'blokus':
         # ピース2個が「かど」だけでふれている形。これがこのゲームの全部。

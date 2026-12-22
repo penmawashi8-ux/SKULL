@@ -51,6 +51,7 @@
 | mancala | `#eb9b2e` | 墨 | `#f6e8d2` |
 | morris | `#5a6f3c` | 白 | `#e2e7d6` |
 | connect4 | `#363a66` | 白 | `#d8dbe6` |
+| obake | `#2f5d73` | 白 | `#cfdfe4` |
 | blokus | `#5e45a8` | 白 | `#ded6ef` |
 | hex | `#227872` | 白 | `#d0dcda` |
 | poko-light | `#f4d867` | 墨 | `#f3edd8` |
