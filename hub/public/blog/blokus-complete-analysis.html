@@ -1,0 +1,708 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ブロックス・デュオを7×7まで読み切った｜最初に置いて勝てるピースは21個のうち3個だけ - ボドゲ広場</title>
+  <meta name="description" content="ブロックス・デュオの小さい盤を7×7まで読み切りました。21個のピースを全部使うと答えはどれも先手の勝ちで、差は5×5が14マス、6×6と7×7はどちらも3マス。5×5では最初に置いて勝てるピースがW・Z・Vの3個だけでしたが、6×6に広げると1位はXに入れかわり、Vは負け筋に落ちます。後手の「真似っこ」は調べたどの組み合わせでも破れました。" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://boardgamecat.com/blog/blokus-complete-analysis.html" />
+  <meta property="og:title" content="ブロックス・デュオを7×7まで読み切った｜最初に置いて勝てるピースは21個のうち3個だけ - ボドゲ広場" />
+  <meta property="og:description" content="小さい盤を7×7まで読み切りました。21個全部を使うとどれも先手の勝ちで、差は5×5が14マス、6×6と7×7は3マス。最初に置いて勝てるピースは5×5だと3個だけ。盤を1マス広げると順位がまるごと入れかわります。" />
+  <meta property="og:image" content="https://boardgamecat.com/og-image.png" />
+  <meta property="og:locale" content="ja_JP" />
+  <link rel="canonical" href="https://boardgamecat.com/blog/blokus-complete-analysis.html" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5436923510883200" crossorigin="anonymous"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "ブロックス・デュオを7×7まで読み切った｜最初に置いて勝てるピースは21個のうち3個だけ",
+  "description": "小さい盤を7×7まで読み切りました。21個全部を使うとどれも先手の勝ちで、差は5×5が14マス、6×6と7×7は3マス。最初に置いて勝てるピースは5×5だと3個だけ。盤を1マス広げると順位がまるごと入れかわります。",
+  "url": "https://boardgamecat.com/blog/blokus-complete-analysis.html",
+  "datePublished": "2026-12-22",
+  "dateModified": "2026-12-22",
+  "inLanguage": "ja",
+  "author": {
+    "@type": "Person",
+    "name": "ねこまる",
+    "url": "https://boardgamecat.com/about"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "ボドゲ広場",
+    "url": "https://boardgamecat.com"
+  },
+  "about": {
+    "@type": "Game",
+    "name": "ブロックス・デュオ",
+    "url": "https://boardgamecat.com/games/blokus"
+  }
+}
+  </script>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #fffaf0; color: #4a3524; font-family: 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif; line-height: 1.8; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    header { background: #fffaf0; border-bottom: 2px solid rgba(74,53,36,0.17); padding: 14px 20px; position: sticky; top: 0; z-index: 10;  }
+    .header-inner { max-width: 720px; margin: 0 auto; display: flex; align-items: center; gap: 8px; }
+    .breadcrumb-link { font-size: 12px; color: #543f2b; }
+    .breadcrumb-link:hover { color: #633a18; }
+    .sep { color: #4c4235; font-size: 12px; }
+    .current-bc { font-size: 12px; color: #543f2b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .container { max-width: 720px; margin: 0 auto; padding: 0 20px 80px; }
+    .article-header { padding: 36px 0 28px; }
+    .tag { display: inline-block; font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: #633a18; background: #fb923c1a; border: 1px solid #fb923c4d; padding: 3px 10px; border-radius: 20px; margin-bottom: 14px; }
+    h1 { font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; font-size: 24px; font-weight: 900; color: #4a3524; line-height: 1.55; margin-bottom: 14px; }
+    .meta { font-size: 11px; color: #543f2b; }
+    .divider { height: 1px; background: linear-gradient(to right, transparent, rgba(74,53,36,0.24), transparent); margin: 0 0 28px; }
+    .lead { font-size: 14px; color: #856d42; background: #fffaf0; border-left: 3px solid #c6732f; padding: 14px 16px; border-radius: 0 8px 8px 0; margin-bottom: 32px; line-height: 1.8; }
+    .toc { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin-bottom: 32px; }
+    .toc-title { font-size: 11px; letter-spacing: 0.15em; color: #633a18; margin-bottom: 10px; font-weight: 700; }
+    .toc ol { padding-left: 20px; margin: 0; }
+    .toc li { font-size: 13px; color: #514328; margin-bottom: 5px; }
+    .toc a:hover { color: #4a3524; }
+    h2 { font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; font-size: 18px; font-weight: 700; color: #4a3524; margin: 36px 0 12px; padding-left: 12px; border-left: 3px solid #c6732f; line-height: 1.5; scroll-margin-top: 70px; }
+    h3 { font-size: 15px; font-weight: 700; color: #514328; margin: 24px 0 8px; }
+    p { font-size: 14px; color: #514328; margin-bottom: 16px; line-height: 1.85; }
+    ul, ol { padding-left: 22px; margin-bottom: 16px; }
+    li { font-size: 14px; color: #514328; margin-bottom: 6px; line-height: 1.8; }
+    strong { color: #514328; }
+    .info-box { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin: 20px 0; }
+    .info-box-title { font-size: 11px; letter-spacing: 0.15em; color: #633a18; margin-bottom: 10px; font-weight: 700; }
+    .table-wrap { overflow-x: auto; margin: 20px 0 28px; }
+    .card-table { width: 100%; border-collapse: collapse; min-width: 460px; }
+    .card-table th { font-size: 11px; letter-spacing: 0.1em; color: #633a18; font-weight: 700; padding: 8px 12px; border-bottom: 1px solid #fb923c40; text-align: left; white-space: nowrap; }
+    .card-table td { font-size: 13px; color: #514328; padding: 10px 12px; border-bottom: 1px solid rgba(74,53,36,0.14); line-height: 1.6; vertical-align: top; white-space: nowrap; }
+    .card-table tr:last-child td { border-bottom: none; }
+    .card-num { font-weight: 700; color: #633a18; font-size: 14px; white-space: nowrap; }
+    .hi { color: #633a18; font-weight: 700; }
+    .tip-box { background: #fb923c12; border: 1px solid #fb923c33; border-radius: 14px; padding: 16px 18px; margin: 24px 0; }
+    .tip-label { font-size: 10px; letter-spacing: 0.2em; color: #633a18; font-weight: 700; margin-bottom: 8px; }
+    .tip-box p { font-size: 13px; color: #514328; margin: 0; }
+    .warn-box { background: #fffaf0; border: 1px solid rgba(198, 161, 47, 0.2); border-radius: 14px; padding: 16px 18px; margin: 20px 0; }
+    .warn-label { font-size: 10px; letter-spacing: 0.2em; color: #534314; font-weight: 700; margin-bottom: 8px; }
+    .warn-box p { font-size: 13px; color: #514328; margin: 0; }
+    .diagram { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 12px; padding: 16px 18px; margin: 18px 0; font-size: 14px; line-height: 1.7; color: #856d42; overflow-x: auto; white-space: pre; }
+    .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 5px; font-size: 12px; }
+    .bar-label { width: 58px; text-align: right; color: #543f2b; flex-shrink: 0; }
+    .bar-track { flex: 1; background: #fffaf0; border-radius: 4px; height: 14px; overflow: hidden; }
+    .bar-fill { background: #5e45a8; height: 100%; border-radius: 4px; }
+    .bar-val { width: 92px; color: #543f2b; font-size: 11px; flex-shrink: 0; }
+    .cta { display: block; background: #ad5a29; color: #fffaf0; text-align: center; padding: 18px 24px; border-radius: 999px; font-weight: 700; font-size: 16px; margin: 36px 0 20px; box-shadow: 3px 3px 0 #4a3524; transition: opacity 0.2s; font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; }
+    .cta:hover { opacity: 0.9; }
+    .cta-sub { font-size: 11px; font-weight: 400; opacity: 0.8; display: block; margin-top: 4px; }
+    .author-box { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin: 32px 0; }
+    .author-label { font-size: 9px; letter-spacing: 0.2em; color: #543f2b; font-weight: 700; margin-bottom: 6px; }
+    .author-name { font-size: 14px; font-weight: 700; color: #4a3524; margin-bottom: 6px; }
+    .author-bio { font-size: 13px; color: #543f2b; line-height: 1.75; margin: 0; }
+    .related { margin-top: 48px; padding-top: 28px; border-top: 1px solid rgba(74,53,36,0.19); }
+    .related-title { font-size: 11px; letter-spacing: 0.2em; color: #543f2b; margin-bottom: 14px; }
+    .related-list { display: flex; flex-direction: column; gap: 10px; }
+    .related-link { background: #fffaf0; border: 1px solid rgba(74,53,36,0.19); border-radius: 14px; padding: 12px 16px; font-size: 13px; color: #856d42; transition: border-color 0.2s; }
+    .related-link:hover { border-color: #fb923c4d; color: #4a3524; }
+    footer { border-top: 2px solid rgba(74,53,36,0.14); padding: 32px 20px; text-align: center; }
+    .footer-logo { font-size: 11px; color: #4e4113; letter-spacing: 0.2em; margin-bottom: 10px; }
+    .footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 20px; margin-bottom: 14px; }
+    .footer-links a { font-size: 11px; color: #543f2b; white-space: nowrap; }
+    .footer-links a:hover { color: #514328; }
+    .footer-copy { font-size: 11px; color: #4f4335; }
+    .site-nav { max-width: 900px; margin: 0 auto 28px; display: flex; flex-wrap: wrap;
+      gap: 24px 40px; text-align: left; }
+    .site-nav-col { min-width: 140px; }
+    .site-nav-col p { font-size: 11px; letter-spacing: 0.12em; color: #543f2b;
+      font-weight: 700; margin-bottom: 8px; }
+    .site-nav-col a { display: block; font-size: 12px; color: #543f2b;
+      line-height: 1.9; white-space: nowrap; }
+    .site-nav-col a:hover { color: #514328; }
+  </style>
+  <!-- retro-theme -->
+  <link rel="stylesheet" href="/blog/article.css" />
+  <style>:root { --accent: #5e45a8; }</style>
+  <!-- retro-theme -->
+
+  <!-- breadcrumb-jsonld -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ボドゲ広場","item":"https://boardgamecat.com/"},{"@type":"ListItem","position":2,"name":"ブログ","item":"https://boardgamecat.com/blog/"},{"@type":"ListItem","position":3,"name":"ブロックス・デュオを7×7まで読み切った｜最初に置いて勝てるピースは21個のうち3個だけ","item":"https://boardgamecat.com/blog/blokus-complete-analysis.html"}]}</script>
+  <!-- /breadcrumb-jsonld -->
+</head>
+<body>
+  <style>
+    /* この記事の表は列が多いので、せまい画面でも横に出さずに収める */
+    .card-table { min-width: 0; }
+    .card-table th, .card-table td { padding-left: 7px; padding-right: 7px; }
+    .card-table th { letter-spacing: 0.04em; }
+    .card-table td.card-num { white-space: nowrap; }
+    /* ピースの図。形は out_pieces.txt から機械で作っている（make-figs.py） */
+    .pcrow { display: flex; flex-wrap: wrap; gap: 16px 18px; justify-content: center;
+      align-items: flex-end;
+      background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 12px;
+      padding: 18px 16px; margin: 18px 0; }
+    .pc { display: flex; flex-direction: column; align-items: center;
+      justify-content: flex-end; gap: 7px; width: 62px; }
+    .pc svg { display: block; }
+    .pc svg rect { fill: #7a5cc4; }
+    .pc figcaption { font-size: 12px; color: #514328; font-weight: 700; line-height: 1.3;
+      text-align: center; }
+    .pc figcaption b { color: #4a3487; font-weight: 700; display: block; font-size: 11px; }
+    .pcbig .pc { width: 86px; }
+  </style>
+
+  <header>
+    <div class="header-inner">
+      <a href="/" class="breadcrumb-link">ボドゲ広場</a>
+      <span class="sep">/</span>
+      <a href="/blog/" class="breadcrumb-link">ブログ</a>
+      <span class="sep">/</span>
+      <span class="current-bc">ブロックス・デュオを読み切る</span>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="article-header">
+      <span class="tag">データ解析</span>
+      <h1>ブロックス・デュオを<br>読み切った</h1>
+      <p class="meta">2026.12.22 ｜ ボドゲ広場</p>
+    </div>
+    <div class="divider"></div>
+
+    <div class="lead">ブロックスは、自分のピースどうしを<strong>かどでしかつなげない</strong>というルール1つで成り立っているゲームです。さいころもカードもないので、盤の大きさを決めてしまえば<strong>双方が最善を尽くしたらどうなるか</strong>は遊ぶ前から決まっています。小さい盤を7×7まで読み切りました。21個全部を使うと、どの大きさでも<strong>先手の勝ち</strong>。ただし差は5×5の<strong>14マス</strong>に対して、6×6と7×7はどちらも<strong>3マス</strong>しかありません。そして5×5では、21個あるピースのうち<strong>最初に置いて勝てるのはたった3個</strong>。この3個は「1手目で相手のスタート地点を踏めてしまう」3個と、ぴったり同じ顔ぶれでした。</div>
+
+    <div class="toc">
+      <p class="toc-title">この記事の内容</p>
+      <ol>
+        <li><a href="#wakaru">この記事で「確定していること」と「していないこと」</a></li>
+        <li><a href="#rule">どのルールで計算したか</a></li>
+        <li><a href="#piece">ピースは書き写さずに、育てて作る</a></li>
+        <li><a href="#basho">置ける場所を数える</a></li>
+        <li><a href="#solve">7×7まで読み切った</a></li>
+        <li><a href="#first">最初に置いて勝てるピースは3個だけ</a></li>
+        <li><a href="#mane">後手の「真似っこ」は必ず破れる</a></li>
+        <li><a href="#token">「つけたし」を1回だけ使えるようにすると</a></li>
+        <li><a href="#cpu">このサイトのCPUはどのくらい強いか</a></li>
+        <li><a href="#jissen">遊ぶときに使える話</a></li>
+        <li><a href="#faq">よくある質問</a></li>
+        <li><a href="#data">計算の方法と検算</a></li>
+      </ol>
+    </div>
+
+    <h2 id="wakaru">この記事で「確定していること」と「していないこと」</h2>
+    <p>ブロックス・デュオは、盤の上のことが全部おたがいに見えていて、運の要素がまったくありません。こういうゲームは、原理のうえでは<strong>最後まで読み切れば答えが出ます</strong>。問題は、読み切れる大きさかどうかだけです。</p>
+
+    <div class="info-box">
+      <p class="info-box-title">数字の読み方</p>
+      <p><strong>4×4から7×7までの答えは確定です。</strong>下限でも目安でも、何回か対戦させた結果でもありません。その盤で双方が最善を尽くしたら何マス差でどちらが勝つか、そのものです。</p>
+      <p><strong>8×8より大きい盤は読み切れていません。</strong>本来のデュオは14×14です。ゲームには入れてありますが、この記事に答えは書いていません。途中までの読みを「たぶんこうだろう」として載せてもいません。</p>
+      <p><strong>ピースの個数や置ける場所の数は、どの大きさでも確定です。</strong>これは読み切りではなく数えるだけなので、14×14でも一瞬で終わります。</p>
+    </div>
+
+    <h2 id="rule">どのルールで計算したか</h2>
+    <p>ルールの細かいところで結論は変わるので、先に書いておきます。</p>
+    <ul>
+      <li>盤は <b>n×n</b> のます目。2人がそれぞれ<strong>同じ21個のピース</strong>を1個ずつ持ちます。</li>
+      <li><strong>最初の1個</strong>は、自分のスタート地点のマスを踏んでいなければなりません。</li>
+      <li><strong>2個目から</strong>は、自分がすでに置いたピースと<strong>かどで1か所以上ふれている</strong>こと。そして<strong>自分のピースと辺でくっついてはいけない</strong>こと。</li>
+      <li>相手のピースとは、辺でくっついても、かどでふれても自由です。</li>
+      <li>置ける場所が1つも無くなったらパス。両方がパスしたら終わりです。</li>
+      <li>盤に置いたマスの合計が多いほうの勝ち。この記事では結果を「<strong>先手のマス数 − 後手のマス数</strong>」で書きます。<b>+3</b> なら先手が3マス多い、<b>0</b> なら引き分けです。</li>
+    </ul>
+    <p>スタート地点は、本来のデュオ（14×14）が角から5マス目なので、そこに合わせました。小さい盤では盤に合わせてせばめ、<strong>13×13以上は角から5マス目、10×10〜12×12は4マス目、それより小さい盤は2マス目</strong>です。8×8なら左上から数えて2行2列目と、右下から数えて2行2列目になります。</p>
+    <p>ここは<strong>ゲーム本体とまったく同じ式</strong>にしてあります。ずれていると、記事の数字が「遊べるゲームの話」ではなくなるためです（実際、最初はここがずれていました。あとに出てくる照合で見つけて直しています）。</p>
+
+    <div class="warn-box">
+      <p class="warn-label">点数の数えかたについて</p>
+      <p>市販のブロックスには「全部置き切ったらボーナス15点」などの加点があります。この記事では<strong>置いたマスの数だけ</strong>で勝ち負けを決めています。ボーナスを入れると答えが変わる可能性がありますが、そちらは計算していません。</p>
+    </div>
+
+    <h2 id="piece">ピースは書き写さずに、育てて作る</h2>
+    <p>ブロックスのピースは21個あります。これをプログラムに手で打ちこむと、必ずどこかで写しまちがえます。しかも、まちがえても見た目には気づきにくい。</p>
+    <p>そこで<strong>1マスのピースから、1マスずつ増やして全部作らせました</strong>。1マスの形に、となりのマスを1つ足せるだけ足して2マスの形を作る。それにまた足して3マスの形を作る。これを5マスまでくり返し、回転と裏返しで同じになるものをまとめます。</p>
+
+    <div class="table-wrap">
+      <table class="card-table">
+        <thead><tr><th>マス数</th><th>ピースの種類</th><th>向きの数</th><th>マスの合計</th></tr></thead>
+        <tbody>
+          <tr><td>1マス</td><td class="card-num">1</td><td class="card-num">1</td><td>1</td></tr>
+          <tr><td>2マス</td><td class="card-num">1</td><td class="card-num">2</td><td>2</td></tr>
+          <tr><td>3マス</td><td class="card-num">2</td><td class="card-num">6</td><td>6</td></tr>
+          <tr><td>4マス</td><td class="card-num">5</td><td class="card-num">19</td><td>20</td></tr>
+          <tr><td>5マス</td><td class="card-num">12</td><td class="card-num">63</td><td>60</td></tr>
+          <tr><td><b>合計</b></td><td class="card-num hi">21</td><td class="card-num hi">91</td><td class="hi">89</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>出てきた数は <b>1・1・2・5・12</b>。これはポリオミノ（正方形をつなげた形）の個数として古くから知られている数と、ぴったり同じです。向きちがいを別の形として数えると <b>1・2・6・19・63</b> で合計91通り。こちらも知られている数と一致しました。手で書き写していたら、この一致は「合って当たり前」なので確認になりませんが、育てて作ったものが一致したなら、作りかたが正しかったという意味になります。</p>
+
+    <p>5マスのピース12個には、形が似ているアルファベットの通り名が付いています。この記事でもそれを使います。</p>
+
+    <!-- fig:pieces --><div class="pcrow"><figure class="pc"><svg viewBox="0 0 12 64" width="12" height="64" role="img" aria-label="ピースI" data-piece="I" data-rows="5" data-cols="1"><rect x="0" y="0" width="12" height="12" rx="2" /><rect x="0" y="13" width="12" height="12" rx="2" /><rect x="0" y="26" width="12" height="12" rx="2" /><rect x="0" y="39" width="12" height="12" rx="2" /><rect x="0" y="52" width="12" height="12" rx="2" /></svg><figcaption>I</figcaption></figure><figure class="pc"><svg viewBox="0 0 25 51" width="25" height="51" role="img" aria-label="ピースL" data-piece="L" data-rows="4" data-cols="2"><rect x="0" y="0" width="12" height="12" rx="2" /><rect x="13" y="0" width="12" height="12" rx="2" /><rect x="13" y="13" width="12" height="12" rx="2" /><rect x="13" y="26" width="12" height="12" rx="2" /><rect x="13" y="39" width="12" height="12" rx="2" /></svg><figcaption>L</figcaption></figure><figure class="pc"><svg viewBox="0 0 25 51" width="25" height="51" role="img" aria-label="ピースY" data-piece="Y" data-rows="4" data-cols="2"><rect x="13" y="0" width="12" height="12" rx="2" /><rect x="0" y="13" width="12" height="12" rx="2" /><rect x="13" y="13" width="12" height="12" rx="2" /><rect x="13" y="26" width="12" height="12" rx="2" /><rect x="13" y="39" width="12" height="12" rx="2" /></svg><figcaption>Y</figcaption></figure><figure class="pc"><svg viewBox="0 0 25 38" width="25" height="38" role="img" aria-label="ピースP" data-piece="P" data-rows="3" data-cols="2"><rect x="0" y="0" width="12" height="12" rx="2" /><rect x="13" y="0" width="12" height="12" rx="2" /><rect x="0" y="13" width="12" height="12" rx="2" /><rect x="13" y="13" width="12" height="12" rx="2" /><rect x="13" y="26" width="12" height="12" rx="2" /></svg><figcaption>P</figcaption></figure><figure class="pc"><svg viewBox="0 0 25 38" width="25" height="38" role="img" aria-label="ピースU" data-piece="U" data-rows="3" data-cols="2"><rect x="0" y="0" width="12" height="12" rx="2" /><rect x="13" y="0" width="12" height="12" rx="2" /><rect x="13" y="13" width="12" height="12" rx="2" /><rect x="0" y="26" width="12" height="12" rx="2" /><rect x="13" y="26" width="12" height="12" rx="2" /></svg><figcaption>U</figcaption></figure><figure class="pc"><svg viewBox="0 0 38 38" width="38" height="38" role="img" aria-label="ピースV" data-piece="V" data-rows="3" data-cols="3"><rect x="0" y="0" width="12" height="12" rx="2" /><rect x="13" y="0" width="12" height="12" rx="2" /><rect x="26" y="0" width="12" height="12" rx="2" /><rect x="26" y="13" width="12" height="12" rx="2" /><rect x="26" y="26" width="12" height="12" rx="2" /></svg><figcaption>V</figcaption></figure><figure class="pc"><svg viewBox="0 0 38 38" width="38" height="38" role="img" aria-label="ピースT" data-piece="T" data-rows="3" data-cols="3"><rect x="0" y="0" width="12" height="12" rx="2" /><rect x="13" y="0" width="12" height="12" rx="2" /><rect x="26" y="0" width="12" height="12" rx="2" /><rect x="13" y="13" width="12" height="12" rx="2" /><rect x="13" y="26" width="12" height="12" rx="2" /></svg><figcaption>T</figcaption></figure><figure class="pc"><svg viewBox="0 0 25 51" width="25" height="51" role="img" aria-label="ピースN" data-piece="N" data-rows="4" data-cols="2"><rect x="0" y="0" width="12" height="12" rx="2" /><rect x="0" y="13" width="12" height="12" rx="2" /><rect x="13" y="13" width="12" height="12" rx="2" /><rect x="13" y="26" width="12" height="12" rx="2" /><rect x="13" y="39" width="12" height="12" rx="2" /></svg><figcaption>N</figcaption></figure><figure class="pc"><svg viewBox="0 0 38 38" width="38" height="38" role="img" aria-label="ピースF" data-piece="F" data-rows="3" data-cols="3"><rect x="0" y="0" width="12" height="12" rx="2" /><rect x="13" y="0" width="12" height="12" rx="2" /><rect x="13" y="13" width="12" height="12" rx="2" /><rect x="26" y="13" width="12" height="12" rx="2" /><rect x="13" y="26" width="12" height="12" rx="2" /></svg><figcaption>F</figcaption></figure><figure class="pc"><svg viewBox="0 0 38 38" width="38" height="38" role="img" aria-label="ピースW" data-piece="W" data-rows="3" data-cols="3"><rect x="0" y="0" width="12" height="12" rx="2" /><rect x="13" y="0" width="12" height="12" rx="2" /><rect x="13" y="13" width="12" height="12" rx="2" /><rect x="26" y="13" width="12" height="12" rx="2" /><rect x="26" y="26" width="12" height="12" rx="2" /></svg><figcaption>W</figcaption></figure><figure class="pc"><svg viewBox="0 0 38 38" width="38" height="38" role="img" aria-label="ピースZ" data-piece="Z" data-rows="3" data-cols="3"><rect x="0" y="0" width="12" height="12" rx="2" /><rect x="13" y="0" width="12" height="12" rx="2" /><rect x="13" y="13" width="12" height="12" rx="2" /><rect x="13" y="26" width="12" height="12" rx="2" /><rect x="26" y="26" width="12" height="12" rx="2" /></svg><figcaption>Z</figcaption></figure><figure class="pc"><svg viewBox="0 0 38 38" width="38" height="38" role="img" aria-label="ピースX" data-piece="X" data-rows="3" data-cols="3"><rect x="13" y="0" width="12" height="12" rx="2" /><rect x="0" y="13" width="12" height="12" rx="2" /><rect x="13" y="13" width="12" height="12" rx="2" /><rect x="26" y="13" width="12" height="12" rx="2" /><rect x="13" y="26" width="12" height="12" rx="2" /></svg><figcaption>X</figcaption></figure></div><!-- /fig:pieces -->
+
+    <p>この通り名と形が合っているかどうかも、プログラムの検算に入れてあります（<a href="#data" style="text-decoration:underline">検算の [17]</a>）。記事と図でちがう形を指してしまうのを防ぐためです。</p>
+
+    <h2 id="basho">置ける場所を数える</h2>
+    <p>ここからは盤の話です。まず、ルールを一切考えずに<strong>「盤からはみ出さずに置ける置きかた」</strong>が何通りあるかを数えます。21個のピースそれぞれについて、向きちがい91通りを、盤の上で1マスずつずらしていくだけです。</p>
+
+    <div class="table-wrap">
+      <table class="card-table">
+        <thead><tr><th>盤</th><th>はみ出さない置きかた</th><th>最初の1個の置きかた</th></tr></thead>
+        <tbody>
+          <tr><td>5×5</td><td class="card-num">958</td><td class="card-num">237</td></tr>
+          <tr><td>6×6</td><td class="card-num">1,649</td><td class="card-num">239</td></tr>
+          <tr><td>7×7</td><td class="card-num">2,522</td><td class="card-num">239</td></tr>
+          <tr><td>8×8</td><td class="card-num">3,577</td><td class="card-num">239</td></tr>
+          <tr><td>11×11</td><td class="card-num">7,834</td><td class="card-num">412</td></tr>
+          <tr><td>14×14</td><td class="card-num hi">13,729</td><td class="card-num hi">414</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>右の列は「<strong>最初の1個</strong>」だけを数えたものです。最初の1個はスタート地点を踏まなければならないので、ぐっと減ります。14×14では<strong>414通り</strong>。これは手で確かめられます。スタート地点を踏むということは、ピースのどのマスをそこに合わせるか、という話なので、</p>
+
+    <div class="diagram">1向き×1マス ＋ 2向き×2マス ＋ 6向き×3マス
+  ＋ 19向き×4マス ＋ 63向き×5マス
+= 1 + 4 + 18 + 76 + 315
+= 414</div>
+
+    <p>になります。実際、14×14はこの<strong>414通りちょうど</strong>でした。11×11は<strong>412通り</strong>で、2通りだけ足りません。11×11のスタート地点は角から4マス目なので、まっすぐな5マスのピース（I）を、スタート地点がピースのはしになるように置こうとすると、たてとよこで1通りずつ盤からはみ出します。8×8以下で239通りまで減るのも同じ理由で、スタート地点が角から2マス目と近く、長いピースの置き場所が足りないからです。</p>
+
+    <p>つまり本来の14×14では、<strong>1手目だけで414通りの選択肢があります</strong>。相手も414通り。これが2手目、3手目と続くので、全部読むのは手が届きません。</p>
+
+    <h2 id="solve">7×7まで読み切った</h2>
+    <p>ここからが本題です。盤を小さくして、ピースも減らして、読み切れるところまで読み切ります。横は盤の大きさ、縦は「何マスまでのピースを使うか」です。<strong>5マスまで</strong>が、本物と同じ21個全部を使うという意味になります。</p>
+
+    <div class="table-wrap">
+      <table class="card-table">
+        <thead><tr><th>盤</th><th>1マスまで</th><th>2マスまで</th><th>3マスまで</th><th>4マスまで</th><th>5マスまで（21個）</th></tr></thead>
+        <tbody>
+          <tr><td>4×4</td><td>0</td><td>0</td><td class="hi">+6</td><td class="hi">+8</td><td class="hi">+9</td></tr>
+          <tr><td>5×5</td><td>0</td><td>0</td><td>0</td><td>0</td><td class="hi">+14</td></tr>
+          <tr><td>6×6</td><td>0</td><td>0</td><td>0</td><td class="hi">+2</td><td class="hi">+3</td></tr>
+          <tr><td>7×7</td><td>0</td><td>0</td><td>0</td><td class="hi">+2</td><td class="hi">+3</td></tr>
+          <tr><td>8×8</td><td>0</td><td>0</td><td>0</td><td>読めず</td><td>読めず</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>数字は「先手のマス数 − 後手のマス数」です。<b>0</b> は引き分け。マイナスになった欄は1つもありません。つまり<strong>調べた範囲では、後手が勝つ組み合わせが存在しません</strong>。8×8は3マスまでしか読み切れませんでした。4マスまでは90分で打ち切り、5マスまではそれより重いので試していません。</p>
+
+    <div class="tip-box">
+      <p class="tip-label">ここだけ覚えるなら</p>
+      <p>ブロックス・デュオの小さい盤は、どれも<strong>先手の勝ちか引き分け</strong>です。ただし21個全部を使ったときの差は、5×5が<strong>14マス</strong>で飛び抜けていて、6×6と7×7はどちらも<strong>3マス</strong>。先手の有利は、盤がせまいときだけ極端に出ます。</p>
+    </div>
+
+    <p>5×5の<b>+14</b>だけが飛び抜けています。中身を見にいったら、理由ははっきりしていました。読み切った手順はこうです。</p>
+
+    <div class="diagram">1手目 先手 W(5マス)
+2手目 後手 パス
+3手目 先手 1(1マス)
+4手目 後手 パス
+5手目 先手 L3(3マス)
+6手目 後手 パス
+7手目 先手 P(5マス)
+8手目 後手 パス
+9手目 先手 パス
+先手 14マス / 後手 0マス</div>
+
+    <p><strong>後手は1個も置けていません。</strong>5×5のスタート地点は (2,2) と (4,4)。この2マスはななめに2つ分しか離れていないので、<strong>先手の1個目が、相手のスタート地点まで届いてしまう</strong>のです。踏まれたらもう最初の1個が置けず、後手は何もできないまま終わります。</p>
+    <p>届くピースを全部あげさせたら、ちょうど3個でした。</p>
+
+    <div class="info-box">
+      <p class="info-box-title">両方のスタート地点を踏めるピース</p>
+      <p><b>5×5</b>：<b>V</b>・<b>W</b>・<b>Z</b> の3個</p>
+      <p><b>6×6・7×7・8×8・11×11・14×14</b>：<b>0個</b></p>
+    </div>
+
+    <p>これは、さっき出てきた「5×5で勝てる3個」と<strong>ぴったり同じ顔ぶれ</strong>です。5×5の<b>+14</b>は、ブロックスの読み合いの話ではなく、<strong>盤が小さすぎてゲームが成立していない</strong>という話でした。盤を1マス広げて6×6にすると、届くピースは0個になり、差も<b>+3</b>まで落ちます。7×7も<b>+3</b>のままでした。</p>
+
+    <p>もうひとつ目を引くのが、<strong>ピースを小さくすると引き分けになる</strong>ことです。6×6は3マスまでなら引き分けで、4マスのピースを足したとたん+2になります。7×7も同じ。<strong>大きいピースが入ってはじめて、先手は差をつけられる</strong>ということです。小さいピースしか無いと、盤はすかすかで、どちらも置きたいところに置けてしまいます。</p>
+    <p>5×5が4マスまでなら引き分けなのも、同じ話ではなく上の事故のほうです。(2,2) から (4,4) まで届くには5マス必要なので、4マスまでのピースしか無ければ事故は起きません。</p>
+
+    <h3>読むのにかかった量</h3>
+    <div class="table-wrap">
+      <table class="card-table">
+        <thead><tr><th>盤</th><th>3マスまで</th><th>4マスまで</th><th>5マスまで（21個）</th></tr></thead>
+        <tbody>
+          <tr><td>4×4</td><td class="card-num">903</td><td class="card-num">1,275</td><td class="card-num">2,982</td></tr>
+          <tr><td>5×5</td><td class="card-num">7,240</td><td class="card-num">58,631</td><td class="card-num">38,076</td></tr>
+          <tr><td>6×6</td><td class="card-num">12,830</td><td class="card-num">1,757,156</td><td class="card-num">5,458,647</td></tr>
+          <tr><td>7×7</td><td class="card-num">31,569</td><td class="card-num">92,091,944</td><td class="card-num hi">638,838,857</td></tr>
+          <tr><td>8×8</td><td class="card-num">66,545</td><td class="card-num">読めず</td><td class="card-num">読めず</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>単位は「調べた局面の数」です。いちばん重かった7×7の21個フルは<strong>6億3883万8857局面</strong>、25分かかりました。4×4から7×7へ、3マスまでのピースなら35倍にしかなりませんが、4マスまでにすると7万倍になります。<strong>ピースを1種類増やすほうが、盤を1マス広げるよりずっと重い</strong>ということです。</p>
+    <p>（局面の数は置換表の大きさで変わります。この表は <code>BLK_TT=27</code> でそろえた値です。答えのほうは表の大きさを変えても変わらないことを、検算で確かめています。）</p>
+
+    <p>おもしろいのは5×5で、4マスまで（58,631局面）より5マスまで（38,076局面）のほうが<strong>少ない</strong>ことです。5マスのピースは強いので、先手が早い段階で勝ちを確定させてしまい、残りを読まずに済むからです。「選択肢が増えたのに読む量が減る」という、読み切りではよくある逆転が起きています。</p>
+
+    <h2 id="first">最初に置いて勝てるピースは3個だけ</h2>
+    <p>5×5を、<strong>最初に置くピースごとに</strong>読み直しました。21個それぞれについて、そのピースを最初に置いたときの最善の結果です。</p>
+
+    <div class="table-wrap">
+      <table class="card-table">
+        <thead><tr><th>最初に置くピース</th><th>マス数</th><th>置きかた</th><th>いちばん良い差</th></tr></thead>
+        <tbody>
+          <tr><td><b>1</b></td><td>1</td><td>1通り</td><td>-7</td></tr>
+          <tr><td><b>2</b></td><td>2</td><td>4通り</td><td>-5</td></tr>
+          <tr><td><b>I3</b></td><td>3</td><td>4通り</td><td>-5</td></tr>
+          <tr><td><b>L3</b></td><td>3</td><td>12通り</td><td>-2</td></tr>
+          <tr><td><b>I4</b></td><td>4</td><td>4通り</td><td>-5</td></tr>
+          <tr><td><b>L4</b></td><td>4</td><td>20通り</td><td>-2</td></tr>
+          <tr><td><b>T4</b></td><td>4</td><td>12通り</td><td>-1</td></tr>
+          <tr><td><b>O4</b></td><td>4</td><td>4通り</td><td>-5</td></tr>
+          <tr><td><b>S4</b></td><td>4</td><td>12通り</td><td>-1</td></tr>
+          <tr><td><b>I</b></td><td>5</td><td>2通り</td><td>-5</td></tr>
+          <tr><td><b>L</b></td><td>5</td><td>20通り</td><td>-2</td></tr>
+          <tr><td><b>Y</b></td><td>5</td><td>20通り</td><td>+0</td></tr>
+          <tr><td><b>P</b></td><td>5</td><td>28通り</td><td>-1</td></tr>
+          <tr><td><b>U</b></td><td>5</td><td>12通り</td><td>-1</td></tr>
+          <tr><td><b>V</b></td><td>5</td><td>7通り</td><td class="hi">+11</td></tr>
+          <tr><td><b>T</b></td><td>5</td><td>10通り</td><td>-1</td></tr>
+          <tr><td><b>N</b></td><td>5</td><td>20通り</td><td>+0</td></tr>
+          <tr><td><b>F</b></td><td>5</td><td>22通り</td><td>+0</td></tr>
+          <tr><td><b>W</b></td><td>5</td><td>10通り</td><td class="hi">+14</td></tr>
+          <tr><td><b>Z</b></td><td>5</td><td>10通り</td><td class="hi">+13</td></tr>
+          <tr><td><b>X</b></td><td>5</td><td>3通り</td><td>+0</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>勝てるのは <b>W</b>・<b>Z</b>・<b>V</b> の3個だけ。残り18個はどこにどう置いても、最善で引き分け以下です。いちばん悪いのが1マスのピースで、最初にこれを置くと<b>-7</b>、つまり7マス差で負けます。</p>
+
+    <!-- fig:winners --><div class="pcrow pcbig"><figure class="pc"><svg viewBox="0 0 38 38" width="38" height="38" role="img" aria-label="ピースW" data-piece="W" data-rows="3" data-cols="3"><rect x="0" y="0" width="12" height="12" rx="2" /><rect x="13" y="0" width="12" height="12" rx="2" /><rect x="13" y="13" width="12" height="12" rx="2" /><rect x="26" y="13" width="12" height="12" rx="2" /><rect x="26" y="26" width="12" height="12" rx="2" /></svg><figcaption>W<b>+14</b></figcaption></figure><figure class="pc"><svg viewBox="0 0 38 38" width="38" height="38" role="img" aria-label="ピースZ" data-piece="Z" data-rows="3" data-cols="3"><rect x="0" y="0" width="12" height="12" rx="2" /><rect x="13" y="0" width="12" height="12" rx="2" /><rect x="13" y="13" width="12" height="12" rx="2" /><rect x="13" y="26" width="12" height="12" rx="2" /><rect x="26" y="26" width="12" height="12" rx="2" /></svg><figcaption>Z<b>+13</b></figcaption></figure><figure class="pc"><svg viewBox="0 0 38 38" width="38" height="38" role="img" aria-label="ピースV" data-piece="V" data-rows="3" data-cols="3"><rect x="0" y="0" width="12" height="12" rx="2" /><rect x="13" y="0" width="12" height="12" rx="2" /><rect x="26" y="0" width="12" height="12" rx="2" /><rect x="26" y="13" width="12" height="12" rx="2" /><rect x="26" y="26" width="12" height="12" rx="2" /></svg><figcaption>V<b>+11</b></figcaption></figure></div><!-- /fig:winners -->
+
+    <p>この3つは、前の節で見た「<strong>相手のスタート地点まで届く</strong>」ピースとまったく同じ顔ぶれです。3つとも、ななめに2マス離れた角どうしをつなげる形をしています。5×5で勝てるかどうかは、<strong>相手の出口をふさげるかどうか</strong>ひとつで決まっていました。</p>
+
+    <p>つまり5×5のこの表は、ブロックスの手筋の表ではありません。盤がせますぎて起きる事故の表です。<strong>では、事故が起きない大きさだとどうなるのか。</strong></p>
+
+    <h3>ところが6×6では順位がまるごと入れかわる</h3>
+    <p>同じことを6×6でもやりました。盤を1マス広げただけです。</p>
+
+    <div class="table-wrap">
+      <table class="card-table">
+        <thead><tr><th>最初に置くピース</th><th>マス数</th><th>置きかた</th><th>いちばん良い差</th></tr></thead>
+        <tbody>
+          <tr><td><b>1</b></td><td>1</td><td>1通り</td><td>-5</td></tr>
+          <tr><td><b>2</b></td><td>2</td><td>4通り</td><td>-5</td></tr>
+          <tr><td><b>I3</b></td><td>3</td><td>4通り</td><td>-6</td></tr>
+          <tr><td><b>L3</b></td><td>3</td><td>12通り</td><td>-2</td></tr>
+          <tr><td><b>I4</b></td><td>4</td><td>4通り</td><td>-6</td></tr>
+          <tr><td><b>L4</b></td><td>4</td><td>20通り</td><td>-1</td></tr>
+          <tr><td><b>T4</b></td><td>4</td><td>12通り</td><td class="hi">+1</td></tr>
+          <tr><td><b>O4</b></td><td>4</td><td>4通り</td><td>-3</td></tr>
+          <tr><td><b>S4</b></td><td>4</td><td>12通り</td><td>-1</td></tr>
+          <tr><td><b>I</b></td><td>5</td><td>4通り</td><td>-5</td></tr>
+          <tr><td><b>L</b></td><td>5</td><td>20通り</td><td class="hi">+1</td></tr>
+          <tr><td><b>Y</b></td><td>5</td><td>20通り</td><td class="hi">+1</td></tr>
+          <tr><td><b>P</b></td><td>5</td><td>28通り</td><td>+0</td></tr>
+          <tr><td><b>U</b></td><td>5</td><td>12通り</td><td>+0</td></tr>
+          <tr><td><b>V</b></td><td>5</td><td>7通り</td><td>-4</td></tr>
+          <tr><td><b>T</b></td><td>5</td><td>10通り</td><td>+0</td></tr>
+          <tr><td><b>N</b></td><td>5</td><td>20通り</td><td>-1</td></tr>
+          <tr><td><b>F</b></td><td>5</td><td>22通り</td><td class="hi">+1</td></tr>
+          <tr><td><b>W</b></td><td>5</td><td>10通り</td><td class="hi">+2</td></tr>
+          <tr><td><b>Z</b></td><td>5</td><td>10通り</td><td>-1</td></tr>
+          <tr><td><b>X</b></td><td>5</td><td>3通り</td><td class="hi">+3</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>6×6では、相手のスタート地点に届くピースは<strong>0個</strong>です。事故は起きません。そのうえでの表がこれです。</p>
+
+    <p>いちばん良いのが<b>X</b>（十字）の<b>+3</b>。5×5では<b>+0</b>、つまり引き分け止まりだったピースです。逆に、5×5で勝てた<b>V</b>は<b>-4</b>。<strong>勝ち筋から、はっきりした負け筋に落ちました</strong>。5×5で1位だった<b>W</b>だけが<b>+2</b>で2位に残っています。</p>
+
+    <p>Xは十字なので、5マス使って<strong>かどが4方向すべてに出ます</strong>。ブロックスで次に置ける場所は自分のピースのかどの先だけなので、かどの数はそのまま次の手の選択肢の数です。ただしXは自分の辺も4方向に向いていて、そのぶん自分のまわりを広くふさぎます。<strong>かどの多さと、ふさぐ広さの釣り合い</strong>が、盤の大きさで変わる——という読みかたはできますが、これは表から思いついた説明で、計算で確かめたことではありません。</p>
+
+    <div class="warn-box">
+      <p class="warn-label">言えること・言えないこと</p>
+      <p>この2つの表は<strong>5×5と6×6の答えそのもの</strong>で、推定ではありません。ただし<strong>そこから本来の14×14の最善手は出てきません</strong>。盤を1マス広げただけで順位がこれだけ変わるのですから、7マス広げたらどうなるかは、やってみないと分かりません。</p>
+    </div>
+
+    <p>2つの盤で共通しているのは、次の2つだけです。</p>
+    <ul>
+      <li><b>W</b>（かいだん）は、どちらでも上位。5×5で<b>+14</b>の1位、6×6で<b>+2</b>の2位。</li>
+      <li><b>1マスのピース</b>と<b>I</b>（まっすぐな5マス）は、どちらでも<b>-5</b>以下。上位には一度も顔を出しません。</li>
+    </ul>
+
+    <h2 id="mane">後手の「真似っこ」は必ず破れる</h2>
+    <p>2人が同じ21個を持っていて、スタート地点も盤の中心をはさんで反対どうしにあります。ということは、<strong>後手が先手の手を盤ごと180度まわして真似し続ければ、同じマス数になって引き分けにできるのでは？</strong>という考えが浮かびます。</p>
+
+    <p>実際これは、かなりのところまで通ります。先手が打つ直前の盤はいつも点対称になっているので、先手の手をまわしたものは、後手から見てまったく同じ形で自分のピースに接しています。つまり<strong>ルールのうえでは必ず置ける</strong>。</p>
+
+    <p>破れるのはひとつの場合だけです。<strong>先手が「自分自身を180度まわしたものと重なる」場所に置いたとき</strong>。このとき、まねしようとしたマスはもう先手に取られています。</p>
+
+    <p>そこで、後手は必ず真似をするという前提で、先手の手だけを全部たどってみました。先手が一度でもその手を打てるかどうかの探索です。</p>
+
+    <div class="table-wrap">
+      <table class="card-table">
+        <thead><tr><th>盤</th><th>3マスまで</th><th>4マスまで</th><th>5マスまで（21個）</th></tr></thead>
+        <tbody>
+          <tr><td>5×5</td><td class="hi">1手目</td><td class="hi">1手目</td><td class="hi">1手目</td></tr>
+          <tr><td>6×6</td><td>3手目</td><td>3手目</td><td class="hi">1手目</td></tr>
+          <tr><td>7×7</td><td>3手目</td><td>3手目</td><td class="hi">1手目</td></tr>
+          <tr><td>8×8</td><td>5手目</td><td>7手目</td><td>3手目</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>「何手目に真似をふりきれるか」です。<strong>どの組み合わせでも破れました</strong>。5×5では1手目から、いちばん粘れる8×8の4マスまででも7手目には破れます。盤が大きいほど真似は長持ちしますが、それでも最後まではもちません。</p>
+
+    <p>ところがここからが本題で、<strong>破れることと、得をすることは別</strong>です。上の読み切り表を見直してください。6×6と7×7の3マスまでは、真似を3手目で破れるのに<strong>結果は引き分け</strong>でした。先手は真似をふりきれても、ふりきったことで有利にはなっていないということです。</p>
+
+    <div class="warn-box">
+      <p class="warn-label">言えること・言えないこと</p>
+      <p>この探索で分かったのは「真似だけでは引き分けを保証できない」ということだけです。<strong>後手に勝ちや引き分けの道が無いという意味ではありません</strong>。実際、3マスまでのピースで遊ぶ5×5・6×6・7×7は、どれも引き分けが答えです。後手には別のやりかたがあるというだけのことです。</p>
+    </div>
+
+    <h2 id="token">「つけたし」を1回だけ使えるようにすると</h2>
+    <p>当サイトのオリジナルルール「<strong>つけたし</strong>」は、1ゲームに1回だけ、自分のピースと辺でぴったりくっつけて置いてよい、というものです。ブロックスでいちばんきつい決まりを、1回だけ外せます。</p>
+    <p>これを入れると結果がどう変わるのかも読み切りました。</p>
+
+    <div class="table-wrap">
+      <table class="card-table">
+        <thead><tr><th>盤とピース</th><th>つけたしなし</th><th>つけたしあり</th><th>変化</th></tr></thead>
+        <tbody>
+          <tr><td>5×5・3マスまで</td><td>0</td><td>0</td><td>±0</td></tr>
+          <tr><td>5×5・4マスまで</td><td>0</td><td class="hi">+1</td><td class="hi">+1</td></tr>
+          <tr><td>5×5・21個フル</td><td>+14</td><td class="hi">+19</td><td class="hi">+5</td></tr>
+          <tr><td>6×6・3マスまで</td><td>0</td><td>0</td><td>±0</td></tr>
+          <tr><td>6×6・4マスまで</td><td>+2</td><td>+2</td><td>±0</td></tr>
+          <tr><td>6×6・21個フル</td><td>+3</td><td class="hi">+2</td><td class="hi">-1</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>両方が1回ずつ使えるルールなので、どちらにも等しく効きそうなものですが、<strong>効きかたは盤によってちがいました</strong>。</p>
+    <p>5×5では先手の取り分が増えます。4マスまでで遊ぶときは引き分けが<b>+1</b>の先手勝ちに変わり、21個フルでは<b>+14</b>が<b>+19</b>まで広がりました。小さい盤では、先に動く側のほうが「くっつけて置きたい場面」に先に出会うからです。</p>
+    <p>ところが6×6の21個フルでは逆で、<b>+3</b> が <b>+2</b> に<strong>縮みました</strong>。先手の有利が1マス減ったということです。盤に余裕があると、後手のほうが「あと1手だけ入れたい」場面に追いこまれやすく、その1回を取り返しに使えます。</p>
+
+    <div class="warn-box">
+      <p class="warn-label">言えること・言えないこと</p>
+      <p>この表は5×5と6×6の答えそのものです。<strong>遊べる盤（8×8・11×11・14×14）で「つけたし」がどちらに有利かは読み切れていません。</strong>6×6で向きが変わっている以上、小さい盤の結果をそのまま当てはめることはできません。</p>
+    </div>
+
+    <h2 id="cpu">このサイトのCPUはどのくらい強いか</h2>
+    <p>ゲームのCPUは、上の読み切りとはまったく別のプログラムです。14×14は読み切れないので、CPUは<strong>盤の形から良し悪しを見積もって</strong>手を選んでいます。見ているのは2つだけです。</p>
+    <ul>
+      <li><strong>置いたマスの数</strong>（自分 − 相手）</li>
+      <li><strong>かどの数</strong>（自分 − 相手）。かど＝次に自分が伸ばせる入口の数です。</li>
+    </ul>
+    <p>「つよい」はこれに加えて、自分の候補手それぞれについて<strong>相手の最善の返しまで読んで</strong>から選びます。</p>
+
+    <h3>でたらめに打つ相手との対戦</h3>
+    <p>置ける手の中から等しい確率で1つ選ぶだけの相手と、各24局ずつ。先手・後手を入れかえて半分ずつ打っています。</p>
+
+    <div class="table-wrap">
+      <table class="card-table">
+        <thead><tr><th>盤</th><th>よわい</th><th>ふつう</th><th>つよい</th></tr></thead>
+        <tbody>
+          <tr><td>8×8</td><td>19勝3敗2分（+6.3）</td><td>20勝3敗1分（+5.6）</td><td class="hi">23勝1敗（+11.0）</td></tr>
+          <tr><td>11×11</td><td>21勝3敗（+8.8）</td><td>24勝0敗（+16.8）</td><td class="hi">23勝1敗（+20.8）</td></tr>
+          <tr><td>14×14</td><td>18勝5敗1分（+11.3）</td><td>24勝0敗（+25.4）</td><td class="hi">24勝0敗（+23.9）</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>かっこの中は1局あたりの平均のマス数の差です。</p>
+
+    <h3>CPUどうしの対戦（11×11）</h3>
+
+    <div class="table-wrap">
+      <table class="card-table">
+        <thead><tr><th>対戦</th><th>成績</th><th>平均の差</th></tr></thead>
+        <tbody>
+          <tr><td>つよい 対 ふつう</td><td>15勝8敗1分</td><td class="card-num">+4.1マス</td></tr>
+          <tr><td>ふつう 対 よわい</td><td>18勝4敗2分</td><td class="card-num">+7.3マス</td></tr>
+          <tr><td>つよい 対 よわい</td><td>19勝3敗2分</td><td class="card-num">+10.4マス</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>強さの順番はきちんと付いています。ただし<strong>8×8では差が小さい</strong>のが分かります。盤がせまいと1局が10手ほどで終わってしまい、うまい下手が出る前に置き場所が尽きるからです。じっくり読み合いたいなら11×11以上をおすすめします。</p>
+
+    <h2 id="jissen">遊ぶときに使える話</h2>
+    <h3>最初に小さいピースやまっすぐなピースを置かない</h3>
+    <p>5×5でも6×6でも、<strong>1マスのピース</strong>と<strong>まっすぐなI</strong>は、どちらも<b>-5</b>以下でした。上位に顔を出したことが一度もありません。小さいピースは終盤のすき間うめに取っておきましょう。</p>
+    <p>逆に「この形が最強」とは言えません。5×5で勝てたVは、6×6では負け筋です。<strong>盤を1マス広げただけで順位が入れかわる</strong>ので、読み切れていない8×8以上に当てはめることはできません。</p>
+
+    <h3>大きいピースから置く</h3>
+    <p>終盤は盤がせまくなって、5マスのピースはほとんど置けなくなります。小さいピースはすき間にねじこめるので、最後まで取っておくほうが得です。読み切りの表でも、<strong>大きいピースが入ってはじめて差がつく</strong>という形になっていました。</p>
+
+    <h3>かどの数をかぞえるくせをつける</h3>
+    <p>CPUが見ているのも「置いたマスの数」と「かどの数」の2つだけです。かどは次の手の選択肢そのものなので、ここが減っていると、相手にひとつふさがれただけで行き場を失います。<strong>入口はいつも複数残す</strong>。</p>
+
+    <h3>相手の入口をふさぐ</h3>
+    <p>相手のかどになっているマスに自分のピースを置ければ、相手はそちらへ伸びられなくなります。自分を広げる手と相手をふさぐ手が、同じ1手でできるときがいちばん効率のいい手です。だから<strong>序盤から真ん中でぶつかりに行く</strong>のが基本になります。</p>
+
+    <h2 id="faq">よくある質問</h2>
+
+    <h3>本来の14×14はどちらが勝つのですか？</h3>
+    <p>分かっていません。この記事で読み切れたのは7×7までです。1手目だけで414通り、相手も414通りあって、それが何十手も続きます。同じやりかたでは手が届きません。小さい盤がどれも先手の勝ちだったからといって、14×14もそうだとは言えません。とくに5×5の<b>+14</b>は、盤がせますぎて相手のスタート地点を踏めてしまうという事情によるもので、大きい盤には当てはまりません。事故が起きない6×6と7×7は、どちらも<b>+3</b>でした。</p>
+
+    <h3>後手はどうすればいいのですか？</h3>
+    <p>180度の真似っこは、どの大きさでも破れることが分かりました。ただし読み切りの結果を見ると、3マスまでのピースで遊ぶ5×5・6×6・7×7はどれも引き分けです。つまり<strong>真似以外のやりかたで追いつく道はある</strong>ということです。その中身は、読み切りの結論としては出ていますが、人が覚えられる形の方針としては取り出せていません。</p>
+
+    <h3>先手が有利なら、ハンデはありますか？</h3>
+    <p>このサイトでは入れていません。読み切れた6×6と7×7はどちらも3マス差で、盤のマス数に対してはごくわずかです。ただし8×8以上は読み切れていないので、実際にどれくらい先手が得かは分かりません。気になるなら、先手・後手を交代しながら2局セットで数えるのがおすすめです。</p>
+
+    <h3>ピースは21個で合っていますか？</h3>
+    <p>合っています。1マスから5マスまでのポリオミノ（正方形をつなげた形）を、回転・裏返しで同じものとして数えると 1・1・2・5・12 で合計21個、マスの合計は89です。この記事のプログラムは、この21個を手で書き写すのではなく1マスずつ育てて作り、よく知られている個数と一致することを確かめています。</p>
+
+    <h3>最初に置くピースは、結局どれがいいのですか？</h3>
+    <p>盤の大きさで変わります。5×5では<b>W</b>が<b>+14</b>でいちばん、6×6では<b>X</b>が<b>+3</b>でいちばんでした。しかも5×5の結果は、相手のスタート地点を踏めてしまうという事情によるもので、大きい盤の参考にはなりません。遊べる盤（8×8以上）は読み切れていないので、答えはありません。どちらの盤でも<b>-5</b>以下だったのは<strong>1マスのピース</strong>と<strong>まっすぐなI</strong>なので、少なくともこの2つを最初に置くのは損です。</p>
+
+    <h3>ローカルルール「つけたし」は、どちらに有利ですか？</h3>
+    <p>盤によって逆になります。5×5では先手の取り分が広がり（+14→+19）、6×6では縮みました（+3→+2）。遊べる大きさの盤では読み切れていないので、どちらが得かは分かりません。</p>
+
+    <h3>遊べるページはどこですか？</h3>
+    <p>この記事の計算に使ったルールと同じもので遊べます。盤は8×8・11×11・14×14、CPUは3段階、1台で2人対戦と、離れた友達とのオンライン対戦にも対応しています。</p>
+
+    <a class="cta" href="/games/blokus">ブロックス・デュオで遊んでみる<span class="cta-sub">登録不要・無料・ブラウザですぐ</span></a>
+
+    <h2 id="data">計算の方法と検算</h2>
+    <p>解析プログラムはC言語で書きました。読み切りは「自分の番では自分のマス数が最大になる手を、相手の番では相手が最大になる手を選ぶ」という素直な読みに、3つの工夫を足したものです。</p>
+    <ul>
+      <li><strong>置換表</strong>。同じ局面に別の手順で着いたとき、2回読まないようにします。</li>
+      <li><strong>αβ枝刈り</strong>。結果が変わらないと分かった枝を途中で切ります。</li>
+      <li><strong>大きいピースから試す</strong>。マス数で勝負が決まるゲームなので、大きいピースを先に見るほうが早く枝を切れます。</li>
+    </ul>
+
+    <h3>検算17項目</h3>
+    <p>速くするための工夫は、どれも「答えを変えずに省く」ためのものです。本当に答えが変わっていないかを確かめないと、速いだけの間違いになります。<code>./blokus check</code> で17項目を通していて、全部通りました。大きく3つに分かれます。</p>
+
+    <div class="table-wrap">
+      <table class="card-table">
+        <thead><tr><th>何を確かめたか</th><th>やりかた</th></tr></thead>
+        <tbody>
+          <tr><td>ピースが正しく作れているか</td><td>よく知られたポリオミノの個数と一致するか。回転・裏返しをしても同じピースに戻るか。向きの数が1・2・4・8のどれかか。通り名と形が合っているか</td></tr>
+          <tr><td>ルールの判定が正しいか</td><td>ビット演算を使った判定を、ビットをまったく使わない素朴な書きかたと<b>72万通り</b>突き合わせ。ちがい0</td></tr>
+          <tr><td>読み切りが正しいか</td><td>枝刈りを一切しない素朴な読みと答えが一致するか。置換表の大きさを変えても答えが変わらないか</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>ゲーム画面と同じルールで計算したか</h3>
+    <p>解析プログラムと、実際に遊べるゲーム画面は別々に書いてあります。どちらかがまちがっていたら、記事の数字は遊んでいるゲームの話ではなくなってしまいます。そこで3つめのプログラムを用意しました。</p>
+    <p>ブラウザで実際に48局打たせ、1手ごとに盤と「いま置ける手」を記録します。それを、<strong>C言語ともJavaScriptとも別にPythonでゼロから書いたルール判定</strong>にかけて、同じ答えになるかを見ます。さらに8×8の局面では、C言語の解析プログラムに「いま何通り置けるか」を聞いて、ゲーム画面が出した手の数と突き合わせます。</p>
+
+    <div class="info-box">
+      <p class="info-box-title">照合の結果</p>
+      <p><b>48局</b>を打たせて、<b>735手</b>すべてでPythonの判定と一致。ちがい<b>0</b>。</p>
+      <p>そのうち8×8の<b>257手</b>では、C言語の解析プログラムが数えた「いま置ける手の数」とも一致。ちがい<b>0</b>。</p>
+      <p>ローカルルール「つけたし」を使った手が<b>43手</b>、引き分けで終わった対戦が<b>12局</b>ふくまれています。</p>
+      <p>あわせて、<b>3通り</b>の盤の大きさすべてで、スタート地点がブラウザ・Python・C言語の3つとも同じかどうかを見ています。</p>
+    </div>
+
+    <p>この照合では、実際に2つのまちがいが見つかりました。1つめは<strong>ピースの番号の付けかたがC言語とJavaScriptでずれていた</strong>こと。同じ「3番のピース」が別の形を指していました。2つめは<strong>11×11のスタート地点が、解析プログラムだけ1マスずれていた</strong>ことです。どちらも直して、いまはちがい0です。</p>
+    <p>2つめは、最初の照合では見つかりませんでした。C言語の読み切りが8×8までしか動かないので、11×11は突き合わせの対象から外れていたからです。スタート地点だけなら大きい盤でも聞けると気づいて、全部の大きさで突き合わせるようにしたら出てきました。</p>
+
+    <h3>公開しているもの</h3>
+    <p>この記事の数字は全部、下のファイルから出ています。記事に書いた数字が本当にプログラムの出力と一致しているかは、<code>audit.py</code> が1つずつ機械的に突き合わせます。</p>
+    <ul>
+      <li><code>hub/analysis/blokus/blokus.c</code> — 解析プログラム本体</li>
+      <li><code>hub/analysis/blokus/run-all.sh</code> — <code>out_*.txt</code> を作り直す</li>
+      <li><code>hub/analysis/blokus/browser/</code> — ゲーム画面との照合とCPUの強さ測定</li>
+      <li><code>hub/analysis/blokus/audit.py</code> — 記事の数字とプログラムの出力の突き合わせ</li>
+    </ul>
+
+    <div class="author-box">
+      <p class="author-label">この記事について</p>
+      <p class="author-name">ボドゲ広場</p>
+      <p class="author-bio">このサイトで遊べるゲームを、自分たちで解析して書いています。数字はすべて公開しているプログラムの出力で、よそから持ってきたものはありません。読み切れなかったものは、読み切れなかったと書いています。</p>
+    </div>
+
+    <div class="related">
+      <p class="related-title">関連記事</p>
+      <div class="related-list">
+        <a class="related-link" href="/blog/hex-complete-analysis.html">ヘックスの5×5を読み切った｜25通りの初手は、スワップで全部取り上げられる</a>
+        <a class="related-link" href="/blog/connect4-complete-analysis.html">四目並べの7列×6段を読み切った｜答えは先手の勝ち、41手目に決着</a>
+        <a class="related-link" href="/blog/morris-complete-analysis.html">ナインメンズモリスは9点盤だと最初の1手で勝負がつく</a>
+        <a class="related-link" href="/blog/two-player-online-boardgame.html">2人で遊べる無料オンラインボードゲームおすすめ7選</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- site-nav -->
+  <nav class="site-nav">
+      <div class="site-nav-col">
+        <p>収録ゲーム</p>
+        <a href="/games/bomb">BOMB</a>
+        <a href="/games/pig-tail">ぶたのしっぽ</a>
+        <a href="/games/keiba">バーチャル競馬</a>
+        <a href="/games/page-one">ページワン</a>
+        <a href="/games/coup">謀略</a>
+        <a href="/games/shinkei">神経衰弱</a>
+        <a href="/games/reversi">リバーシ</a>
+        <a href="/games/mancala">マンカラ</a>
+        <a href="/games/morris">ナインメンズモリス</a>
+        <a href="/games/blokus">ブロックス・デュオ</a>
+        <a href="/games/hex">ヘックス</a>
+        <a href="/games/connect4">四目並べ</a>
+        <a href="/games/gomoku">五目並べ</a>
+        <a href="/games/marubatsu">まるばつ</a>
+        <a href="/games/daifugo">大富豪</a>
+        <a href="/games/babanuki">ババ抜き</a>
+        <a href="/games/sevens">7並べ</a>
+        <a href="/games/sugoroku">すごろく</a>
+        <a href="/games/poko-light">ポコっとライト</a>
+        <a href="/games/solitaire">ソリティア</a>
+        <a href="/games/hitblow">ヒットアンドブロー</a>
+        <a href="/games/yacht">ヤッツィー</a>
+        <a href="/games/blackjack">ブラックジャック</a>
+        <a href="/games/tripeaks">トライピークス</a>
+        <a href="/games/pyramid">ピラミッド</a>
+        <a href="/games/picross">お絵かきロジック</a>
+        <a href="/games/15puzzle">15パズル</a>
+        <a href="/games/2048">2048</a>
+        <a href="/games/mine">マインスイーパ</a>
+        <a href="/games/sudoku">ナンプレ</a>
+        <a href="/games/freecell">フリーセル</a>
+        <a href="/games/spider">スパイダーソリティア</a>
+        <a href="/games/neko">ねこさがし</a>
+      </div>
+      <div class="site-nav-col">
+        <p>ゲームを探す</p>
+        <a href="/list/">収録ゲーム一覧</a>
+        <a href="/list/hitori">ひとりで遊べる</a>
+        <a href="/list/minna">みんなで遊べる</a>
+        <a href="/list/online">オンライン対戦</a>
+        <a href="/list/trump">トランプゲーム</a>
+        <a href="/list/party">ブラフ・パーティー</a>
+      </div>
+      <div class="site-nav-col">
+        <p>ルール・攻略</p>
+        <a href="/blog/daifugo-rules.html">大富豪のルール完全ガイド</a>
+        <a href="/blog/sevens-rules.html">7並べのルールと勝ち方</a>
+        <a href="/blog/babanuki-rules.html">ババ抜きのルールとコツ</a>
+        <a href="/blog/pageone-rules.html">ページワンのルール</a>
+        <a href="/blog/trump-games-guide.html">トランプゲームの選び方</a>
+        <a href="/blog/free-online-boardgames.html">無料で遊べるボードゲーム</a>
+        <a href="/blog/hitori-himatsubushi-game.html">ひとりの暇つぶしゲーム14選</a>
+      </div>
+      <div class="site-nav-col">
+        <p>サイト情報</p>
+        <a href="/blog/">ブログ</a>
+        <a href="/about">企業情報</a>
+        <a href="/privacy-policy">プライバシーポリシー</a>
+        <a href="/terms">利用規約</a>
+        <a href="/contact">お問い合わせ</a>
+      </div>
+  </nav>
+  <!-- /site-nav -->
+  <footer>
+    <p class="footer-logo">ボドゲ広場</p>
+    <div class="footer-links">
+      <a href="/">トップ</a>
+      <a href="/blog/">ブログ</a>
+      <a href="/about">運営者情報</a>
+      <a href="/privacy-policy">プライバシーポリシー</a>
+      <a href="/terms">利用規約</a>
+      <a href="/contact">お問い合わせ</a>
+    </div>
+    <p class="footer-copy">© 2026 ボドゲ広場</p>
+  </footer>
+</body>
+</html>

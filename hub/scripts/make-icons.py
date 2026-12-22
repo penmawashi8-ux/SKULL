@@ -53,6 +53,7 @@ THEME = {
     'morris':     ('#e2e7d6', '#4e6133'),
     'connect4':   ('#d8dbe6', '#363a66'),
     'hex':        ('#d0dcda', '#1d6660'),
+    'blokus':     ('#ded6ef', '#4a3a85'),
 }
 
 
@@ -437,6 +438,23 @@ def draw(gid, accent):
                     for dx, dy in ((0, -1), (1, -0.5), (1, 0.5), (0, 1), (-1, 0.5), (-1, -0.5)))
                 fill = A if r + c == 2 else CARD          # ななめ一列だけ自分の色
                 out += f'<polygon points="{pts}" fill="{fill}" stroke="{INK}" stroke-width="3"/>'
+        return out
+
+    if gid == 'blokus':
+        # ピース2個が「かど」だけでふれている形。これがこのゲームの全部。
+        # 4×4ぶんの升目に、2×2のかたまりと L字 を斜めに置く。
+        u, out = 17, ''
+        x0 = (120 - u * 4) / 2
+        y0 = x0
+        def blk(cells, fill):
+            o = ''
+            for r, c in cells:
+                o += (f'<rect x="{x0 + c * u:.1f}" y="{y0 + r * u:.1f}" '
+                      f'width="{u}" height="{u}" rx="2.6" '
+                      f'fill="{fill}" stroke="{INK}" stroke-width="3"/>')
+            return o
+        out += blk([(0, 0), (0, 1), (1, 0), (1, 1)], A)
+        out += blk([(2, 2), (2, 3), (3, 2)], CARD)
         return out
 
     if gid == 'connect4':
