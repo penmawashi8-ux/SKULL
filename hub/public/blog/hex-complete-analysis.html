@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ヘックスの5×5を読み切った｜25通りの初手は、スワップで全部取り上げられる - ボドゲ広場</title>
+  <meta name="description" content="ヘックス（Hex）の5×5を最後まで読み切りました。答えは先手の勝ちで、25通りの初手のうち13通りが勝ち。ところが公式ルールのスワップを入れると、その13通りが全部取り上げられて、どの初手を選んでも後手の勝ちになります。ヘックスには引き分けがありませんが、当サイトのローカルルール「かべ」を1マス入れると引き分けが生まれます。3×3では9通りのかべのうち5通り、4×4では16通りのうち6通りが引き分けでした。" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://boardgamecat.com/blog/hex-complete-analysis.html" />
+  <meta property="og:title" content="ヘックスの5×5を読み切った｜25通りの初手は、スワップで全部取り上げられる - ボドゲ広場" />
+  <meta property="og:description" content="5×5を読み切りました。先手の勝ちで、勝てる初手は25通り中13通り。ところがスワップを入れると、その13通りが全部取り上げられて後手の勝ちになります。かべを1マス入れると、本来起こらない引き分けが生まれます。" />
+  <meta property="og:image" content="https://boardgamecat.com/og-image.png" />
+  <meta property="og:locale" content="ja_JP" />
+  <link rel="canonical" href="https://boardgamecat.com/blog/hex-complete-analysis.html" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5436923510883200" crossorigin="anonymous"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "ヘックスの5×5を読み切った｜25通りの初手は、スワップで全部取り上げられる",
+  "description": "5×5を読み切りました。先手の勝ちで、勝てる初手は25通り中13通り。ところがスワップを入れると、その13通りが全部取り上げられて後手の勝ちになります。かべを1マス入れると、本来起こらない引き分けが生まれます。",
+  "url": "https://boardgamecat.com/blog/hex-complete-analysis.html",
+  "datePublished": "2026-12-22",
+  "dateModified": "2026-12-22",
+  "inLanguage": "ja",
+  "author": {
+    "@type": "Person",
+    "name": "ねこまる",
+    "url": "https://boardgamecat.com/about"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "ボドゲ広場",
+    "url": "https://boardgamecat.com"
+  },
+  "about": {
+    "@type": "Game",
+    "name": "ヘックス",
+    "url": "https://boardgamecat.com/games/hex"
+  }
+}
+  </script>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #fffaf0; color: #4a3524; font-family: 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif; line-height: 1.8; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    header { background: #fffaf0; border-bottom: 2px solid rgba(74,53,36,0.17); padding: 14px 20px; position: sticky; top: 0; z-index: 10;  }
+    .header-inner { max-width: 720px; margin: 0 auto; display: flex; align-items: center; gap: 8px; }
+    .breadcrumb-link { font-size: 12px; color: #543f2b; }
+    .breadcrumb-link:hover { color: #633a18; }
+    .sep { color: #4c4235; font-size: 12px; }
+    .current-bc { font-size: 12px; color: #543f2b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .container { max-width: 720px; margin: 0 auto; padding: 0 20px 80px; }
+    .article-header { padding: 36px 0 28px; }
+    .tag { display: inline-block; font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: #633a18; background: #fb923c1a; border: 1px solid #fb923c4d; padding: 3px 10px; border-radius: 20px; margin-bottom: 14px; }
+    h1 { font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; font-size: 24px; font-weight: 900; color: #4a3524; line-height: 1.55; margin-bottom: 14px; }
+    .meta { font-size: 11px; color: #543f2b; }
+    .divider { height: 1px; background: linear-gradient(to right, transparent, rgba(74,53,36,0.24), transparent); margin: 0 0 28px; }
+    .lead { font-size: 14px; color: #856d42; background: #fffaf0; border-left: 3px solid #c6732f; padding: 14px 16px; border-radius: 0 8px 8px 0; margin-bottom: 32px; line-height: 1.8; }
+    .toc { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin-bottom: 32px; }
+    .toc-title { font-size: 11px; letter-spacing: 0.15em; color: #633a18; margin-bottom: 10px; font-weight: 700; }
+    .toc ol { padding-left: 20px; margin: 0; }
+    .toc li { font-size: 13px; color: #514328; margin-bottom: 5px; }
+    .toc a:hover { color: #4a3524; }
+    h2 { font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; font-size: 18px; font-weight: 700; color: #4a3524; margin: 36px 0 12px; padding-left: 12px; border-left: 3px solid #c6732f; line-height: 1.5; scroll-margin-top: 70px; }
+    h3 { font-size: 15px; font-weight: 700; color: #514328; margin: 24px 0 8px; }
+    p { font-size: 14px; color: #514328; margin-bottom: 16px; line-height: 1.85; }
+    ul, ol { padding-left: 22px; margin-bottom: 16px; }
+    li { font-size: 14px; color: #514328; margin-bottom: 6px; line-height: 1.8; }
+    strong { color: #514328; }
+    .info-box { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin: 20px 0; }
+    .info-box-title { font-size: 11px; letter-spacing: 0.15em; color: #633a18; margin-bottom: 10px; font-weight: 700; }
+    .table-wrap { overflow-x: auto; margin: 20px 0 28px; }
+    .card-table { width: 100%; border-collapse: collapse; min-width: 460px; }
+    .card-table th { font-size: 11px; letter-spacing: 0.1em; color: #633a18; font-weight: 700; padding: 8px 12px; border-bottom: 1px solid #fb923c40; text-align: left; white-space: nowrap; }
+    .card-table td { font-size: 13px; color: #514328; padding: 10px 12px; border-bottom: 1px solid rgba(74,53,36,0.14); line-height: 1.6; vertical-align: top; white-space: nowrap; }
+    .card-table tr:last-child td { border-bottom: none; }
+    .card-num { font-weight: 700; color: #633a18; font-size: 14px; white-space: nowrap; }
+    .hi { color: #633a18; font-weight: 700; }
+    .tip-box { background: #fb923c12; border: 1px solid #fb923c33; border-radius: 14px; padding: 16px 18px; margin: 24px 0; }
+    .tip-label { font-size: 10px; letter-spacing: 0.2em; color: #633a18; font-weight: 700; margin-bottom: 8px; }
+    .tip-box p { font-size: 13px; color: #514328; margin: 0; }
+    .warn-box { background: #fffaf0; border: 1px solid rgba(198, 161, 47, 0.2); border-radius: 14px; padding: 16px 18px; margin: 20px 0; }
+    .warn-label { font-size: 10px; letter-spacing: 0.2em; color: #534314; font-weight: 700; margin-bottom: 8px; }
+    .warn-box p { font-size: 13px; color: #514328; margin: 0; }
+    .diagram { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 12px; padding: 16px 18px; margin: 18px 0; font-size: 14px; line-height: 1.7; color: #856d42; overflow-x: auto; white-space: pre; }
+    .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 5px; font-size: 12px; }
+    .bar-label { width: 58px; text-align: right; color: #543f2b; flex-shrink: 0; }
+    .bar-track { flex: 1; background: #fffaf0; border-radius: 4px; height: 14px; overflow: hidden; }
+    .bar-fill { background: #227872; height: 100%; border-radius: 4px; }
+    .bar-val { width: 92px; color: #543f2b; font-size: 11px; flex-shrink: 0; }
+    .cta { display: block; background: #ad5a29; color: #fffaf0; text-align: center; padding: 18px 24px; border-radius: 999px; font-weight: 700; font-size: 16px; margin: 36px 0 20px; box-shadow: 3px 3px 0 #4a3524; transition: opacity 0.2s; font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; }
+    .cta:hover { opacity: 0.9; }
+    .cta-sub { font-size: 11px; font-weight: 400; opacity: 0.8; display: block; margin-top: 4px; }
+    .author-box { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin: 32px 0; }
+    .author-label { font-size: 9px; letter-spacing: 0.2em; color: #543f2b; font-weight: 700; margin-bottom: 6px; }
+    .author-name { font-size: 14px; font-weight: 700; color: #4a3524; margin-bottom: 6px; }
+    .author-bio { font-size: 13px; color: #543f2b; line-height: 1.75; margin: 0; }
+    .related { margin-top: 48px; padding-top: 28px; border-top: 1px solid rgba(74,53,36,0.19); }
+    .related-title { font-size: 11px; letter-spacing: 0.2em; color: #543f2b; margin-bottom: 14px; }
+    .related-list { display: flex; flex-direction: column; gap: 10px; }
+    .related-link { background: #fffaf0; border: 1px solid rgba(74,53,36,0.19); border-radius: 14px; padding: 12px 16px; font-size: 13px; color: #856d42; transition: border-color 0.2s; }
+    .related-link:hover { border-color: #fb923c4d; color: #4a3524; }
+    footer { border-top: 2px solid rgba(74,53,36,0.14); padding: 32px 20px; text-align: center; }
+    .footer-logo { font-size: 11px; color: #4e4113; letter-spacing: 0.2em; margin-bottom: 10px; }
+    .footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 20px; margin-bottom: 14px; }
+    .footer-links a { font-size: 11px; color: #543f2b; white-space: nowrap; }
+    .footer-links a:hover { color: #514328; }
+    .footer-copy { font-size: 11px; color: #4f4335; }
+    .site-nav { max-width: 900px; margin: 0 auto 28px; display: flex; flex-wrap: wrap;
+      gap: 24px 40px; text-align: left; }
+    .site-nav-col { min-width: 140px; }
+    .site-nav-col p { font-size: 11px; letter-spacing: 0.12em; color: #543f2b;
+      font-weight: 700; margin-bottom: 8px; }
+    .site-nav-col a { display: block; font-size: 12px; color: #543f2b;
+      line-height: 1.9; white-space: nowrap; }
+    .site-nav-col a:hover { color: #514328; }
+  </style>
+  <!-- retro-theme -->
+  <link rel="stylesheet" href="/blog/article.css" />
+  <style>:root { --accent: #227872; }</style>
+  <!-- retro-theme -->
+
+  <!-- breadcrumb-jsonld -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ボドゲ広場","item":"https://boardgamecat.com/"},{"@type":"ListItem","position":2,"name":"ブログ","item":"https://boardgamecat.com/blog/"},{"@type":"ListItem","position":3,"name":"ヘックスの5×5を読み切った｜25通りの初手は、スワップで全部取り上げられる","item":"https://boardgamecat.com/blog/hex-complete-analysis.html"}]}</script>
+  <!-- /breadcrumb-jsonld -->
+</head>
+<body>
+  <style>
+    /* この記事の表は列が多いので、せまい画面でも横に出さずに収める */
+    .card-table { min-width: 0; }
+    .card-table th, .card-table td { padding-left: 7px; padding-right: 7px; }
+    .card-table th { letter-spacing: 0.04em; }
+    .card-table td.card-num { white-space: nowrap; }
+    /* 盤の図。マスの位置をそのまま並べたいので等幅で */
+    .hexmap { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: #fffaf0;
+      border: 1px solid rgba(74,53,36,0.24); border-radius: 12px; padding: 16px 18px; margin: 18px 0;
+      font-size: 14px; line-height: 1.7; color: #514328; overflow-x: auto; white-space: pre; }
+    .hexmap b { color: #176963; }
+  </style>
+
+  <header>
+    <div class="header-inner">
+      <a href="/" class="breadcrumb-link">ボドゲ広場</a>
+      <span class="sep">/</span>
+      <a href="/blog/" class="breadcrumb-link">ブログ</a>
+      <span class="sep">/</span>
+      <span class="current-bc">ヘックスを読み切る</span>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="article-header">
+      <span class="tag">データ解析</span>
+      <h1>ヘックスの5×5を<br>読み切った</h1>
+      <p class="meta">2026.12.22 ｜ ボドゲ広場</p>
+    </div>
+    <div class="divider"></div>
+
+    <div class="lead">ヘックスは、六角形のマスを取り合って自分の2辺をつなぐだけのゲームです。さいころもカードもないので、盤の大きさを決めてしまえば<strong>双方が最善を尽くしたらどうなるか</strong>は遊ぶ前から決まっています。5×5を最後まで読み切りました。答えは<strong>先手の勝ち</strong>。25通りある初手のうち<strong>13通りが勝ち</strong>です。ところが公式ルールの<strong>スワップ</strong>を入れると、その13通りが<strong>そっくり後手に取り上げられて</strong>、どの初手を選んでも後手の勝ちになります。さらに、ヘックスには本来<strong>引き分けがありません</strong>が、当サイトのローカルルール「かべ」を1マス入れると引き分けが生まれました。</div>
+
+    <div class="toc">
+      <p class="toc-title">この記事の内容</p>
+      <ol>
+        <li><a href="#wakaru">この記事で「確定していること」と「していないこと」</a></li>
+        <li><a href="#rule">どのルールで計算したか</a></li>
+        <li><a href="#ban">まず盤を数える</a></li>
+        <li><a href="#solve">1辺1マスから5マスまで、全部先手の勝ち</a></li>
+        <li><a href="#first">勝てる初手は、短いほうの対角線に並ぶ</a></li>
+        <li><a href="#swap">スワップを入れると、勝てる初手が全部消える</a></li>
+        <li><a href="#nanite">何手目で決まるのか</a></li>
+        <li><a href="#kabe">「かべ」を1つ入れると引き分けが生まれる</a></li>
+        <li><a href="#bridge">ブリッジを数えるだけで、計算が何百倍も速くなる</a></li>
+        <li><a href="#cpu">このサイトのCPUはどのくらい強いか</a></li>
+        <li><a href="#jissen">遊ぶときに使える話</a></li>
+        <li><a href="#faq">よくある質問</a></li>
+        <li><a href="#data">計算の方法と検算</a></li>
+      </ol>
+    </div>
+
+    <h2 id="wakaru">この記事で「確定していること」と「していないこと」</h2>
+    <p>ヘックスは、盤の上のことが全部おたがいに見えていて、運の要素がまったくありません。こういうゲームは、原理のうえでは<strong>最後まで読み切れば答えが出ます</strong>。問題は、読み切れる大きさかどうかだけです。</p>
+
+    <div class="info-box">
+      <p class="info-box-title">数字の読み方</p>
+      <p><strong>5×5と、それより小さい盤の答えは確定です。</strong>下限でも目安でも、何回か対戦させた結果でもありません。その盤で双方が最善を尽くしたら誰が勝つか、そのものです。</p>
+      <p><strong>7×7と11×11は読み切っていません。</strong>ゲームには入れてありますが、この記事に答えは書いていません。途中までの読みを「たぶんこうだろう」として載せてもいません。マスの数だけ数えてあります。</p>
+      <p><strong>「先手に勝ち筋がある」こと自体は、盤の大きさによらず証明されています。</strong>ただしそれは<strong>勝ちかたを教えてくれない証明</strong>で、当サイトが計算したものでもありません。詳しくは<a href="#faq" style="text-decoration:underline">よくある質問</a>に書きました。</p>
+    </div>
+
+    <h2 id="rule">どのルールで計算したか</h2>
+    <p>ルールの細かいところで結論は変わるので、先に書いておきます。</p>
+    <ul>
+      <li>盤は <b>n×n</b> のひし形。マスは六角形で、となりは最大6方向です。</li>
+      <li><strong>先手（赤）は上の辺と下の辺</strong>、<strong>後手（青）は左の辺と右の辺</strong>をつなげば勝ち。</li>
+      <li>1手に1マス、交互に取ります。置いた石は動かず、取られることもありません。パスはできません。</li>
+      <li>マスの名前は、横が <b>a, b, c…</b>、縦が <b>1, 2, 3…</b>。左上が a1、右下が e5（5×5のとき）です。</li>
+      <li>ローカルルール「かべ」は、1マスがどちらにも使えなくなるルールです。かべは誰の石でもありません。</li>
+      <li>スワップ（パイルール）は、先手が1手目を置いたあと、後手が「その石を自分のものにして手番を返す」か「そのまま続ける」かを選べるルールです。</li>
+    </ul>
+
+    <h2 id="ban">まず盤を数える</h2>
+    <p>読み切りに入る前に、盤そのものを数えておきます。六角形のマスは、まん中なら6方向にとなりがありますが、辺ぎわは4つ、かどは2つか3つしかありません。</p>
+
+    <div class="table-wrap">
+      <table class="card-table">
+        <thead><tr><th>盤</th><th>マス</th><th>となりどうしの組</th><th>となり2個</th><th>となり3個</th><th>となり4個</th><th>となり6個</th></tr></thead>
+        <tbody>
+          <tr><td>3×3</td><td class="card-num">9</td><td class="card-num">16</td><td>2</td><td>2</td><td>4</td><td>1</td></tr>
+          <tr><td>4×4</td><td class="card-num">16</td><td class="card-num">33</td><td>2</td><td>2</td><td>8</td><td>4</td></tr>
+          <tr><td>5×5</td><td class="card-num">25</td><td class="card-num">56</td><td>2</td><td>2</td><td>12</td><td>9</td></tr>
+          <tr><td>7×7</td><td class="card-num">49</td><td class="card-num">120</td><td>2</td><td>2</td><td>20</td><td>25</td></tr>
+          <tr><td>11×11</td><td class="card-num">121</td><td class="card-num">320</td><td>2</td><td>2</td><td>36</td><td>81</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>かどが「2個」と「3個」に分かれるのが、ひし形の盤の特徴です。向かい合う2つのかど（a1 と e5）はとなりが2つしかなく、残りの2つのかど（e1 と a5）は3つあります。ここがマス目の盤とちがうところで、盤のはしに置いた石がほとんど働かない理由でもあります。</p>
+
+    <h2 id="solve">1辺1マスから5マスまで、全部先手の勝ち</h2>
+    <p>空の盤から最後まで読み切った結果です。調べた局面の数は、置換表（同じ局面を2回読まないための表）を 2<sup>24</sup> にしたときの値です。</p>
+
+    <div class="table-wrap">
+      <table class="card-table">
+        <thead><tr><th>盤</th><th>結果</th><th>調べた局面</th></tr></thead>
+        <tbody>
+          <tr><td>1×1</td><td class="hi">先手の勝ち</td><td class="card-num">1</td></tr>
+          <tr><td>2×2</td><td class="hi">先手の勝ち</td><td class="card-num">2</td></tr>
+          <tr><td>3×3</td><td class="hi">先手の勝ち</td><td class="card-num">24</td></tr>
+          <tr><td>4×4</td><td class="hi">先手の勝ち</td><td class="card-num">2,293</td></tr>
+          <tr><td>5×5</td><td class="hi">先手の勝ち</td><td class="card-num">2,410,029</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>どれも先手の勝ちです。これは偶然ではありません。ヘックスには引き分けが無いので、「後手に勝ち筋がある」と仮定すると、先手は1手目を適当に置いてから後手のつもりでその勝ち筋をなぞれば勝ててしまいます。石が1個多いことは、ヘックスでは絶対に損になりません。つまり後手に勝ち筋があるという仮定は成り立たず、先手に勝ち筋があることになります。<strong>戦略盗み</strong>と呼ばれる議論です。</p>
+
+    <div class="warn-box">
+      <p class="warn-label">注意</p>
+      <p>この議論は「先手に勝ち筋がある」ことしか言いません。<strong>どう打てば勝てるのかは、まったく教えてくれません。</strong>上の表の5×5までは、勝ちかたの中身まで計算で出しています。7×7から先は、勝てることだけが分かっていて、勝ちかたは分からないままです。</p>
+    </div>
+
+    <h2 id="first">勝てる初手は、短いほうの対角線に並ぶ</h2>
+    <p>25通り（5×5のとき）ある初手を、1つずつ全部解き直しました。</p>
+
+    <div class="table-wrap">
+      <table class="card-table">
+        <thead><tr><th>盤</th><th>勝てる初手</th><th>負ける初手</th><th>のべ局面</th></tr></thead>
+        <tbody>
+          <tr><td>3×3</td><td class="hi">5 / 9</td><td>4</td><td class="card-num">241</td></tr>
+          <tr><td>4×4</td><td class="hi">4 / 16</td><td>12</td><td class="card-num">31,842</td></tr>
+          <tr><td>5×5</td><td class="hi">13 / 25</td><td>12</td><td class="card-num">122,252,643</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>4×4がきれいです。勝てる初手は16マス中たった4マスで、しかもそれは <b>d1・c2・b3・a4</b>。盤に並べるとこうなります。</p>
+
+    <div class="hexmap">4×4（○ が勝てる初手、・ が負ける初手）
+
+  ・ ・ ・ <b>○</b>
+   ・ ・ <b>○</b> ・
+    ・ <b>○</b> ・ ・
+     <b>○</b> ・ ・ ・</div>
+
+    <p>先手は上下をつなぎたいので、上の辺と下の辺を最短で結ぶ線の上に乗るのが一番いい、ということです。これが「<strong>短いほうの対角線</strong>」と呼ばれる筋です。5×5でも同じことが起きます。</p>
+
+    <div class="hexmap">5×5（○ が勝てる初手、・ が負ける初手）
+
+  ・ ・ ・ ・ <b>○</b>
+   ・ <b>○</b> <b>○</b> <b>○</b> <b>○</b>
+    ・ <b>○</b> <b>○</b> <b>○</b> ・
+     <b>○</b> <b>○</b> <b>○</b> <b>○</b> ・
+      <b>○</b> ・ ・ ・ ・</div>
+
+    <p>勝てる13マスは、対角線のまわりにかたまっています。負ける12マスは、上の辺の左より（a1・b1・c1・d1）、下の辺の右より（b5・c5・d5・e5）、左はしの上（a2・a3）、右はしの下（e3・e4）。つまり<strong>自分のつなぎたい2辺から見て遠回りになる側</strong>です。迷ったら対角線の上、というのは遊ぶときにもそのまま使えます。</p>
+
+    <div class="tip-box">
+      <p class="tip-label">ここだけ覚えるなら</p>
+      <p>自分がつなぎたい2辺を結ぶ、いちばん短い線を思い浮かべてください。その線の上か、すぐ横。序盤に置く場所はそれで足ります。盤のはしは、通れる道が少ないぶんほとんど働きません。</p>
+    </div>
+
+    <h2 id="swap">スワップを入れると、勝てる初手が全部消える</h2>
+    <p>ここからが、ヘックスでいちばんおもしろいところです。</p>
+    <p>ヘックスは先手が有利すぎるので、公式戦では<strong>スワップ</strong>（パイルール）を使います。先手が1手目を置いたあと、後手は「その石を自分のものにして手番を返す」か「そのまま続ける」かを選べる、というルールです。</p>
+    <p>計算してみると、このルールの効き目は徹底していました。</p>
+
+    <div class="table-wrap">
+      <table class="card-table">
+        <thead><tr><th>盤</th><th>スワップなしで勝てる初手</th><th>スワップありで勝てる初手</th><th>後手がスワップを選ぶ初手</th></tr></thead>
+        <tbody>
+          <tr><td>3×3</td><td>5 / 9</td><td class="hi">0 / 9</td><td class="card-num">5</td></tr>
+          <tr><td>4×4</td><td>4 / 16</td><td class="hi">0 / 16</td><td class="card-num">4</td></tr>
+          <tr><td>5×5</td><td>13 / 25</td><td class="hi">0 / 25</td><td class="card-num">13</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><strong>どの初手を選んでも後手の勝ちです。</strong>しかも、後手がスワップを選ぶ初手の数が、スワップ無しで先手が勝てた初手の数とぴったり一致しています。5×5なら13と13。</p>
+    <p>理由は、計算してみると拍子抜けするほど簡単でした。<strong>スワップしてもしなくても、盤の形は同じ</strong>なのです。ちがうのは「どちらがどの色か」だけ。1手目を置いた直後の局面を、左右をつなぐ側から見た勝ち負けを考えると——</p>
+    <ul>
+      <li><strong>そのまま</strong>なら、左右をつなぐ側は後手。</li>
+      <li><strong>スワップ</strong>なら、左右をつなぐ側は先手。</li>
+    </ul>
+    <p>ヘックスには引き分けが無いので、この局面は「左右の側が勝ち」か「上下の側が勝ち」のどちらかに必ず決まります。後手は、自分が勝つほうの札を選べばいいだけです。先手がどんなに良い手を選んでも、良い手だからこそ取り上げられる。<strong>先手は「取られても困らない、ほどほどの手」を探さないといけない</strong>という、このゲーム特有の駆け引きはここから来ています。</p>
+
+    <h2 id="nanite">何手目で決まるのか</h2>
+    <p>「先手の勝ち」といっても、何手かかるかは別の話です。勝つ側は最短で決めたい、負ける側は1手でも長く引き延ばしたい。両方が最善を尽くしたときに何手目で決着するかを計算しました。</p>
+
+    <div class="table-wrap">
+      <table class="card-table">
+        <thead><tr><th>盤</th><th>決まる手</th><th>マスの数</th><th>手順</th></tr></thead>
+        <tbody>
+          <tr><td>2×2</td><td class="hi">3手目</td><td>4</td><td class="card-num">b1 a1 a2</td></tr>
+          <tr><td>3×3</td><td class="hi">5手目</td><td>9</td><td class="card-num">b2 a1 b1 c1 a3</td></tr>
+          <tr><td>4×4</td><td class="hi">9手目</td><td>16</td><td class="card-num">c2 c1 d1 b4 d3 a1 d2 b1 c4</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>4×4は16マスあるのに9手目で終わります。つまり<strong>盤の半分強しか埋まらないうちに決着する</strong>ということです。負ける側がどれだけ粘っても、これ以上は延ばせません。ヘックスが「最後まで埋める」ゲームに見えないのは、このためです。</p>
+
+    <h2 id="kabe">「かべ」を1つ入れると引き分けが生まれる</h2>
+    <p>ボドゲ広場では、ヘックスにローカルルール「かべ」を足しました。盤のどこか1マスが壁になり、どちらも使えません。たった1マス減るだけですが、これが効きます。</p>
+    <p><strong>ヘックス本来のルールでは、引き分けは絶対に起こりません。</strong>盤が埋まったとき、かならずどちらか一方だけがつながっています。ところがかべを入れると、どちらも相手をふさぎ切れないまま盤が埋まる、ということが起こります。</p>
+    <p>かべの位置を1マスずつ全部動かして解き直しました。</p>
+
+    <div class="table-wrap">
+      <table class="card-table">
+        <thead><tr><th>盤</th><th>先手の勝ち</th><th>引き分け</th><th>後手の勝ち</th></tr></thead>
+        <tbody>
+          <tr><td>3×3（かべ9通り）</td><td>4</td><td class="hi">5</td><td>0</td></tr>
+          <tr><td>4×4（かべ16通り）</td><td>10</td><td class="hi">6</td><td>0</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>3×3では9通り中5通り、4×4では16通り中6通りが引き分けになりました。まん中に近いマスほど引き分けになりやすく、かどに入ったときはほとんど影響がありません。3×3で a1（となりが2つしかないかど）にかべを入れたときは、先手の1手目を置いた時点でもう勝ちが確定していました。</p>
+
+    <div class="info-box">
+      <p class="info-box-title">後手の勝ちが1つも無い</p>
+      <p>かべをどこに入れても、<strong>後手の勝ちになる盤は1つもありませんでした。</strong>これも偶然ではなく、さっきの戦略盗みで説明がつきます。かべがあっても「石が1個多いことは損にならない」は変わらないので、後手に勝ち筋があるという仮定は成り立ちません。残るのは先手の勝ちか引き分けだけ。計算結果はそのとおりになりました。</p>
+    </div>
+
+    <h2 id="bridge">ブリッジを数えるだけで、計算が何百倍も速くなる</h2>
+    <p>5×5の読み切りは、最初はまったく終わりませんでした。何時間走らせても答えが出ない。効いたのは、人間がヘックスを打つときに使っている<strong>ブリッジ</strong>という形を、プログラムにも教えることでした。</p>
+
+    <div class="hexmap">ブリッジ（● が自分の石、・ が空きマス）
+
+   ● ・
+    ・ ●
+
+相手が上の「・」に入ってきたら、下の「・」に打つ。
+逆も同じ。つまり、この2つの石はもうつながっている。</div>
+
+    <p>自分の石2つが、空きマス2つをはさんで斜めに向かい合っている形です。相手が片方に入ってきても、もう片方に打てば必ずつながる。だから<strong>離れていてもつながっているのと同じ</strong>に扱えます。これを数珠つなぎにして、両方の辺まで届いていたら、その時点で勝ちが確定します。最後まで読まなくていい。</p>
+    <p>もうひとつ効いたのが<strong>手の並べ替え</strong>です。「あと何マス取れば2辺がつながるか」を両者について数えて、自分にとっても相手にとっても要になっているマスから先に読みます。勝ち筋を早く見つけられれば、残りを読まずに済みます。</p>
+    <p>どれがどれだけ効いたのかを測りました。どの組み合わせでも答えは同じ（先手の勝ち）でなければいけないので、それも一緒に確かめています。</p>
+
+    <div class="table-wrap">
+      <table class="card-table">
+        <thead><tr><th>5×5で使った工夫</th><th>調べた局面</th><th>かかった時間</th></tr></thead>
+        <tbody>
+          <tr><td>ぜんぶ入り</td><td class="card-num">2,408,966</td><td>2.66秒</td></tr>
+          <tr><td>ブリッジを使わない</td><td class="card-num">8,959,509</td><td>5.50秒</td></tr>
+          <tr><td>置換表を使わない</td><td class="card-num">17,958,114</td><td>14.50秒</td></tr>
+          <tr><td>手を並べ替えない</td><td class="card-num">10億で打ち切り</td><td>390.58秒</td></tr>
+          <tr><td>ブリッジも並べ替えも無し</td><td class="card-num">10億で打ち切り</td><td>164.83秒</td></tr>
+          <tr><td>どれも無し</td><td class="card-num">10億で打ち切り</td><td>86.29秒</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>いちばん効いているのは<strong>手の並べ替え</strong>でした。これを外すと10億局面を調べても終わりません。ブリッジは局面数を3.7分の1に、置換表は7.5分の1にしています。「どれも無し」が速く打ち切りに達しているのは、1局面あたりの処理が軽いぶん数だけ稼げるからで、答えには近づいていません。</p>
+
+    <div class="warn-box">
+      <p class="warn-label">読み切れなかったもの</p>
+      <p>6×6は<strong>読み切れていません</strong>。5×5が240万局面で終わるのに対して、6×6は<strong>90億9325万1072局面</strong>まで調べたところで打ち切りました。マスが11個増えるだけで、これだけ変わります。かべ入りの5×5（まん中にかべ）も、<strong>58億8880万2816局面</strong>で打ち切りです。引き分けがありうると、ブリッジによる打ち切りが効かなくなるので、かべ無しの5×5（240万局面）とは別物の重さになります。</p>
+    </div>
+
+    <h2 id="cpu">このサイトのCPUはどのくらい強いか</h2>
+    <p>ボドゲ広場のヘックスのCPUは3段階です。どれくらい差があるのかを、実際に対戦させて測りました。</p>
+
+    <div class="table-wrap">
+      <table class="card-table">
+        <thead><tr><th>相手</th><th>盤</th><th>よわい</th><th>ふつう</th><th>つよい</th></tr></thead>
+        <tbody>
+          <tr><td>でたらめに置く相手（30局）</td><td>5×5</td><td>25勝5敗</td><td>29勝1敗</td><td class="hi">30勝0敗</td></tr>
+          <tr><td>でたらめに置く相手（30局）</td><td>7×7</td><td>19勝11敗</td><td>30勝0敗</td><td class="hi">30勝0敗</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>「ふつう」と「つよい」は、でたらめな相手にはほとんど負けません。これでは差が見えないので、CPU同士でも戦わせました。</p>
+
+    <div class="table-wrap">
+      <table class="card-table">
+        <thead><tr><th>対戦（7×7・24局・先後を半分ずつ）</th><th>結果</th></tr></thead>
+        <tbody>
+          <tr><td>つよい 対 ふつう</td><td class="hi">16勝8敗</td></tr>
+          <tr><td>ふつう 対 よわい</td><td class="hi">24勝0敗</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>もう少し細かく測るために、<strong>読み切った5×5の最善手と見くらべました。</strong>ランダムに作った局面のうち「勝てる手が存在する」203局面について、CPUがその中の1つを選べたかどうかです。</p>
+
+    <div class="bar-row"><span class="bar-label">よわい</span><span class="bar-track"><span class="bar-fill" style="width:34.5%"></span></span><span class="bar-val">70/203（34.5%）</span></div>
+    <div class="bar-row"><span class="bar-label">ふつう</span><span class="bar-track"><span class="bar-fill" style="width:59.6%"></span></span><span class="bar-val">121/203（59.6%）</span></div>
+    <div class="bar-row"><span class="bar-label">つよい</span><span class="bar-track"><span class="bar-fill" style="width:87.2%"></span></span><span class="bar-val">177/203（87.2%）</span></div>
+
+    <p style="margin-top:16px;">「よわい」はほぼでたらめに置きます（1手で勝てるときだけはそこへ置きます）。「ふつう」は1手先の形を見て選び、「つよい」は時間のゆるすかぎり先まで読みます。どちらも、ブリッジを「もうつながっている」ものとして数えるので、人間が打つときの感覚に近い形を選びます。</p>
+
+    <div class="warn-box">
+      <p class="warn-label">この数字について</p>
+      <p>対戦相手も局面もランダムに作っているので、測り直すと数ポイント動きます。「つよい」を作る途中で、ブリッジを数えすぎて<strong>まだつながっていないのに「つながった」と判断してしまう不具合</strong>があり、そのときは87.2%ではなく79.3%でした。この記事の数字は直したあとのものです。</p>
+    </div>
+
+
+    <h2 id="jissen">遊ぶときに使える話</h2>
+    <h3>1. ブリッジを数珠つなぎにする</h3>
+    <p>計算を何百倍も速くしたのと同じ理屈が、そのまま打ちかたになります。ブリッジでつないだ石は、もうつながっているものとして数えてください。相手が割り込んできたら、反対側に打つ。それだけで必ず合流できます。自分からブリッジの間を埋めるのは、ほとんどの場合もったいない1手です。</p>
+    <h3>2. 辺のそばでは、2段目が辺とつながっている</h3>
+    <p>自分の辺から2列目にある石は、手前の空きマス2つが空いていれば、1手も使わずに辺に届きます。相手が片方をふさいでも、もう片方から入れるからです。終盤で手が足りないとき、辺ぎわに1手使う前にこれを確かめてください。</p>
+    <h3>3. 相手を止める手が、自分をつなぐ手になる</h3>
+    <p>「守るか攻めるか」で迷う必要がありません。相手の道をふさいだ石は、そのまま自分の道の一部になります。だから、相手のいちばん細い通り道を探して、そこに置くのが基本です。</p>
+    <h3>4. スワップがあるときは、強すぎる初手を避ける</h3>
+    <p>計算で分かったとおり、良い初手ほど取り上げられます。スワップありで遊ぶときの1手目は、「取られても困らない、ほどほどの場所」を選ぶのが正しい。かどに近い、ちょっと弱めのマスが選ばれるのはこのためです。</p>
+
+    <h2 id="faq">よくある質問</h2>
+    <h3>どんな大きさでも先手が勝てるのですか？</h3>
+    <p>「先手に勝ち筋がある」ことは、盤の大きさによらず証明されています。本文に書いた戦略盗みの議論です。ただしこれは<strong>当サイトが計算したものではありません</strong>し、勝ちかたを教えてくれる証明でもありません。当サイトが実際に勝ちかたの中身まで出せたのは5×5までです。</p>
+    <h3>11×11はどちらが勝つのですか？</h3>
+    <p>この記事では答えません。読み切っていないからです。6×6ですら90億局面を調べたところで打ち切りました。</p>
+    <h3>引き分けが無いのは本当ですか？</h3>
+    <p>かべルールをオフにしているかぎり本当です。検算として、石で埋めつくした盤を14万通り作り、「両方が勝っている」「両方が負けている」が1つも出ないことを確かめました。かべを入れると引き分けが生まれるのは本文のとおりです。</p>
+    <h3>この結果は自分で確かめられますか？</h3>
+    <p>できます。計算に使ったプログラムは <b>hub/analysis/hex/hex.c</b> として、記事と同じ場所（このサイトのソース）に置いてあります。<b>./hex check</b> で検算16項目、<b>./hex solve 5</b> で5×5の読み切り、<b>./hex swap 5</b> でスワップの計算が走ります。</p>
+
+    <h2 id="data">計算の方法と検算</h2>
+    <p>読み切りは C で書きました。盤は 64 ビットの整数2つ（先手の石・後手の石）で持ち、つながり判定はビット演算です。この持ちかたの都合で、扱える盤は 8×8 までになっています。</p>
+    <ul>
+      <li><strong>置換表</strong>：同じ局面に別の手順で着いたとき、2回読まないための表。180度回した盤と見くらべて、同じ形は1つにまとめています。</li>
+      <li><strong>union-find</strong>：石を置くたびに「どの石とどの石がつながったか」を差分で管理し、手を戻すときに元へ戻します。毎回ぜんぶ塗り直すより速くなります。</li>
+      <li><strong>ブリッジ</strong>：本文のとおり。これで勝ちが確定したら、そこで読みを打ち切ります。</li>
+      <li><strong>手の並べ替え</strong>：「あと何マス要るか」を両者について幅優先で数え、要のマスから読みます。</li>
+    </ul>
+
+    <p>数字を出すプログラムには、答えを別のやりかたで確かめる検算を16項目つけました。<b>./hex check</b> で全部走ります。</p>
+
+    <div class="table-wrap">
+      <table class="card-table">
+        <thead><tr><th>検算</th><th>内容</th><th>結果</th></tr></thead>
+        <tbody>
+          <tr><td>[1][2]</td><td>となりの決めかた、かど・辺・まん中のとなりの数</td><td class="hi">一致</td></tr>
+          <tr><td>[3]</td><td>ビット演算の勝ち判定と、素朴な幅優先の結果（12万局面）</td><td class="hi">差 0</td></tr>
+          <tr><td>[4]</td><td>埋まった盤は必ず片方だけが勝ち（14万局面）</td><td class="hi">例外 0</td></tr>
+          <tr><td>[5]</td><td>かべがあると引き分けも起こる・かべは誰の石でもない</td><td class="hi">確認</td></tr>
+          <tr><td>[6]</td><td>180度回しても結果が同じ（8万局面）</td><td class="hi">差 0</td></tr>
+          <tr><td>[7]</td><td>置換表のあり・なしで同じ答え</td><td class="hi">差 0</td></tr>
+          <tr><td>[8][9]</td><td>枝刈りなしの素朴な読みと一致（4×4で9億7472万3638局面）</td><td class="hi">一致</td></tr>
+          <tr><td>[10][11]</td><td>union-find の勝ち判定と取り消しが正しい</td><td class="hi">差 0</td></tr>
+          <tr><td>[12][13]</td><td>勝ち負けだけ読む版と、手数まで読む版が一致</td><td class="hi">差 0</td></tr>
+          <tr><td>[14]</td><td>1〜4辺はどれも先手の勝ち</td><td class="hi">一致</td></tr>
+          <tr><td>[15]</td><td>ブリッジで「勝ち」と出たら、読み直しても本当に勝ち</td><td class="hi">まちがい 0</td></tr>
+          <tr><td>[16]</td><td>とちゅうの局面を素朴な読みと突き合わせ（かべあり・なし）</td><td class="hi">差 0</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>さらに、<strong>記事のプログラムと、実際に遊べるゲーム画面が同じルールで動いているか</strong>も突き合わせました。ブラウザで24局（5×5・7×7・11×11、かべあり・なし）を最後まで自動で打たせ、1手ごとの盤と勝敗を記録します。それを、記事と同じ解析プログラム、およびまったく別に書いた Python のプログラムの両方と照合しました。</p>
+
+    <div class="table-wrap">
+      <table class="card-table">
+        <thead><tr><th>照合</th><th>局数</th><th>のべ手数</th><th>ちがい</th></tr></thead>
+        <tbody>
+          <tr><td>Python で書き直したルールと</td><td>24局</td><td class="card-num">1,408手</td><td class="hi">0</td></tr>
+          <tr><td>記事の解析プログラムと（8辺までの16局）</td><td>16局</td><td class="card-num">492手</td><td class="hi">0</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>24局のうちかべありは12局で、そのうち3局が<strong>実際に引き分けで終わりました</strong>。かべを入れると引き分けが起こる、というのは計算のうえの話だけではありません。</p>
+
+    <a class="cta" href="/games/hex">ヘックスで遊んでみる
+      <span class="cta-sub">5×5・7×7・11×11／スワップとかべ／CPU3段階／オンライン対戦</span></a>
+
+    <div class="author-box">
+      <p class="author-label">この記事について</p>
+      <p class="author-name">ボドゲ広場</p>
+      <p class="author-bio">記事に出てくる数字は、すべてこのサイトで書いたプログラムで計算したものです。計算に使ったコードと検算は <b>hub/analysis/hex/</b> に置いてあります。よそから持ってきた数字は使っていません。「先手に勝ち筋がある」という証明だけは当サイトの計算ではないので、そのつど断ってあります。</p>
+    </div>
+
+    <div class="related">
+      <p class="related-title">関連記事</p>
+      <div class="related-list">
+        <a class="related-link" href="/blog/connect4-complete-analysis.html">四目並べの7列×6段を読み切った</a>
+        <a class="related-link" href="/blog/morris-complete-analysis.html">ナインメンズモリスを読み切った</a>
+        <a class="related-link" href="/blog/two-player-online-boardgame.html">2人で遊べる無料オンラインボードゲームおすすめ7選</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- site-nav -->
+  <nav class="site-nav">
+      <div class="site-nav-col">
+        <p>収録ゲーム</p>
+        <a href="/games/bomb">BOMB</a>
+        <a href="/games/pig-tail">ぶたのしっぽ</a>
+        <a href="/games/keiba">バーチャル競馬</a>
+        <a href="/games/page-one">ページワン</a>
+        <a href="/games/coup">謀略</a>
+        <a href="/games/shinkei">神経衰弱</a>
+        <a href="/games/reversi">リバーシ</a>
+        <a href="/games/mancala">マンカラ</a>
+        <a href="/games/morris">ナインメンズモリス</a>
+        <a href="/games/hex">ヘックス</a>
+        <a href="/games/connect4">四目並べ</a>
+        <a href="/games/gomoku">五目並べ</a>
+        <a href="/games/marubatsu">まるばつ</a>
+        <a href="/games/daifugo">大富豪</a>
+        <a href="/games/babanuki">ババ抜き</a>
+        <a href="/games/sevens">7並べ</a>
+        <a href="/games/sugoroku">すごろく</a>
+        <a href="/games/poko-light">ポコっとライト</a>
+        <a href="/games/solitaire">ソリティア</a>
+        <a href="/games/hitblow">ヒットアンドブロー</a>
+        <a href="/games/yacht">ヤッツィー</a>
+        <a href="/games/blackjack">ブラックジャック</a>
+        <a href="/games/tripeaks">トライピークス</a>
+        <a href="/games/pyramid">ピラミッド</a>
+        <a href="/games/picross">お絵かきロジック</a>
+        <a href="/games/15puzzle">15パズル</a>
+        <a href="/games/2048">2048</a>
+        <a href="/games/mine">マインスイーパ</a>
+        <a href="/games/sudoku">ナンプレ</a>
+        <a href="/games/freecell">フリーセル</a>
+        <a href="/games/spider">スパイダーソリティア</a>
+        <a href="/games/neko">ねこさがし</a>
+      </div>
+      <div class="site-nav-col">
+        <p>ゲームを探す</p>
+        <a href="/list/">収録ゲーム一覧</a>
+        <a href="/list/hitori">ひとりで遊べる</a>
+        <a href="/list/minna">みんなで遊べる</a>
+        <a href="/list/online">オンライン対戦</a>
+        <a href="/list/trump">トランプゲーム</a>
+        <a href="/list/party">ブラフ・パーティー</a>
+      </div>
+      <div class="site-nav-col">
+        <p>ルール・攻略</p>
+        <a href="/blog/daifugo-rules.html">大富豪のルール完全ガイド</a>
+        <a href="/blog/sevens-rules.html">7並べのルールと勝ち方</a>
+        <a href="/blog/babanuki-rules.html">ババ抜きのルールとコツ</a>
+        <a href="/blog/pageone-rules.html">ページワンのルール</a>
+        <a href="/blog/trump-games-guide.html">トランプゲームの選び方</a>
+        <a href="/blog/free-online-boardgames.html">無料で遊べるボードゲーム</a>
+        <a href="/blog/hitori-himatsubushi-game.html">ひとりの暇つぶしゲーム14選</a>
+      </div>
+      <div class="site-nav-col">
+        <p>サイト情報</p>
+        <a href="/blog/">ブログ</a>
+        <a href="/about">企業情報</a>
+        <a href="/privacy-policy">プライバシーポリシー</a>
+        <a href="/terms">利用規約</a>
+        <a href="/contact">お問い合わせ</a>
+      </div>
+  </nav>
+  <!-- /site-nav -->
+  <footer>
+    <p class="footer-logo">ボドゲ広場</p>
+    <div class="footer-links">
+      <a href="/">トップ</a>
+      <a href="/blog/">ブログ</a>
+      <a href="/about">運営者情報</a>
+      <a href="/privacy-policy">プライバシーポリシー</a>
+      <a href="/terms">利用規約</a>
+      <a href="/contact">お問い合わせ</a>
+    </div>
+    <p class="footer-copy">© 2026 ボドゲ広場</p>
+  </footer>
+</body>
+</html>

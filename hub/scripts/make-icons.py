@@ -52,6 +52,7 @@ THEME = {
     'mancala':    ('#f6e8d2', '#a9701a'),
     'morris':     ('#e2e7d6', '#4e6133'),
     'connect4':   ('#d8dbe6', '#363a66'),
+    'hex':        ('#d0dcda', '#1d6660'),
 }
 
 
@@ -418,6 +419,24 @@ def draw(gid, accent):
             out += f'<circle cx="{cx}" cy="{cy}" r="7.8" fill="{A}" stroke="{INK}" stroke-width="3"/>'
         for cx, cy in ((32, 88), (69, 69)):                     # 相手の駒
             out += f'<circle cx="{cx}" cy="{cy}" r="7.8" fill="{CARD}" stroke="{INK}" stroke-width="3"/>'
+        return out
+
+    if gid == 'hex':
+        # 3×3 のひし形。ななめ一列がつながっているところを見せる。
+        # 本物は 11×11 だが、40px ではマスがつぶれるので 3×3 にしてある。
+        import math
+        R, out = 11.5, ''
+        w = math.sqrt(3) * R
+        x0 = (120 - w * 4) / 2 + w / 2              # 横は w*(3 + 1) ぶん
+        y0 = (120 - (1.5 * R * 2 + 2 * R)) / 2 + R  # 縦は 1.5R*2 + 2R ぶん
+        for r in range(3):
+            for c in range(3):
+                cx, cy = x0 + w * (c + r / 2), y0 + 1.5 * R * r
+                pts = ' '.join(
+                    f'{cx + w / 2 * dx:.1f},{cy + R * dy:.1f}'
+                    for dx, dy in ((0, -1), (1, -0.5), (1, 0.5), (0, 1), (-1, 0.5), (-1, -0.5)))
+                fill = A if r + c == 2 else CARD          # ななめ一列だけ自分の色
+                out += f'<polygon points="{pts}" fill="{fill}" stroke="{INK}" stroke-width="3"/>'
         return out
 
     if gid == 'connect4':
