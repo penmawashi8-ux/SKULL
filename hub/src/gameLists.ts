@@ -16,6 +16,20 @@ export function maxPlayers(game: Game): number {
   return single ? Number(single[1]) : 1
 }
 
+/**
+ * 全ゲーム一覧（/list/）の見出しと説明文。
+ *
+ * ここに置くのは、画面側（GameList.tsx）とビルド時のプリレンダリング
+ * （scripts/prerender.mjs）の両方から同じものを使うため。
+ * 2か所に書いていると、片方だけ直したときに黙ってずれる。
+ * ゲームページ側も同じ理由で src/gameSeo.ts に1本化してある。
+ */
+export const ALL_LIST_TITLE =
+  `収録ゲーム一覧｜無料で遊べるボードゲーム全${games.filter(g => g.status === 'available').length}種 - ボドゲ広場`
+
+export const ALL_LIST_DESCRIPTION =
+  'ボドゲ広場で遊べる無料オンラインボードゲームの全一覧。大富豪・7並べ・ババ抜きなどのトランプゲームから、ブラフ・パズル・すごろくまで。登録不要・インストール不要でブラウザからすぐ遊べます。'
+
 export interface GameList {
   /** '/list/hitori' のスラッグ部分 */
   slug: string

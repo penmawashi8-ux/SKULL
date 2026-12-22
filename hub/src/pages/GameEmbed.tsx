@@ -3,6 +3,7 @@ import SiteFooter from '../components/SiteFooter'
 import { useCanonical } from '../useCanonical'
 import { recordRecentGame } from '../recentGames'
 import { COMMON_FAQ, GAME_CONTENT } from '../gameContent'
+import { gameDescription, gameTitle } from '../gameSeo'
 import { externalOrigin, handoffUrl, keepAsking, listenForHandoff, type Handoff } from '../gameHandoff'
 import { Icon } from '../components/Icon'
 import { CARD_BG, INK, onColor, readable } from '../readable'
@@ -81,13 +82,11 @@ export default function GameEmbed({ gameId }: { gameId: string }) {
   useEffect(() => {
     if (!game) return
     recordRecentGame(gameId)
-    const players = game.info.find(i => i.label === 'プレイ人数')?.value ?? ''
     const genre = game.info.find(i => i.label === 'ジャンル')?.value ?? ''
-    document.title = `${game.name}を無料でオンラインプレイ｜遊び方・ルール解説 - ボドゲ広場`
-    setMeta(
-      'description',
-      `${game.name}（${game.nameEn}）はブラウザで無料で遊べるオンラインゲーム（${genre}）。${game.tagline}。プレイ人数${players}。登録不要・インストール不要でスマホからもすぐ遊べます。遊び方・ルールも解説。`,
-    )
+    // 文面は gameSeo.ts に1本化してある。ここで直書きすると、
+    // プリレンダリングした <title> を React が上書きしてしまう。
+    document.title = gameTitle(game)
+    setMeta('description', gameDescription(game))
     if (NOINDEX_GAMES.has(gameId)) setMeta('robots', 'noindex, follow')
     setGameJsonLd({
       '@context': 'https://schema.org',

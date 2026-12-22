@@ -12,9 +12,13 @@ import { fileURLToPath } from 'node:url'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const dist = resolve(root, 'dist')
-const { render, GAME_CONTENT, COMMON_FAQ, GAME_LISTS, gamesInList, games } = await import(
-  new URL('../dist-ssr/entry-server.js', import.meta.url).href
-)
+const {
+  render, GAME_CONTENT, COMMON_FAQ, GAME_LISTS, gamesInList, games,
+  gameTitle, gameDescription, ALL_LIST_TITLE, ALL_LIST_DESCRIPTION,
+} =
+  await import(
+    new URL('../dist-ssr/entry-server.js', import.meta.url).href
+  )
 
 // ベータ版で内容が薄いページは検索エンジンにインデックスさせない。
 // GameEmbed.tsx の NOINDEX_GAMES と同期させること。
@@ -162,12 +166,11 @@ function buildPage({ path, title, description, jsonLd, noindex = false, ads = tr
 mkdirSync(resolve(dist, 'games'), { recursive: true })
 for (const [id, game] of Object.entries(GAME_CONTENT)) {
   const path = `/games/${id}`
-  const players = game.info.find(i => i.label === 'プレイ人数')?.value ?? ''
   const genre = game.info.find(i => i.label === 'ジャンル')?.value ?? ''
-  // 共通テンプレートは全ゲームで同じ文型になるため、検索需要が大きく他サイトと
-  // 競合するゲームだけ gameContent 側で seoTitle / seoDescription を指定して上書きする。
-  const title = game.seoTitle ?? `${game.name}を無料でオンラインプレイ｜遊び方・ルール解説 - ボドゲ広場`
-  const description = game.seoDescription ?? `${game.name}（${game.nameEn}）はブラウザで無料で遊べるオンラインゲーム（${genre}）。${game.tagline}。プレイ人数${players}。登録不要・インストール不要でスマホからもすぐ遊べます。遊び方・ルールも解説。`
+  // 文面は src/gameSeo.ts に1本化してある。画面側（GameEmbed.tsx）も同じ関数を
+  // 呼ぶので、プリレンダリングした <title> が React に上書きされることはない。
+  const title = gameTitle(game)
+  const description = gameDescription(game)
   const jsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -241,10 +244,9 @@ const LIST_PAGES = [
   {
     path: '/list/',
     file: 'list/index.html',
-    // 収録数は games.ts から数える（GameList.tsx と同じ理由）
-    title: `収録ゲーム一覧｜無料で遊べるボードゲーム全${games.filter(g => g.status === 'available').length}種 - ボドゲ広場`,
-    description:
-      'ボドゲ広場で遊べる無料オンラインボードゲームの全一覧。大富豪・7並べ・ババ抜きなどのトランプゲームから、ブラフ・パズル・すごろくまで。登録不要・インストール不要でブラウザからすぐ遊べます。',
+    // 文面は gameLists.ts に1本化してある（GameList.tsx も同じものを使う）
+    title: ALL_LIST_TITLE,
+    description: ALL_LIST_DESCRIPTION,
     items: games.filter(g => g.status === 'available'),
     name: '収録ゲーム一覧',
   },

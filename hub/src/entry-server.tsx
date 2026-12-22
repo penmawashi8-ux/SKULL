@@ -8,8 +8,9 @@ import { renderToString } from 'react-dom/server'
 import App from './App'
 
 export { COMMON_FAQ, GAME_CONTENT } from './gameContent'
-export { GAME_LISTS, gamesInList } from './gameLists'
+export { ALL_LIST_DESCRIPTION, ALL_LIST_TITLE, GAME_LISTS, gamesInList } from './gameLists'
 export { games } from './games'
+export { gameDescription, gameTitle } from './gameSeo'
 
 export function render(path: string): string {
   return renderToString(

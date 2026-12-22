@@ -5,14 +5,18 @@ import { useEffect } from 'react'
 import SiteFooter from '../components/SiteFooter'
 import { useCanonical } from '../useCanonical'
 import { games, type Game } from '../games'
-import { GAME_LISTS, findList, gamesInList } from '../gameLists'
+import {
+  ALL_LIST_DESCRIPTION,
+  ALL_LIST_TITLE,
+  GAME_LISTS,
+  findList,
+  gamesInList,
+} from '../gameLists'
 
 // 収録数は games.ts から数える。手で書いた数字は、ゲームを足すたびに
 // 必ず置いていかれる（実際、14種のまま28本になっていた）。
-const AVAILABLE_COUNT = games.filter(g => g.status === 'available').length
-const ALL_TITLE = `収録ゲーム一覧｜無料で遊べるボードゲーム全${AVAILABLE_COUNT}種 - ボドゲ広場`
-const ALL_DESCRIPTION =
-  'ボドゲ広場で遊べる無料オンラインボードゲームの全一覧。大富豪・7並べ・ババ抜きなどのトランプゲームから、ブラフ・パズル・すごろくまで。登録不要・インストール不要でブラウザからすぐ遊べます。'
+const ALL_TITLE = ALL_LIST_TITLE
+const ALL_DESCRIPTION = ALL_LIST_DESCRIPTION
 // 全ゲーム一覧の解説。一覧ページを「リンクの置き場」にしないために置く。
 const ALL_NOTES: { title: string; body: string }[] = [
   {
