@@ -24,6 +24,7 @@ const FOOTER_ARTICLES = [
 ]
 
 const INFO_LINKS = [
+  { href: '/research', label: '研究室' },
   { href: '/blog/', label: 'ブログ' },
   { href: '/updates', label: '更新履歴' },
   { href: '/about', label: '企業情報' },

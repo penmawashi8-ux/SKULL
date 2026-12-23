@@ -15,6 +15,7 @@ const dist = resolve(root, 'dist')
 const {
   render, GAME_CONTENT, COMMON_FAQ, GAME_LISTS, gamesInList, games,
   gameTitle, gameDescription, ALL_LIST_TITLE, ALL_LIST_DESCRIPTION,
+  RESEARCH_TITLE, RESEARCH_DESCRIPTION,
 } =
   await import(
     new URL('../dist-ssr/entry-server.js', import.meta.url).href
@@ -295,6 +296,8 @@ for (const page of LIST_PAGES) {
 
 // ── 静的情報ページ ──
 const INFO_PAGES = [
+  // 文面は src/research.ts に1本化してある
+  { path: '/research', title: RESEARCH_TITLE, description: RESEARCH_DESCRIPTION },
   {
     path: '/about',
     title: '企業情報・運営者情報 - ボドゲ広場',

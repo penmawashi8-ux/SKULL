@@ -1,0 +1,99 @@
+// 「研究室」（/research）の中身。どのゲームを、どこまで計算で調べたか。
+//
+// トップ・研究室・各ゲームページは全部ここから出す。別に書くと必ず食い違う。
+// scripts/check-research.mjs が、全ゲームが載っているか、記事があるか、
+// finding に出てくる数字が記事の本文にあるかをビルドのたびに見る。
+//
+// 段階は正直に付けること。小さい盤だけ解いたものを all にしない。
+
+import { games } from './games'
+
+export type ResearchLevel = 'all' | 'part' | 'measured' | 'todo'
+
+export interface Research {
+  level: ResearchLevel
+  /** 分かったこと。todo のときは、これから調べること。 */
+  finding: string
+  /** 調べた記事。todo には無い。 */
+  href?: string
+}
+
+export const RESEARCH_LEVELS: { level: ResearchLevel; label: string; about: string }[] = [
+  {
+    level: 'all',
+    label: '全部調べた',
+    about: '基本の決まりについて、起こりうる局面や答えを1つ残らず計算し終えたゲームです。',
+  },
+  {
+    level: 'part',
+    label: '一部を解いた',
+    about: '本来の大きさでは計算しきれないため、小さい盤や終盤だけを最後まで解いたゲームです。どこまで解けて、どこからが分かっていないかは記事に書いています。',
+  },
+  {
+    level: 'measured',
+    label: '測った',
+    about: '運がからむゲームや、組み合わせが多すぎるゲームです。たくさんの対局や問題を計算にかけて、割合や平均を出しました。',
+  },
+  {
+    level: 'todo',
+    label: 'これから',
+    about: 'まだ計算の記事がないゲームです。何を調べるつもりかを書いておきます。',
+  },
+]
+
+const a = (name: string) => `/blog/${name}.html`
+
+export const RESEARCH: Record<string, Research> = {
+  marubatsu: { level: 'all', finding: '起こりうる対局は255,168通りで、その51.41%が先手の勝ち。ただし、おたがいに間違えなければ引き分けです。', href: a('marubatsu-complete-analysis') },
+  connect4: { level: 'all', finding: '7列×6段は先手の勝ち。ただし勝てるのは、最初にまん中へ落としたときだけです。', href: a('connect4-complete-analysis') },
+  yacht: { level: 'all', finding: 'いちばんうまく打ったときの期待点は254.14点。上段ボーナスは68%の確率で取れます。', href: a('yacht-complete-analysis') },
+  hitblow: { level: 'all', finding: '6通りの設定で答えを全部試し、どれも10回以内に当てられました。4桁・重複なしなら最悪でも7回です。', href: a('hitblow-complete-analysis') },
+  'poko-light': { level: 'all', finding: '3種類の型と3×3〜6×6の全部の盤面を調べました。4×4のプラス型で解けるのは1/16だけです。', href: a('poko-light-complete-analysis') },
+  picross: { level: 'all', finding: '入っている24問は、どれも答えが1つだけ。23問は、行と列を1本ずつ見るだけで解けます。', href: a('picross-complete-analysis') },
+
+  mancala: { level: 'part', finding: '41通りの盤を読み切りました。石を1個足すだけで、勝つ人が入れ替わる盤があります。', href: a('mancala-complete-analysis') },
+  morris: { level: 'part', finding: '9点盤は最初の1個の置き場所で勝負が決まり、16点盤はどこに置いても引き分け。24点盤はまだ解けていません。', href: a('morris-complete-analysis') },
+  obake: { level: 'part', finding: '残り4個の終盤353,430局面を解きました。すみへ走らせるのが青だけだと、いちばん損です。', href: a('obake-complete-analysis') },
+  blokus: { level: 'part', finding: '7×7までの小さい盤を読み切りました。21個のピースを全部使うと、どれも先手の勝ちです。', href: a('blokus-complete-analysis') },
+  hex: { level: 'part', finding: '5×5は先手の勝ち。ただしスワップを使うと、25通りの初手のどれを選んでも後手の勝ちに変わります。', href: a('hex-complete-analysis') },
+  '15puzzle': { level: 'part', finding: '3×3は181,440局面を全部調べて、どんな並びでも31手あればそろうと分かりました。', href: a('15puzzle-complete-analysis') },
+  '2048': { level: 'part', finding: '3×3で作れるいちばん大きい札は1024。この広さでは、2048は絶対に作れません。', href: a('2048-complete-analysis') },
+
+  blackjack: { level: 'measured', finding: '基本戦略で4,000万回まわすと、親の取り分は0.377%。親のまねをすると5.64%まで増えます。', href: a('blackjack-complete-analysis') },
+  mine: { level: 'measured', finding: '運に頼らず最後まで解ける盤は、9×9で90.5%、14×18で28.2%でした。', href: a('minesweeper-complete-analysis') },
+  sudoku: { level: 'measured', finding: '作った「鬼」1,000問のうち38.8%は、基本の手筋4種だけでは解けませんでした。', href: a('sudoku-complete-analysis') },
+  neko: { level: 'measured', finding: 'ねこの並べ方は、5×5で14通り、7×7で646通り。問題900問は、どれも答えが1つだけでした。', href: a('neko-complete-analysis') },
+  tripeaks: { level: 'measured', finding: 'AとKをつなげる設定なら、96.8%の配りは最後まで崩せます。つなげないと73.4%です。', href: a('tripeaks-pyramid-complete-analysis') },
+  pyramid: { level: 'measured', finding: 'めくり直し1回だと、崩せる配りは3.9%だけ。3回にすると67.8%まで上がります。', href: a('tripeaks-pyramid-complete-analysis') },
+  freecell: { level: 'measured', finding: '空きセルを1つ空けると動かせる枚数は1枚増えるだけ。列を1つ空けると倍になります。', href: a('freecell-complete-analysis') },
+  solitaire: { level: 'measured', finding: '55.01%の配りは、Aが1枚も表に出ていません。1枚めくりでは、山札を混ぜ直しても崩せる配りは増えません。', href: a('klondike-spider-complete-analysis') },
+  spider: { level: 'measured', finding: 'オリジナルルール「のぞき見」で、出せる手が増える場面がどれだけあるかを数えました。', href: a('klondike-spider-complete-analysis') },
+  babanuki: { level: 'measured', finding: '6人で20万局まわすと、負ける確率はいちばん不利な席で24.04%、いちばん有利な席で7.66%でした。', href: a('babanuki-seat-simulation') },
+
+  shinkei: { level: 'todo', finding: '知っているカードをわざとめくったほうが得なのは、どんなときか。' },
+  reversi: { level: 'todo', finding: '小さい盤なら先手と後手のどちらが勝つのか。「おかわりマス」で答えは変わるか。' },
+  gomoku: { level: 'todo', finding: '小さい盤での先手の強さと、「クラッシュマス」で後手がどれだけ追いつけるか。' },
+  sevens: { level: 'todo', finding: 'カードを止めるのは、何枚目まで得なのか。' },
+  daifugo: { level: 'todo', finding: '強いカードを先に使うのと残すのとで、勝つ割合はどれだけ変わるか。' },
+  'page-one': { level: 'todo', finding: 'どのカードから出すと、早くあがりやすいか。' },
+  coup: { level: 'todo', finding: 'うそは、どのくらいの割合でつくのがいちばん得か。' },
+  bomb: { level: 'todo', finding: '爆弾を伏せる割合と、宣言する枚数のつり合い。' },
+  'pig-tail': { level: 'todo', finding: '順番だけで、どれだけ有利不利が出るか。' },
+  sugoroku: { level: 'todo', finding: '先に振る人がどれだけ有利か。「ドッスン」で逆転は増えるか。' },
+  keiba: { level: 'todo', finding: '人気と実際の勝ちやすさは、どれだけ合っているか。' },
+}
+
+const playable = games.filter(g => g.status === 'available')
+
+export const RESEARCH_TOTAL = playable.length
+export const RESEARCH_DONE = playable.filter(g => RESEARCH[g.id]?.level !== 'todo').length
+
+export const RESEARCH_TITLE = 'ボドゲ研究室｜遊べるゲームを計算で調べた結果の一覧 - ボドゲ広場'
+export const RESEARCH_DESCRIPTION =
+  `ボドゲ広場で遊べる${RESEARCH_TOTAL}本のうち、計算で調べた${RESEARCH_DONE}本の結果をまとめた一覧です。` +
+  '先手と後手はどちらが強いのか、最善の1手はどれか、そもそも解ける配りなのか。まだ調べていないゲームも、そのまま載せています。'
+
+/** 段階ごとのゲーム。並びは games.ts のまま。 */
+export function gamesAtLevel(level: ResearchLevel) {
+  return playable.filter(g => RESEARCH[g.id]?.level === level)
+}

@@ -10,6 +10,7 @@ import SiteFooter from './components/SiteFooter'
 import { useCanonical } from './useCanonical'
 import { NOTICES } from './notices'
 import Updates from './pages/Updates'
+import Research from './pages/Research'
 import { GAME_ICONS } from './gameIcons'
 import { useState } from 'react'
 
@@ -18,6 +19,7 @@ import {
   type Game, type Genre,
 } from './games'
 import { GAME_LISTS } from './gameLists'
+import { RESEARCH_DONE, RESEARCH_TOTAL } from './research'
 import { Icon } from './components/Icon'
 
 function Tag({ text }: { text: string }) {
@@ -407,6 +409,9 @@ function SiteIntroSection() {
           ボドゲ広場は、ブラウザだけで遊べる無料オンラインボードゲームを集めた個人運営のゲームサイトです。アプリのインストールも会員登録も不要で、ページを開いた瞬間から遊び始められる手軽さを一番大切にしています。
         </p>
         <p>
+          もう1つの特徴は、遊べるゲームを計算で研究していることです。先手と後手のどちらが強いのか、どの1手が最善なのかをプログラムで調べて、結果を<a href="/research" className="underline" style={{ color: '#5c4733' }}>研究室</a>にまとめています。
+        </p>
+        <p>
           収録しているのはすべて当サイトが独自に開発したオリジナルゲームです。ブラフと心理戦が熱い「BOMB」や「謀略」、定番トランプゲームの「大富豪」「ババ抜き」「7並べ」「ぶたのしっぽ」「ページワン」「神経衰弱」、定番ボードゲームの「リバーシ」「五目並べ」「まるばつ」、最大4人でオンライン対戦できる「すごろく」、レース予想を楽しむ「バーチャル競馬」、1人でじっくり遊べる「ナンプレ」「マインスイーパ」「お絵かきロジック」「2048」「15パズル」「ソリティア」など14本のパズル・1人用ゲームまで、大人数のパーティ用から幅広くそろえています。大富豪の「スチールセブン」、ババ抜きの「にせジョーカー」、7並べの「おかわりエイト」、すごろくの「ドッスン」など、オリジナルのローカルルールも搭載しています。
         </p>
         <p>
@@ -596,6 +601,7 @@ function Drawer({ open, onClose }: { open: boolean; onClose: () => void }) {
           </p>
           <div className="flex flex-col gap-1">
             {[
+              { label: '研究室', path: '/research' },
               { label: 'ブログ', path: '/blog/' },
               { label: '更新履歴', path: '/updates' },
               { label: '企業情報', path: '/about' },
@@ -634,6 +640,7 @@ export default function App({ path: pathProp }: { path?: string } = {}) {
   if (path === '/contact') return <Contact />
   if (path === '/about') return <About />
   if (path === '/updates') return <Updates />
+  if (path === '/research') return <Research />
 
   const gamesMatch = path.match(/^\/games\/(.+)$/)
   if (gamesMatch) return <GameEmbed gameId={gamesMatch[1]} />
@@ -751,6 +758,24 @@ export default function App({ path: pathProp }: { path?: string } = {}) {
           無料ボードゲームの世界。
         </p>
       </section>
+
+      {/* このサイトの特徴。遊べるゲームを計算で調べていること */}
+      <div className="px-5 mb-8 max-w-xl mx-auto">
+      <a
+        href="/research"
+        className="px-4 py-4 rounded-2xl flex items-center gap-4"
+        style={{ background: '#fffaf0', border: '2.5px solid #4a3524', boxShadow: '3px 3px 0 #4a3524', color: '#4a3524', textDecoration: 'none' }}
+      >
+        <Icon name="brain" size={34} />
+        <span className="block flex-1 min-w-0">
+          <span className="font-serif-jp font-black text-[16px] leading-snug block mb-1">遊べて、調べてある。</span>
+          <span className="font-sans-jp text-[12px] leading-relaxed block" style={{ color: '#5c4733' }}>
+            先手は強いのか、最善の1手はどれか。{RESEARCH_TOTAL}本のうち{RESEARCH_DONE}本を計算で調べました。
+          </span>
+        </span>
+        <span className="font-sans-jp text-[12px] font-bold whitespace-nowrap">研究室 →</span>
+      </a>
+      </div>
 
       {/* decorative separator */}
       <div className="mx-5 mb-4">

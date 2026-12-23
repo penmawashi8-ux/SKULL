@@ -32,6 +32,7 @@ const ARTICLES = [
 ]
 
 const INFO = [
+  ['/research', '研究室'],
   ['/blog/', 'ブログ'],
   ['/about', '企業情報'],
   ['/privacy-policy', 'プライバシーポリシー'],

@@ -1,3 +1,4 @@
+import { RESEARCH_DONE, RESEARCH_TOTAL } from '../research'
 import { useCanonical } from '../useCanonical'
 import SiteFooter from '../components/SiteFooter'
 import { games } from '../games'
@@ -193,6 +194,17 @@ export default function About() {
           </p>
           <p>
             複雑なルール説明なしに、URLを送るだけで5分後には遊べる——そんなシンプルさを一番大切にしています。
+          </p>
+        </Section>
+
+        <Section title="ゲームを計算で研究する">
+          <p>
+            遊べるゲームについて、先手と後手はどちらが強いのか、最善の1手はどれか、そもそも解ける問題なのかをプログラムで調べています。いま{RESEARCH_TOTAL}本のうち{RESEARCH_DONE}本で結果が出ています。
+          </p>
+          <p>
+            記事に書く数字は計算で出したものにかぎり、本来の大きさでは解けなかったゲームは「解けていない」と書きます。ゲームごとの進みぐあいは
+            <a href="/research" className="underline mx-1" style={{ color: '#5c4733' }}>研究室</a>
+            にまとめています。
           </p>
         </Section>
 

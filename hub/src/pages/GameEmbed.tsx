@@ -4,6 +4,7 @@ import { useCanonical } from '../useCanonical'
 import { recordRecentGame } from '../recentGames'
 import { COMMON_FAQ, GAME_CONTENT } from '../gameContent'
 import { gameDescription, gameTitle } from '../gameSeo'
+import { RESEARCH } from '../research'
 import { externalOrigin, handoffUrl, keepAsking, listenForHandoff, type Handoff } from '../gameHandoff'
 import { Icon } from '../components/Icon'
 import { CARD_BG, INK, onColor, readable } from '../readable'
@@ -126,6 +127,7 @@ export default function GameEmbed({ gameId }: { gameId: string }) {
     return null
   }
 
+  const research = RESEARCH[gameId]
   const accent = game.accent
   // 文字に使う差し色と、差し色を地にしたときの文字色
   const accentText = readable(accent, CARD_BG)
@@ -245,6 +247,22 @@ export default function GameEmbed({ gameId }: { gameId: string }) {
             ))}
           </div>
         </section>
+
+        {/* ── 計算で分かったこと（記事があるゲームだけ） ── */}
+        {research?.href && (
+          <section style={{ marginTop: '36px' }}>
+            <h2 style={{ fontSize: '18px', fontWeight: 700, borderLeft: `3px solid ${accent}`, paddingLeft: '12px', marginBottom: '14px' }}>
+              計算で分かったこと
+            </h2>
+            <div style={{ background: '#fffaf0', border: '2px solid #4a3524', borderRadius: '14px', padding: '16px 18px' }}>
+              <p style={{ fontSize: '14px', color: '#4a3524', lineHeight: 1.85, marginBottom: '10px' }}>{research.finding}</p>
+              <p style={{ fontSize: '13px', display: 'flex', flexWrap: 'wrap', gap: '6px 18px' }}>
+                <a href={research.href} style={{ color: accentText, fontWeight: 700 }}>どう調べたかを読む</a>
+                <a href="/research" style={{ color: '#5c4733' }}>ほかのゲームの研究</a>
+              </p>
+            </div>
+          </section>
+        )}
 
         {/* ── How to play ── */}
         <section style={{ marginTop: '36px' }}>

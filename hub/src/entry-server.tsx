@@ -10,6 +10,7 @@ import App from './App'
 export { COMMON_FAQ, GAME_CONTENT } from './gameContent'
 export { ALL_LIST_DESCRIPTION, ALL_LIST_TITLE, GAME_LISTS, gamesInList } from './gameLists'
 export { games } from './games'
+export { RESEARCH, RESEARCH_DESCRIPTION, RESEARCH_TITLE } from './research'
 export { gameDescription, gameTitle } from './gameSeo'
 
 export function render(path: string): string {
