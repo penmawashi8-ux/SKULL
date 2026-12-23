@@ -52,6 +52,7 @@ export const RESEARCH: Record<string, Research> = {
   picross: { level: 'all', finding: '入っている24問は、どれも答えが1つだけ。23問は、行と列を1本ずつ見るだけで解けます。', href: a('picross-complete-analysis') },
   shinkei: { level: 'all', finding: '10組・2人で、おたがい全部覚えている場合を計算しました。泥棒セブンの7は、見えたらすぐ取るのが最善。忘れる人どうしなら、2枚目も新しい札が正解です。', href: a('shinkei-complete-analysis') },
 
+  reversi: { level: 'part', finding: '論文が計算した小さい盤の答えを再現し、攻略の決まりを2万局ずつ試しました。「少なく取る」だけを守る人は、ほぼいちばん多く取るCPUに31.6%しか勝てません。', href: a('reversi-complete-analysis') },
   mancala: { level: 'part', finding: '41通りの盤を読み切りました。石を1個足すだけで、勝つ人が入れ替わる盤があります。', href: a('mancala-complete-analysis') },
   morris: { level: 'part', finding: '9点盤は最初の1個の置き場所で勝負が決まり、16点盤はどこに置いても引き分け。24点盤はまだ解けていません。', href: a('morris-complete-analysis') },
   obake: { level: 'part', finding: '残り4個の終盤353,430局面を解きました。すみへ走らせるのが青だけだと、いちばん損です。', href: a('obake-complete-analysis') },
@@ -71,7 +72,6 @@ export const RESEARCH: Record<string, Research> = {
   spider: { level: 'measured', finding: 'オリジナルルール「のぞき見」で、出せる手が増える場面がどれだけあるかを数えました。', href: a('klondike-spider-complete-analysis') },
   babanuki: { level: 'measured', finding: '6人で20万局まわすと、負ける確率はいちばん不利な席で24.04%、いちばん有利な席で7.66%でした。', href: a('babanuki-seat-simulation') },
 
-  reversi: { level: 'todo', finding: '小さい盤なら先手と後手のどちらが勝つのか。「おかわりマス」で答えは変わるか。' },
   gomoku: { level: 'todo', finding: '小さい盤での先手の強さと、「クラッシュマス」で後手がどれだけ追いつけるか。' },
   sevens: { level: 'todo', finding: 'カードを止めるのは、何枚目まで得なのか。' },
   daifugo: { level: 'todo', finding: '強いカードを先に使うのと残すのとで、勝つ割合はどれだけ変わるか。' },
