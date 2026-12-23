@@ -24,7 +24,7 @@
   "description": "五目並べで勝つための考え方を図つきで解説。防げない攻めの正体である「三三」「四三」の作り方、相手の三を止める正しい方向、先手が有利な理由と連珠の禁じ手まで、初心者が一気に強くなるポイントをまとめました。",
   "url": "https://boardgamecat.com/blog/gomoku-strategy.html",
   "datePublished": "2026-08-12",
-  "dateModified": "2026-08-12",
+  "dateModified": "2026-12-23",
   "inLanguage": "ja",
   "author": {
     "@type": "Person",
@@ -143,7 +143,7 @@
     <div class="article-header">
       <span class="tag">攻略・戦略</span>
       <h1>五目並べの必勝ガイド<br>三三・四三のつくり方と先手の攻め筋</h1>
-      <p class="meta">2026.08.12 ｜ ボドゲ広場</p>
+      <p class="meta">2026.08.12（2026.12.23 更新）｜ ボドゲ広場</p>
     </div>
     <div class="divider"></div>
 
@@ -170,7 +170,7 @@
       <p class="info-box-title">ゲーム基本情報</p>
       <div class="info-grid">
         <div class="info-item"><strong>プレイ人数</strong>2人（CPU対戦可）</div>
-        <div class="info-item"><strong>盤面</strong>11×11〜15×15</div>
+        <div class="info-item"><strong>盤面</strong>11×11（競技では15×15が多い）</div>
         <div class="info-item"><strong>プレイ時間</strong>約3〜10分</div>
         <div class="info-item"><strong>勝敗</strong>先に自分の石を5つ並べたほうの勝ち</div>
       </div>
@@ -183,7 +183,7 @@
 
     <div class="use-box">
       <p class="use-label">勝ち筋はこれだけ</p>
-      <p>五目並べで勝つ唯一の方法は、<strong>「1手で2箇所の脅威を同時に作ること」</strong>です。相手は1手で1箇所しか防げないので、残ったほうが通ります。この形を「二方向同時攻撃」と呼び、具体的には<strong>三三</strong>と<strong>四三</strong>の2種類があります。</p>
+      <p>相手が正しく受けるなら、勝つには<strong>「1手で2箇所の脅威を同時に作ること」</strong>が必要です。相手は1手で1箇所しか防げないので、残ったほうが通ります。この形を「二方向同時攻撃」と呼び、代表が<strong>三三</strong>と<strong>四三</strong>です。1手で四を2つ作る<strong>四四</strong>もあります。</p>
     </div>
 
     <h2 id="katachi">覚えるべき形——三・四・活四</h2>
@@ -214,8 +214,8 @@
     <div class="diagram">. . . . . . . .
 . . ● . . . . .        ★に打つと
 . . . ● . . . .        ・斜めの活三（●●★）
-. . . . ★ . . .        ・横の活三（★●●）
-. . . . ● ● . .        の2つが同時に成立
+. . . . ★ ● ● .        ・横の活三（★●●）
+. . . . . . . .        の2つが同時に成立
 . . . . . . . .</div>
 
     <p>三三を作るコツは、<strong>自分の石を「交差点」に集めること</strong>です。縦・横・斜めのラインが交わる位置に石を置いていくと、1手で複数のラインに同時に効く形が自然と生まれます。逆にバラバラの方向に石を伸ばしても、脅威は1つずつしか作れません。</p>
@@ -231,20 +231,20 @@
     </div>
 
     <h2 id="bougyo">守り方：三はどちら側を止めるか</h2>
-    <p>相手の活三を止めるとき、両端のどちらに置くかで結果が変わります。適当に選ぶと、止めたつもりが相手に四三を献上することがあります。</p>
+    <p>相手の活三を止めるとき、両端のどちらに置くかで結果が変わります。対戦の途中の2万局面で両方の端をためしたところ、よいほうとわるいほうで、勝ちやすさに大きな差がつきました（<a href="/blog/gomoku-complete-analysis.html#san">計算の結果</a>）。適当に選ぶと、止めたつもりが相手に四三を献上することもあります。</p>
 
     <h3>判断基準</h3>
     <ul>
-      <li><strong>相手の石が多く集まっているほう</strong>を止める。そちら側に伸ばされると、他のラインと組み合わせて四三を作られやすいためです。</li>
-      <li><strong>自分の石が近いほう</strong>を止める。防御しながら自分の攻めの形も作れるので、一手で二役になります。</li>
-      <li>盤の端に近いほうは、伸ばしてもすぐ行き止まりになるので<strong>放っておいてよい</strong>ことが多いです。</li>
+      <li>まず、<strong>止めたあとに、相手が四を打ちつづけて勝てる形</strong>が残らないかを、両方の端で確かめます。片方だけ残るなら、残らないほうを止めます。</li>
+      <li>迷ったら、<strong>相手の石が多く集まっているほう</strong>を止めます。計算でも、わずかに得でした。</li>
+      <li><strong>自分の石の近さでは選ばない。</strong>「攻めと守りを兼ねられる」と思いがちですが、計算では少し損でした。</li>
     </ul>
 
     <h3>守りながら攻める</h3>
     <p>五目並べで守り一辺倒になると、いずれ必ず二方向同時攻撃を食らって負けます。<strong>止める手が同時に自分の三になっている</strong>——そういう場所を探すのが上達の近道です。相手はあなたの三も止めなければならず、攻めの手が止まります。</p>
 
     <h2 id="sente">先手が有利な理由と禁じ手</h2>
-    <p>五目並べは<strong>先手（黒）が圧倒的に有利</strong>です。常に1手先に形を作れるので、理論上は先手必勝であることが知られています。</p>
+    <p>五目並べは<strong>先手（黒）が圧倒的に有利</strong>です。常に1手先に形を作れるので、15×15の盤では先手必勝だと証明されています。このサイトの11×11で先手必勝かどうかは、<a href="/blog/gomoku-complete-analysis.html">計算してみましたが</a>、まだ分かっていません。</p>
 
     <p>そのため競技として整備された<strong>連珠</strong>では、先手（黒）にだけ次の<strong>禁じ手</strong>が課されます。禁じ手を打った時点で黒の負けです。</p>
 
@@ -293,6 +293,7 @@
     <div class="related">
       <p class="related-title">関連記事</p>
       <div class="related-list">
+        <a href="/blog/gomoku-complete-analysis.html" class="related-link">五目並べは本当に先手必勝なのか｜11×11の盤で計算した</a>
         <a href="/blog/reversi-strategy.html" class="related-link">リバーシ攻略の基本｜「たくさん取ると負ける」理由と角の取り方</a>
         <a href="/blog/two-player-online-boardgame.html" class="related-link">2人で遊べる無料オンラインボードゲームおすすめ7選【ブラウザ完結・登録不要】</a>
         <a href="/blog/free-online-boardgames.html" class="related-link">無料で遊べるオンラインボードゲームおすすめ5選【ブラウザ完結・登録不要】</a>

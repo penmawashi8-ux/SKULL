@@ -72,7 +72,7 @@ export const RESEARCH: Record<string, Research> = {
   spider: { level: 'measured', finding: 'オリジナルルール「のぞき見」で、出せる手が増える場面がどれだけあるかを数えました。', href: a('klondike-spider-complete-analysis') },
   babanuki: { level: 'measured', finding: '6人で20万局まわすと、負ける確率はいちばん不利な席で24.04%、いちばん有利な席で7.66%でした。', href: a('babanuki-seat-simulation') },
 
-  gomoku: { level: 'todo', finding: '小さい盤での先手の強さと、「クラッシュマス」で後手がどれだけ追いつけるか。' },
+  gomoku: { level: 'part', finding: '先手必勝が証明されているのは15×15の盤。11×11では、白の2手目20通りのうち5通りで黒の必勝を確かめました。残りは分かっていません。', href: a('gomoku-complete-analysis') },
   sevens: { level: 'todo', finding: 'カードを止めるのは、何枚目まで得なのか。' },
   daifugo: { level: 'todo', finding: '強いカードを先に使うのと残すのとで、勝つ割合はどれだけ変わるか。' },
   'page-one': { level: 'todo', finding: 'どのカードから出すと、早くあがりやすいか。' },
