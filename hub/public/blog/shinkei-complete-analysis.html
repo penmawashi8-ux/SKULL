@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>神経衰弱の2枚目は何をめくるべきか｜論文の最善手と「泥棒セブン」を計算した - ボドゲ広場</title>
+  <meta name="description" content="神経衰弱で1枚目が外れたとき、2枚目は新しい札か、知っている札か。1991年の論文の最善手を計算で再現し、忘れる人どうしの場合とオリジナルルール「泥棒セブン」まで調べました。ふつうの人は2枚目も新しい札が正解。7の組は715局面のすべてで、すぐ取るのが最善でした。" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://boardgamecat.com/blog/shinkei-complete-analysis.html" />
+  <meta property="og:title" content="神経衰弱の2枚目は何をめくるべきか｜論文の最善手と「泥棒セブン」を計算した - ボドゲ広場" />
+  <meta property="og:description" content="神経衰弱で1枚目が外れたとき、2枚目は新しい札か、知っている札か。1991年の論文の最善手を計算で再現し、忘れる人どうしの場合とオリジナルルール「泥棒セブン」まで調べました。ふつうの人は2枚目も新しい札が正解。7の組は715局面のすべてで、すぐ取るのが最善でした。" />
+  <meta property="og:image" content="https://boardgamecat.com/og-image.png" />
+  <meta property="og:locale" content="ja_JP" />
+  <link rel="canonical" href="https://boardgamecat.com/blog/shinkei-complete-analysis.html" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5436923510883200" crossorigin="anonymous"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "神経衰弱の2枚目は何をめくるべきか｜論文の最善手と「泥棒セブン」を計算した",
+  "description": "神経衰弱で1枚目が外れたとき、2枚目は新しい札か、知っている札か。1991年の論文の最善手を計算で再現し、忘れる人どうしの場合とオリジナルルール「泥棒セブン」まで調べました。ふつうの人は2枚目も新しい札が正解。7の組は715局面のすべてで、すぐ取るのが最善でした。",
+  "url": "https://boardgamecat.com/blog/shinkei-complete-analysis.html",
+  "datePublished": "2026-12-23",
+  "dateModified": "2026-12-23",
+  "inLanguage": "ja",
+  "author": {
+    "@type": "Person",
+    "name": "ねこまる",
+    "url": "https://boardgamecat.com/about"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "ボドゲ広場",
+    "url": "https://boardgamecat.com"
+  },
+  "about": {
+    "@type": "Game",
+    "name": "神経衰弱",
+    "url": "https://boardgamecat.com/games/shinkei"
+  }
+}
+  </script>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #fffaf0; color: #4a3524; font-family: 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif; line-height: 1.8; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    header { background: #fffaf0; border-bottom: 2px solid rgba(74,53,36,0.17); padding: 14px 20px; position: sticky; top: 0; z-index: 10;  }
+    .header-inner { max-width: 720px; margin: 0 auto; display: flex; align-items: center; gap: 8px; }
+    .breadcrumb-link { font-size: 12px; color: #543f2b; }
+    .breadcrumb-link:hover { color: #633a18; }
+    .sep { color: #4c4235; font-size: 12px; }
+    .current-bc { font-size: 12px; color: #543f2b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .container { max-width: 720px; margin: 0 auto; padding: 0 20px 80px; }
+    .article-header { padding: 36px 0 28px; }
+    .tag { display: inline-block; font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: #633a18; background: #fb923c1a; border: 1px solid #fb923c4d; padding: 3px 10px; border-radius: 20px; margin-bottom: 14px; }
+    h1 { font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; font-size: 24px; font-weight: 900; color: #4a3524; line-height: 1.55; margin-bottom: 14px; }
+    .meta { font-size: 11px; color: #543f2b; }
+    .divider { height: 1px; background: linear-gradient(to right, transparent, rgba(74,53,36,0.24), transparent); margin: 0 0 28px; }
+    .lead { font-size: 14px; color: #856d42; background: #fffaf0; border-left: 3px solid #c6732f; padding: 14px 16px; border-radius: 0 8px 8px 0; margin-bottom: 32px; line-height: 1.8; }
+    .toc { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin-bottom: 32px; }
+    .toc-title { font-size: 11px; letter-spacing: 0.15em; color: #633a18; margin-bottom: 10px; font-weight: 700; }
+    .toc ol { padding-left: 20px; margin: 0; }
+    .toc li { font-size: 13px; color: #514328; margin-bottom: 5px; }
+    .toc a:hover { color: #4a3524; }
+    h2 { font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; font-size: 18px; font-weight: 700; color: #4a3524; margin: 36px 0 12px; padding-left: 12px; border-left: 3px solid #c6732f; line-height: 1.5; scroll-margin-top: 70px; }
+    h3 { font-size: 15px; font-weight: 700; color: #514328; margin: 24px 0 8px; }
+    p { font-size: 14px; color: #514328; margin-bottom: 16px; line-height: 1.85; }
+    ul, ol { padding-left: 22px; margin-bottom: 16px; }
+    li { font-size: 14px; color: #514328; margin-bottom: 6px; line-height: 1.8; }
+    strong { color: #514328; }
+    .info-box { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin: 20px 0; }
+    .info-box-title { font-size: 11px; letter-spacing: 0.15em; color: #633a18; margin-bottom: 10px; font-weight: 700; }
+    .table-wrap { overflow-x: auto; margin: 20px 0 28px; }
+    .card-table { width: 100%; border-collapse: collapse; min-width: 460px; }
+    .card-table th { font-size: 11px; letter-spacing: 0.1em; color: #633a18; font-weight: 700; padding: 8px 12px; border-bottom: 1px solid #fb923c40; text-align: left; white-space: nowrap; }
+    .card-table td { font-size: 13px; color: #514328; padding: 10px 12px; border-bottom: 1px solid rgba(74,53,36,0.14); line-height: 1.6; vertical-align: top; white-space: nowrap; }
+    .card-table tr:last-child td { border-bottom: none; }
+    .card-num { font-weight: 700; color: #633a18; font-size: 14px; white-space: nowrap; }
+    .hi { color: #633a18; font-weight: 700; }
+    .tip-box { background: #fb923c12; border: 1px solid #fb923c33; border-radius: 14px; padding: 16px 18px; margin: 24px 0; }
+    .tip-label { font-size: 10px; letter-spacing: 0.2em; color: #633a18; font-weight: 700; margin-bottom: 8px; }
+    .tip-box p { font-size: 13px; color: #514328; margin: 0; }
+    .warn-box { background: #fffaf0; border: 1px solid rgba(198, 161, 47, 0.2); border-radius: 14px; padding: 16px 18px; margin: 20px 0; }
+    .warn-label { font-size: 10px; letter-spacing: 0.2em; color: #534314; font-weight: 700; margin-bottom: 8px; }
+    .warn-box p { font-size: 13px; color: #514328; margin: 0; }
+    .diagram { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 12px; padding: 16px 18px; margin: 18px 0; font-size: 14px; line-height: 1.7; color: #856d42; overflow-x: auto; white-space: pre; }
+    .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 5px; font-size: 12px; }
+    .bar-label { width: 58px; text-align: right; color: #543f2b; flex-shrink: 0; }
+    .bar-track { flex: 1; background: #fffaf0; border-radius: 4px; height: 14px; overflow: hidden; }
+    .bar-fill { background: #2b6568; height: 100%; border-radius: 4px; }
+    .bar-val { width: 92px; color: #543f2b; font-size: 11px; flex-shrink: 0; }
+    .cta { display: block; background: #ad5a29; color: #fffaf0; text-align: center; padding: 18px 24px; border-radius: 999px; font-weight: 700; font-size: 16px; margin: 36px 0 20px; box-shadow: 3px 3px 0 #4a3524; transition: opacity 0.2s; font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; }
+    .cta:hover { opacity: 0.9; }
+    .cta-sub { font-size: 11px; font-weight: 400; opacity: 0.8; display: block; margin-top: 4px; }
+    .author-box { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin: 32px 0; }
+    .author-label { font-size: 9px; letter-spacing: 0.2em; color: #543f2b; font-weight: 700; margin-bottom: 6px; }
+    .author-name { font-size: 14px; font-weight: 700; color: #4a3524; margin-bottom: 6px; }
+    .author-bio { font-size: 13px; color: #543f2b; line-height: 1.75; margin: 0; }
+    .related { margin-top: 48px; padding-top: 28px; border-top: 1px solid rgba(74,53,36,0.19); }
+    .related-title { font-size: 11px; letter-spacing: 0.2em; color: #543f2b; margin-bottom: 14px; }
+    .related-list { display: flex; flex-direction: column; gap: 10px; }
+    .related-link { background: #fffaf0; border: 1px solid rgba(74,53,36,0.19); border-radius: 14px; padding: 12px 16px; font-size: 13px; color: #856d42; transition: border-color 0.2s; }
+    .related-link:hover { border-color: #fb923c4d; color: #4a3524; }
+    footer { border-top: 2px solid rgba(74,53,36,0.14); padding: 32px 20px; text-align: center; }
+    .footer-logo { font-size: 11px; color: #4e4113; letter-spacing: 0.2em; margin-bottom: 10px; }
+    .footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 20px; margin-bottom: 14px; }
+    .footer-links a { font-size: 11px; color: #543f2b; white-space: nowrap; }
+    .footer-links a:hover { color: #514328; }
+    .footer-copy { font-size: 11px; color: #4f4335; }
+    .site-nav { max-width: 900px; margin: 0 auto 28px; display: flex; flex-wrap: wrap;
+      gap: 24px 40px; text-align: left; }
+    .site-nav-col { min-width: 140px; }
+    .site-nav-col p { font-size: 11px; letter-spacing: 0.12em; color: #543f2b;
+      font-weight: 700; margin-bottom: 8px; }
+    .site-nav-col a { display: block; font-size: 12px; color: #543f2b;
+      line-height: 1.9; white-space: nowrap; }
+    .site-nav-col a:hover { color: #514328; }
+  </style>
+  <!-- retro-theme -->
+  <link rel="stylesheet" href="/blog/article.css" />
+  <style>:root { --accent: #2b6568; }</style>
+  <!-- retro-theme -->
+
+  
+  
+  <!-- breadcrumb-jsonld -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ボドゲ広場","item":"https://boardgamecat.com/"},{"@type":"ListItem","position":2,"name":"ブログ","item":"https://boardgamecat.com/blog/"},{"@type":"ListItem","position":3,"name":"神経衰弱の2枚目は何をめくるべきか｜論文の最善手と「泥棒セブン」を計算した","item":"https://boardgamecat.com/blog/shinkei-complete-analysis.html"}]}</script>
+  <!-- /breadcrumb-jsonld -->
+</head>
+<body>
+  <style>
+    /* この記事の表は列が多いので、せまい画面でも横に出さずに収める */
+    .card-table { min-width: 0; }
+    .card-table th, .card-table td { padding-left: 7px; padding-right: 7px; }
+    .card-table th { letter-spacing: 0.04em; }
+    .card-table td.card-num { white-space: nowrap; }
+    .card-table th, .card-table td { white-space: normal; }
+    .obfig { padding: 14px 8px; }
+    .kgrid td, .kgrid th { padding: 7px 2px; text-align: center; font-size: 12px; }
+    .card-table.kgrid { min-width: 0; }
+    .knote { font-size: 13px; }
+    .obfig text { font-size: 12px; fill: #514328; }
+  </style>
+
+  <header>
+    <div class="header-inner">
+      <a href="/" class="breadcrumb-link">ボドゲ広場</a>
+      <span class="sep">/</span>
+      <a href="/blog/" class="breadcrumb-link">ブログ</a>
+      <span class="sep">/</span>
+      <span class="current-bc">神経衰弱の2枚目</span>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="article-header">
+      <span class="tag">データ解析</span>
+      <h1>神経衰弱の2枚目は<br>何をめくるべきか</h1>
+      <p class="meta">2026.12.23 ｜ ボドゲ広場</p>
+    </div>
+    <div class="divider"></div>
+
+    <div class="lead">神経衰弱は記憶力のゲームです。では、2人とも全部覚えていたら、運だけの勝負になるのでしょうか。なりません。<strong>1枚目が外れたあと、2枚目に何をめくるか</strong>で差がつきます。この問題は1991年の論文で解かれています。その結果を計算で再現したうえで、このサイトの「泥棒セブン」と、<strong>忘れることのある人どうし</strong>の場合まで調べました。</div>
+<div class="toc"><p class="toc-title">この記事の内容</p><ol><li><a href="#kotae">先に答え</a></li><li><a href="#senko">これまでに分かっていたこと</a></li><li><a href="#riyuu">なぜ、わざと知っている札をめくるのか</a></li><li><a href="#kisuu">全部覚えているなら、偶数か奇数かで決まる</a></li><li><a href="#wasure">ただし、忘れる人には当てはまらない</a></li><li><a href="#dorobo">泥棒セブンの7は、残してはいけない</a></li><li><a href="#sente">先手と後手、どちらが有利か</a></li><li><a href="#jissen">遊ぶときは、こうする</a></li><li><a href="#data">計算の方法と検算</a></li></ol></div>
+
+<h2 id="kotae">先に答え</h2>
+<div class="info-box"><p class="info-box-title">このサイトの10組・2人の場合</p><ul>
+<li><strong>ふつうの人</strong>（見た札を忘れることがある）は、1枚目が外れたら、<strong>2枚目も新しい札</strong>。</li>
+<li><strong>ほとんど忘れない人どうし</strong>なら、場面によって、わざと知っている札をめくるほうが得になる。</li>
+<li><strong>泥棒セブンの7は、組が見えたらすぐ取る。</strong>終盤まで残す得は、1局面もなかった。</li>
+<li>先手と後手の差は、ほとんどない。</li></ul></div>
+
+<h2 id="senko">これまでに分かっていたこと</h2>
+<p>神経衰弱の最善手には、30年以上前からの研究があります。計算を始める前に調べたものを、先に紹介します。</p>
+<ul><li><strong>1991年、<a href="https://wrap.warwick.ac.uk/60875/">Zwick と Paterson の論文</a>。</strong>2人とも全部覚えているとき、取る枚数の差がいちばん大きくなる打ちかたを証明しました。学術誌には1993年に載っています。</li>
+<li><strong>2001〜2003年、野田明男さんの3本の論文。</strong>「2枚目も未知の札」と「2枚目は既知の札」の2つを比べ、残りの組数と知っている札の枚数の差が奇数か偶数かで使い分けるのがよい、と示しました（<a href="https://hama-med.repo.nii.ac.jp/record/213/files/kiyo17_01.pdf">3本目の論文</a>）。</li>
+<li><strong>2008年、篠田正人さん。</strong>枚数の差ではなく「勝つ確率」を最大にする場合にも、パスをまぜる打ちかたが有効だと示しました（<a href="https://cir.nii.ac.jp/crid/1050855522090807168">要旨</a>）。</li>
+<li><strong>2022年、荒川正幹さん。</strong>2人の場合の勝率を、36万あまりの場面について計算しています（<a href="https://cir.nii.ac.jp/crid/1050573407753517824">要旨</a>）。</li></ul>
+<p>あとの2本は、要旨だけを読みました。つまり「2人とも全部覚えている、ふつうの神経衰弱」の答えは、この記事の発見ではありません。<strong>この記事で新しく計算したのは、オリジナルルールの泥棒セブンを入れた場合と、このサイトのCPUと同じ忘れかたをする場合</strong>です。</p>
+
+<h2 id="riyuu">なぜ、わざと知っている札をめくるのか</h2>
+<p>1枚目に新しい札をめくったら「5」でした。もう1枚の5は、まだ見えていません。2枚目の選びかたは2つあります。</p>
+<ul><li><strong>新しい札</strong>：5を引き当てるかもしれません。ただし、札をもう1枚相手に見せます。それが見えている札の相方なら、相手に1組わたります。</li>
+<li><strong>知っている札</strong>：この番では取れません。そのかわり、相手に新しいことを何も教えません。</li></ul>
+<p>めくった札は相手も見ています。新しい札は、当たれば自分の得、外れれば<strong>相手への贈り物</strong>です。だから、知っている札をめくって何も教えずに番を終える、という手が生まれます。</p>
+
+<h2 id="kisuu">全部覚えているなら、偶数か奇数かで決まる</h2>
+<p>論文の答えは、おどろくほど簡単です。番のはじめに、次の2つを足します。</p>
+<div class="tip-box"><p class="tip-label">数えかた</p><p><strong>残りの組数 ＋ 場所を1枚だけ知っている札の枚数</strong><br>偶数なら、2枚目は<strong>知っている札</strong>。奇数なら、2枚目も<strong>新しい札</strong>。</p></div>
+<p>1枚目は、いつも新しい札です。組がもう見えていれば、先に全部取ります。下の表は10組から2組までを計算したもので、横は場所を1枚だけ知っている札の枚数です。</p>
+<div class="table-wrap"><table class="card-table kgrid"><thead><tr><th>残り</th><th>0枚</th><th>1枚</th><th>2枚</th><th>3枚</th><th>4枚</th><th>5枚</th><th>6枚</th><th>7枚</th><th>8枚</th><th>9枚</th></tr></thead><tbody><tr><td>10組</td><td style="background:#dcebf3">新</td><td style="background:#dcebf3">新</td><td style="background:#f7e0d6">知</td><td style="background:#dcebf3">新</td><td style="background:#f7e0d6">知</td><td style="background:#dcebf3">新</td><td style="background:#f7e0d6">知</td><td style="background:#dcebf3">新</td><td style="background:#f7e0d6">知</td><td style="background:#e6dfd2">休</td></tr><tr><td>9組</td><td style="background:#dcebf3">新</td><td style="background:#f7e0d6">知</td><td style="background:#dcebf3">新</td><td style="background:#f7e0d6">知</td><td style="background:#dcebf3">新</td><td style="background:#f7e0d6">知</td><td style="background:#dcebf3">新</td><td style="background:#f7e0d6">知</td><td style="background:#e6dfd2">休</td><td style="background:#fffaf0"></td></tr><tr><td>8組</td><td style="background:#dcebf3">新</td><td style="background:#dcebf3">新</td><td style="background:#f7e0d6">知</td><td style="background:#dcebf3">新</td><td style="background:#f7e0d6">知</td><td style="background:#dcebf3">新</td><td style="background:#f7e0d6">知</td><td style="background:#e6dfd2">休</td><td style="background:#fffaf0"></td><td></td></tr><tr><td>7組</td><td style="background:#dcebf3">新</td><td style="background:#f7e0d6">知</td><td style="background:#dcebf3">新</td><td style="background:#f7e0d6">知</td><td style="background:#dcebf3">新</td><td style="background:#f7e0d6">知</td><td style="background:#e6dfd2">休</td><td style="background:#fffaf0"></td><td></td><td></td></tr><tr><td>6組</td><td style="background:#dcebf3">新</td><td style="background:#f7e0d6">知</td><td style="background:#f7e0d6">知</td><td style="background:#dcebf3">新</td><td style="background:#f7e0d6">知</td><td style="background:#e6dfd2">休</td><td style="background:#fffaf0"></td><td></td><td></td><td></td></tr><tr><td>5組</td><td style="background:#dcebf3">新</td><td style="background:#f7e0d6">知</td><td style="background:#dcebf3">新</td><td style="background:#f7e0d6">知</td><td style="background:#e6dfd2">休</td><td style="background:#fffaf0"></td><td></td><td></td><td></td><td></td></tr><tr><td>4組</td><td style="background:#dcebf3">新</td><td style="background:#dcebf3">新</td><td style="background:#f7e0d6">知</td><td style="background:#dcebf3">新</td><td style="background:#fffaf0"></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>3組</td><td style="background:#dcebf3">新</td><td style="background:#f7e0d6">知</td><td style="background:#dcebf3">新</td><td style="background:#fffaf0"></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>2組</td><td style="background:#dcebf3">新</td><td style="background:#dcebf3">新</td><td style="background:#fffaf0"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr></tbody></table></div>
+<p class="knote">「新」は2枚目も新しい札、「知」は2枚目に知っている札、「休」は2枚とも知っている札をめくって何も教えない手。空らんは、見えている札だけで残りを全部取れる場面か、起こらない場面です。知っている札が0枚のときは、新しい札を2枚めくるしかありません。</p>
+<p>表のほとんどが、市松もようになりました。例外は、残り6組で1枚知っているときです。右上の「休」は、<strong>先に動いたほうが損をする場面</strong>で、おたがいにめくりたくありません。</p>
+<p>10組で、偶数・奇数だけで2枚目を決める人（「休」は使わない）を、いつも同じ選びかたの人と戦わせると、こうなります。先手と後手は半分ずつです。</p>
+<div class="table-wrap"><table class="card-table"><thead><tr><th>対戦</th><th>勝ち</th><th>引き分け</th><th>負け</th></tr></thead><tbody><tr><td>偶数・奇数 対 いつも新しい札</td><td class="card-num">52.3%</td><td class="card-num">9.7%</td><td class="card-num">38.1%</td></tr><tr><td>偶数・奇数 対 いつも知っている札</td><td class="card-num">72.1%</td><td class="card-num">11.7%</td><td class="card-num">16.2%</td></tr><tr><td>いつも新しい札 対 いつも知っている札</td><td class="card-num">40.8%</td><td class="card-num">11.5%</td><td class="card-num">47.7%</td></tr></tbody></table></div>
+
+<h2 id="wasure">ただし、忘れる人には当てはまらない</h2>
+<p>ここまでは「2人とも全部覚えている」話です。人は忘れます。そこで、このサイトのCPUと同じ忘れかたで調べました。<strong>札がめくられるたびに、決まった確率で覚える。いちど覚えたら忘れない</strong>、というものです。CPUの「ふつう」は、この確率が65%です。</p>
+<p>図は、いつも新しい札をめくる人を相手にしたときの「勝ち％ − 負け％」です。2人の記憶力は同じにし、組み合わせごとに10万局ずつ打たせました。0より上なら、いつも新しい札より強い打ちかたです。</p>
+<div class="info-box obfig"><svg viewBox="0 0 356 300" role="img" aria-label="記憶力と勝ちやすさの折れ線" style="width:100%;height:auto;display:block"><line x1="46" x2="342" y1="20.0" y2="20.0" stroke="#4a3524" stroke-opacity="0.13"/><text x="40" y="24.0" text-anchor="end">+20</text><line x1="46" x2="342" y1="82.9" y2="82.9" stroke="#4a3524" stroke-opacity="0.55"/><text x="40" y="86.9" text-anchor="end">0</text><line x1="46" x2="342" y1="145.7" y2="145.7" stroke="#4a3524" stroke-opacity="0.13"/><text x="40" y="149.7" text-anchor="end">−20</text><line x1="46" x2="342" y1="208.6" y2="208.6" stroke="#4a3524" stroke-opacity="0.13"/><text x="40" y="212.6" text-anchor="end">−40</text><text x="46.0" y="262" text-anchor="middle">35%</text><text x="179.8" y="262" text-anchor="middle">65%</text><text x="246.8" y="262" text-anchor="middle">80%</text><text x="291.4" y="262" text-anchor="middle">90%</text><text x="336.0" y="262" text-anchor="middle">100%</text><text x="194" y="286" text-anchor="middle">めくられた札を覚える確率</text><polyline fill="none" stroke="#0b7ab8" stroke-width="2.5" stroke-linejoin="round" points="46.0,148.6 179.8,114.3 202.2,108.3 224.5,99.9 246.8,88.5 269.1,80.3 291.4,69.7 313.7,54.8 336.0,37.6"/><circle cx="46.0" cy="148.6" r="3.5" fill="#0b7ab8" stroke="#fffaf0" stroke-width="1.5"><title>35%：-20.9</title></circle><circle cx="179.8" cy="114.3" r="3.5" fill="#0b7ab8" stroke="#fffaf0" stroke-width="1.5"><title>65%：-10.0</title></circle><circle cx="202.2" cy="108.3" r="3.5" fill="#0b7ab8" stroke="#fffaf0" stroke-width="1.5"><title>70%：-8.1</title></circle><circle cx="224.5" cy="99.9" r="3.5" fill="#0b7ab8" stroke="#fffaf0" stroke-width="1.5"><title>75%：-5.4</title></circle><circle cx="246.8" cy="88.5" r="3.5" fill="#0b7ab8" stroke="#fffaf0" stroke-width="1.5"><title>80%：-1.8</title></circle><circle cx="269.1" cy="80.3" r="3.5" fill="#0b7ab8" stroke="#fffaf0" stroke-width="1.5"><title>85%：+0.8</title></circle><circle cx="291.4" cy="69.7" r="3.5" fill="#0b7ab8" stroke="#fffaf0" stroke-width="1.5"><title>90%：+4.2</title></circle><circle cx="313.7" cy="54.8" r="3.5" fill="#0b7ab8" stroke="#fffaf0" stroke-width="1.5"><title>95%：+8.9</title></circle><circle cx="336.0" cy="37.6" r="3.5" fill="#0b7ab8" stroke="#fffaf0" stroke-width="1.5"><title>100%：+14.4</title></circle><polyline fill="none" stroke="#c2522b" stroke-width="2.5" stroke-linejoin="round" points="46.0,227.1 179.8,172.1 202.2,159.1 224.5,146.5 246.8,132.6 269.1,117.6 291.4,104.2 313.7,84.4 336.0,61.4"/><circle cx="46.0" cy="227.1" r="3.5" fill="#c2522b" stroke="#fffaf0" stroke-width="1.5"><title>35%：-45.9</title></circle><circle cx="179.8" cy="172.1" r="3.5" fill="#c2522b" stroke="#fffaf0" stroke-width="1.5"><title>65%：-28.4</title></circle><circle cx="202.2" cy="159.1" r="3.5" fill="#c2522b" stroke="#fffaf0" stroke-width="1.5"><title>70%：-24.3</title></circle><circle cx="224.5" cy="146.5" r="3.5" fill="#c2522b" stroke="#fffaf0" stroke-width="1.5"><title>75%：-20.2</title></circle><circle cx="246.8" cy="132.6" r="3.5" fill="#c2522b" stroke="#fffaf0" stroke-width="1.5"><title>80%：-15.8</title></circle><circle cx="269.1" cy="117.6" r="3.5" fill="#c2522b" stroke="#fffaf0" stroke-width="1.5"><title>85%：-11.1</title></circle><circle cx="291.4" cy="104.2" r="3.5" fill="#c2522b" stroke="#fffaf0" stroke-width="1.5"><title>90%：-6.8</title></circle><circle cx="313.7" cy="84.4" r="3.5" fill="#c2522b" stroke="#fffaf0" stroke-width="1.5"><title>95%：-0.5</title></circle><circle cx="336.0" cy="61.4" r="3.5" fill="#c2522b" stroke="#fffaf0" stroke-width="1.5"><title>100%：+6.8</title></circle><text x="121.8" y="111.1" text-anchor="middle" font-weight="700">偶数・奇数で決める</text><text x="228.9" y="186.6" font-weight="700">いつも知っている札</text></svg></div>
+<div class="table-wrap"><table class="card-table"><thead><tr><th>覚える確率</th><th>偶数・奇数で決める</th><th>いつも知っている札</th></tr></thead><tbody><tr><td>35%</td><td class="card-num">−20.9</td><td class="card-num">−45.9</td></tr><tr><td>65%</td><td class="card-num">−10.0</td><td class="card-num">−28.4</td></tr><tr><td>70%</td><td class="card-num">−8.1</td><td class="card-num">−24.3</td></tr><tr><td>75%</td><td class="card-num">−5.4</td><td class="card-num">−20.2</td></tr><tr><td>80%</td><td class="card-num">−1.8</td><td class="card-num">−15.8</td></tr><tr><td>85%</td><td class="card-num">+0.8</td><td class="card-num">−11.1</td></tr><tr><td>90%</td><td class="card-num">+4.2</td><td class="card-num">−6.8</td></tr><tr><td>95%</td><td class="card-num">+8.9</td><td class="card-num">−0.5</td></tr><tr><td>100%</td><td class="card-num">+14.4</td><td class="card-num">+6.8</td></tr></tbody></table></div>
+<p>偶数・奇数の決まりが得になるのは、<strong>覚える確率が80%と85%のあいだより上</strong>でした。65%の人どうしだと、いつも知っている札をめくる人は29.4%しか勝てず、57.8%負けます。</p>
+<p>理由は単純です。わざと知っている札をめくるのは「相手に教えない」ための手です。ところが相手がどうせ忘れるなら、教えても損は小さい。いっぽう、自分が新しい札を見る機会は確実に1回減ります。</p>
+<div class="warn-box"><p class="warn-label">人の記憶とのちがい</p><p>本物の人は、時間がたつと忘れたり、場所をまちがえたりします。この計算には入れていません。境目の80〜85%という数字は、この忘れかたの場合の目安です。</p></div>
+
+<h2 id="dorobo">泥棒セブンの7は、残してはいけない</h2>
+<p>「泥棒セブン」は、7の組を取ると、相手が取った組を1つ奪えるルールです。相手がまだ1組も取っていないと奪えません。それなら、7の場所が分かっても、相手が取るまで待つほうが得に見えます。</p>
+<p>起こりうる組み合わせのうち、7が2枚とも見えている<strong>715局面を全部調べました。待つほうが得な局面は、0</strong>です。</p>
+<p>待っているあいだに、相手が7を取れるからです。見えている札は、相手にも見えています。いつも新しい札をめくる人どうしで比べても、待つ人は42.8%しか勝てず、すぐ取る人は48.4%勝ちます。覚える確率が65%の人どうしでも、43.3%対45.9%で、すぐ取るほうが上でした。</p>
+<p>逆に、<strong>7以外の組を取らずにおくほうが得な局面</strong>は、2,145局面のうち5局面だけ見つかりました。どれも残り3〜4組で、7がまだ1枚も見えていない終盤です。先に取っても、7で奪い返されるおそれが残るためです。ごくまれなので、ふだんは気にしなくて大丈夫です。</p>
+<p>泥棒セブンなしの場合は、715局面のどれでも、見えている組をすぐ取って損をすることはありませんでした。</p>
+
+<h2 id="sente">先手と後手、どちらが有利か</h2>
+<p>10組で、2人とも最善を尽くした場合です。</p>
+<div class="table-wrap"><table class="card-table"><thead><tr><th>ルール</th><th>先手の勝ち</th><th>引き分け</th><th>後手の勝ち</th></tr></thead><tbody><tr><td>ふつう</td><td class="card-num">18.5%</td><td class="card-num">62.5%</td><td class="card-num">19.0%</td></tr><tr><td>泥棒セブン</td><td class="card-num">17.7%</td><td class="card-num">64.4%</td><td class="card-num">17.9%</td></tr><tr><td>ふつう（休む手なし）</td><td class="card-num">45.6%</td><td class="card-num">8.9%</td><td class="card-num">45.5%</td></tr><tr><td>泥棒セブン（休む手なし）</td><td class="card-num">46.4%</td><td class="card-num">7.4%</td><td class="card-num">46.2%</td></tr></tbody></table></div>
+<p>上の2行で引き分けが多いのは、2人とも「休」を続ける場面が出てくるからです。論文にならい、そこで終わりにして、そのときの組数で勝ち負けを決めました。<strong>実際のゲームに、この決まりはありません。</strong>だれかがめくらないと終わらないので、下の2行のほうが実際に近い数字です。</p>
+<p>どちらで見ても、先手と後手の差は1ポイントもありません。じゃんけんで負けても、気にしなくて大丈夫です。</p>
+
+<h2 id="jissen">遊ぶときは、こうする</h2>
+<ul><li><strong>見えている組は、すぐ全部取る。</strong>ためておく必要はありません。</li>
+<li><strong>1枚目は、いつも新しい札。</strong>知っている札を先にめくるほうが得な場面は、10組のふつうの神経衰弱では1つもありませんでした（2枚とも知っている札をめくる「休」はのぞきます）。</li>
+<li><strong>外れたら、2枚目も新しい札。</strong>覚える確率が80%以下の人どうしなら、比べた3つの中でこれがいちばん強い選びかたでした。</li>
+<li><strong>相手がエリートCPUのように忘れない人で、自分も全部覚えているときだけ</strong>、偶数・奇数を数えてみてください。</li>
+<li><strong>7は、見えたら取る。</strong></li></ul>
+
+<h2 id="data">計算の方法と検算</h2>
+<p>局面を「見えていない数字」「1枚だけ見えている数字」「2枚とも見えている数字」の数と、7の見えかた、2人の組数で表し、終わりから順に値を求めました。確率は分数のまま計算しているので、忘れない場合の数字に誤差はありません。論文は「見えている組はすぐ取る」と決めて計算していますが、ここでは取らずにおく手も許しました。</p>
+<div class="info-box"><p class="info-box-title">確かめたこと</p><ul>
+<li><b>論文との照合。</b>論文の表1にある値36個と、表2にある最善手135個を計算し直し、すべて一致しました。</li>
+<li><b>総当たり。</b>札のならびを全部持つ別のプログラムで、2組と3組の72通りを解き直し、すべて一致しました。10組そのものは、ならびが多すぎて総当たりでは確かめていません。</li>
+<li><b>本物の画面との照合。</b>忘れる場合の計算はCPUの打ちかたを写したものなので、実際のゲーム画面で3段階のCPUと500局ずつ打たせて比べました。勝率は93.0%と94.6%、73.8%と73.5%、61.0%と60.9%（前が画面、後ろが写し）です。</li></ul></div>
+<p>忘れる場合は10万局の実験なので、勝率には0.3ポイントほどのゆれがあります。3人以上で遊ぶ場合と、同じ数字が4枚あるトランプ1組で遊ぶ場合は、計算していません。</p>
+<h3>計算に使ったもの</h3>
+<ul><li><code>hub/analysis/shinkei/solve.py</code> — 忘れない場合を解くプログラム</li><li><code>hub/analysis/shinkei/check-paper.py</code> — 論文の表との照合</li><li><code>hub/analysis/shinkei/brute.py</code> — 総当たりの検算</li><li><code>hub/analysis/shinkei/sim.cjs</code> — 忘れる場合の対戦</li></ul>
+<a href="/games/shinkei" class="cta">神経衰弱であそぶ<span class="cta-sub">無料・登録不要。CPUの記憶力は3段階</span></a>
+
+
+
+    <div class="author-box">
+      <p class="author-label">この記事について</p>
+      <p class="author-name">ボドゲ広場</p>
+      <p class="author-bio">このサイトで遊べるゲームを、自分たちで解析して書いています。計算結果の数字は、すべて公開しているプログラムの出力です。先行研究は、本文に出どころを書いています。読み切れなかったものは、読み切れなかったと書いています。</p>
+    </div>
+
+    <div class="related">
+      <p class="related-title">関連記事</p>
+      <div class="related-list">
+        <a class="related-link" href="/blog/shinkei-suijaku-tips.html">神経衰弱で勝つ記憶術</a>
+        <a class="related-link" href="/blog/obake-complete-analysis.html">ガイスターの終盤を正体が隠れたまま解いた</a>
+        <a class="related-link" href="/blog/babanuki-seat-simulation.html">ババ抜きは席順で負ける確率が変わる</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- site-nav -->
+  <nav class="site-nav">
+      <div class="site-nav-col">
+        <p>収録ゲーム</p>
+        <a href="/games/bomb">BOMB</a>
+        <a href="/games/pig-tail">ぶたのしっぽ</a>
+        <a href="/games/keiba">バーチャル競馬</a>
+        <a href="/games/page-one">ページワン</a>
+        <a href="/games/coup">謀略</a>
+        <a href="/games/shinkei">神経衰弱</a>
+        <a href="/games/reversi">リバーシ</a>
+        <a href="/games/mancala">マンカラ</a>
+        <a href="/games/morris">ナインメンズモリス</a>
+        <a href="/games/obake">おばけ合戦</a>
+        <a href="/games/blokus">かどつなぎ</a>
+        <a href="/games/hex">ヘックス</a>
+        <a href="/games/connect4">四目並べ</a>
+        <a href="/games/gomoku">五目並べ</a>
+        <a href="/games/marubatsu">まるばつ</a>
+        <a href="/games/daifugo">大富豪</a>
+        <a href="/games/babanuki">ババ抜き</a>
+        <a href="/games/sevens">7並べ</a>
+        <a href="/games/sugoroku">すごろく</a>
+        <a href="/games/poko-light">ポコっとライト</a>
+        <a href="/games/solitaire">ソリティア</a>
+        <a href="/games/hitblow">ヒットアンドブロー</a>
+        <a href="/games/yacht">ヤッツィー</a>
+        <a href="/games/blackjack">ブラックジャック</a>
+        <a href="/games/tripeaks">トライピークス</a>
+        <a href="/games/pyramid">ピラミッド</a>
+        <a href="/games/picross">お絵かきロジック</a>
+        <a href="/games/15puzzle">15パズル</a>
+        <a href="/games/2048">2048</a>
+        <a href="/games/mine">マインスイーパ</a>
+        <a href="/games/sudoku">ナンプレ</a>
+        <a href="/games/freecell">フリーセル</a>
+        <a href="/games/spider">スパイダーソリティア</a>
+        <a href="/games/neko">ねこさがし</a>
+      </div>
+      <div class="site-nav-col">
+        <p>ゲームを探す</p>
+        <a href="/list/">収録ゲーム一覧</a>
+        <a href="/list/hitori">ひとりで遊べる</a>
+        <a href="/list/minna">みんなで遊べる</a>
+        <a href="/list/online">オンライン対戦</a>
+        <a href="/list/trump">トランプゲーム</a>
+        <a href="/list/party">ブラフ・パーティー</a>
+      </div>
+      <div class="site-nav-col">
+        <p>ルール・攻略</p>
+        <a href="/blog/daifugo-rules.html">大富豪のルール完全ガイド</a>
+        <a href="/blog/sevens-rules.html">7並べのルールと勝ち方</a>
+        <a href="/blog/babanuki-rules.html">ババ抜きのルールとコツ</a>
+        <a href="/blog/pageone-rules.html">ページワンのルール</a>
+        <a href="/blog/trump-games-guide.html">トランプゲームの選び方</a>
+        <a href="/blog/free-online-boardgames.html">無料で遊べるボードゲーム</a>
+        <a href="/blog/hitori-himatsubushi-game.html">ひとりの暇つぶしゲーム14選</a>
+      </div>
+      <div class="site-nav-col">
+        <p>サイト情報</p>
+        <a href="/research">研究室</a>
+        <a href="/blog/">ブログ</a>
+        <a href="/about">企業情報</a>
+        <a href="/privacy-policy">プライバシーポリシー</a>
+        <a href="/terms">利用規約</a>
+        <a href="/contact">お問い合わせ</a>
+      </div>
+  </nav>
+  <!-- /site-nav -->
+  <footer>
+    <p class="footer-logo">ボドゲ広場</p>
+    <div class="footer-links">
+      <a href="/">トップ</a>
+      <a href="/blog/">ブログ</a>
+      <a href="/about">運営者情報</a>
+      <a href="/privacy-policy">プライバシーポリシー</a>
+      <a href="/terms">利用規約</a>
+      <a href="/contact">お問い合わせ</a>
+    </div>
+    <p class="footer-copy">© 2026 ボドゲ広場</p>
+  </footer>
+</body>
+</html>
