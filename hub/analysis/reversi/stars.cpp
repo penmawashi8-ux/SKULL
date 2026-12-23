@@ -2,7 +2,8 @@
 #include "rev.hpp"
 #include <random>
 int main(int c, char **a) {
-  int H = atoi(a[1]), W = atoi(a[2]), K = atoi(a[3]); Board z = mk(H,W); U fr = z.B & ~z.center & ~z.corner; std::vector<U> cells, set;
+  // 角・中央の4マス・最初に置ける4マスには、星を出さない
+  int H = atoi(a[1]), W = atoi(a[2]), K = atoi(a[3]); Board z = mk(H,W); U fr = z.B & ~z.center & ~z.corner & ~moves(z.b,z.w,z.B&~z.center); std::vector<U> cells, set;
   for (U r = fr; r; r &= r-1) cells.push_back(r & -r); int n = cells.size();
   for (int i=0;i<n;i++) for (int j=i+1;j<n;j++) for (int k=j+1;k<n;k++) for (int l=k+1;l<n;l++) set.push_back(cells[i]|cells[j]|cells[k]|cells[l]);
   size_t all = set.size(); if (K) { std::mt19937 g(7); std::shuffle(set.begin(), set.end(), g); set.resize(K); }

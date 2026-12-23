@@ -236,6 +236,7 @@
       <button class="opt-btn" data-level="1">よわい</button>
       <button class="opt-btn sel" data-level="2">ふつう</button>
       <button class="opt-btn" data-level="3">つよい</button>
+      <button class="opt-btn" data-level="4">最強</button>
     </div>
   </div>
 
@@ -249,7 +250,7 @@
       <button class="toggle on" id="bonus-toggle" aria-label="おかわりマスの有効・無効"></button>
     </div>
     <p class="rule-desc">
-      盤上のどこかに光る星マスが4つ出現。星マスに石を置いた人は、
+      盤上に光る星マスが4つ出現（角と、中央の4×4には出ません）。星マスに石を置いた人は、
       続けてもう1手打てる！（各マス1回限り）
       星マスを取りにいくか、相手に取らせないか——定番リバーシに新しい駆け引きが生まれる、
       ボドゲ広場オリジナルの追加ルールです。
@@ -438,8 +439,11 @@
       param.split(',').map(Number).filter(i => i >= 0 && i < N).forEach(i => bonusCells.add(i));
       return;
     }
-    // 中央4マス・四隅を除いてランダムに4マス（角＋おかわりは強すぎるため）
-    const banned = new Set([27, 28, 35, 36, 0, 7, 56, 63]);
+    // 四隅と、中央の4×4を除いてランダムに4マス。
+    // 角＋おかわりは強すぎる。中央の近くにあると、先手が最初の番に続けて打って、
+    // 相手が一度も打たないうちに石を全部消せてしまう（analysis/reversi/early.cpp）
+    const banned = new Set([0, 7, 56, 63]);
+    for (let r = 2; r < 6; r++) for (let c = 2; c < 6; c++) banned.add(r * SIZE + c);
     while (bonusCells.size < 4) {
       const i = Math.floor(Math.random() * N);
       if (!banned.has(i)) bonusCells.add(i);
@@ -623,9 +627,102 @@
     }
   }
 
+  // ── 「最強」の読み（ここから） ──
+  // 1手ずつ深くしながら先を読む。残りが少なくなったら最後まで読み切る。
+  // おかわりマスで同じ人が続けて打つ場合も、そのとおりに読む。
+  // 端末の速さで待ち時間がのびないよう、limit ミリ秒で打ち切り、読み終えた深さの手を使う。
+  function readPick(start, stars, me, limit) {
+    const b = Uint8Array.from(start), star = new Uint8Array(64);
+    stars.forEach(i => { star[i] = 1; });
+    const RAY = [];
+    for (let i = 0; i < 64; i++) RAY.push(DIRS.map(([dr, dc]) => {
+      const l = []; let r = (i >> 3) + dr, c = (i & 7) + dc;
+      while (r >= 0 && r < 8 && c >= 0 && c < 8) { l.push(r * 8 + c); r += dr; c += dc; }
+      return l;
+    }).filter(l => l.length > 1));
+    const CORNER = [[0, 9, 1, 8], [7, 14, 6, 15], [56, 49, 57, 48], [63, 54, 62, 55]];
+    // 角 → 角から遠い辺 → 中 → 角のまわり の順に読むと、早く枝を切れる
+    const ORDER = [...Array(64).keys()].sort((x, y) => WEIGHTS[y] - WEIGHTS[x]);
+    const end = performance.now() + limit;
+    let nodes = 0;
+    const can = (i, p) => {
+      if (b[i]) return false;
+      const o = 3 - p;
+      for (const l of RAY[i]) {
+        if (b[l[0]] !== o) continue;
+        let k = 1; while (k < l.length && b[l[k]] === o) k++;
+        if (k < l.length && b[l[k]] === p) return true;
+      }
+      return false;
+    };
+    const count = p => { let n = 0; for (let i = 0; i < 64; i++) if (can(i, p)) n++; return n; };
+    const put = (i, p) => {
+      const o = 3 - p, f = [];
+      for (const l of RAY[i]) {
+        if (b[l[0]] !== o) continue;
+        let k = 1; while (k < l.length && b[l[k]] === o) k++;
+        if (k < l.length && b[l[k]] === p) for (let j = 0; j < k; j++) f.push(l[j]);
+      }
+      for (const j of f) b[j] = p;
+      b[i] = p;
+      return f;
+    };
+    const undo = (i, p, f) => { b[i] = 0; for (const j of f) b[j] = 3 - p; };
+    const diff = p => { let d = 0; for (let i = 0; i < 64; i++) if (b[i]) d += b[i] === p ? 1 : -1; return d; };
+    const evaluate = p => {
+      let v = 2 * (count(p) - count(3 - p));
+      for (const [k, x, c1, c2] of CORNER) {
+        if (b[k]) { v += b[k] === p ? 25 : -25; continue; }
+        if (b[x]) v += b[x] === p ? -8 : 8;
+        if (b[c1]) v += b[c1] === p ? -3 : 3;
+        if (b[c2]) v += b[c2] === p ? -3 : 3;
+      }
+      return v;
+    };
+    const after = (i, p, depth, lo, hi) => {
+      const f = put(i, p), s = star[i]; star[i] = 0;
+      const again = s && count(p) > 0;
+      const v = again ? search(p, depth, lo, hi) : -search(3 - p, depth, -hi, -lo);
+      star[i] = s; undo(i, p, f);
+      return v;
+    };
+    const search = (p, depth, lo, hi) => {
+      if ((++nodes & 255) === 0 && performance.now() > end) throw readPick;
+      const ms = [];
+      for (const i of ORDER) if (can(i, p)) ms.push(i);
+      if (!ms.length) return count(3 - p) ? -search(3 - p, depth, -hi, -lo) : 1000 * diff(p);
+      if (depth <= 0) return evaluate(p);
+      for (const i of ms) {
+        const v = after(i, p, depth - 1, lo, hi);
+        if (v > lo) lo = v;
+        if (lo >= hi) break;
+      }
+      return lo;
+    };
+    let moves = ORDER.filter(i => can(i, me));
+    if (moves.length < 2) return moves[0];
+    // 同じ局面でいつも同じ手にならないよう、同点の手はくじで決める
+    moves = moves.map(i => [Math.random(), i]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
+    const empty = b.reduce((n, v) => n + (v ? 0 : 1), 0);
+    try {
+      for (let d = 1; d <= empty; d++) {
+        let lo = -1e9; const got = [];
+        for (const i of moves) { const v = after(i, me, d - 1, lo, 1e9); got.push([v, i]); if (v > lo) lo = v; }
+        // 枝を切った手は上限の値になるので、同点でも先に読んだほうを残す（安定な並べ替え）
+        got.sort((x, y) => y[0] - x[0]);
+        moves = got.map(x => x[1]);
+      }
+    } catch (e) {
+      if (e !== readPick) throw e;
+    }
+    return moves[0];
+  }
+  // ── 「最強」の読み（ここまで） ──
+
   // ── CPU ──
   function cpuPick() {
     const moves = validMoves(WHITE);
+    if (settings.level === 4) return readPick(board, bonusCells, WHITE, 450);
     if (settings.level === 1) {
       return moves[Math.floor(Math.random() * moves.length)];
     }
@@ -648,7 +745,7 @@
     busy = true;
     setBanner('CPUが考えています…', '');
     render();
-    setTimeout(() => play(cpuPick()), 850);
+    setTimeout(() => play(cpuPick()), settings.level === 4 ? 400 : 850);
   }
 
   // ── 結果 ──

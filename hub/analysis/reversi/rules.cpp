@@ -11,7 +11,7 @@ int main(int c, char **a) {
   for (int t=0;t<4;t++) th.emplace_back([&,t]{ G g(seed*100+t); TT tt(18); Solver s(z,&tt); std::vector<A> Q(NK); std::vector<long> fw(3); long dn=0;
     static const int who[] = {CPU2,CPU3,RINGMOB,RINGMOB,RING,READ};
     while (left > 0) {
-      int A1 = who[g()%6], B1 = who[g()%6]; U b=z.b,w=z.w,S=0; while (pop(S)<st) { U q=1ULL<<(g()%64); if(!(q&(z.corner|z.center))) S|=q; } int tn=0; bool ok=true;
+      int A1 = who[g()%6], B1 = who[g()%6]; U b=z.b,w=z.w,S=0; while (pop(S)<st) { U q=1ULL<<(g()%64); if(!(q&(z.corner|MID))) S|=q; } int tn=0; bool ok=true;
       while (64-pop(b|w) > E0) { U &P=tn?w:b,&O=tn?b:w; if(!moves(P,O,~(b|w))) { if(!moves(O,P,~(b|w))) {ok=false;break;} tn^=1; continue; }
         U q=1ULL<<pick(u(g)<.1?RND:tn?B1:A1,P,O,S,g), f=flips(q,P,O); P|=q|f; O&=~f; bool ag=(q&S)&&moves(P,O,~(b|w)); S&=~q; if(!ag) tn^=1; }
       if (!ok) continue; U P=tn?w:b,O=tn?b:w; U m=moves(P,O,~(P|O)); if (pop(m)<2 || !pop(P) || !pop(O)) continue; if (st && !(m&S)) continue; if (left-- <= 0) break; dn++;

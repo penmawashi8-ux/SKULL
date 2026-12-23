@@ -3,7 +3,8 @@
 #include "rev.hpp"
 #include <random>
 static const int WT[64] = {120,-20,20,5,5,20,-20,120,-20,-40,-5,-5,-5,-5,-40,-20,20,-5,15,3,3,15,-5,20,5,-5,3,3,3,3,-5,5,5,-5,3,3,3,3,-5,5,20,-5,15,3,3,15,-5,20,-20,-40,-5,-5,-5,-5,-40,-20,120,-20,20,5,5,20,-20,120};
-static const Board z = mk(8,8); typedef std::mt19937 G; static double u(G &g) { return std::uniform_real_distribution<>()(g); }
+static const Board z = mk(8,8); static const U MID = 0x3C3C3C3C0000ULL;   // 星を出さない中央4×4（最初の番で全滅させられるのを防ぐ。early.cpp）
+ typedef std::mt19937 G; static double u(G &g) { return std::uniform_real_distribution<>()(g); }
 enum { RND, CPU2, CPU3, MINF, MINMAX, MAXMIN, MOB, RING, RINGMAX, RINGMIN, RINGMOB, STARALL, STARSAFE, READ, NP };
 static const char *NM[] = {"よわい","ふつう","つよい","いつも少なく取る","序盤だけ少なく、あとは多く","序盤だけ多く、あとは少なく","相手の置ける所を減らす","角は取る・角のまわりは避ける","角のまわりを避けて多く取る","角のまわりを避けて少なく取る","角のまわりを避けて相手の置ける所を減らす","星はどこでも取る","角のまわり以外の星は取る","4手先まで読む"};
 // 空いている角の、となりのマス
@@ -30,7 +31,7 @@ int pick(int who, U P, U O, U S, G &g) {
 }
 struct Rec { int d; int at[65]; };   // d: 黒-白、at[n]: 石が n 個のときの 黒-白
 static Rec game(int A, int B, int stars, G &g) {
-  U b = z.b, w = z.w, S = 0; while (pop(S) < stars) { U q = 1ULL << (g() % 64); if (!(q & (z.corner|z.center))) S |= q; }
+  U b = z.b, w = z.w, S = 0; while (pop(S) < stars) { U q = 1ULL << (g() % 64); if (!(q & (z.corner|MID))) S |= q; }
   int t = 0; Rec r{}; 
   for (;;) {
     r.at[pop(b|w)] = pop(b) - pop(w); U &P = t ? w : b, &O = t ? b : w; U E = ~(b|w);
