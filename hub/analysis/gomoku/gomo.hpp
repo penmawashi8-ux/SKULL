@@ -47,6 +47,7 @@ struct Pos {
   int five(int p, int *o) const { int k = 0; for (int i = 0; i < NN; i++) if (v[p][i] >= V5) { if (k < 2) o[k] = i; k++; } return k; }
   U key() const { U r = h[0]; for (int k = 1; k < 8; k++) r = std::min(r, h[k]); return r; }
 };
+static int VL = 3000;
 struct VCF {   // 四を続けるだけの勝ち。負けの見落としはあっても、勝ちの誤りはない
   static constexpr int B = 20; std::vector<U> bad = std::vector<U>(1 << B); int left; int line[128], len;
   bool go(Pos &P, int p, int dep) {
@@ -57,7 +58,7 @@ struct VCF {   // 四を続けるだけの勝ち。負けの見落としはあ�
     for (int i = 0; i < NN; i++) { u32 x = P.v[p][i]; if (x < V4 || (k == 1 && i != f[0])) continue; P.put(i, p); int e[2]; P.five(p, e); P.put(e[0], 1 - p); line[dep] = i; line[dep + 1] = e[0]; bool r = go(P, p, dep + 2); P.undo(e[0], 1 - p); P.undo(i, p); if (r) return true; if (left < 0) return false; }
     s = key; return false;
   }
-  bool win(Pos &P, int p, int lim = 3000) { if (P.mx(p) < V4) return false; left = lim; len = 0; return go(P, p, 0); }
+  bool win(Pos &P, int p, int lim = VL) { if (P.mx(p) < V4) return false; left = lim; len = 0; return go(P, p, 0); }
   // 相手の石 w が1つふえても、同じ手順で勝てるか
   bool replay(Pos &P, int p, const int *ln, int L) { int i = 0; bool ok = false; int e[2]; for (;; i += 2) { int m = ln[i]; if (P.b[m]) break; if (P.v[p][m] >= V5) { ok = true; break; } int k = P.five(1 - p, e); if (k > 1 || (k == 1 && e[0] != m) || P.v[p][m] < V4) break; if (P.v[p][m] >= 2 * V4) { ok = true; break; } if (i + 2 >= L) break; P.put(m, p); int q = P.five(p, e); if (q != 1 || e[0] != ln[i + 1]) { P.undo(m, p); break; } P.put(e[0], 1 - p); } for (int j = i - 2; j >= 0; j -= 2) { P.undo(ln[j + 1], 1 - p); P.undo(ln[j], p); } return ok; }
 };
