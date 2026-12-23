@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>リバーシは「少なく取る」だけでは勝てない｜攻略の決まりを計算で確かめた - ボドゲ広場</title>
+  <meta name="description" content="リバーシの攻略「序盤は少なく取れ」「角のとなりに打つな」を、対戦と終盤の読み切りで確かめました。数えるべきは石ではなく、相手の置ける所。最善どうしなら引き分けという2023年の論文の紹介と、ローカルルール「おかわりマス」の計算つき。" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://boardgamecat.com/blog/reversi-complete-analysis.html" />
+  <meta property="og:title" content="リバーシは「少なく取る」だけでは勝てない｜攻略の決まりを計算で確かめた - ボドゲ広場" />
+  <meta property="og:description" content="リバーシの攻略「序盤は少なく取れ」「角のとなりに打つな」を、対戦と終盤の読み切りで確かめました。数えるべきは石ではなく、相手の置ける所。最善どうしなら引き分けという2023年の論文の紹介と、ローカルルール「おかわりマス」の計算つき。" />
+  <meta property="og:image" content="https://boardgamecat.com/og-image.png" />
+  <meta property="og:locale" content="ja_JP" />
+  <link rel="canonical" href="https://boardgamecat.com/blog/reversi-complete-analysis.html" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5436923510883200" crossorigin="anonymous"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "リバーシは「少なく取る」だけでは勝てない｜攻略の決まりを計算で確かめた",
+  "description": "リバーシの攻略「序盤は少なく取れ」「角のとなりに打つな」を、対戦と終盤の読み切りで確かめました。数えるべきは石ではなく、相手の置ける所。最善どうしなら引き分けという2023年の論文の紹介と、ローカルルール「おかわりマス」の計算つき。",
+  "url": "https://boardgamecat.com/blog/reversi-complete-analysis.html",
+  "datePublished": "2026-12-23",
+  "dateModified": "2026-12-23",
+  "inLanguage": "ja",
+  "author": {
+    "@type": "Person",
+    "name": "ねこまる",
+    "url": "https://boardgamecat.com/about"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "ボドゲ広場",
+    "url": "https://boardgamecat.com"
+  },
+  "about": {
+    "@type": "Game",
+    "name": "リバーシ",
+    "url": "https://boardgamecat.com/games/reversi"
+  }
+}
+  </script>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #fffaf0; color: #4a3524; font-family: 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif; line-height: 1.8; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    header { background: #fffaf0; border-bottom: 2px solid rgba(74,53,36,0.17); padding: 14px 20px; position: sticky; top: 0; z-index: 10;  }
+    .header-inner { max-width: 720px; margin: 0 auto; display: flex; align-items: center; gap: 8px; }
+    .breadcrumb-link { font-size: 12px; color: #543f2b; }
+    .breadcrumb-link:hover { color: #633a18; }
+    .sep { color: #4c4235; font-size: 12px; }
+    .current-bc { font-size: 12px; color: #543f2b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .container { max-width: 720px; margin: 0 auto; padding: 0 20px 80px; }
+    .article-header { padding: 36px 0 28px; }
+    .tag { display: inline-block; font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: #633a18; background: #fb923c1a; border: 1px solid #fb923c4d; padding: 3px 10px; border-radius: 20px; margin-bottom: 14px; }
+    h1 { font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; font-size: 24px; font-weight: 900; color: #4a3524; line-height: 1.55; margin-bottom: 14px; }
+    .meta { font-size: 11px; color: #543f2b; }
+    .divider { height: 1px; background: linear-gradient(to right, transparent, rgba(74,53,36,0.24), transparent); margin: 0 0 28px; }
+    .lead { font-size: 14px; color: #856d42; background: #fffaf0; border-left: 3px solid #c6732f; padding: 14px 16px; border-radius: 0 8px 8px 0; margin-bottom: 32px; line-height: 1.8; }
+    .toc { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin-bottom: 32px; }
+    .toc-title { font-size: 11px; letter-spacing: 0.15em; color: #633a18; margin-bottom: 10px; font-weight: 700; }
+    .toc ol { padding-left: 20px; margin: 0; }
+    .toc li { font-size: 13px; color: #514328; margin-bottom: 5px; }
+    .toc a:hover { color: #4a3524; }
+    h2 { font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; font-size: 18px; font-weight: 700; color: #4a3524; margin: 36px 0 12px; padding-left: 12px; border-left: 3px solid #c6732f; line-height: 1.5; scroll-margin-top: 70px; }
+    h3 { font-size: 15px; font-weight: 700; color: #514328; margin: 24px 0 8px; }
+    p { font-size: 14px; color: #514328; margin-bottom: 16px; line-height: 1.85; }
+    ul, ol { padding-left: 22px; margin-bottom: 16px; }
+    li { font-size: 14px; color: #514328; margin-bottom: 6px; line-height: 1.8; }
+    strong { color: #514328; }
+    .info-box { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin: 20px 0; }
+    .info-box-title { font-size: 11px; letter-spacing: 0.15em; color: #633a18; margin-bottom: 10px; font-weight: 700; }
+    .table-wrap { overflow-x: auto; margin: 20px 0 28px; }
+    .card-table { width: 100%; border-collapse: collapse; min-width: 460px; }
+    .card-table th { font-size: 11px; letter-spacing: 0.1em; color: #633a18; font-weight: 700; padding: 8px 12px; border-bottom: 1px solid #fb923c40; text-align: left; white-space: nowrap; }
+    .card-table td { font-size: 13px; color: #514328; padding: 10px 12px; border-bottom: 1px solid rgba(74,53,36,0.14); line-height: 1.6; vertical-align: top; white-space: nowrap; }
+    .card-table tr:last-child td { border-bottom: none; }
+    .card-num { font-weight: 700; color: #633a18; font-size: 14px; white-space: nowrap; }
+    .hi { color: #633a18; font-weight: 700; }
+    .tip-box { background: #fb923c12; border: 1px solid #fb923c33; border-radius: 14px; padding: 16px 18px; margin: 24px 0; }
+    .tip-label { font-size: 10px; letter-spacing: 0.2em; color: #633a18; font-weight: 700; margin-bottom: 8px; }
+    .tip-box p { font-size: 13px; color: #514328; margin: 0; }
+    .warn-box { background: #fffaf0; border: 1px solid rgba(198, 161, 47, 0.2); border-radius: 14px; padding: 16px 18px; margin: 20px 0; }
+    .warn-label { font-size: 10px; letter-spacing: 0.2em; color: #534314; font-weight: 700; margin-bottom: 8px; }
+    .warn-box p { font-size: 13px; color: #514328; margin: 0; }
+    .diagram { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 12px; padding: 16px 18px; margin: 18px 0; font-size: 14px; line-height: 1.7; color: #856d42; overflow-x: auto; white-space: pre; }
+    .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 5px; font-size: 12px; }
+    .bar-label { width: 58px; text-align: right; color: #543f2b; flex-shrink: 0; }
+    .bar-track { flex: 1; background: #fffaf0; border-radius: 4px; height: 14px; overflow: hidden; }
+    .bar-fill { background: #46651f; height: 100%; border-radius: 4px; }
+    .bar-val { width: 92px; color: #543f2b; font-size: 11px; flex-shrink: 0; }
+    .cta { display: block; background: #ad5a29; color: #fffaf0; text-align: center; padding: 18px 24px; border-radius: 999px; font-weight: 700; font-size: 16px; margin: 36px 0 20px; box-shadow: 3px 3px 0 #4a3524; transition: opacity 0.2s; font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; }
+    .cta:hover { opacity: 0.9; }
+    .cta-sub { font-size: 11px; font-weight: 400; opacity: 0.8; display: block; margin-top: 4px; }
+    .author-box { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin: 32px 0; }
+    .author-label { font-size: 9px; letter-spacing: 0.2em; color: #543f2b; font-weight: 700; margin-bottom: 6px; }
+    .author-name { font-size: 14px; font-weight: 700; color: #4a3524; margin-bottom: 6px; }
+    .author-bio { font-size: 13px; color: #543f2b; line-height: 1.75; margin: 0; }
+    .related { margin-top: 48px; padding-top: 28px; border-top: 1px solid rgba(74,53,36,0.19); }
+    .related-title { font-size: 11px; letter-spacing: 0.2em; color: #543f2b; margin-bottom: 14px; }
+    .related-list { display: flex; flex-direction: column; gap: 10px; }
+    .related-link { background: #fffaf0; border: 1px solid rgba(74,53,36,0.19); border-radius: 14px; padding: 12px 16px; font-size: 13px; color: #856d42; transition: border-color 0.2s; }
+    .related-link:hover { border-color: #fb923c4d; color: #4a3524; }
+    footer { border-top: 2px solid rgba(74,53,36,0.14); padding: 32px 20px; text-align: center; }
+    .footer-logo { font-size: 11px; color: #4e4113; letter-spacing: 0.2em; margin-bottom: 10px; }
+    .footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 20px; margin-bottom: 14px; }
+    .footer-links a { font-size: 11px; color: #543f2b; white-space: nowrap; }
+    .footer-links a:hover { color: #514328; }
+    .footer-copy { font-size: 11px; color: #4f4335; }
+    .site-nav { max-width: 900px; margin: 0 auto 28px; display: flex; flex-wrap: wrap;
+      gap: 24px 40px; text-align: left; }
+    .site-nav-col { min-width: 140px; }
+    .site-nav-col p { font-size: 11px; letter-spacing: 0.12em; color: #543f2b;
+      font-weight: 700; margin-bottom: 8px; }
+    .site-nav-col a { display: block; font-size: 12px; color: #543f2b;
+      line-height: 1.9; white-space: nowrap; }
+    .site-nav-col a:hover { color: #514328; }
+  </style>
+  <!-- retro-theme -->
+  <link rel="stylesheet" href="/blog/article.css" />
+  <style>:root { --accent: #46651f; }</style>
+  <!-- retro-theme -->
+
+  
+  
+  
+  <!-- breadcrumb-jsonld -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ボドゲ広場","item":"https://boardgamecat.com/"},{"@type":"ListItem","position":2,"name":"ブログ","item":"https://boardgamecat.com/blog/"},{"@type":"ListItem","position":3,"name":"リバーシは「少なく取る」だけでは勝てない｜攻略の決まりを計算で確かめた","item":"https://boardgamecat.com/blog/reversi-complete-analysis.html"}]}</script>
+  <!-- /breadcrumb-jsonld -->
+</head>
+<body>
+  <style>
+    /* この記事の表は列が多いので、せまい画面でも横に出さずに収める */
+    .card-table { min-width: 0; }
+    .card-table th, .card-table td { padding-left: 7px; padding-right: 7px; }
+    .card-table th { letter-spacing: 0.04em; }
+    .card-table td.card-num { white-space: nowrap; }
+    .card-table th, .card-table td { white-space: normal; }
+    .obfig { padding: 14px 8px; }
+    .kgrid td, .kgrid th { padding: 7px 2px; text-align: center; font-size: 12px; }
+    .card-table.kgrid { min-width: 0; }
+    .knote { font-size: 13px; }
+    .obfig text { font-size: 12px; fill: #514328; }
+  </style>
+
+  <header>
+    <div class="header-inner">
+      <a href="/" class="breadcrumb-link">ボドゲ広場</a>
+      <span class="sep">/</span>
+      <a href="/blog/" class="breadcrumb-link">ブログ</a>
+      <span class="sep">/</span>
+      <span class="current-bc">リバーシの決まりを確かめる</span>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="article-header">
+      <span class="tag">データ解析</span>
+      <h1>リバーシは「少なく取る」<br>だけでは勝てない</h1>
+      <p class="meta">2026.12.23 ｜ ボドゲ広場</p>
+    </div>
+    <div class="divider"></div>
+
+    <div class="lead">リバーシの攻略といえば「序盤は少なく取れ」「角のとなりに打つな」。本当にそうなのか、打ちかたどうしを何万局も戦わせて確かめました。すると、<strong>「少なく取る」だけを守る人は、いちばん多く取る人に負け越しました</strong>。数えるべきものは、石の数ではなかったのです。あわせて、2023年に出た「最善どうしなら引き分け」という論文の紹介と、このサイトの「おかわりマス」の計算ものせています。</div>
+<div class="toc"><p class="toc-title">この記事の内容</p><ol><li><a href="#kotae">先に答え</a></li><li><a href="#senko">これまでに分かっていたこと</a></li><li><a href="#chiisai">小さい盤の答えを、計算し直した</a></li><li><a href="#sukunaku">「少なく取る」だけでは勝てない</a></li><li><a href="#shuuban">終盤を読み切って、もう一度たしかめた</a></li><li><a href="#kado">角のまわりは、本当に危ない</a></li><li><a href="#okawari">おかわりマスは、先手が得をしやすい</a></li><li><a href="#cpu">このサイトのCPUに勝つには</a></li><li><a href="#jissen">遊ぶときは、こうする</a></li><li><a href="#data">計算の方法と検算</a></li></ol></div>
+
+<h2 id="kotae">先に答え</h2>
+<div class="info-box"><p class="info-box-title">この記事で分かること</p><ul>
+<li><strong>数えるのは「相手が次に置ける所」。</strong>それがいちばん少なくなる手を選ぶ。</li>
+<li><strong>角のまわり12マスは避ける。</strong>1つだけ守るなら、「ふつう」との対戦でいちばん効きめが大きかった。</li>
+<li><strong>「序盤は少なく取る」だけでは、強くならない。</strong></li>
+<li><strong>おかわりマスを入れると、先手が得をしやすい。</strong></li></ul></div>
+
+<h2 id="senko">これまでに分かっていたこと</h2>
+<ul><li><strong>ふつうの盤（8×8）は引き分け。</strong>2023年10月、Hiroki Takizawa さんが「両者が最善なら引き分け」とする<a href="https://arxiv.org/abs/2310.19387">論文</a>を公開しました。プログラムが調べた局面は、のべ約150京（1.5×10の18乗）。論文の公開サイトに出たもので、この記事を書くときに見たのは2024年1月の第3版です。</li>
+<li><strong>6×6の盤は後手の勝ち。</strong>1993年に Joel Feinstein さんが、黒16・白20になると<a href="https://www.maths.nottingham.ac.uk/plp/pmzjff/Othello/6x6sol.html">発表</a>しました。</li>
+<li><strong>細長い盤は先手の勝ち。</strong>2015年に宮崎大学の竹下祐輝さんと池田諭さんが、4×4から4×10、6×6までをまとめて<a href="https://miyazaki-u.repo.nii.ac.jp/records/4739">計算</a>しています。</li></ul>
+<p>つまり「ふつうのリバーシは、先手と後手のどちらが勝つのか」は、この記事の発見ではありません。<strong>この記事で新しく計算したのは、攻略の決まりがどれだけ効くかと、オリジナルルールの「おかわりマス」</strong>です。</p>
+
+<h2 id="chiisai">小さい盤の答えを、計算し直した</h2>
+<p>まず、論文の答えを自分たちのプログラムで解き直しました。同じ答えが出れば、プログラムが正しい目印になります。</p>
+<div class="table-wrap"><table class="card-table"><thead><tr><th>盤（たて×よこ）</th><th>最善どうしの結果</th><th>論文と</th></tr></thead><tbody><tr><td>4×4</td><td class="card-num">後手の勝ち（3対11）</td><td class="card-num">一致</td></tr><tr><td>4×6</td><td class="card-num">先手の勝ち（20対4）</td><td class="card-num">一致</td></tr><tr><td>4×8</td><td class="card-num">先手の勝ち（28対0）</td><td class="card-num">一致</td></tr><tr><td>6×6</td><td class="card-num">後手の勝ち（16対20）</td><td class="card-num">一致</td></tr><tr><td>8×8</td><td class="card-num">引き分け（論文の結果）</td><td class="card-num">解いていない</td></tr></tbody></table></div>
+<p>石の数は、論文にある最終結果です。計算し直したのは石の差で、4×8のように相手の石がなくなったときは、空きマスも勝った側に足しています。6×6では、のべ135億の局面を調べました。8×8は計算の量がけたちがいに大きく、ここでは解いていません。</p>
+
+<h2 id="sukunaku">「少なく取る」だけでは勝てない</h2>
+<p>決まりを1つだけ守る人を作り、このサイトのCPU「ふつう」と戦わせました。「ふつう」は、ほぼ<strong>いちばん多く裏返せる手</strong>を選びます。攻略でよく「やってはいけない」と言われる打ちかたです。</p>
+<div class="table-wrap"><table class="card-table"><thead><tr><th>守る決まり</th><th>勝ち</th><th>分け</th><th>負け</th></tr></thead><tbody><tr><td>いつも少なく取る</td><td class="card-num">31.6%</td><td class="card-num">2.6%</td><td class="card-num">65.7%</td></tr><tr><td>序盤だけ少なく取り、あとは多く取る</td><td class="card-num">47.6%</td><td class="card-num">3.5%</td><td class="card-num">48.8%</td></tr><tr><td>相手の置ける所を減らす</td><td class="card-num">57.6%</td><td class="card-num">1.6%</td><td class="card-num">40.9%</td></tr><tr><td>角は取り、角のまわりを避ける</td><td class="card-num">88.6%</td><td class="card-num">1.8%</td><td class="card-num">9.5%</td></tr><tr><td>角のまわりを避け、相手の置ける所を減らす</td><td class="card-num">93.8%</td><td class="card-num">0.8%</td><td class="card-num">5.4%</td></tr></tbody></table></div>
+<p class="knote">おかわりマスなし。2万局ずつ、先手と後手は半分ずつ。同じくらいよい手が並んだら、くじで選びます。「序盤」は最初の20手です。</p>
+<p>いつも少なく取る人は、31.6%しか勝てません。でたらめに打つ「よわい」が相手でも36.9%で、負け越しです。序盤だけ少なく取っても、ほぼ互角どまりです。</p>
+<p>「少なく取れ」は、まったくの間違いではありません。ねらいは<strong>相手の置ける所を減らすこと</strong>で、少なく取るのは、そのための目安です。ただ、裏返す数だけを見ても、相手の置ける所はうまく減らせないのです。角のまわりを避ける人どうしで比べると、相手の置ける所を数える人は、裏返す数の少なさで選ぶ人に80.8%勝ちました。</p>
+
+<h2 id="shuuban">終盤を読み切って、もう一度たしかめた</h2>
+<p>対戦の結果は、相手の打ちかたに左右されます。そこで、残り14マスの局面を4,000個集め、<strong>すべての手を最後まで読み切りました</strong>。正解が分かるので、決まりに従うと平均で何個損をするかを数えられます。</p>
+<div class="info-box obfig"><p class="info-box-title">最善の手とくらべた、石の差の損（1手あたりの平均）</p><svg viewBox="0 0 340 236" role="img" aria-label="決まりごとの平均の損" style="width:100%;height:auto;display:block"><text x="0" y="15">いちばん多く取る</text><path d="M0 22h266.0q4 0 4 4v8q0 4 -4 4H0z" fill="#b9a58c"/><text x="278.0" y="35" font-weight="700">12.7個</text><text x="0" y="61">でたらめ</text><path d="M0 68h226.5q4 0 4 4v8q0 4 -4 4H0z" fill="#b9a58c"/><text x="238.5" y="81" font-weight="700">10.8個</text><text x="0" y="107">いちばん少なく取る</text><path d="M0 114h197.1q4 0 4 4v8q0 4 -4 4H0z" fill="#b9a58c"/><text x="209.1" y="127" font-weight="700">9.5個</text><text x="0" y="153">角と角のまわりだけ気にする</text><path d="M0 160h162.7q4 0 4 4v8q0 4 -4 4H0z" fill="#b9a58c"/><text x="174.7" y="173" font-weight="700">7.8個</text><text x="0" y="199">相手の置ける所をいちばん減らす</text><path d="M0 206h102.7q4 0 4 4v8q0 4 -4 4H0z" fill="#0b7ab8"/><text x="114.7" y="219" font-weight="700">5.0個</text></svg></div>
+<p>「少なく取る」は、でたらめより少しましな程度でした。「相手の置ける所をいちばん減らす」は、48%の局面で、選んだ手がそのまま最善です。</p>
+<p>「石が少ないほうが有利」という言いかたも確かめました。読み切りで勝っている側の石が少なかった割合は49.2%。<strong>石の数を見ても、どちらが勝っているかはほとんど分かりません。</strong></p>
+
+<h2 id="kado">角のまわりは、本当に危ない</h2>
+<div class="info-box obfig"><svg viewBox="0 0 330 330" role="img" aria-label="角と、角のまわりの12マス" style="width:100%;max-width:300px;height:auto;display:block;margin:0 auto"><rect x="5" y="5" width="40" height="40" fill="#e9b94a" stroke="#4a3524" stroke-width="1.2"/><text x="25" y="31" text-anchor="middle" font-size="16" font-weight="700">角</text><rect x="45" y="5" width="40" height="40" fill="#efc3b3" stroke="#4a3524" stroke-width="1.2"/><text x="65" y="31" text-anchor="middle" font-size="16" font-weight="700">△</text><rect x="85" y="5" width="40" height="40" fill="#a9c58b" stroke="#4a3524" stroke-width="1.2"/><rect x="125" y="5" width="40" height="40" fill="#a9c58b" stroke="#4a3524" stroke-width="1.2"/><rect x="165" y="5" width="40" height="40" fill="#a9c58b" stroke="#4a3524" stroke-width="1.2"/><rect x="205" y="5" width="40" height="40" fill="#a9c58b" stroke="#4a3524" stroke-width="1.2"/><rect x="245" y="5" width="40" height="40" fill="#efc3b3" stroke="#4a3524" stroke-width="1.2"/><text x="265" y="31" text-anchor="middle" font-size="16" font-weight="700">△</text><rect x="285" y="5" width="40" height="40" fill="#e9b94a" stroke="#4a3524" stroke-width="1.2"/><text x="305" y="31" text-anchor="middle" font-size="16" font-weight="700">角</text><rect x="5" y="45" width="40" height="40" fill="#efc3b3" stroke="#4a3524" stroke-width="1.2"/><text x="25" y="71" text-anchor="middle" font-size="16" font-weight="700">△</text><rect x="45" y="45" width="40" height="40" fill="#d98a72" stroke="#4a3524" stroke-width="1.2"/><text x="65" y="71" text-anchor="middle" font-size="16" font-weight="700">×</text><rect x="85" y="45" width="40" height="40" fill="#a9c58b" stroke="#4a3524" stroke-width="1.2"/><rect x="125" y="45" width="40" height="40" fill="#a9c58b" stroke="#4a3524" stroke-width="1.2"/><rect x="165" y="45" width="40" height="40" fill="#a9c58b" stroke="#4a3524" stroke-width="1.2"/><rect x="205" y="45" width="40" height="40" fill="#a9c58b" stroke="#4a3524" stroke-width="1.2"/><rect x="245" y="45" width="40" height="40" fill="#d98a72" stroke="#4a3524" stroke-width="1.2"/><text x="265" y="71" text-anchor="middle" font-size="16" font-weight="700">×</text><rect x="285" y="45" width="40" height="40" fill="#efc3b3" stroke="#4a3524" stroke-width="1.2"/><text x="305" y="71" text-anchor="middle" font-size="16" font-weight="700">△</text><rect x="5" y="85" width="40" height="40" fill="#a9c58b" stroke="#4a3524" stroke-width="1.2"/><rect x="45" y="85" width="40" height="40" fill="#a9c58b" stroke="#4a3524" stroke-width="1.2"/><rect x="85" y="85" width="40" height="40" fill="#a9c58b" stroke="#4a3524" stroke-width="1.2"/><rect x="125" y="85" width="40" height="40" fill="#a9c58b" stroke="#4a3524" stroke-width="1.2"/><rect x="165" y="85" width="40" height="40" fill="#a9c58b" stroke="#4a3524" stroke-width="1.2"/><rect x="205" y="85" width="40" height="40" fill="#a9c58b" stroke="#4a3524" stroke-width="1.2"/><rect x="245" y="85" width="40" height="40" fill="#a9c58b" stroke="#4a3524" stroke-width="1.2"/><rect x="285" y="85" width="40" height="40" fill="#a9c58b" stroke="#4a3524" stroke-width="1.2"/><rect x="5" y="125" width="40" height="40" fill="#a9c58b" stroke="#4a3524" stroke-width="1.2"/><rect x="45" y="125" width="40" height="40" fill="#a9c58b" stroke="#4a3524" stroke-width="1.2"/><rect x="85" y="125" width="40" height="40" fill="#a9c58b" stroke="#4a3524" stroke-width="1.2"/><rect x="125" y="125" width="40" height="40" fill="#a9c58b" stroke="#4a3524" stroke-width="1.2"/><circle cx="145" cy="145" r="15" fill="#fffaf0" stroke="#3a2a1c" stroke-width="1.5"/><rect x="165" y="125" width="40" height="40" fill="#a9c58b" stroke="#4a3524" stroke-width="1.2"/><circle cx="185" cy="145" r="15" fill="#3a2a1c" stroke="#3a2a1c" stroke-width="1.5"/><rect x="205" y="125" width="40" height="40" fill="#a9c58b" stroke="#4a3524" stroke-width="1.2"/><rect x="245" y="125" width="40" height="40" fill="#a9c58b" stroke="#4a3524" stroke-width="1.2"/><rect x="285" y="125" width="40" height="40" fill="#a9c58b" stroke="#4a3524" stroke-width="1.2"/><rect x="5" y="165" width="40" height="40" fill="#a9c58b" stroke="#4a3524" stroke-width="1.2"/><rect x="45" y="165" width="40" height="40" fill="#a9c58b" stroke="#4a3524" stroke-width="1.2"/><rect x="85" y="165" width="40" height="40" fill="#a9c58b" stroke="#4a3524" stroke-width="1.2"/><rect x="125" y="165" width="40" height="40" fill="#a9c58b" stroke="#4a3524" stroke-width="1.2"/><circle cx="145" cy="185" r="15" fill="#3a2a1c" stroke="#3a2a1c" stroke-width="1.5"/><rect x="165" y="165" width="40" height="40" fill="#a9c58b" stroke="#4a3524" stroke-width="1.2"/><circle cx="185" cy="185" r="15" fill="#fffaf0" stroke="#3a2a1c" stroke-width="1.5"/><rect x="205" y="165" width="40" height="40" fill="#a9c58b" stroke="#4a3524" stroke-width="1.2"/><rect x="245" y="165" width="40" height="40" fill="#a9c58b" stroke="#4a3524" stroke-width="1.2"/><rect x="285" y="165" width="40" height="40" fill="#a9c58b" stroke="#4a3524" stroke-width="1.2"/><rect x="5" y="205" width="40" height="40" fill="#a9c58b" stroke="#4a3524" stroke-width="1.2"/><rect x="45" y="205" width="40" height="40" fill="#a9c58b" stroke="#4a3524" stroke-width="1.2"/><rect x="85" y="205" width="40" height="40" fill="#a9c58b" stroke="#4a3524" stroke-width="1.2"/><rect x="125" y="205" width="40" height="40" fill="#a9c58b" stroke="#4a3524" stroke-width="1.2"/><rect x="165" y="205" width="40" height="40" fill="#a9c58b" stroke="#4a3524" stroke-width="1.2"/><rect x="205" y="205" width="40" height="40" fill="#a9c58b" stroke="#4a3524" stroke-width="1.2"/><rect x="245" y="205" width="40" height="40" fill="#a9c58b" stroke="#4a3524" stroke-width="1.2"/><rect x="285" y="205" width="40" height="40" fill="#a9c58b" stroke="#4a3524" stroke-width="1.2"/><rect x="5" y="245" width="40" height="40" fill="#efc3b3" stroke="#4a3524" stroke-width="1.2"/><text x="25" y="271" text-anchor="middle" font-size="16" font-weight="700">△</text><rect x="45" y="245" width="40" height="40" fill="#d98a72" stroke="#4a3524" stroke-width="1.2"/><text x="65" y="271" text-anchor="middle" font-size="16" font-weight="700">×</text><rect x="85" y="245" width="40" height="40" fill="#a9c58b" stroke="#4a3524" stroke-width="1.2"/><rect x="125" y="245" width="40" height="40" fill="#a9c58b" stroke="#4a3524" stroke-width="1.2"/><rect x="165" y="245" width="40" height="40" fill="#a9c58b" stroke="#4a3524" stroke-width="1.2"/><rect x="205" y="245" width="40" height="40" fill="#a9c58b" stroke="#4a3524" stroke-width="1.2"/><rect x="245" y="245" width="40" height="40" fill="#d98a72" stroke="#4a3524" stroke-width="1.2"/><text x="265" y="271" text-anchor="middle" font-size="16" font-weight="700">×</text><rect x="285" y="245" width="40" height="40" fill="#efc3b3" stroke="#4a3524" stroke-width="1.2"/><text x="305" y="271" text-anchor="middle" font-size="16" font-weight="700">△</text><rect x="5" y="285" width="40" height="40" fill="#e9b94a" stroke="#4a3524" stroke-width="1.2"/><text x="25" y="311" text-anchor="middle" font-size="16" font-weight="700">角</text><rect x="45" y="285" width="40" height="40" fill="#efc3b3" stroke="#4a3524" stroke-width="1.2"/><text x="65" y="311" text-anchor="middle" font-size="16" font-weight="700">△</text><rect x="85" y="285" width="40" height="40" fill="#a9c58b" stroke="#4a3524" stroke-width="1.2"/><rect x="125" y="285" width="40" height="40" fill="#a9c58b" stroke="#4a3524" stroke-width="1.2"/><rect x="165" y="285" width="40" height="40" fill="#a9c58b" stroke="#4a3524" stroke-width="1.2"/><rect x="205" y="285" width="40" height="40" fill="#a9c58b" stroke="#4a3524" stroke-width="1.2"/><rect x="245" y="285" width="40" height="40" fill="#efc3b3" stroke="#4a3524" stroke-width="1.2"/><text x="265" y="311" text-anchor="middle" font-size="16" font-weight="700">△</text><rect x="285" y="285" width="40" height="40" fill="#e9b94a" stroke="#4a3524" stroke-width="1.2"/><text x="305" y="311" text-anchor="middle" font-size="16" font-weight="700">角</text></svg></div>
+<p>角に置いた石は、二度と裏返りません。角のとなりに自分の石を置くと、相手がそれをはさんで角に入れるようになります。避けるのは、×と△を合わせた12マスです。同じ残り14マスの局面で、手の場所ごとに損を数えました。</p>
+<div class="table-wrap"><table class="card-table"><thead><tr><th>手の場所</th><th>最善だった</th><th>平均の損</th></tr></thead><tbody><tr><td>角</td><td class="card-num">51%</td><td class="card-num">4.4個</td></tr><tr><td>× 角のななめ隣</td><td class="card-num">14%</td><td class="card-num">14.9個</td></tr><tr><td>△ 角のたてよこ隣</td><td class="card-num">15%</td><td class="card-num">14.7個</td></tr><tr><td>それ以外</td><td class="card-num">22%</td><td class="card-num">9.5個</td></tr></tbody></table></div>
+<p class="knote">×と△は、その角がまだ空いているときだけ数えています。</p>
+<p>ただし、×や△が最善だったことも、7回に1回ほどあります。終盤でほかの手がもっと悪いときは、迷わず打ってかまいません。</p>
+
+<h2 id="okawari">おかわりマスは、先手が得をしやすい</h2>
+<p>「おかわりマス」は、星のマスに置くと続けてもう1手打てるルールです。星は4つ。角と中央の4マスには出ません。小さい盤で、<strong>4つの星の置きかたを全部</strong>ためしました。</p>
+<div class="table-wrap"><table class="card-table"><thead><tr><th>盤</th><th>星なし</th><th>星の置きかた</th><th>先手が勝つ置きかた</th></tr></thead><tbody><tr><td>4×4</td><td class="card-num">後手の勝ち</td><td class="card-num">70通り</td><td class="card-num">98.6%</td></tr><tr><td>4×6</td><td class="card-num">先手の勝ち</td><td class="card-num">1,820通り</td><td class="card-num">93.7%</td></tr><tr><td>4×8</td><td class="card-num">先手の勝ち</td><td class="card-num">10,626通り</td><td class="card-num">90.5%</td></tr></tbody></table></div>
+<p>後手の勝ちだった4×4でも、70通りのうち69通りで先手の勝ちに変わりました。ただし、小さい盤に星が4つもある場合の話です。</p>
+<p>8×8は解けないので、同じ打ちかたどうしの対戦で見ます。CPU「ふつう」どうしの先手の勝ちは、星なしの47.7%から、星ありで56.0%に上がりました。「つよい」どうしの星ありでは60.7%です。ただし、星を気にせず打つ人どうし（角のまわりを避け、相手の置ける所を減らす）では、星ありでも先手47.0%、後手51.0%でした。<strong>星を取りにいく人どうしなら、先手が有利</strong>と考えてください。<strong>ハンデをつけるなら、慣れている人が後手</strong>になるとちょうどよくなります。</p>
+<h3>星は、見えたら取るべきか</h3>
+<p>いつでも得、ではありませんでした。角のまわりを避けて相手の置ける所を減らす人に、星の決まりを足して、もとの人と戦わせた結果です。</p>
+<div class="table-wrap"><table class="card-table"><thead><tr><th>足した決まり</th><th>勝ち</th><th>分け</th><th>負け</th></tr></thead><tbody><tr><td>どこの星でも取る</td><td class="card-num">45.6%</td><td class="card-num">1.5%</td><td class="card-num">52.9%</td></tr><tr><td>角のまわりの星だけは取らない</td><td class="card-num">53.9%</td><td class="card-num">1.6%</td><td class="card-num">44.5%</td></tr></tbody></table></div>
+<p>もう1手打てても、角をわたしては引き合いません。星を取るのは、<strong>角のまわり以外</strong>にしましょう。</p>
+
+<h2 id="cpu">このサイトのCPUに勝つには</h2>
+<p>「つよい」は、マスごとの点数と、裏返す数で手を決めています。先は読みません。ここでは、このサイトと同じく<strong>人がいつも先手</strong>で、2万局ずつ戦わせました。</p>
+<div class="table-wrap"><table class="card-table"><thead><tr><th>守る決まり</th><th><span style="white-space:nowrap">星なし</span></th><th><span style="white-space:nowrap">星あり</span></th></tr></thead><tbody><tr><td>いつも少なく取る</td><td class="card-num">12.1%</td><td class="card-num">16.7%</td></tr><tr><td>角は取り、角のまわりを避ける</td><td class="card-num">31.5%</td><td class="card-num">40.8%</td></tr><tr><td>角のまわりを避け、相手の置ける所を減らす</td><td class="card-num">52.6%</td><td class="card-num">60.5%</td></tr><tr><td>さらに、角のまわり以外の星を取る</td><td class="card-num">—</td><td class="card-num">73.4%</td></tr></tbody></table></div>
+<p class="knote">「つよい」に勝った割合。はじめの設定は「星あり」です。</p>
+<p>下の「こうする」の4つを守れば、はじめの設定の「つよい」に73.4%勝てる計算です。先を読む力がつくと、さらに上がります。4手先まで読むプログラムは、星なしで94.4%でした（4,000局）。</p>
+
+<h2 id="jissen">遊ぶときは、こうする</h2>
+<ol><li>角に置けるなら、置く。</li><li>空いている角のまわり12マスは、ほかに手があるかぎり避ける。</li><li>残った手のうち、<strong>打ったあとに相手の置ける所がいちばん少なくなる手</strong>を選ぶ。</li><li>おかわりマスは、角のまわりでなければ取る。</li></ol>
+<p>3つ目は、慣れないうちは大変です。「この手を打つと、相手はどこに置ける？」と指で数えるところから始めてみてください。</p>
+<div class="warn-box"><p class="warn-label">角でさえ、いつも最善ではない</p><p>残り14マスの局面で、角が最善だったのは51%でした。ほかに急ぐ所があるなら、角を後回しにするのも手です。それでも平均の損は、ほかの場所よりずっと小さくすみます。迷ったら角を選びましょう。</p></div>
+
+<h2 id="data">計算の方法と検算</h2>
+<div class="info-box"><p class="info-box-title">確かめたこと</p><ul>
+<li><b>盤のつくり。</b>ふつうの盤で、10手目までの手順の数を数え、<a href="https://oeis.org/A124004">知られている数</a>とすべて一致しました。</li>
+<li><b>論文との照合。</b>4×4・4×6・4×8・6×6の結果が、はじめの石のならびを変えたもの（リバーシ盤）もふくめて、8つとも一致しました。</li>
+<li><b>おかわりマス。</b>枝を切らない素朴なプログラムと、4×4で星の数と場所を変えた795通りを比べ、すべて一致しました。</li>
+<li><b>本物の画面との照合。</b>CPUの打ちかたは写したものなので、実際のゲーム画面でも200局ずつ、6通りの組み合わせで打たせました。勝率の食いちがいは、どれも偶然のゆれで説明できる大きさでした。</li></ul></div>
+<p>残り14マスの局面は、CPUや上の決まりで打たせた対戦の途中から集めました。ときどき、でたらめな手もまぜています。上手な人どうしの局面では、割合が変わるかもしれません。序盤と中盤は読み切れないため、「少なく取る」の良し悪しは対戦の結果だけで見ています。</p>
+<h3>計算に使ったもの</h3>
+<ul><li><code>hub/analysis/reversi/rev.hpp</code> — 盤と読み切り</li><li><code>hub/analysis/reversi/check.cpp</code>・<code>six.cpp</code> — 論文との照合</li><li><code>hub/analysis/reversi/stars.cpp</code> — おかわりマス</li><li><code>hub/analysis/reversi/match.cpp</code>・<code>site.sh</code>・<code>rules.cpp</code> — 決まりの良し悪し</li></ul>
+<a href="/games/reversi" class="cta">リバーシであそぶ<span class="cta-sub">無料・登録不要。置ける所に印が出ます</span></a>
+
+
+
+
+    <div class="author-box">
+      <p class="author-label">この記事について</p>
+      <p class="author-name">ボドゲ広場</p>
+      <p class="author-bio">このサイトで遊べるゲームを、自分たちで解析して書いています。計算結果の数字は、すべて公開しているプログラムの出力です。先行研究は、本文に出どころを書いています。読み切れなかったものは、読み切れなかったと書いています。</p>
+    </div>
+
+    <div class="related">
+      <p class="related-title">関連記事</p>
+      <div class="related-list">
+        <a class="related-link" href="/blog/reversi-strategy.html">リバーシ攻略の基本</a>
+        <a class="related-link" href="/blog/shinkei-complete-analysis.html">神経衰弱の2枚目は何をめくるべきか</a>
+        <a class="related-link" href="/blog/hex-complete-analysis.html">ヘックスの解析</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- site-nav -->
+  <nav class="site-nav">
+      <div class="site-nav-col">
+        <p>収録ゲーム</p>
+        <a href="/games/bomb">BOMB</a>
+        <a href="/games/pig-tail">ぶたのしっぽ</a>
+        <a href="/games/keiba">バーチャル競馬</a>
+        <a href="/games/page-one">ページワン</a>
+        <a href="/games/coup">謀略</a>
+        <a href="/games/shinkei">神経衰弱</a>
+        <a href="/games/reversi">リバーシ</a>
+        <a href="/games/mancala">マンカラ</a>
+        <a href="/games/morris">ナインメンズモリス</a>
+        <a href="/games/obake">おばけ合戦</a>
+        <a href="/games/blokus">かどつなぎ</a>
+        <a href="/games/hex">ヘックス</a>
+        <a href="/games/connect4">四目並べ</a>
+        <a href="/games/gomoku">五目並べ</a>
+        <a href="/games/marubatsu">まるばつ</a>
+        <a href="/games/daifugo">大富豪</a>
+        <a href="/games/babanuki">ババ抜き</a>
+        <a href="/games/sevens">7並べ</a>
+        <a href="/games/sugoroku">すごろく</a>
+        <a href="/games/poko-light">ポコっとライト</a>
+        <a href="/games/solitaire">ソリティア</a>
+        <a href="/games/hitblow">ヒットアンドブロー</a>
+        <a href="/games/yacht">ヤッツィー</a>
+        <a href="/games/blackjack">ブラックジャック</a>
+        <a href="/games/tripeaks">トライピークス</a>
+        <a href="/games/pyramid">ピラミッド</a>
+        <a href="/games/picross">お絵かきロジック</a>
+        <a href="/games/15puzzle">15パズル</a>
+        <a href="/games/2048">2048</a>
+        <a href="/games/mine">マインスイーパ</a>
+        <a href="/games/sudoku">ナンプレ</a>
+        <a href="/games/freecell">フリーセル</a>
+        <a href="/games/spider">スパイダーソリティア</a>
+        <a href="/games/neko">ねこさがし</a>
+      </div>
+      <div class="site-nav-col">
+        <p>ゲームを探す</p>
+        <a href="/list/">収録ゲーム一覧</a>
+        <a href="/list/hitori">ひとりで遊べる</a>
+        <a href="/list/minna">みんなで遊べる</a>
+        <a href="/list/online">オンライン対戦</a>
+        <a href="/list/trump">トランプゲーム</a>
+        <a href="/list/party">ブラフ・パーティー</a>
+      </div>
+      <div class="site-nav-col">
+        <p>ルール・攻略</p>
+        <a href="/blog/daifugo-rules.html">大富豪のルール完全ガイド</a>
+        <a href="/blog/sevens-rules.html">7並べのルールと勝ち方</a>
+        <a href="/blog/babanuki-rules.html">ババ抜きのルールとコツ</a>
+        <a href="/blog/pageone-rules.html">ページワンのルール</a>
+        <a href="/blog/trump-games-guide.html">トランプゲームの選び方</a>
+        <a href="/blog/free-online-boardgames.html">無料で遊べるボードゲーム</a>
+        <a href="/blog/hitori-himatsubushi-game.html">ひとりの暇つぶしゲーム14選</a>
+      </div>
+      <div class="site-nav-col">
+        <p>サイト情報</p>
+        <a href="/research">研究室</a>
+        <a href="/blog/">ブログ</a>
+        <a href="/about">企業情報</a>
+        <a href="/privacy-policy">プライバシーポリシー</a>
+        <a href="/terms">利用規約</a>
+        <a href="/contact">お問い合わせ</a>
+      </div>
+  </nav>
+  <!-- /site-nav -->
+  <footer>
+    <p class="footer-logo">ボドゲ広場</p>
+    <div class="footer-links">
+      <a href="/">トップ</a>
+      <a href="/blog/">ブログ</a>
+      <a href="/about">運営者情報</a>
+      <a href="/privacy-policy">プライバシーポリシー</a>
+      <a href="/terms">利用規約</a>
+      <a href="/contact">お問い合わせ</a>
+    </div>
+    <p class="footer-copy">© 2026 ボドゲ広場</p>
+  </footer>
+</body>
+</html>

@@ -1,5 +1,5 @@
 #!/bin/sh
-# 全部やり直す（4コアで30分ほど。ほとんどが 6×6 と 4×8）。crosscheck は public/ を 127.0.0.1:8807 で開いておくこと。
+# 全部やり直す（4コアで1時間半ほど。ほとんどが 6×6 と 4×8）。crosscheck は public/ を 127.0.0.1:8807 で開いておくこと。
 set -e; cd "$(dirname "$0")"; T=$(mktemp -d)
 for f in check six stars match rules; do g++ -O3 -march=native -std=c++17 -pthread $f.cpp -o $T/$f & done; wait
 $T/check > out_check.txt
