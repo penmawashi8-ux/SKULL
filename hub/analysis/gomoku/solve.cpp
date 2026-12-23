@@ -85,15 +85,30 @@ static void mid(int p, u32 tp, u32 td) {
       P.put(mv[i], 1); budget = RB / 4; if (rp(0, d)) a[i] = 0, b[i] = INF; else { budget = 0; } P.undo(mv[i], 1); }
   }
 }
+// 解けた局面から、黒の手の表を書き出す。四の連続だけで勝てる局面は書かない（check.cpp が自分で読む）
+#include <unordered_set>
+static std::unordered_set<U> walked; static FILE *OUT; static long miss = 0; static bool okay = true;
+static void walk(int p) {
+  if (!okay) return; int f[2]; U k = key(p); if (!walked.insert(k).second) return;
+  if (p == 0) {
+    if (P.mx(0) >= V5) return; int q = P.five(1, f), m; if (q == 1 && !V.win(P, 0)) m = f[0]; else if (V.win(P, 0)) return;
+    else { E *e = find(k); if (!e || e->pn || e->mv < 0) { miss++; store(k, 1, 1); END = now() + 300; mid(0, INF, INF); e = find(k); if (!e || e->pn || e->mv < 0) { okay = false; return; } }
+      int g = 0; for (int j = 0; j < 8; j++) if (P.h[j] == P.key()) { g = j; break; } m = SYM[g][e->mv]; }
+    if (P.b[m]) { okay = false; return; } u8 b[NN + 1]; memcpy(b, P.b, NN); b[NN] = m; fwrite(b, 1, NN + 1, OUT); P.put(m, 0); walk(1); P.undo(m, 0); return;
+  }
+  if (P.five(0, f) == 1) { P.put(f[0], 1); walk(0); P.undo(f[0], 1); return; } if (P.five(0, f) > 1) return;
+  for (int i = 0; i < NN; i++) if (!P.b[i]) { P.put(i, 1); walk(0); P.undo(i, 1); }
+}
+static bool dump(const char *fn) { OUT = fopen(fn, "wb"); walked.clear(); okay = true; miss = 0; walk(0); long n = ftell(OUT) / (NN + 1); fclose(OUT); printf("  手順 %s 黒の手 %ld 局面 %ld 解き直し %ld %s\n", fn, n, (long)walked.size(), miss, okay ? "" : "書き出し失敗"); if (!okay) remove(fn); return okay; }
 int main(int c, char **v) {
   init(); for (int k = 0; k < 8; k++) for (int m = 0; m < NN; m++) SYM[k][fwd(m, k)] = m; END = now() + atof(v[1]); int bits = getenv("BITS") ? atoi(getenv("BITS")) : 27; if (getenv("KMAX")) KMAX = atoi(getenv("KMAX")); if (getenv("RB")) RB = atoi(getenv("RB")); if (getenv("DMAX")) DMAX = atoi(getenv("DMAX")); if (getenv("DW")) DW = atoi(getenv("DW")); if (getenv("VL")) VL = atoi(getenv("VL")); if (getenv("QP")) QP = atoi(getenv("QP")); T = (E *)calloc(1ULL << bits, sizeof(E)); MASK = (1ULL << bits) - 1;
   if (getenv("ALL")) {   // ALL=秒: 並べた局面（白番）のあと、白の全部の返しを1つずつ解く。PART=i/n で分担
     double lim = atof(getenv("ALL")); int pi = 0, pn = 1; if (getenv("PART")) sscanf(getenv("PART"), "%d/%d", &pi, &pn); P.clear(); int p = 0; for (int i = 2; i < c; i++) { P.put(atoi(v[i]), p); p ^= 1; }
     std::vector<std::pair<long, int>> ws; std::vector<U> seen; for (int w = 0; w < NN; w++) if (!P.b[w]) { P.put(w, 1); U q = key(0); P.undo(w, 1); if (std::find(seen.begin(), seen.end(), q) != seen.end()) continue; seen.push_back(q); ws.push_back({P.v[0][w] + P.v[1][w], w}); }
     std::sort(ws.begin(), ws.end()); int ok = 0, tot = 0; std::vector<int> left; double t0 = now(); { END = now() + lim * 4; mid(0, INF, INF); E *e = find(key(0)); printf("白がパスしたら %s %.1f秒\n", e && e->pn == 0 ? "黒の勝ち" : "未定", now() - t0); }
-    for (size_t j = pi; j < ws.size(); j += pn) { int w = ws[j].second; P.put(w, 1); budget = RB; if (!rp(0, Z[1][w])) { END = now() + lim; mid(0, INF, INF); } E *e = find(key(0)); tot++; if (e && e->pn == 0) ok++; else left.push_back(w); P.undo(w, 1); }
+    for (size_t j = pi; j < ws.size(); j += pn) { int w = ws[j].second; P.put(w, 1); budget = RB; if (!rp(0, Z[1][w])) { END = now() + lim; mid(0, INF, INF); } E *e = find(key(0)); tot++; bool won = e && e->pn == 0; if (won && getenv("DUMP")) { char fn[300]; snprintf(fn, 300, "%s_%d", getenv("DUMP"), w); won = dump(fn); } if (won) ok++; else left.push_back(w); printf("%d,%d %s %.0f秒\n", w / S, w % S, won ? "黒の勝ち" : "未定", now() - t0); fflush(stdout); P.undo(w, 1); }
     printf("白の返し %d のうち %d を解いた %.1f秒 残り", tot, ok, now() - t0); for (int w : left) printf(" %d,%d", w / S, w % S); puts(""); fflush(stdout); _exit(0);
   }
   P.clear(); int p = 0; for (int i = 2; i < c; i++) { P.put(atoi(v[i]), p); p ^= 1; } double t = now(); mid(p, INF, INF); E *e = find(key(p));
-  printf("%dx%d", S, S); for (int i = 2; i < c; i++) printf(" %d,%d", atoi(v[i]) / S, atoi(v[i]) % S); printf("  %s pn %u dn %u  局面 %ld  %.1f秒\n", !e ? "?" : e->pn == 0 ? "黒の勝ち" : e->dn == 0 ? "見つからない" : "未定", e ? e->pn : 0, e ? e->dn : 0, nodes, now() - t); fflush(stdout); _exit(0);
+  printf("%dx%d", S, S); for (int i = 2; i < c; i++) printf(" %d,%d", atoi(v[i]) / S, atoi(v[i]) % S); printf("  %s pn %u dn %u  局面 %ld  %.1f秒\n", !e ? "?" : e->pn == 0 ? "黒の勝ち" : e->dn == 0 ? "見つからない" : "未定", e ? e->pn : 0, e ? e->dn : 0, nodes, now() - t); if (e && e->pn == 0 && getenv("DUMP") && p == 0) dump(getenv("DUMP")); fflush(stdout); _exit(0);
 }
