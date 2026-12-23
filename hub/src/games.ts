@@ -205,9 +205,9 @@ export const games: Game[] = [
   },
   {
     id: 'blokus',
-    name: 'ブロックス・デュオ',
-    nameEn: 'BLOKUS DUO',
-    symbol: 'BD',
+    name: 'かどつなぎ',
+    nameEn: 'CORNER LINK',
+    symbol: 'KT',
     description: '21個のピースを、自分どうしは「かどだけ」でつなぎながら置いていく2人用の陣取りゲーム。辺でくっつけてはいけないのが最大の決まり。盤は8×8・11×11・本来の14×14、ピースをへらす設定とオリジナルルール「つけたし」つき。オンライン対戦対応。',
     status: 'available',
     url: '/play/blokus/',

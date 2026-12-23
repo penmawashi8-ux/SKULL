@@ -153,7 +153,7 @@ src = open(BLOG + 'blokus-complete-analysis.html', encoding='utf-8').read()
 def sub(p, r, s):
     n, k = re.subn(p, lambda m: r, s, count=1, flags=re.S); assert k == 1, p; return n
 new = src
-new = new.replace('blokus-complete-analysis.html', 'obake-complete-analysis.html').replace('https://boardgamecat.com/games/blokus', 'https://boardgamecat.com/games/obake').replace('"name": "ブロックス・デュオ"', '"name": "おばけ合戦"').replace('#5e45a8', '#2f5d73')
+new = new.replace('blokus-complete-analysis.html', 'obake-complete-analysis.html').replace('https://boardgamecat.com/games/blokus', 'https://boardgamecat.com/games/obake').replace('"name": "かどつなぎ"', '"name": "おばけ合戦"').replace('#5e45a8', '#2f5d73')
 new = sub(r'<title>.*?</title>', f'<title>{TITLE} - ボドゲ広場</title>', new)
 new = sub(r'<meta name="description" content=".*?"', f'<meta name="description" content="{DESC}"', new)
 new = sub(r'<meta property="og:title" content=".*?"', f'<meta property="og:title" content="{TITLE} - ボドゲ広場"', new)
@@ -165,7 +165,7 @@ new = sub(r'<span class="current-bc">.*?</span>', '<span class="current-bc">ガ�
 new = sub(r'<h1>.*?</h1>', '<h1>ガイスターの終盤を<br>正体が隠れたまま解いた</h1>', new)
 new = sub(r'<div class="lead">.*?(?=\s*<div class="author-box">)', f'<div class="lead">{LEAD}</div>\n{toc}\n{body}', new)
 new = sub(r'<div class="related-list">.*?</div>', '''<div class="related-list">
-        <a class="related-link" href="/blog/blokus-complete-analysis.html">ブロックス・デュオを7×7まで読み切った</a>
+        <a class="related-link" href="/blog/blokus-complete-analysis.html">かどつなぎを7×7まで読み切った</a>
         <a class="related-link" href="/blog/hex-complete-analysis.html">ヘックスの5×5を読み切った</a>
         <a class="related-link" href="/blog/bluff-game-tips.html">ブラフゲームのコツ</a>
       </div>''', new)
