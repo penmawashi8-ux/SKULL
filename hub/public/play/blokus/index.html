@@ -722,7 +722,9 @@
       if (!mine.has(p.id)) continue;
       const b = document.createElement('button');
       b.className = 'pbtn' + (p.id === selPiece ? ' sel' : '');
-      b.innerHTML = pieceSvg(p.cells, fill);
+      // 選んでいるピースは、いまの向きで描く。ここが最初の向きのままだと、
+      // 回転や裏返しを押しても効いていないように見える
+      b.innerHTML = pieceSvg(p.id === selPiece && selShape ? selShape : p.cells, fill);
       b.setAttribute('aria-label', p.n + 'マスのピース');
       b.dataset.pid = p.id;
       if (!canMoveNow) b.classList.add('dead');
@@ -763,10 +765,14 @@
   function rotateSel(flip) {
     if (selPiece < 0 || !selShape) return;
     const p = PSET.find((q) => q.id === selPiece);
-    const want = keyOf(flip ? flipH(selShape) : rot90(selShape));
+    const now = keyOf(selShape);
+    let want = keyOf(flip ? flipH(selShape) : rot90(selShape));
+    // 左右対称の向きだと、左右に裏返しても同じ形。そのときは上下に裏返す
+    if (flip && want === now) want = keyOf(sym(selShape, 6));
+    if (want === now) return;
     for (const sh of p.ori) if (keyOf(sh) === want) { selShape = sh; break; }
     ghost = null;
-    computeAnchors(); paintAnchors(); paintGhost(); updateCtl();
+    computeAnchors(); paintAnchors(); paintGhost(); renderTray(); updateCtl();
     sfx('tap');
   }
 
@@ -941,8 +947,12 @@
 
   function updateCtl() {
     const canAct = !over && !busy && (mode === 'pvp' || cur === mySide);
-    $('rot-btn').disabled = !canAct || selPiece < 0;
-    $('flip-btn').disabled = !canAct || selPiece < 0;
+    // どう回しても同じ形（1マス・正方形・十字）は、押しても変わらないので押せなくする
+    const sp = selPiece < 0 ? null : PSET.find((q) => q.id === selPiece);
+    const turn = canAct && sp && sp.ori.length > 1;
+    const flips = turn && [4, 6].some((t) => keyOf(sym(selShape, t)) !== keyOf(selShape));
+    $('rot-btn').disabled = !turn;
+    $('flip-btn').disabled = !flips;
     const tb = $('token-btn');
     tb.classList.toggle('hidden', !useToken);
     tb.disabled = !canAct || !token[mode === 'pvp' ? cur : mySide] || first[cur];
