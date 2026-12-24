@@ -24,7 +24,7 @@
   "description": "5×5を読み切りました。先手の勝ちで、勝てる初手は25通り中13通り。ところがスワップを入れると、その13通りが全部取り上げられて後手の勝ちになります。かべを1マス入れると、本来起こらない引き分けが生まれます。",
   "url": "https://boardgamecat.com/blog/hex-complete-analysis.html",
   "datePublished": "2026-12-22",
-  "dateModified": "2026-12-22",
+  "dateModified": "2026-12-24",
   "inLanguage": "ja",
   "author": {
     "@type": "Person",
@@ -388,8 +388,8 @@
       <table class="card-table">
         <thead><tr><th>相手</th><th>盤</th><th>よわい</th><th>ふつう</th><th>つよい</th></tr></thead>
         <tbody>
-          <tr><td>でたらめに置く相手（30局）</td><td>5×5</td><td>25勝5敗</td><td>29勝1敗</td><td class="hi">30勝0敗</td></tr>
-          <tr><td>でたらめに置く相手（30局）</td><td>7×7</td><td>19勝11敗</td><td>30勝0敗</td><td class="hi">30勝0敗</td></tr>
+          <tr><td>でたらめに置く相手（30局）</td><td>5×5</td><td>22勝8敗</td><td>30勝0敗</td><td class="hi">30勝0敗</td></tr>
+          <tr><td>でたらめに置く相手（30局）</td><td>7×7</td><td>18勝12敗</td><td>30勝0敗</td><td class="hi">30勝0敗</td></tr>
         </tbody>
       </table>
     </div>
@@ -400,23 +400,23 @@
       <table class="card-table">
         <thead><tr><th>対戦（7×7・24局・先後を半分ずつ）</th><th>結果</th></tr></thead>
         <tbody>
-          <tr><td>つよい 対 ふつう</td><td class="hi">16勝8敗</td></tr>
-          <tr><td>ふつう 対 よわい</td><td class="hi">24勝0敗</td></tr>
+          <tr><td>つよい 対 ふつう</td><td class="hi">22勝2敗</td></tr>
+          <tr><td>ふつう 対 よわい</td><td class="hi">23勝1敗</td></tr>
         </tbody>
       </table>
     </div>
 
     <p>もう少し細かく測るために、<strong>読み切った5×5の最善手と見くらべました。</strong>ランダムに作った局面のうち「勝てる手が存在する」203局面について、CPUがその中の1つを選べたかどうかです。</p>
 
-    <div class="bar-row"><span class="bar-label">よわい</span><span class="bar-track"><span class="bar-fill" style="width:34.5%"></span></span><span class="bar-val">70/203（34.5%）</span></div>
-    <div class="bar-row"><span class="bar-label">ふつう</span><span class="bar-track"><span class="bar-fill" style="width:59.6%"></span></span><span class="bar-val">121/203（59.6%）</span></div>
-    <div class="bar-row"><span class="bar-label">つよい</span><span class="bar-track"><span class="bar-fill" style="width:87.2%"></span></span><span class="bar-val">177/203（87.2%）</span></div>
+    <div class="bar-row"><span class="bar-label">よわい</span><span class="bar-track"><span class="bar-fill" style="width:36.9%"></span></span><span class="bar-val">75/203（36.9%）</span></div>
+    <div class="bar-row"><span class="bar-label">ふつう</span><span class="bar-track"><span class="bar-fill" style="width:56.7%"></span></span><span class="bar-val">115/203（56.7%）</span></div>
+    <div class="bar-row"><span class="bar-label">つよい</span><span class="bar-track"><span class="bar-fill" style="width:85.2%"></span></span><span class="bar-val">173/203（85.2%）</span></div>
 
     <p style="margin-top:16px;">「よわい」はほぼでたらめに置きます（1手で勝てるときだけはそこへ置きます）。「ふつう」は1手先の形を見て選び、「つよい」は時間のゆるすかぎり先まで読みます。どちらも、ブリッジを「もうつながっている」ものとして数えるので、人間が打つときの感覚に近い形を選びます。</p>
 
     <div class="warn-box">
       <p class="warn-label">この数字について</p>
-      <p>対戦相手も局面もランダムに作っているので、測り直すと数ポイント動きます。「つよい」を作る途中で、ブリッジを数えすぎて<strong>まだつながっていないのに「つながった」と判断してしまう不具合</strong>があり、そのときは87.2%ではなく79.3%でした。この記事の数字は直したあとのものです。</p>
+      <p>対戦相手も局面もランダムに作っているので、測り直すと数ポイント動きます。「つよい」には、先読みを時間で打ち切ったときに<strong>試しに置いた石が盤に残ってしまう不具合</strong>があり、2026年12月24日に直しました。直す前は「ふつう」に16勝8敗でしたが、直したあとは22勝2敗です。この記事の数字は、直したあとに全部測り直したものです。</p>
     </div>
 
 
