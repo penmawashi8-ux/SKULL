@@ -4,11 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ポコっとライト攻略シリーズ③｜バツ型・行列型の解き方 - ボドゲ広場</title>
-  <meta name="description" content="ポコっとライト攻略シリーズ第3回（最終回）。バツ型（斜め4方向）と行列型（同じ行・列の全体が切り替わる）の解き方を解説。コーナーを手がかりにするバツ型攻略と、消えたマスを数えて解く行列型攻略をグリッド図解付きで説明。" />
+  <meta name="description" content="ポコっとライト攻略シリーズ第3回（最終回）。バツ型（斜め4方向）と行列型（同じ行・列の全体が切り替わる）の解き方を解説。斜めの追いかけ法で解くバツ型と、消えたマスを数えて解く行列型攻略をグリッド図解付きで説明。" />
   <meta property="og:type" content="article" />
   <meta property="og:url" content="https://boardgamecat.com/blog/poko-light-cross-row.html" />
   <meta property="og:title" content="ポコっとライト攻略シリーズ③｜バツ型・行列型の解き方 - ボドゲ広場" />
-  <meta property="og:description" content="バツ型（斜め4方向）と行列型（行・列全体）の解き方を解説。コーナー起点のバツ型攻略と、消えたマスを数える行列型攻略。" />
+  <meta property="og:description" content="バツ型（斜め4方向）と行列型（行・列全体）の解き方を解説。数えるだけ・斜めの追いかけ法で解くバツ型と、消えたマスを数える行列型攻略。" />
   <meta property="og:image" content="https://boardgamecat.com/og-image.png" />
   <meta property="og:locale" content="ja_JP" />
   <link rel="canonical" href="https://boardgamecat.com/blog/poko-light-cross-row.html" />
@@ -21,10 +21,10 @@
     "@context": "https://schema.org",
     "@type": "Article",
     "headline": "ポコっとライト攻略シリーズ③｜バツ型・行列型の解き方",
-    "description": "バツ型（斜め4方向）と行列型（行・列全体）の解き方を解説。コーナー起点のバツ型攻略と、消えたマスを数える行列型攻略。",
+    "description": "バツ型（斜め4方向）と行列型（行・列全体）の解き方を解説。数えるだけ・斜めの追いかけ法で解くバツ型と、消えたマスを数える行列型攻略。",
     "url": "https://boardgamecat.com/blog/poko-light-cross-row.html",
     "datePublished": "2026-06-02",
-    "dateModified": "2026-12-20",
+    "dateModified": "2026-12-24",
     "author": { "@type": "Person", "name": "ねこまる", "url": "https://boardgamecat.com/about" },
     "publisher": { "@type": "Organization", "name": "ボドゲ広場", "url": "https://boardgamecat.com" },
     "about": { "@type": "Game", "name": "ポコっとライト", "url": "https://boardgamecat.com/games/poko-light" }
@@ -163,7 +163,7 @@
     <div class="article-header">
       <span class="tag">パズル・攻略</span>
       <h1>ポコっとライト攻略シリーズ③<br>バツ型・行列型の解き方</h1>
-      <p class="meta">2026.06.02 ｜ ボドゲ広場</p>
+      <p class="meta">2026.06.02（2026.12.24 更新）｜ ボドゲ広場</p>
     </div>
     <div class="divider"></div>
 
@@ -177,7 +177,7 @@
     </div>
 
     <div class="lead">
-      攻略シリーズ最終回は<strong>バツ型（✕）</strong>と<strong>行列型（田）</strong>の解き方です。これらはプラス型（上下左右）とはまったく異なる影響範囲を持つため、追いかけ法は使えません。<strong>バツ型はコーナーを手がかりに対角線を意識</strong>し、<strong>行列型は「消えているマスを数える」</strong>だけで機械的に解けます。それぞれの特徴と攻略手順を解説します。
+      攻略シリーズ最終回は<strong>バツ型（✕）</strong>と<strong>行列型（田）</strong>の解き方です。これらはプラス型（上下左右）とは違う範囲が動くので、真下を押す追いかけ法は使えません。<strong>バツ型は、3×3なら数えるだけ、4×4と6×6なら「斜めの追いかけ法」</strong>で解け、<strong>行列型は「消えているマスを数える」</strong>だけで機械的に解けます。それぞれの特徴と攻略手順を解説します。
     </div>
 
     <div class="pattern-compare">
@@ -188,7 +188,7 @@
           <div class="cell off"></div><div class="cell center"></div><div class="cell off"></div>
           <div class="cell on"></div><div class="cell off"></div><div class="cell on"></div>
         </div>
-        <p class="pattern-desc">斜め4方向＋自分が切り替わる。上下左右には影響しない。コーナーが鍵。</p>
+        <p class="pattern-desc">斜め4方向＋自分が切り替わる。上下左右には影響しない。斜め下を押して追いかける。</p>
       </div>
       <div class="pattern-card">
         <p class="pattern-name">田 行列型</p>
@@ -204,7 +204,7 @@
     <h2>バツ型の特徴と解き方</h2>
 
     <h3>バツ型とは？</h3>
-    <p>バツ型はタップすると<strong>斜め4方向（左上・右上・左下・右下）＋自分自身</strong>が切り替わります。上下左右のマスには影響しません。プラス型とは影響範囲がまったく異なるため、追いかけ法は使えません。</p>
+    <p>バツ型はタップすると<strong>斜め4方向（左上・右上・左下・右下）＋自分自身</strong>が切り替わります。上下左右のマスには影響しません。真下を押しても上のマスは変わらないので、プラス型の追いかけ法はそのままでは使えません。かわりに<strong>斜め下</strong>を押します。</p>
 
     <div class="grid-wrap">
       <p class="section-label">バツ型の影響範囲（中央をタップした場合）</p>
@@ -235,9 +235,9 @@
     </div>
 
     <h3>コーナーは影響範囲が最小（自分＋斜め1マス）</h3>
-    <p>バツ型攻略の重要な出発点が<strong>コーナー（四隅）の性質</strong>です。コーナーマスをタップすると、斜め1方向にある隣接マス1つ＋自分自身しか影響しません（端なので他の斜め方向は存在しない）。</p>
+    <p>まず知っておきたいのが<strong>コーナー（四隅）の性質</strong>です。コーナーマスをタップすると、斜め1方向にある隣接マス1つ＋自分自身しか影響しません（端なので他の斜め方向は存在しない）。</p>
 
-    <p>つまり「コーナーをタップすると2マスだけ変わる（自分＋斜め隣接1マス）」という確実な操作ができます。この性質を利用して、コーナーから手がかりを見つけるのがバツ型攻略の第一歩です。</p>
+    <p>つまり「コーナーをタップすると2マスだけ変わる（自分＋斜め隣接1マス）」という操作ができます。このあとの3×3の解き方では、この性質を使います。</p>
 
     <div class="grid-wrap">
       <p class="section-label">コーナーをタップしたときの影響範囲</p>
@@ -272,42 +272,61 @@
       </p>
     </div>
 
-    <h3>コーナーを手がかりにした解き方</h3>
-
+    <h3>3×3：数えるだけで解ける</h3>
+    <p>3×3のバツ型は、<strong>「四隅と中央の5マス」</strong>と<strong>「辺の4マス」</strong>が、おたがいにまったく影響しません。別々に解けます。</p>
     <div class="step">
       <span class="step-num">1</span>
-      <span class="step-body"><strong>コーナーマスの状態を確認</strong>：4つのコーナーのうち、どれがOFFかを確認します。コーナーのOFFを直すためには、そのコーナーをタップするか、コーナーに影響する唯一の斜め隣接マスをタップします。</span>
+      <span class="step-body"><strong>四隅と中央の5マスを数える</strong>：この5マスのうち、OFFが<strong>奇数個</strong>なら中央を押します。偶数個なら押しません。</span>
     </div>
     <div class="step">
       <span class="step-num">2</span>
-      <span class="step-body"><strong>対角線を意識して補正</strong>：バツ型は対角線方向に影響が伝わります。左上から右下への対角線、左下から右上への対角線を意識して操作します。あるマスの状態を変えると、その斜め隣接マスが影響を受けることを常に念頭に置きます。</span>
+      <span class="step-body"><strong>まだOFFの角を押す</strong>：1のあとでOFFになっている角を、それぞれ1回ずつ押します。これで5マスが全部つきます。</span>
     </div>
     <div class="step">
       <span class="step-num">3</span>
-      <span class="step-body"><strong>1手ずつ丁寧に確認</strong>：バツ型は追いかけ法のような定型手順がありません。1手タップするたびに盤面全体の変化を確認し、次にどこをタップすべきかを考えながら進めます。</span>
+      <span class="step-body"><strong>辺の4マスを決める</strong>：辺のマス1つにつき、「自分」と「斜めどなりの辺2つ」の3マスを見ます。OFFが<strong>奇数個</strong>なら、そのマスは押すマスです。4マスとも<strong>先に決めてから</strong>、まとめて押します。</span>
+    </div>
+
+    <h3>4×4・6×6：「斜めの追いかけ法」</h3>
+    <p>考え方はプラス型と同じで、<strong>上の行を、1つ下の行で直していきます</strong>。違うのは、真下ではなく斜め下を押すことと、見る順番です。</p>
+    <div class="step">
+      <span class="step-num">1</span>
+      <span class="step-body"><strong>左から1・3・5番目</strong>のマスを順に見ます。OFFなら、その<strong>右下</strong>を押します（4×4は1・3番目だけ）。</span>
+    </div>
+    <div class="step">
+      <span class="step-num">2</span>
+      <span class="step-body"><strong>右から1・3・5番目</strong>のマスを順に見ます。OFFなら、その<strong>左下</strong>を押します（4×4は1・3番目だけ）。これで1行目が全部つきます。</span>
+    </div>
+    <div class="step">
+      <span class="step-num">3</span>
+      <span class="step-body">次の行へ進み、同じことを<strong>最終行の1つ手前まで</strong>繰り返します。</span>
     </div>
     <div class="step">
       <span class="step-num">4</span>
-      <span class="step-body"><strong>詰まったらコーナーを再確認</strong>：行き詰まったときは再度コーナーマスの状態に注目します。コーナーのOFF/ONを整理することで、次の手がかりが見つかりやすくなります。</span>
+      <span class="step-body">最終行が全部ついていればクリアです。<strong>4×4は、必ずここで終わります</strong>。6×6でOFFが残ったら、下の表へ進みます。</span>
     </div>
 
+    <h3>6×6：最終行にOFFが残ったら</h3>
+    <p>最終行でOFFが残った列と、<strong>左右を反対にした列</strong>の1行目を押します。リセットは要りません。</p>
+    <table class="row-table">
+      <thead><tr><th>最終行でOFFが残った列</th><th>1行目で押す列</th></tr></thead>
+      <tbody>
+        <tr><td>列1</td><td>列6</td></tr>
+        <tr><td>列2</td><td>列5</td></tr>
+        <tr><td>列3</td><td>列4</td></tr>
+        <tr><td>列4</td><td>列3</td></tr>
+        <tr><td>列5</td><td>列2</td></tr>
+        <tr><td>列6</td><td>列1</td></tr>
+      </tbody>
+    </table>
+    <p>2列以上残ったら、その分を全部押します。そのあと、もう一度1行目から斜めに追いかければクリアです。</p>
     <div class="warn-box">
-      <p class="warn-label">バツ型の重要な注意点</p>
-      <p>プラス型の追いかけ法はバツ型では使えません。「上の行のOFFを直すために真下を押す」という手順は、バツ型では上の行に影響しないため逆効果になります。バツ型では斜め方向のみを意識してください。</p>
+      <p class="warn-label">5×5だけは、決まった手順がない</p>
+      <p>5×5では、斜め下をどう押しても直せない行が出てきます。角は「自分＋斜め1マス」しか動かないので、角から手をつけて、1手ずつ変化を確かめながら進めてください。</p>
     </div>
-
-    <h3>バツ型攻略のポイントまとめ</h3>
-    <ul>
-      <li>斜め4方向が影響範囲→上下左右には影響しない</li>
-      <li>コーナーの影響範囲は「自分＋斜め1マス」のみ→最小操作が可能</li>
-      <li>対角線（左上→右下、左下→右上）を意識して操作する</li>
-      <li>追いかけ法は使えない→1手ずつ丁寧に考えて進める</li>
-      <li>詰まったらコーナーの状態を起点に再考する</li>
-    </ul>
-
     <div class="tip-box">
-      <p class="tip-label">バツ型のコツ</p>
-      <p>バツ型は「同じマスを2回押すと元に戻る」という性質が特に大切です。一度方針を決めたら迷わず進め、うまくいかなければリセットしてコーナーから組み立て直しましょう。</p>
+      <p class="tip-label">この手順の確かめ方</p>
+      <p>3×3は全512面、4×4は解ける盤面の全部（4,096面）、6×6は2万面をプログラムで解かせました。どれも、最後まで解けない盤面は1つもありませんでした。</p>
     </div>
 
     <h2>行列型の特徴と解き方</h2>
@@ -416,8 +435,8 @@
         <tr>
           <td>バツ型</td>
           <td>斜め4方向＋自分</td>
-          <td>コーナー起点 + 対角線意識</td>
-          <td>1手ずつ考える必要あり</td>
+          <td>3×3は数える。4×4・6×6は斜めの追いかけ法</td>
+          <td>5×5だけは1手ずつ</td>
         </tr>
         <tr>
           <td>四角型</td>
