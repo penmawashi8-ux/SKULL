@@ -26,29 +26,3 @@ body {
   to   { opacity: 1; transform: translateY(0); }
 }
 
-.card-enter {
-  animation: fadeSlideUp 0.35s ease both;
-}
-.card-enter:nth-child(1)  { animation-delay: 0.04s; }
-.card-enter:nth-child(2)  { animation-delay: 0.08s; }
-.card-enter:nth-child(3)  { animation-delay: 0.12s; }
-.card-enter:nth-child(4)  { animation-delay: 0.16s; }
-.card-enter:nth-child(5)  { animation-delay: 0.20s; }
-.card-enter:nth-child(6)  { animation-delay: 0.24s; }
-.card-enter:nth-child(7)  { animation-delay: 0.28s; }
-
-/* Play button hover lift */
-.play-btn {
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
-}
-.play-btn:hover {
-  transform: translateY(-3px) scale(1.04);
-}
-
-
-/* Subtle float for decorative dice/card */
-@keyframes floatDeco {
-  0%, 100% { transform: translateY(0) rotate(-18deg); }
-  50%       { transform: translateY(-6px) rotate(-14deg); }
-}
-.float-deco { animation: floatDeco 4s ease-in-out infinite; }

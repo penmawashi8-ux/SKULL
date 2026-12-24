@@ -30,7 +30,7 @@ export default function RecentGames() {
   if (recent.length === 0) return null
 
   return (
-    <section className="px-4 pb-2 max-w-xl mx-auto">
+    <section className="px-4 pb-2 max-w-3xl mx-auto">
       <div className="flex items-center gap-3 mb-3">
         <div style={{ flex: 1, height: '1px', background: 'rgba(74, 53, 36, 0.18)' }} />
         <span

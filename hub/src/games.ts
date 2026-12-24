@@ -5,7 +5,6 @@
 export const BOMB_GAME_URL = 'https://bomb.boardgamecat.com'
 
 export type GameStatus = 'available' | 'coming-soon'
-export type Genre = 'all' | 'trump' | 'bluff' | 'solo' | 'other'
 
 export interface Game {
   id: string
@@ -22,34 +21,6 @@ export interface Game {
   players: string
   duration: string
   tags: string[]
-}
-
-export const GENRES: { id: Genre; label: string }[] = [
-  { id: 'all',   label: 'すべて' },
-  { id: 'bluff', label: 'ブラフ' },
-  { id: 'trump', label: 'トランプ' },
-  { id: 'solo',  label: '1人用' },
-  { id: 'other', label: 'その他' },
-]
-
-// ジャンルのピルの色。紙の上に置き、こげ茶の文字を載せるので
-// 明るめ（墨との明暗比 4.5 以上）で、かつ紙と見分けがつく濃さにする。
-export const GENRE_COLORS: Record<Genre, string> = {
-  all:   '#ffcf4d',
-  bluff: '#f49ab0',
-  trump: '#7ec8e8',
-  solo:  '#9fdc9f',
-  other: '#bfa8e8',
-}
-
-export function matchGenre(game: Game, genre: Genre): boolean {
-  if (genre === 'all') return true
-  if (genre === 'bluff') return game.tags.includes('ブラフ')
-  if (genre === 'trump') return game.tags.includes('トランプ')
-  // 「1人用」は1人専用のゲームだけ。CPU対戦のゲームはここに出さない
-  // （相手がいなくても遊べるもの全部は /list/hitori に置いてある）
-  if (genre === 'solo') return game.tags.includes('1人用')
-  return !game.tags.includes('ブラフ') && !game.tags.includes('トランプ') && !game.tags.includes('1人用')
 }
 
 export const games: Game[] = [

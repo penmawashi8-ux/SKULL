@@ -1,0 +1,47 @@
+// トップページの並べ方。34本を一目で見渡せるよう、種類ごとに分けて置く。
+// 新しいゲームを足したら、必ずどこか1つの棚に id を書くこと
+// （書き忘れは scripts/check-home.mjs がビルドで止める）。
+import type { Game } from './games'
+import { maxPlayers } from './gameLists'
+
+export const GROUPS: { label: string; ids: string[] }[] = [
+  { label: 'ボードゲーム', ids: ['reversi', 'gomoku', 'connect4', 'marubatsu', 'hex', 'blokus', 'mancala', 'morris', 'obake', 'sugoroku'] },
+  { label: 'みんなでトランプ', ids: ['daifugo', 'babanuki', 'sevens', 'shinkei', 'page-one', 'pig-tail'] },
+  { label: 'だまし合い・予想', ids: ['bomb', 'coup', 'keiba'] },
+  { label: 'パズル', ids: ['sudoku', 'mine', '2048', 'picross', '15puzzle', 'neko', 'poko-light', 'hitblow'] },
+  { label: 'ひとりでトランプ・サイコロ', ids: ['solitaire', 'spider', 'freecell', 'pyramid', 'tripeaks', 'blackjack', 'yacht'] },
+]
+
+export type FilterId = 'all' | 'solo' | 'two' | 'many' | 'online'
+
+export const FILTERS: { id: FilterId; label: string }[] = [
+  { id: 'all', label: 'すべて' },
+  { id: 'solo', label: '1人用' },
+  { id: 'two', label: '2人で' },
+  { id: 'many', label: '3人以上' },
+  { id: 'online', label: 'オンライン' },
+]
+
+export function matchFilter(game: Game, filter: FilterId): boolean {
+  if (filter === 'all') return true
+  // 「1人用」は1人専用だけ。CPU対戦もできるものは /list/hitori にまとめてある
+  if (filter === 'solo') return game.tags.includes('1人用')
+  if (filter === 'two') return maxPlayers(game) >= 2
+  if (filter === 'many') return maxPlayers(game) >= 3
+  return game.tags.includes('オンライン対戦')
+}
+
+// 長い名前を、言葉の途中で折らないための切れ目
+export const NAME_BREAKS: Record<string, string[]> = {
+  morris: ['ナインメンズ', 'モリス'],
+  keiba: ['バーチャル', '競馬'],
+  'pig-tail': ['ぶたの', 'しっぽ'],
+  obake: ['おばけ', '合戦'],
+  mine: ['マイン', 'スイーパ'],
+  picross: ['お絵かき', 'ロジック'],
+  'poko-light': ['ポコっと', 'ライト'],
+  hitblow: ['ヒットアンド', 'ブロー'],
+  spider: ['スパイダー', 'ソリティア'],
+  tripeaks: ['トライ', 'ピークス'],
+  blackjack: ['ブラック', 'ジャック'],
+}

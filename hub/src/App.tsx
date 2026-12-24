@@ -14,54 +14,32 @@ import Research from './pages/Research'
 import { GAME_ICONS } from './gameIcons'
 import { useState } from 'react'
 
-import {
-  GENRES, GENRE_COLORS, games, matchGenre,
-  type Game, type Genre,
-} from './games'
+import { games, type Game } from './games'
+import { FILTERS, GROUPS, NAME_BREAKS, matchFilter, type FilterId } from './homeGroups'
 import { GAME_LISTS } from './gameLists'
 import { RESEARCH_DONE, RESEARCH_TOTAL } from './research'
 import { Icon } from './components/Icon'
 
-function Tag({ text }: { text: string }) {
+function FilterBar({ selected, onChange }: { selected: FilterId; onChange: (f: FilterId) => void }) {
   return (
-    <span
-      className="font-sans-jp inline-block text-[10px] font-bold px-2.5 py-0.5 rounded-full"
-      style={{
-        background: '#fffaf0',
-        color: '#4a3524',
-        border: '1.5px solid #4a3524',
-      }}
-    >
-      {text}
-    </span>
-  )
-}
-
-function GenreFilter({ selected, onChange }: { selected: Genre; onChange: (g: Genre) => void }) {
-  return (
-    <div
-      className="flex gap-2 overflow-x-auto px-4 pb-1 mb-4"
-      style={{ scrollbarWidth: 'none', WebkitOverflowScrolling: 'touch' } as React.CSSProperties}
-    >
-      {GENRES.map(g => {
-        const active = g.id === selected
-        const color = GENRE_COLORS[g.id]
+    <div className="flex gap-1 sm:gap-2 mb-4" role="group" aria-label="ゲームを絞り込む">
+      {FILTERS.map(f => {
+        const active = f.id === selected
         return (
           <button
-            key={g.id}
-            onClick={() => onChange(g.id)}
-            className="font-sans-jp flex-shrink-0 text-[12px] font-bold px-5 py-2 transition-all duration-150 active:scale-95"
+            key={f.id}
+            onClick={() => onChange(f.id)}
+            aria-pressed={active}
+            className="font-sans-jp whitespace-nowrap text-[12px] font-bold px-2 min-[380px]:px-2.5 sm:px-4 py-2 transition-all duration-150 active:scale-95"
             style={{
               borderRadius: '999px',
-              background: active ? color : '#fffaf0',
+              background: active ? '#ffcf4d' : '#fffaf0',
               color: '#4a3524',
-              border: '2.5px solid #4a3524',
-              // 選んでいるものだけ影をつけて浮かせる。押すと沈む
-              boxShadow: active ? '3px 3px 0 #4a3524' : '2px 2px 0 rgba(74, 53, 36, 0.3)',
-              transform: active ? 'translate(-1px, -1px)' : 'translateY(0)',
+              border: '2px solid #4a3524',
+              boxShadow: active ? '2px 2px 0 #4a3524' : 'none',
             }}
           >
-            {g.label}
+            {f.label}
           </button>
         )
       })}
@@ -69,7 +47,7 @@ function GenreFilter({ selected, onChange }: { selected: Genre; onChange: (g: Ge
   )
 }
 
-function GameIcon({ game, available }: { game: Game; available: boolean }) {
+function GameIcon({ game }: { game: Game }) {
   // 中身を焼き込んだものを使う。別ファイルとして取りに行くと
   // 1ページ表示ごとに14件のリクエストが増えるため（src/gameIcons.ts）。
   // 焼き込みが無いゲームは従来どおりURLで読み込む。
@@ -77,19 +55,16 @@ function GameIcon({ game, available }: { game: Game; available: boolean }) {
 
   return (
     <div
-      className="w-[64px] h-[64px] rounded-full flex items-center justify-center flex-shrink-0 select-none relative overflow-hidden"
+      className="w-[52px] h-[52px] rounded-full flex items-center justify-center flex-shrink-0 select-none relative overflow-hidden"
       style={{
         // その本の色をベタで置き、こげ茶の輪郭で囲む。
-        background: available ? game.accentColor : 'rgba(74, 53, 36, 0.11)',
-        border: `2.5px solid ${available ? '#4a3524' : 'rgba(74, 53, 36, 0.35)'}`,
-        boxShadow: 'none',
-        filter: 'none',
-        opacity: available ? 1 : 0.5,
+        background: game.accentColor,
+        border: '2.5px solid #4a3524',
       }}
     >
       <img
         src={imgSrc}
-        alt={game.name}
+        alt=""
         className="w-full h-full object-cover rounded-full"
         onError={e => {
           const el = e.currentTarget
@@ -102,204 +77,68 @@ function GameIcon({ game, available }: { game: Game; available: boolean }) {
   )
 }
 
-function GameRow({ game }: { game: Game }) {
-  const isAvailable = game.status === 'available'
-
-  const inner = (
-    <div
-      className="relative flex items-center gap-3.5 px-4 py-4 transition-all duration-200 active:scale-[0.985] active:brightness-90"
+// 1本ぶんのタイル。34本を一目で見渡せるよう、アイコンと名前だけにする。
+// 説明・人数・時間は /list/ の一覧と各ゲームのページに載せている。
+function GameTile({ game }: { game: Game }) {
+  const parts = NAME_BREAKS[game.id] ?? [game.name]
+  return (
+    <a
+      href={`/games/${game.id}`}
+      className="flex flex-col items-center gap-1 px-1 pt-2 pb-1.5 no-underline transition-transform duration-150 active:scale-95"
       style={{
-        borderRadius: '16px',
+        borderRadius: '14px',
         background: game.cardBg,
-        // 輪郭を太く、影はぼかさず右下へずらす。印刷したシールを貼った見え方。
-        border: `2.5px solid ${isAvailable ? '#4a3524' : 'rgba(74, 53, 36, 0.3)'}`,
-        boxShadow: isAvailable ? '4px 4px 0 #4a3524' : 'none',
+        border: '2px solid #4a3524',
+        boxShadow: '2px 2px 0 #4a3524',
       }}
     >
-      <GameIcon game={game} available={isAvailable} />
-
-      <div className="flex-1 min-w-0">
-        <p
-          className="font-cinzel text-[9px] font-bold tracking-[0.16em] uppercase mb-0.5"
-          // 半透明で薄めるとカードの色の上で 4.5:1 に届かない（3.3〜3.5しか出ない）。
-          // 本文より控えめに見せたいだけなので、濃さを決めた不透明の色を使う。
-          style={{ color: isAvailable ? '#6b5338' : '#7d6650' }}
-        >
-          {game.nameEn}
-        </p>
-        <h2 className="font-serif-jp font-black text-[16px] leading-snug mb-1.5 truncate pr-1" style={{ color: '#4a3524' }}>
-          {game.name}
-        </h2>
-        <p
-          className="font-sans-jp text-[11px] leading-relaxed mb-2"
-          style={{ color: '#5c4733' }}
-        >
-          {game.description}
-        </p>
-        <div className="flex flex-wrap gap-1 mb-1.5">
-          {game.tags.map(tag => (
-            <Tag key={tag} text={tag} />
-          ))}
-        </div>
-        <div
-          className="font-sans-jp flex gap-3 text-[10px]"
-          style={{ color: '#5c4733' }}
-        >
-          <span className="inline-flex items-center gap-1"><Icon name="users" size={12} />{game.players}</span>
-          <span className="inline-flex items-center gap-1"><Icon name="clock" size={12} />{game.duration}</span>
-        </div>
-      </div>
-
-      <div className="flex-shrink-0">
-        {isAvailable ? (
-          <div
-            className="play-btn font-serif-jp px-3 py-2.5 text-[11px] font-bold text-center leading-snug min-w-[58px]"
-            style={{
-              borderRadius: '999px',
-              background: game.accentColor,
-              // 載せる字の色は本ごとに違う。明るい色には墨、濃い色には白。
-              color: game.accentOn,
-              border: '2.5px solid #4a3524',
-              boxShadow: '2px 2px 0 #4a3524',
-            }}
-          >
-            今すぐ<br />遊ぶ →
-          </div>
-        ) : (
-          <div
-            className="font-sans-jp px-3 py-2.5 text-[11px] text-center leading-snug min-w-[58px]"
-            style={{
-              borderRadius: '999px',
-              color: '#5c4733',
-              background: 'rgba(74, 53, 36, 0.11)',
-              border: '1.5px solid rgba(74, 53, 36, 0.18)',
-            }}
-          >
-            準備<br />中…
-          </div>
-        )}
-      </div>
-    </div>
-  )
-
-  if (isAvailable) {
-    const gamePath = `/games/${game.id}`
-    return (
-      <a
-        href={gamePath}
-        className="block no-underline card-enter"
-        onClick={e => { e.preventDefault(); window.location.assign(gamePath) }}
+      <GameIcon game={game} />
+      <span
+        className="font-sans-jp font-bold text-[11px] leading-tight text-center flex items-center justify-center"
+        style={{ color: '#4a3524', minHeight: '28px', wordBreak: 'keep-all' }}
       >
-        {inner}
-      </a>
-    )
-  }
-  return <div className="card-enter">{inner}</div>
+        <span>{parts.map((t, i) => <span key={t}>{i > 0 && <wbr />}{t}</span>)}</span>
+      </span>
+    </a>
+  )
 }
 
+function GameGroups({ filter }: { filter: FilterId }) {
+  return (
+    <>
+      {GROUPS.map(group => {
+        const items = group.ids
+          .map(id => games.find(g => g.id === id))
+          .filter((g): g is Game => g !== undefined && g.status === 'available' && matchFilter(g, filter))
+        if (items.length === 0) return null
+        return (
+          <section key={group.label} className="mb-6">
+            <h2 className="font-serif-jp font-black text-[14px] mb-2.5 flex items-baseline gap-2" style={{ color: '#4a3524' }}>
+              {group.label}
+              <span className="font-sans-jp font-normal text-[11px]" style={{ color: '#5c4733' }}>{items.length}本</span>
+            </h2>
+            <div className="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-8 gap-2.5">
+              {items.map(game => <GameTile key={game.id} game={game} />)}
+            </div>
+          </section>
+        )
+      })}
+    </>
+  )
+}
 
 const BLOG_POSTS = [
-  {
-    href: '/blog/trump-games-guide.html',
-    tag: 'まとめ・選び方',
-    color: '#5c4733',
-    title: 'トランプゲームの選び方ガイド｜人数・時間・覚えやすさで選ぶ定番6種',
-    desc: '大富豪・7並べ・ババ抜き・神経衰弱・ページワン・ぶたのしっぽを同じ基準で比較。何人いるか・どのくらい時間があるかから逆引きできる早見表つき。',
-    date: '2026.08.12',
-  },
-  {
-    href: '/blog/four-player-online-boardgame.html',
-    tag: 'まとめ・4人用',
-    color: '#5c4733',
-    title: '4人で遊べる無料オンラインボードゲームおすすめ',
-    desc: '4人が揃ったときに開けば間違いない定番を厳選。1試合の長さと実力差の出やすさで選べるように整理しました。',
-    date: '2026.08.12',
-  },
-  {
-    href: '/blog/daifugo-strategy.html',
-    tag: '攻略・戦略',
-    color: '#ae5159',
-    title: '大富豪の勝ち方｜強いカードを「枚数」で数える発想',
-    desc: '2やジョーカーを何回場を取れるかで数える考え方、弱いカードを処理する場の作り方、相手のパスから手札を読む方法まで。',
-    date: '2026.08.12',
-  },
-  {
-    href: '/blog/daifugo-rules.html',
-    tag: 'ルール・ローカルルール',
-    color: '#5c4733',
-    title: '大富豪のルール完全ガイド｜ローカルルール44種を一覧で解説',
-    desc: '革命・8切り・スペ3返し・11バック・都落ち・貢ぎまで、地方で違うローカルルールを効果別に整理。遊ぶ前の決めごとチェックリスト付き。',
-    date: '2026.08.12',
-  },
-  {
-    href: '/blog/sevens-rules.html',
-    tag: 'ルール・攻略',
-    color: '#5c4733',
-    title: '7並べのルールと勝ち方｜パスの使いどころと「止め」の技術',
-    desc: 'パス3回制・失格処理・A-K連結を整理。どのカードを止めるか、いつパスを切るかという勝率に直結する判断基準を解説。',
-    date: '2026.08.12',
-  },
-  {
-    href: '/blog/reversi-strategy.html',
-    tag: '攻略・戦略',
-    color: '#5c4733',
-    title: 'リバーシ攻略の基本｜「たくさん取ると負ける」理由と角の取り方',
-    desc: '序盤に石を取りすぎると負ける理由、X打ち・C打ちの危険性、終盤の偶数理論まで盤面図つきで解説。',
-    date: '2026.08.12',
-  },
-  {
-    href: '/blog/babanuki-rules.html',
-    tag: 'ルール・心理戦',
-    color: '#5c4733',
-    title: 'ババ抜きのルールと勝率を上げる引き方・引かせ方',
-    desc: '運ゲーと思われがちなババ抜きの戦略を解説。バレない持ち方、引かせる見せ方、確率で考える引き方まで。',
-    date: '2026.08.12',
-  },
-  {
-    href: '/blog/two-player-online-boardgame.html',
-    tag: 'まとめ・2人用',
-    color: '#5c4733',
-    title: '2人で遊べる無料オンラインボードゲームおすすめ7選',
-    desc: '2人でオンライン対戦できる無料ゲームを厳選。恋人・友達・家族との2人対戦にぴったりのゲームが見つかります。',
-    date: '2026.07.14',
-  },
-  {
-    href: '/blog/bouryaku-online-free.html',
-    tag: 'ルール・戦略',
-    color: '#7a59a6',
-    title: '謀略のルールと勝ち方｜うそをついてもいいブラフゲーム',
-    desc: 'キャラの能力、コインの集め方、チャレンジすべきタイミング、人数ごとの戦い方を1本にまとめました。',
-    date: '2026.07.14',
-  },
-  {
-    href: '/blog/bomb-online-free.html',
-    tag: 'ブラフ・遊び方',
-    color: '#ac5358',
-    title: 'BOMBのルールと遊び方｜エモートで相手を揺さぶれ',
-    desc: '爆弾かりんごか——ブラフをかます心理戦ゲーム「BOMB」のルールとエモート活用法を解説。',
-    date: '2026.05.27',
-  },
-  {
-    href: '/blog/bluff-game-tips.html',
-    tag: 'コツ・戦略',
-    color: '#bc4350',
-    title: 'ブラフゲームで勝つ5つのコツ｜心理戦の基本',
-    desc: 'BOMBや謀略に共通する勝ち方のコツ。読まれない方法、ブラフの頻度、告発のタイミングを解説。',
-    date: '2026.06.02',
-  },
-  {
-    href: '/blog/poko-light-series-intro.html',
-    tag: 'パズル・攻略',
-    color: '#5c4733',
-    title: 'ポコっとライト攻略シリーズ①｜仕組みと基本ルール',
-    desc: 'タップで周囲が切り替わるパズルの基本。4つのパターンの違いと、上達のための練習の順番を解説。',
-    date: '2026.06.02',
-  },
+  { href: '/blog/trump-games-guide.html', title: 'トランプゲームの選び方ガイド｜人数・時間・覚えやすさで選ぶ定番6種' },
+  { href: '/blog/two-player-online-boardgame.html', title: '2人で遊べる無料オンラインボードゲームおすすめ7選' },
+  { href: '/blog/four-player-online-boardgame.html', title: '4人で遊べる無料オンラインボードゲームおすすめ' },
+  { href: '/blog/daifugo-strategy.html', title: '大富豪の勝ち方｜強いカードを「枚数」で数える発想' },
+  { href: '/blog/reversi-strategy.html', title: 'リバーシ攻略の基本｜「たくさん取ると負ける」理由と角の取り方' },
+  { href: '/blog/bluff-game-tips.html', title: 'ブラフゲームで勝つ5つのコツ｜心理戦の基本' },
 ]
 
 function BlogSection() {
   return (
-    <section className="px-4 pb-10 max-w-xl mx-auto">
+    <section className="px-4 pb-10 max-w-3xl mx-auto">
       <div className="flex items-center gap-3 mb-5">
         <div style={{ flex: 1, height: '1px', background: 'rgba(74, 53, 36, 0.18)' }} />
         <span className="font-cinzel text-[9px] font-bold tracking-[0.28em] uppercase" style={{ color: '#5c4733' }}>
@@ -313,30 +152,15 @@ function BlogSection() {
       <p className="font-sans-jp text-center text-[11px] mb-5" style={{ color: '#5c4733' }}>
         各ゲームのルール・攻略・コツをくわしく紹介
       </p>
-      <div className="flex flex-col gap-3">
+      <div className="grid sm:grid-cols-2 gap-2">
         {BLOG_POSTS.map(post => (
           <a
             key={post.href}
             href={post.href}
-            className="block no-underline"
-            style={{
-              // 地が #e6d9be だと、記事ごとの色の小見出しが 3.6〜4.0 までしか
-              // 出ず基準に届かない。他の囲みと同じ札の色にして縁と影を付ける
-              background: '#fffaf0',
-              border: '2px solid #4a3524',
-              borderRadius: '18px',
-              boxShadow: '3px 3px 0 rgba(74, 53, 36, 0.22)',
-              padding: '16px 18px',
-            }}
+            className="font-sans-jp flex items-center text-[12px] font-bold leading-snug no-underline px-4 py-3"
+            style={{ background: '#fffaf0', border: '1.5px solid #4a3524', borderRadius: '12px', color: '#4a3524' }}
           >
-            <span className="font-cinzel text-[9px] font-bold tracking-[0.2em] uppercase block mb-1.5" style={{ color: post.color }}>
-              {post.tag}
-            </span>
-            <p className="font-serif-jp text-[14px] font-bold text-[#4a3524] leading-snug mb-1.5">{post.title}</p>
-            <p className="font-sans-jp text-[11px] leading-relaxed mb-2" style={{ color: '#5c4733' }}>
-              {post.desc}
-            </p>
-            <p className="font-sans-jp text-[10px]" style={{ color: '#5c4733' }}>{post.date}</p>
+            {post.title}
           </a>
         ))}
       </div>
@@ -371,7 +195,7 @@ const FAQ_ITEMS = [
   },
   {
     q: '1人でも遊べるゲームはありますか？',
-    a: '掲載中のゲームはすべて1人で遊べます。1人専用のゲームは14本あり、ナンプレ・マインスイーパ・お絵かきロジック・2048・15パズル・ヒットアンドブロー・ヤッツィー・ブラックジャック・ソリティア・フリーセル・スパイダーソリティア・ピラミッド・トライピークス・ポコっとライトが該当します。トップページのジャンル「1人用」で絞り込むと、この14本だけが並びます。それ以外の対戦ゲームもすべてCPU対戦に対応しているので、「BOMB」「謀略」「大富豪」「ババ抜き」「7並べ」「神経衰弱」「リバーシ」「五目並べ」「まるばつ」「すごろく」なども相手を待たずに始められます。相手がいなくても遊べるゲームをまとめて見るには「ひとりで遊べる」の一覧をどうぞ。',
+    a: '掲載中のゲームはすべて1人で遊べます。1人専用のゲームは15本あり、ナンプレ・マインスイーパ・お絵かきロジック・2048・15パズル・ヒットアンドブロー・ヤッツィー・ブラックジャック・ソリティア・フリーセル・スパイダーソリティア・ピラミッド・トライピークス・ポコっとライト・ねこさがしが該当します。トップページで「1人用」を選ぶと、この15本だけが並びます。それ以外の対戦ゲームもすべてCPU対戦に対応しているので、「BOMB」「謀略」「大富豪」「ババ抜き」「7並べ」「神経衰弱」「リバーシ」「五目並べ」「まるばつ」「すごろく」なども相手を待たずに始められます。相手がいなくても遊べるゲームをまとめて見るには「ひとりで遊べる」の一覧をどうぞ。',
   },
   {
     q: 'スマホでも遊べますか？',
@@ -385,7 +209,7 @@ const FAQ_ITEMS = [
 
 function SiteIntroSection() {
   return (
-    <section className="px-5 pb-10 max-w-xl mx-auto">
+    <section className="px-5 pb-10 max-w-3xl mx-auto">
       <div className="flex items-center gap-3 mb-5">
         <div style={{ flex: 1, height: '1px', background: 'rgba(74, 53, 36, 0.18)' }} />
         <span className="font-cinzel text-[9px] font-bold tracking-[0.28em] uppercase" style={{ color: '#5c4733' }}>
@@ -404,7 +228,7 @@ function SiteIntroSection() {
           もう1つの特徴は、遊べるゲームを計算で研究していることです。先手と後手のどちらが強いのか、どの1手が最善なのかをプログラムで調べて、結果を<a href="/research" className="underline" style={{ color: '#5c4733' }}>研究室</a>にまとめています。
         </p>
         <p>
-          収録しているのはすべて当サイトが独自に開発したオリジナルゲームです。ブラフと心理戦が熱い「BOMB」や「謀略」、定番トランプゲームの「大富豪」「ババ抜き」「7並べ」「ぶたのしっぽ」「ページワン」「神経衰弱」、定番ボードゲームの「リバーシ」「五目並べ」「まるばつ」、最大4人でオンライン対戦できる「すごろく」、レース予想を楽しむ「バーチャル競馬」、1人でじっくり遊べる「ナンプレ」「マインスイーパ」「お絵かきロジック」「2048」「15パズル」「ソリティア」など14本のパズル・1人用ゲームまで、大人数のパーティ用から幅広くそろえています。大富豪の「スチールセブン」、ババ抜きの「にせジョーカー」、7並べの「おかわりエイト」、すごろくの「ドッスン」など、オリジナルのローカルルールも搭載しています。
+          収録しているのはすべて当サイトが独自に開発したオリジナルゲームです。ブラフと心理戦が熱い「BOMB」や「謀略」、定番トランプゲームの「大富豪」「ババ抜き」「7並べ」「ぶたのしっぽ」「ページワン」「神経衰弱」、定番ボードゲームの「リバーシ」「五目並べ」「まるばつ」、最大4人でオンライン対戦できる「すごろく」、レース予想を楽しむ「バーチャル競馬」、1人でじっくり遊べる「ナンプレ」「マインスイーパ」「お絵かきロジック」「2048」「15パズル」「ソリティア」など15本のパズル・1人用ゲームまで、大人数のパーティ用から幅広くそろえています。大富豪の「スチールセブン」、ババ抜きの「にせジョーカー」、7並べの「おかわりエイト」、すごろくの「ドッスン」など、オリジナルのローカルルールも搭載しています。
         </p>
         <p>
           対戦ゲームは部屋を作って招待URLを友達に送るだけで、離れた相手ともオンラインで対戦できます。各ゲームのページとブログでは、ルール・遊び方・勝つためのコツも詳しく解説しています。友達や家族との集まりに、ひとりの暇つぶしに、お気軽にお楽しみください。
@@ -416,7 +240,7 @@ function SiteIntroSection() {
 
 function FaqSection() {
   return (
-    <section className="px-5 pb-12 max-w-xl mx-auto">
+    <section className="px-5 pb-12 max-w-3xl mx-auto">
       <div className="flex items-center gap-3 mb-5">
         <div style={{ flex: 1, height: '1px', background: 'rgba(74, 53, 36, 0.18)' }} />
         <span className="font-cinzel text-[9px] font-bold tracking-[0.28em] uppercase" style={{ color: '#5c4733' }}>
@@ -429,23 +253,18 @@ function FaqSection() {
       </h2>
       <div className="flex flex-col gap-3">
         {FAQ_ITEMS.map(item => (
-          <div
+          <details
             key={item.q}
-            className="rounded-2xl px-5 py-4"
-            style={{
-              background: '#e6d9be',
-              border: '1px solid rgba(74, 53, 36, 0.18)',
-            }}
+            className="rounded-2xl px-5 py-3.5"
+            style={{ background: '#e6d9be', border: '1px solid rgba(74, 53, 36, 0.18)' }}
           >
-            <h3 className="font-sans-jp text-[13px] font-bold text-[#4a3524] leading-snug mb-2">
-              <span style={{ color: '#5c4733', marginRight: '6px' }}>Q.</span>
+            <summary className="font-sans-jp text-[13px] font-bold text-[#4a3524] leading-snug cursor-pointer">
               {item.q}
-            </h3>
-            <p className="font-sans-jp text-[12px] leading-relaxed" style={{ color: '#5c4733' }}>
-              <span style={{ color: '#5c4733', fontWeight: 700, marginRight: '6px' }}>A.</span>
+            </summary>
+            <p className="font-sans-jp text-[12px] leading-relaxed mt-2" style={{ color: '#5c4733' }}>
               {item.a}
             </p>
-          </div>
+          </details>
         ))}
       </div>
     </section>
@@ -561,8 +380,10 @@ function Drawer({ open, onClose }: { open: boolean; onClose: () => void }) {
           </button>
         </div>
 
+        {/* 本数が増えて画面に収まらないので、見出しの下だけを送れるようにする */}
+        <div className="flex-1 overflow-y-auto flex flex-col" style={{ WebkitOverflowScrolling: 'touch' }}>
         {/* Games section */}
-        <div className="px-5 pt-5 pb-3">
+        <div className="px-5 pt-5 pb-3" style={{ order: 2 }}>
           <p className="font-cinzel text-[8px] font-bold tracking-[0.25em] uppercase mb-3" style={{ color: '#5c4733' }}>
             <Icon name="gamepad" size={13} />Games
           </p>
@@ -584,10 +405,8 @@ function Drawer({ open, onClose }: { open: boolean; onClose: () => void }) {
           </div>
         </div>
 
-        <div className="mx-5 my-2" style={{ height: '1px', background: 'rgba(74, 53, 36, 0.15)' }} />
-
         {/* Info section */}
-        <div className="px-5 pt-3">
+        <div className="px-5 pt-4" style={{ order: 1 }}>
           <p className="font-cinzel text-[8px] font-bold tracking-[0.25em] uppercase mb-3" style={{ color: '#5c4733' }}>
             <Icon name="copy" size={13} />Info
           </p>
@@ -614,10 +433,11 @@ function Drawer({ open, onClose }: { open: boolean; onClose: () => void }) {
           </div>
         </div>
 
-        <div className="mt-auto px-5 py-5">
+        <div className="mt-auto px-5 py-5" style={{ order: 3 }}>
           <p className="font-sans-jp text-[10px]" style={{ color: '#5c4733' }}>
             © 2026 ボドゲ広場
           </p>
+        </div>
         </div>
       </div>
     </>
@@ -645,12 +465,9 @@ export default function App({ path: pathProp }: { path?: string } = {}) {
   if (path !== '/' && path !== '' && path !== '/index.html') return <NotFound />
 
   useCanonical('/')
-  const [genre, setGenre] = useState<Genre>('all')
+  const [filter, setFilter] = useState<FilterId>('all')
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [noticeOpen, setNoticeOpen] = useState(false)
-
-  const available = games.filter(g => g.status === 'available' && matchGenre(g, genre))
-  const comingSoon = games.filter(g => g.status === 'coming-soon')
 
   return (
     <div
@@ -704,109 +521,48 @@ export default function App({ path: pathProp }: { path?: string } = {}) {
         </button>
       </header>
 
-      {/* ── Hero ── */}
-      <section className="relative px-5 pt-10 pb-8 overflow-hidden">
-        {/* 見出しの背後の飾り。絵文字を大きく置いていたが、端末ごとに別の絵になる */}
-        <div
-          className="absolute right-[6px] top-[6px] select-none pointer-events-none"
-          style={{ opacity: 0.14, color: '#4a3524' }}
-          aria-hidden="true"
+      {/* ゲームがすぐ目に入るよう、前置きは短くする */}
+      <section className="px-4 pt-5 pb-4 max-w-3xl mx-auto">
+        <h2
+          className="font-serif-jp font-black text-[22px] leading-tight text-[#4a3524]"
+          // 字の後ろに黄色を1段ずらして置く。駄菓子のパッケージの字の作り方
+          style={{ textShadow: '2px 2px 0 #ffd277' }}
         >
-          <Icon name="cards" size={92} />
-        </div>
-        <div
-          className="absolute left-[-6px] top-10 select-none pointer-events-none float-deco"
-          style={{ opacity: 0.12, color: '#4a3524' }}
-          aria-hidden="true"
-        >
-          <Icon name="dice" size={76} />
-        </div>
-
-        <div className="relative z-10">
-          <h2
-            className="font-serif-jp font-black text-[40px] leading-tight tracking-[0.04em] text-[#4a3524]"
-            // 字の後ろに黄色を1段ずらして置く。駄菓子のパッケージの字の作り方
-            style={{ textShadow: '3px 3px 0 #ffd277' }}
-          >
-            ボドゲ広場
-          </h2>
-          <p
-            className="font-serif-jp inline-block font-bold text-[10px] mt-2.5 mb-3 px-3 py-1"
-            style={{
-              background: '#fffaf0', color: '#4a3524',
-              border: '2px solid #4a3524', borderRadius: '999px',
-            }}
-          >
-            むりょう・とうろくふよう
-          </p>
-        </div>
-
-        <p
-          className="font-sans-jp text-[12px] leading-relaxed relative z-10"
-          style={{ color: '#5c4733' }}
-        >
-          友達と、家族と、見知らぬ誰かと。<br />
-          スマホでもPCでも、オンラインでつながる<br />
-          無料ボードゲームの世界。
+          すぐ遊べる{games.filter(g => g.status === 'available').length}本のゲーム
+        </h2>
+        <p className="font-sans-jp text-[12px] leading-relaxed mt-1.5" style={{ color: '#5c4733' }}>
+          無料・登録不要。ひとりでも、離れた友達とも。
         </p>
-      </section>
-
-      {/* このサイトの特徴。遊べるゲームを計算で調べていること */}
-      <div className="px-5 mb-8 max-w-xl mx-auto">
-      <a
-        href="/research"
-        className="px-4 py-4 rounded-2xl flex items-center gap-4"
-        style={{ background: '#fffaf0', border: '2.5px solid #4a3524', boxShadow: '3px 3px 0 #4a3524', color: '#4a3524', textDecoration: 'none' }}
-      >
-        <Icon name="brain" size={34} />
-        <span className="block flex-1 min-w-0">
-          <span className="font-serif-jp font-black text-[16px] leading-snug block mb-1">遊べて、調べてある。</span>
-          <span className="font-sans-jp text-[12px] leading-relaxed block" style={{ color: '#5c4733' }}>
-            先手は強いのか、最善の1手はどれか。{RESEARCH_TOTAL}本のうち{RESEARCH_DONE}本を計算で調べました。
-          </span>
-        </span>
-        <span className="font-sans-jp text-[12px] font-bold whitespace-nowrap">研究室 →</span>
-      </a>
-      </div>
-
-      {/* decorative separator */}
-      <div className="mx-5 mb-4">
-        <span
-          className="font-serif-jp font-black text-[14px]"
-          style={{ color: '#4a3524', borderLeft: '6px solid #4a3524', paddingLeft: '9px' }}
+        {/* このサイトの特徴。遊べるゲームを計算で調べていること */}
+        <a
+          href="/research"
+          className="mt-3 px-3 py-2 rounded-xl flex items-center gap-2.5"
+          style={{ background: '#fffaf0', border: '2px solid #4a3524', color: '#4a3524', textDecoration: 'none' }}
         >
-          ゲーム
-        </span>
-      </div>
+          <Icon name="brain" size={22} />
+          <span className="block flex-1 min-w-0 leading-snug">
+            <span className="font-serif-jp font-black text-[13px] block">遊べて、調べてある。</span>
+            <span className="font-sans-jp text-[11px] block" style={{ color: '#5c4733' }}>
+              先手は強い？ {RESEARCH_TOTAL}本中{RESEARCH_DONE}本を計算で研究
+            </span>
+          </span>
+          <span className="font-sans-jp text-[12px] font-bold whitespace-nowrap">研究室 →</span>
+        </a>
+      </section>
 
       {/* 前に開いたゲームへの戻り口。記録が無ければ何も出ない */}
       <RecentGames />
 
-      {/* Genre filter */}
-      <GenreFilter selected={genre} onChange={setGenre} />
-
-      {/* Game list */}
-      <main className="px-4 pb-8 max-w-xl mx-auto">
-        <div className="flex flex-col gap-3">
-          {available.length > 0
-            ? available.map(game => <GameRow key={game.id} game={game} />)
-            : (
-              <p
-                className="font-sans-jp text-center text-[12px] py-10"
-                style={{ color: '#5c4733' }}
-              >
-                このジャンルのゲームは準備中です
-              </p>
-            )
-          }
-        </div>
+      <main className="px-4 pt-2 pb-8 max-w-3xl mx-auto">
+        <FilterBar selected={filter} onChange={setFilter} />
+        <GameGroups filter={filter} />
 
         {/*
-          ジャンルフィルタはReactのstateなのでURLが増えず、検索エンジンからは
+          上の絞り込みはReactのstateなのでURLが増えず、検索エンジンからは
           絞り込んだ状態が見えない。人数や遊び方で探せる一覧ページへの入口を
           ここに置いて、ユーザーにもクローラーにも辿れるようにする。
         */}
-        <nav className="mt-8">
+        <nav className="mt-2">
           <p
             className="font-sans-jp text-[11px] mb-3 text-center"
             style={{ color: '#5c4733' }}
@@ -814,7 +570,7 @@ export default function App({ path: pathProp }: { path?: string } = {}) {
             遊ぶ人数や気分から探す
           </p>
           <div className="flex flex-wrap justify-center gap-2">
-            {[{ slug: '', label: '収録ゲーム一覧' }, ...GAME_LISTS].map(l => (
+            {[{ slug: '', label: '説明つきの一覧' }, ...GAME_LISTS].map(l => (
               <a
                 key={l.slug || 'all'}
                 href={`/list/${l.slug}`}
@@ -832,31 +588,6 @@ export default function App({ path: pathProp }: { path?: string } = {}) {
           </div>
         </nav>
 
-        {genre === 'all' && comingSoon.length > 0 && (
-          <div className="mt-10">
-            <div className="flex items-center gap-3 mb-5">
-              <div style={{ flex: 1, height: '1px', background: 'rgba(74, 53, 36, 0.18)' }} />
-              <span
-                className="font-cinzel text-[9px] font-bold tracking-[0.28em] uppercase"
-                style={{ color: '#5c4733' }}
-              >
-                Coming Soon
-              </span>
-              <div style={{ flex: 1, height: '1px', background: 'rgba(74, 53, 36, 0.18)' }} />
-            </div>
-            <p
-              className="font-sans-jp text-center text-[11px] mb-4"
-              style={{ color: '#5c4733' }}
-            >
-              新しいゲームを続々追加予定
-            </p>
-            <div className="flex flex-col gap-3">
-              {comingSoon.map(game => (
-                <GameRow key={game.id} game={game} />
-              ))}
-            </div>
-          </div>
-        )}
       </main>
 
       {/* Blog */}
