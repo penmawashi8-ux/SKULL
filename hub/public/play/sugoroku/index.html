@@ -421,9 +421,70 @@
 
   const isOnline = () => settings.mode === 'online';
 
+  // まれに、最後まで進めなくなる盤ができる。そのときは置き直す。
+  // (1) ゴール手前に「もどる」「ふりだしへ」が固まり、どの目でも抜けられない
+  // (2) どの目を出しても同じマスで番が終わる場所があり、ドッスンで追い出し合って全員が進めない
+  // オンラインでは全員が同じ乱数列を使うので、置き直しても盤は同じになる。
   function makeBoardEvents() {
     boardEvents = new Array(N).fill(null);
     if (urlParams.get('board') === 'plain') return;
+    do { placeEvents(); } while (!canReachGoal() || !canAvoidDossun());
+  }
+
+  // p に止まったとき、指示をたどって最後に着くマス（resolveSquare と同じ決まり）
+  function landing(p) {
+    for (let chain = 0; chain < 4 && p < GOAL; chain++) {
+      const ev = boardEvents[p];
+      if (!ev) break;
+      if (ev.type === 'fwd') p = Math.min(GOAL, p + ev.n);
+      else if (ev.type === 'back') p = Math.max(0, p - ev.n);
+      else return ev.type === 'reset' ? 0 : p;
+    }
+    return p;
+  }
+
+  // どのマスにいても、いつかはゴールできるか
+  function canReachGoal() {
+    const ok = new Array(N).fill(false);
+    ok[GOAL] = true;
+    for (let changed = true; changed;) {
+      changed = false;
+      for (let p = 0; p < GOAL; p++) {
+        if (ok[p]) continue;
+        for (let d = 1; d <= 6; d++) {
+          if (ok[landing(Math.min(GOAL, p + d))]) { ok[p] = changed = true; break; }
+        }
+      }
+    }
+    return ok.every(Boolean);
+  }
+
+  // 相手がどのマスにいても、当てずに番を終える目が、どのマスからもあるか。
+  // canReachGoal とこれがそろえば、どの局面からもゴールする道が残る
+  function canAvoidDossun() {
+    const to = [];
+    for (let p = 0; p < GOAL; p++) {
+      to.push([1, 2, 3, 4, 5, 6].map(d => landing(Math.min(GOAL, p + d))));
+    }
+    const isAgain = q => !!boardEvents[q] && boardEvents[q].type === 'again';
+    for (let a = 1; a < GOAL; a++) {
+      const ok = new Array(N).fill(false);
+      ok[GOAL] = true;
+      for (let changed = true; changed;) {
+        changed = false;
+        for (let p = 0; p < GOAL; p++) {
+          if (!ok[p] && to[p].some(q => q !== a && (!isAgain(q) || ok[q]))) {
+            ok[p] = changed = true;
+          }
+        }
+      }
+      if (!ok.every(Boolean)) return false;
+    }
+    return true;
+  }
+
+  function placeEvents() {
+    boardEvents = new Array(N).fill(null);
     // 2〜29 のマスにイベントを配置（シード共有なので全員同じ盤面になる）
     const cells = [];
     for (let i = 2; i < GOAL - 1; i++) cells.push(i);

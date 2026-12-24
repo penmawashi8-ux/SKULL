@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ぶたのしっぽで勝つコツを計算｜勝っているときほど、めくる - ボドゲ広場</title>
+  <meta name="description" content="ぶたのしっぽで勝つには、めくるべきか、手札を出すべきか。手札がいちばん少ないときはあえてめくる、次の人の手札を見て出すマークを決めるなど、計算で見つけたコツを紹介します。" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://boardgamecat.com/blog/pigtail-complete-analysis.html" />
+  <meta property="og:title" content="ぶたのしっぽで勝つコツを計算｜勝っているときほど、めくる - ボドゲ広場" />
+  <meta property="og:description" content="ぶたのしっぽで勝つには、めくるべきか、手札を出すべきか。手札がいちばん少ないときはあえてめくる、次の人の手札を見て出すマークを決めるなど、計算で見つけたコツを紹介します。" />
+  <meta property="og:image" content="https://boardgamecat.com/og-image.png" />
+  <meta property="og:locale" content="ja_JP" />
+  <link rel="canonical" href="https://boardgamecat.com/blog/pigtail-complete-analysis.html" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5436923510883200" crossorigin="anonymous"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "ぶたのしっぽで勝つコツを計算｜勝っているときほど、めくる",
+  "description": "ぶたのしっぽで勝つには、めくるべきか、手札を出すべきか。手札がいちばん少ないときはあえてめくる、次の人の手札を見て出すマークを決めるなど、計算で見つけたコツを紹介します。",
+  "url": "https://boardgamecat.com/blog/pigtail-complete-analysis.html",
+  "datePublished": "2026-12-24",
+  "dateModified": "2026-12-24",
+  "inLanguage": "ja",
+  "author": {
+    "@type": "Person",
+    "name": "ねこまる",
+    "url": "https://boardgamecat.com/about"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "ボドゲ広場",
+    "url": "https://boardgamecat.com"
+  },
+  "about": {
+    "@type": "Game",
+    "name": "ぶたのしっぽ",
+    "url": "https://boardgamecat.com/games/pig-tail"
+  }
+}
+  </script>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #fffaf0; color: #4a3524; font-family: 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif; line-height: 1.8; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    header { background: #fffaf0; border-bottom: 2px solid rgba(74,53,36,0.17); padding: 14px 20px; position: sticky; top: 0; z-index: 10;  }
+    .header-inner { max-width: 720px; margin: 0 auto; display: flex; align-items: center; gap: 8px; }
+    .breadcrumb-link { font-size: 12px; color: #543f2b; }
+    .breadcrumb-link:hover { color: #633a18; }
+    .sep { color: #4c4235; font-size: 12px; }
+    .current-bc { font-size: 12px; color: #543f2b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .container { max-width: 720px; margin: 0 auto; padding: 0 20px 80px; }
+    .article-header { padding: 36px 0 28px; }
+    .tag { display: inline-block; font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: #633a18; background: #fb923c1a; border: 1px solid #fb923c4d; padding: 3px 10px; border-radius: 20px; margin-bottom: 14px; }
+    h1 { font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; font-size: 24px; font-weight: 900; color: #4a3524; line-height: 1.55; margin-bottom: 14px; }
+    .meta { font-size: 11px; color: #543f2b; }
+    .divider { height: 1px; background: linear-gradient(to right, transparent, rgba(74,53,36,0.24), transparent); margin: 0 0 28px; }
+    .lead { font-size: 14px; color: #856d42; background: #fffaf0; border-left: 3px solid #c6732f; padding: 14px 16px; border-radius: 0 8px 8px 0; margin-bottom: 32px; line-height: 1.8; }
+    .toc { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin-bottom: 32px; }
+    .toc-title { font-size: 11px; letter-spacing: 0.15em; color: #633a18; margin-bottom: 10px; font-weight: 700; }
+    .toc ol { padding-left: 20px; margin: 0; }
+    .toc li { font-size: 13px; color: #514328; margin-bottom: 5px; }
+    .toc a:hover { color: #4a3524; }
+    h2 { font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; font-size: 18px; font-weight: 700; color: #4a3524; margin: 36px 0 12px; padding-left: 12px; border-left: 3px solid #c6732f; line-height: 1.5; scroll-margin-top: 70px; }
+    h3 { font-size: 15px; font-weight: 700; color: #514328; margin: 24px 0 8px; }
+    p { font-size: 14px; color: #514328; margin-bottom: 16px; line-height: 1.85; }
+    ul, ol { padding-left: 22px; margin-bottom: 16px; }
+    li { font-size: 14px; color: #514328; margin-bottom: 6px; line-height: 1.8; }
+    strong { color: #514328; }
+    .info-box { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin: 20px 0; }
+    .info-box-title { font-size: 11px; letter-spacing: 0.15em; color: #633a18; margin-bottom: 10px; font-weight: 700; }
+    .table-wrap { overflow-x: auto; margin: 20px 0 28px; }
+    .card-table { width: 100%; border-collapse: collapse; min-width: 460px; }
+    .card-table th { font-size: 11px; letter-spacing: 0.1em; color: #633a18; font-weight: 700; padding: 8px 12px; border-bottom: 1px solid #fb923c40; text-align: left; white-space: nowrap; }
+    .card-table td { font-size: 13px; color: #514328; padding: 10px 12px; border-bottom: 1px solid rgba(74,53,36,0.14); line-height: 1.6; vertical-align: top; white-space: nowrap; }
+    .card-table tr:last-child td { border-bottom: none; }
+    .card-num { font-weight: 700; color: #633a18; font-size: 14px; white-space: nowrap; }
+    .hi { color: #633a18; font-weight: 700; }
+    .tip-box { background: #fb923c12; border: 1px solid #fb923c33; border-radius: 14px; padding: 16px 18px; margin: 24px 0; }
+    .tip-label { font-size: 10px; letter-spacing: 0.2em; color: #633a18; font-weight: 700; margin-bottom: 8px; }
+    .tip-box p { font-size: 13px; color: #514328; margin: 0; }
+    .warn-box { background: #fffaf0; border: 1px solid rgba(198, 161, 47, 0.2); border-radius: 14px; padding: 16px 18px; margin: 20px 0; }
+    .warn-label { font-size: 10px; letter-spacing: 0.2em; color: #534314; font-weight: 700; margin-bottom: 8px; }
+    .warn-box p { font-size: 13px; color: #514328; margin: 0; }
+    .diagram { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 12px; padding: 16px 18px; margin: 18px 0; font-size: 14px; line-height: 1.7; color: #856d42; overflow-x: auto; white-space: pre; }
+    .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 5px; font-size: 12px; }
+    .bar-label { width: 58px; text-align: right; color: #543f2b; flex-shrink: 0; }
+    .bar-track { flex: 1; background: #fffaf0; border-radius: 4px; height: 14px; overflow: hidden; }
+    .bar-fill { background: #a3476b; height: 100%; border-radius: 4px; }
+    .bar-val { width: 92px; color: #543f2b; font-size: 11px; flex-shrink: 0; }
+    .cta { display: block; background: #ad5a29; color: #fffaf0; text-align: center; padding: 18px 24px; border-radius: 999px; font-weight: 700; font-size: 16px; margin: 36px 0 20px; box-shadow: 3px 3px 0 #4a3524; transition: opacity 0.2s; font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; }
+    .cta:hover { opacity: 0.9; }
+    .cta-sub { font-size: 11px; font-weight: 400; opacity: 0.8; display: block; margin-top: 4px; }
+    .author-box { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin: 32px 0; }
+    .author-label { font-size: 9px; letter-spacing: 0.2em; color: #543f2b; font-weight: 700; margin-bottom: 6px; }
+    .author-name { font-size: 14px; font-weight: 700; color: #4a3524; margin-bottom: 6px; }
+    .author-bio { font-size: 13px; color: #543f2b; line-height: 1.75; margin: 0; }
+    .related { margin-top: 48px; padding-top: 28px; border-top: 1px solid rgba(74,53,36,0.19); }
+    .related-title { font-size: 11px; letter-spacing: 0.2em; color: #543f2b; margin-bottom: 14px; }
+    .related-list { display: flex; flex-direction: column; gap: 10px; }
+    .related-link { background: #fffaf0; border: 1px solid rgba(74,53,36,0.19); border-radius: 14px; padding: 12px 16px; font-size: 13px; color: #856d42; transition: border-color 0.2s; }
+    .related-link:hover { border-color: #fb923c4d; color: #4a3524; }
+    footer { border-top: 2px solid rgba(74,53,36,0.14); padding: 32px 20px; text-align: center; }
+    .footer-logo { font-size: 11px; color: #4e4113; letter-spacing: 0.2em; margin-bottom: 10px; }
+    .footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 20px; margin-bottom: 14px; }
+    .footer-links a { font-size: 11px; color: #543f2b; white-space: nowrap; }
+    .footer-links a:hover { color: #514328; }
+    .footer-copy { font-size: 11px; color: #4f4335; }
+    .site-nav { max-width: 900px; margin: 0 auto 28px; display: flex; flex-wrap: wrap;
+      gap: 24px 40px; text-align: left; }
+    .site-nav-col { min-width: 140px; }
+    .site-nav-col p { font-size: 11px; letter-spacing: 0.12em; color: #543f2b;
+      font-weight: 700; margin-bottom: 8px; }
+    .site-nav-col a { display: block; font-size: 12px; color: #543f2b;
+      line-height: 1.9; white-space: nowrap; }
+    .site-nav-col a:hover { color: #514328; }
+  </style>
+  <!-- retro-theme -->
+  <link rel="stylesheet" href="/blog/article.css" />
+  <style>:root { --accent: #a3476b; }</style>
+  <!-- retro-theme -->
+
+  
+  
+  
+  
+  
+  
+  <!-- breadcrumb-jsonld -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ボドゲ広場","item":"https://boardgamecat.com/"},{"@type":"ListItem","position":2,"name":"ブログ","item":"https://boardgamecat.com/blog/"},{"@type":"ListItem","position":3,"name":"ぶたのしっぽで勝つコツを計算｜勝っているときほど、めくる","item":"https://boardgamecat.com/blog/pigtail-complete-analysis.html"}]}</script>
+  <!-- /breadcrumb-jsonld -->
+</head>
+<body>
+  <style>
+    /* この記事の表は列が多いので、せまい画面でも横に出さずに収める */
+    .card-table { min-width: 0; }
+    .card-table th, .card-table td { padding-left: 7px; padding-right: 7px; }
+    .card-table th { letter-spacing: 0.04em; }
+    .card-table td.card-num { white-space: nowrap; }
+    .card-table th, .card-table td { white-space: normal; }
+    .obfig { padding: 14px 8px; }
+    .kgrid td, .kgrid th { padding: 7px 2px; text-align: center; font-size: 12px; }
+    .card-table.kgrid { min-width: 0; }
+    .knote { font-size: 13px; }
+    .obfig text { font-size: 12px; fill: #514328; }
+  </style>
+
+  <header>
+    <div class="header-inner">
+      <a href="/" class="breadcrumb-link">ボドゲ広場</a>
+      <span class="sep">/</span>
+      <a href="/blog/" class="breadcrumb-link">ブログ</a>
+      <span class="sep">/</span>
+      <span class="current-bc">ぶたのしっぽで勝つコツ</span>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="article-header">
+      <span class="tag">データ解析</span>
+      <h1>ぶたのしっぽは、<br>勝っているときほどめくる</h1>
+      <p class="meta">2026.12.24 ｜ ボドゲ広場</p>
+    </div>
+    <div class="divider"></div>
+
+    <div class="lead">めくった札のマークが前の札と同じなら、山を全部引き取る「ぶたのしっぽ」。運だけのゲームに見えますが、引き取った札を手札から出せるルールなら、打ちかたで大きく差がつきます。計算で見つけたコツは意外なものでした。<strong>手札がいちばん少ないときは、安全な手札があっても、あえてめくる</strong>のです。</div>
+<div class="toc"><p class="toc-title">この記事の内容</p><ol><li><a href="#kotae">先に答え</a></li><li><a href="#rule">計算したルールと、これまでの研究</a></li><li><a href="#hikaku">打ちかたで、どれだけ変わるか</a></li><li><a href="#naze">なぜ、勝っているときにめくるのか</a></li><li><a href="#mark">どのマークを出すか</a></li><li><a href="#yama">「山が低いうちはめくる」は損だった</a></li><li><a href="#junban">順番の有利不利</a></li><li><a href="#cpu">CPU「強い」を、本当に強くした</a></li><li><a href="#data">計算の方法と検算</a></li></ol></div>
+
+<h2 id="kotae">先に答え</h2>
+<div class="info-box"><p class="info-box-title">勝ちやすい打ちかた</p><ol>
+<li><strong>手札の枚数がいちばん少ないなら、輪からめくる。</strong>同じ枚数の人がいるときも、めくります。</li>
+<li><strong>そうでなければ、安全な手札を出す。</strong>次の人の手札が空なら、輪にたくさん残っているマーク。手札があるなら、自分がたくさん持っているマークを出します。</li>
+<li><strong>安全な手札がなければ、めくる。</strong></li></ol></div>
+<p>これだけで、3人で遊んだときに3ラウンド合計で1位になる割合が、33.5%から<strong>52.0%</strong>に上がりました。</p>
+
+<h2 id="rule">計算したルールと、これまでの研究</h2>
+<p>52枚を裏向きの輪にして、順番に1枚ずつ中央へ出します。前の札と同じマークなら、山を全部引き取ります。引き取った札は手札になり、輪からめくる代わりに出せます。輪がなくなったとき、手札が少ないほど上位です。これを3ラウンド続けて、合計で順位を決めます。</p>
+<p>このゲームを計算で調べた研究や記録は、探しても見つかりませんでした。<strong>この記事の数字は、すべてこのサイトで計算したものです</strong>。</p>
+<p>めくって失敗する確率は、すぐに分かります。2枚目がぶつかるのは<strong>23.5%</strong>。「同じ数字でもペナルティ」を入れると29.4%です。</p>
+
+<h2 id="hikaku">打ちかたで、どれだけ変わるか</h2>
+<div class="info-box obfig"><p class="info-box-title">3人で、3ラウンド合計が1位になった割合</p><svg viewBox="0 0 340 235" role="img" aria-label="打ちかたごとの、1位になる割合" style="width:100%;height:auto;display:block"><text x="0" y="12">めくるだけ</text><path d="M0 18h2.0q4 0 4 4v10q0 4 -4 4H0z" fill="#a3476b"/><text x="14.0" y="32" font-weight="700">0.0%</text><text x="0" y="59">安全な手札があれば出す（CPU「普通」）</text><path d="M0 65h168.6q4 0 4 4v10q0 4 -4 4H0z" fill="#a3476b"/><text x="180.6" y="79" font-weight="700">33.5%</text><text x="0" y="106">＋出すマークを次の人で決める</text><path d="M0 112h197.9q4 0 4 4v10q0 4 -4 4H0z" fill="#a3476b"/><text x="209.9" y="126" font-weight="700">39.1%</text><text x="0" y="153">＋手札が最少ならめくる</text><path d="M0 159h239.4q4 0 4 4v10q0 4 -4 4H0z" fill="#a3476b"/><text x="251.4" y="173" font-weight="700">47.2%</text><text x="0" y="200">両方とも使う</text><path d="M0 206h264.0q4 0 4 4v10q0 4 -4 4H0z" fill="#a3476b"/><text x="276.0" y="220" font-weight="700">52.0%</text></svg></div>
+<p class="knote">相手は2人ともCPU「普通」です。7万試合ずつ。差がなければ33.3%になります。</p>
+<p>まず大事なのは、手札を使うことです。<strong>めくるだけでは、まず勝てません</strong>。相手がどんどん手札を減らすからです。</p>
+<p>そのうえで、2つのコツがどちらも効きます。人数ごとの結果はこうなりました。</p>
+<div class="table-wrap"><table class="card-table"><thead><tr><th>打ちかた</th><th>3人</th><th>4人</th><th>5人</th><th>6人</th></tr></thead><tbody><tr><td>CPU「普通」と同じ</td><td class="card-num">33.5%</td><td class="card-num">25.0%</td><td class="card-num">20.1%</td><td class="card-num">16.7%</td></tr><tr><td>出すマークを決める</td><td class="card-num">39.1%</td><td class="card-num">28.2%</td><td class="card-num">22.3%</td><td class="card-num">18.9%</td></tr><tr><td>最少ならめくる</td><td class="card-num">47.2%</td><td class="card-num">31.7%</td><td class="card-num">23.2%</td><td class="card-num">18.5%</td></tr><tr><td><strong>両方</strong></td><td class="card-num">52.0%</td><td class="card-num">33.8%</td><td class="card-num">24.6%</td><td class="card-num">19.5%</td></tr></tbody></table></div>
+<p class="knote">3ラウンド合計で1位になった割合。同点は分け合います。</p>
+<p>人数が増えるほど、腕の差は出にくくなります。6人では、16.7%が19.5%になるだけです。</p>
+
+<h2 id="naze">なぜ、勝っているときにめくるのか</h2>
+<p>手札を出せば、確実に1枚減ります。めくれば、山を引き取る危険があります。それでもめくるほうがよいのは、<strong>輪の札が減れば、終わりが近づくから</strong>です。</p>
+<p>手札の出し合いが続くかぎり、ラウンドは終わりません。その間に、負けている人は手札をどんどん減らして追いついてきます。3人の場合、最少のときにめくる人がいると、1ラウンドは平均148手から136手に縮みました。</p>
+<div class="info-box"><p class="info-box-title">おぼえかた</p><p><strong>勝っている人は急ぐ。負けている人はねばる。</strong></p></div>
+
+<h2 id="mark">どのマークを出すか</h2>
+<p>出せる安全な札が何種類もあるとき、選びかたで結果が変わります。</p>
+<div class="table-wrap"><table class="card-table"><thead><tr><th>出すマーク</th><th>3人</th><th>4人</th></tr></thead><tbody><tr><td><strong>次の人の手札を見て決める</strong></td><td class="card-num">39.1%</td><td class="card-num">28.2%</td></tr><tr><td>輪に多く残っているマーク</td><td class="card-num">35.7%</td><td class="card-num">27.8%</td></tr><tr><td>でたらめに選ぶ</td><td class="card-num">34.4%</td><td class="card-num">26.3%</td></tr><tr><td>自分がたくさん持つマーク</td><td class="card-num">34.0%</td><td class="card-num">26.1%</td></tr><tr><td>輪に少ししか残っていないマーク</td><td class="card-num">27.1%</td><td class="card-num">21.9%</td></tr></tbody></table></div>
+<p><strong>次の人の手札が空なら、その人は必ずめくります</strong>。輪にたくさん残っているマークを置いておけば、ぶつかりやすくなります。山を引き取ってもらうチャンスです。</p>
+<p>逆に、もう輪に残っていないマークを出すと、次の人は安心してめくれます。相手を助けてしまうので、いちばん悪い選びかたでした。</p>
+<p>数えかたはかんたんです。1つのマークは13枚。中央の山と、みんなが引き取った札を引けば、輪の残りが分かります。</p>
+
+<h2 id="yama">「山が低いうちはめくる」は損だった</h2>
+<p>「山が低いうちは引き取っても痛くないから、めくっておく。高くなったら手札で逃げる」。もっともらしい作戦ですが、計算するとはっきり損でした。</p>
+<div class="table-wrap"><table class="card-table"><thead><tr><th>手札を使い始めるとき</th><th>3人</th><th>4人</th></tr></thead><tbody><tr><td>いつでも</td><td class="card-num">34.4%</td><td class="card-num">26.3%</td></tr><tr><td>山が3枚になってから</td><td class="card-num">27.3%</td><td class="card-num">21.9%</td></tr><tr><td>山が5枚になってから</td><td class="card-num">23.4%</td><td class="card-num">16.1%</td></tr><tr><td>山が8枚になってから</td><td class="card-num">13.6%</td><td class="card-num">6.6%</td></tr></tbody></table></div>
+<p>待っている間は、手札が1枚も減りません。<strong>山の高さより、自分の順位を見て決める</strong>ほうが大切です。</p>
+
+<h2 id="junban">順番の有利不利</h2>
+<p>全員がCPU「普通」と同じ打ちかたなら、席による差は、どの人数でも0.5ポイントもありませんでした。気にしなくてかまいません。</p>
+<p>手札を出せない、めくるだけのルールなら話は別です。6人だと、最初の人が1位になるのは18.2%。4番目の人は14.8%しかありません。</p>
+<p>理由は2つです。最初の1枚は、ぶつかる相手がいないので必ず安全です。そして52枚は6人で割り切れないので、<strong>1番から4番の人は、1枚多くめくります</strong>。1番の人は、多い1枚が安全な1枚なので損をしません。割を食うのは2番から4番の人です。</p>
+
+<h2 id="cpu">CPU「強い」を、本当に強くした</h2>
+<p>調べていて、CPUの弱点も見つかりました。「強い」が3人で勝つ割合は33.6%。「普通」の33.5%と、ほとんど同じだったのです。</p>
+<p>そこで「強い」に、この記事の打ちかたを入れました。見ているのは、みんなに見えた札だけです。輪の中身をのぞいてはいません。</p>
+
+<h2 id="data">計算の方法と検算</h2>
+<div class="info-box"><p class="info-box-title">確かめたこと</p><ul>
+<li><b>本物のゲームとの照合。</b>公開しているゲームのプログラムを直接動かし、15通りの組み合わせで2千試合ずつ比べました。勝つ割合の差は、どれも偶然のゆれで説明できる大きさでした。</li>
+<li><b>正確な計算との照合。</b>全員がめくるだけなら、1ラウンドに山を引き取る回数は、平均9.85回だと正確に計算できます。遊ばせて数えた値は9.85回でした。</li></ul></div>
+<p>この打ちかたが最善だと証明したわけではありません。1手ごとに何十回も先を試す打ち手を作ると、3人の1ラウンドで64.4%勝ちました。この記事の打ちかたは45.2%です。<strong>まだ上があります</strong>。</p>
+<p>相手はどれもCPU「普通」です。相手の打ちかたが変われば、割合も変わります。</p>
+<h3>計算に使ったもの</h3>
+<ul><li><code>hub/analysis/pig-tail/bt.hpp</code> — ルールと打ちかた</li><li><code>hub/analysis/pig-tail/match.cpp</code> — 打ちかたの比較</li><li><code>hub/analysis/pig-tail/exact.cpp</code> — 引き取る回数の正確な計算</li><li><code>hub/analysis/pig-tail/crosscheck.cjs</code> — 本物のゲームとの照合</li></ul>
+<a href="/games/pig-tail" class="cta">ぶたのしっぽであそぶ<span class="cta-sub">無料・登録不要。CPU対戦つき</span></a>
+
+
+
+
+
+
+
+    <div class="author-box">
+      <p class="author-label">この記事について</p>
+      <p class="author-name">ボドゲ広場</p>
+      <p class="author-bio">このサイトで遊べるゲームを、自分たちで解析して書いています。計算結果の数字は、すべて公開しているプログラムの出力です。先行研究は、本文に出どころを書いています。読み切れなかったものは、読み切れなかったと書いています。</p>
+    </div>
+
+    <div class="related">
+      <p class="related-title">関連記事</p>
+      <div class="related-list">
+        <a class="related-link" href="/blog/pigtail-strategy.html">ぶたのしっぽの攻略・戦略ガイド</a>
+        <a class="related-link" href="/blog/pigtail-online-free.html">ぶたのしっぽのルールと遊び方</a>
+        <a class="related-link" href="/blog/pageone-complete-analysis.html">ページワンで勝つには何を出すか</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- site-nav -->
+  <nav class="site-nav">
+      <div class="site-nav-col">
+        <p>収録ゲーム</p>
+        <a href="/games/bomb">BOMB</a>
+        <a href="/games/pig-tail">ぶたのしっぽ</a>
+        <a href="/games/keiba">バーチャル競馬</a>
+        <a href="/games/page-one">ページワン</a>
+        <a href="/games/coup">謀略</a>
+        <a href="/games/shinkei">神経衰弱</a>
+        <a href="/games/reversi">リバーシ</a>
+        <a href="/games/mancala">マンカラ</a>
+        <a href="/games/morris">ナインメンズモリス</a>
+        <a href="/games/obake">おばけ合戦</a>
+        <a href="/games/blokus">かどつなぎ</a>
+        <a href="/games/hex">ヘックス</a>
+        <a href="/games/connect4">四目並べ</a>
+        <a href="/games/gomoku">五目並べ</a>
+        <a href="/games/marubatsu">まるばつ</a>
+        <a href="/games/daifugo">大富豪</a>
+        <a href="/games/babanuki">ババ抜き</a>
+        <a href="/games/sevens">7並べ</a>
+        <a href="/games/sugoroku">すごろく</a>
+        <a href="/games/poko-light">ポコっとライト</a>
+        <a href="/games/solitaire">ソリティア</a>
+        <a href="/games/hitblow">ヒットアンドブロー</a>
+        <a href="/games/yacht">ヤッツィー</a>
+        <a href="/games/blackjack">ブラックジャック</a>
+        <a href="/games/tripeaks">トライピークス</a>
+        <a href="/games/pyramid">ピラミッド</a>
+        <a href="/games/picross">お絵かきロジック</a>
+        <a href="/games/15puzzle">15パズル</a>
+        <a href="/games/2048">2048</a>
+        <a href="/games/mine">マインスイーパ</a>
+        <a href="/games/sudoku">ナンプレ</a>
+        <a href="/games/freecell">フリーセル</a>
+        <a href="/games/spider">スパイダーソリティア</a>
+        <a href="/games/neko">ねこさがし</a>
+      </div>
+      <div class="site-nav-col">
+        <p>ゲームを探す</p>
+        <a href="/list/">収録ゲーム一覧</a>
+        <a href="/list/hitori">ひとりで遊べる</a>
+        <a href="/list/minna">みんなで遊べる</a>
+        <a href="/list/online">オンライン対戦</a>
+        <a href="/list/trump">トランプゲーム</a>
+        <a href="/list/party">ブラフ・パーティー</a>
+      </div>
+      <div class="site-nav-col">
+        <p>ルール・攻略</p>
+        <a href="/blog/daifugo-rules.html">大富豪のルール完全ガイド</a>
+        <a href="/blog/sevens-rules.html">7並べのルールと勝ち方</a>
+        <a href="/blog/babanuki-rules.html">ババ抜きのルールとコツ</a>
+        <a href="/blog/pageone-rules.html">ページワンのルール</a>
+        <a href="/blog/trump-games-guide.html">トランプゲームの選び方</a>
+        <a href="/blog/free-online-boardgames.html">無料で遊べるボードゲーム</a>
+        <a href="/blog/hitori-himatsubushi-game.html">ひとりの暇つぶしゲーム14選</a>
+      </div>
+      <div class="site-nav-col">
+        <p>サイト情報</p>
+        <a href="/research">研究室</a>
+        <a href="/blog/">ブログ</a>
+        <a href="/about">企業情報</a>
+        <a href="/privacy-policy">プライバシーポリシー</a>
+        <a href="/terms">利用規約</a>
+        <a href="/contact">お問い合わせ</a>
+      </div>
+  </nav>
+  <!-- /site-nav -->
+  <footer>
+    <p class="footer-logo">ボドゲ広場</p>
+    <div class="footer-links">
+      <a href="/">トップ</a>
+      <a href="/blog/">ブログ</a>
+      <a href="/about">運営者情報</a>
+      <a href="/privacy-policy">プライバシーポリシー</a>
+      <a href="/terms">利用規約</a>
+      <a href="/contact">お問い合わせ</a>
+    </div>
+    <p class="footer-copy">© 2026 ボドゲ広場</p>
+  </footer>
+</body>
+</html>

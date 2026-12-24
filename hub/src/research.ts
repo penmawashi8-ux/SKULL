@@ -78,8 +78,8 @@ export const RESEARCH: Record<string, Research> = {
   'page-one': { level: 'measured', finding: '手札に多いマークから出すのが基本です。山札を引いた人のマークもねらうと、CPU「ふつう」2人を相手に勝つ割合が44.3%から47.9%に上がりました。', href: a('pageone-complete-analysis') },
   coup: { level: 'measured', finding: '残り1枚どうしの一騎打ちでは、宣言の22.4%をうそにするのが答えです。4人で遊ぶときは逆に損で、うそをつくと勝つ割合が45.7%から32.7%に下がりました。', href: a('bouryaku-complete-analysis') },
   bomb: { level: 'todo', finding: '爆弾を伏せる割合と、宣言する枚数のつり合い。' },
-  'pig-tail': { level: 'todo', finding: '順番だけで、どれだけ有利不利が出るか。' },
-  sugoroku: { level: 'todo', finding: '先に振る人がどれだけ有利か。「ドッスン」で逆転は増えるか。' },
+  'pig-tail': { level: 'measured', finding: '手札がいちばん少ないときは、あえてめくるのが得。出すマークの選びかたと合わせると、3人で遊んだときの1位が33.5%から52.0%に上がりました。', href: a('pigtail-complete-analysis') },
+  sugoroku: { level: 'measured', finding: '2人なら、先に振る人が53.4%勝ちます。「ドッスン」を入れても、遅れている人が勝つ割合は31.1%から32.8%になるだけでした。', href: a('sugoroku-complete-analysis') },
   keiba: { level: 'todo', finding: '人気と実際の勝ちやすさは、どれだけ合っているか。' },
 }
 
