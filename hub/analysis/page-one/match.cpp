@@ -1,0 +1,9 @@
+// 打ちかたと、ルールの比較。  ./match 局数 読む打ちかたの局数 読む回数
+#include "po.hpp"
+static void line(const char *l, const Acc &x) { printf("%s ｜%.0f局 1位 %.1f 標準誤差 %.1f 点 %.2f 標準誤差 %.2f 引いた枚数 %.1f 周 %.1f 未決着 %.0f\n", l, x.n, x.W(), x.se(), x.M(), x.ms(), x.d / x.n, x.tr / x.n, x.un); fflush(stdout); }
+int main(int c, char **a) { long N = atol(a[1]), M = atol(a[2]); Pol O = osu(), R; R.k = MC; R.nd = atoi(a[3]);
+  auto w = [&](auto f) { Pol p = O; f(p); return p; }; vector<pair<const char *, Pol>> V = {{"おすすめ", O}, {"CPU", Pol{CPU}}, {"でたらめ", Pol{RND}}, {"親: いちばん強い札", w([](Pol &p) { p.ld = 0; })}, {"親: いちばん弱い札", w([](Pol &p) { p.ld = 1; })}, {"親: 少ないマークから", w([](Pol &p) { p.ld = 4; })}, {"親: 多いマークの弱い札", w([](Pol &p) { p.ld = 3; })}, {"親: 引いた人を見ない", w([](Pol &p) { p.vo = false; })},
+    {"親: 残り2枚で弱い札", w([](Pol &p) { p.two = 2; })}, {"追う: いつも弱い札", w([](Pol &p) { p.fo = 1; })}, {"追う: 勝てるなら強い札", w([](Pol &p) { p.fo = 2; })}, {"追う: いつも強い札", w([](Pol &p) { p.fo = 3; })}, {"AとKを手札3枚まで残す", w([](Pol &p) { p.hold = 3; })}, {"AとKを手札2枚まで残す", w([](Pol &p) { p.hold = 2; })}, {"AとKを最後の1枚まで残す", w([](Pol &p) { p.hold = 1; })},
+    {"ジョーカーをすぐ使う", w([](Pol &p) { p.jl = p.jf = 99; })}, {"ジョーカーを手札3枚から", w([](Pol &p) { p.jl = p.jf = 3; })}, {"ジョーカーを自分からは使わない", w([](Pol &p) { p.jl = p.jf = 0; })}};
+  for (int n : {3, 4}) { RU = {}; RU.n = n; for (auto o : {make_pair("CPU", Pol{CPU}), make_pair("おすすめ", O)}) { printf("== %d人 相手: %s\n", n, o.first); for (auto &v : V) line(v.first, match(v.second, o.second, N)); line("読む打ちかた", match(R, o.second, M)); } }
+  struct L { const char *n; Rule r; }; for (L l : {L{"ジョーカー上がり禁止", {3, 4, true, false, 1}}, L{"7枚ずつ配る", {3, 7, false, false, 1}}, L{"出せないとき引くのは1枚だけ", {3, 4, false, true, 1}}}) { RU = l.r; printf("== ルール: %s\n", l.n); for (int i : {0, 1, 3, 4, 5, 7, 9, 13}) line(V[i].first, match(V[i].second, Pol{CPU}, N)); } }
