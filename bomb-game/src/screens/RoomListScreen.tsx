@@ -21,6 +21,7 @@ export function RoomListScreen() {
 
   const [rooms, setRooms] = useState<RoomListItem[]>([])
   const [fetching, setFetching] = useState(true)
+  const [failed, setFailed] = useState(false)
   const [selected, setSelected] = useState<RoomListItem | null>(null)
   const [defaultName] = useState(() => RANDOM_NAMES[Math.floor(Math.random() * RANDOM_NAMES.length)])
   const [name, setName] = useState('')
@@ -37,6 +38,7 @@ export function RoomListScreen() {
       .gte('created_at', oneHourAgo)
       .order('created_at', { ascending: false })
 
+    setFailed(!data)
     if (!data) { setFetching(false); return }
 
     const roomRows = data as Array<{
@@ -143,6 +145,10 @@ export function RoomListScreen() {
         {fetching ? (
           <p className="text-[#5c4733] text-sm text-center pt-12" style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}>
             読み込み中...
+          </p>
+        ) : failed ? (
+          <p role="alert" className="text-[#5c4733] text-sm text-center pt-12 leading-relaxed" style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}>
+            いまオンライン対戦につながりません。<br />時間をおいて「更新」を押してください。CPU対戦は遊べます。
           </p>
         ) : rooms.length === 0 ? (
           <div className="flex flex-col items-center gap-4 pt-16">

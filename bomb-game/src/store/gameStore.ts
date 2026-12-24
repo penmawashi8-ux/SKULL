@@ -102,6 +102,14 @@ export interface StoreState {
   sendEmote: (type: EmoteType) => Promise<void>
 }
 
+/** サーバーにつながらないときの英語のエラーを、読んで分かる言葉にする */
+function onlineError(e: unknown): string {
+  const msg = (e as { message?: string } | null)?.message ?? String(e)
+  return /failed to fetch|load failed|networkerror/i.test(msg)
+    ? 'いまオンライン対戦につながりません。時間をおいて、もう一度お試しください。CPU対戦は遊べます。'
+    : msg
+}
+
 // Mutex to prevent concurrent online CPU turn processing
 let _onlineCpuProcessing = false
 // When realtime fires while _onlineCpuProcessing is true, store the pending trigger here
@@ -804,7 +812,7 @@ export const useGameStore = create<StoreState>()((set, get) => {
         set({ room, players: cleanNames([player]), _myPlayerId: player.id, isLoading: false })
         return roomCode
       } catch (e) {
-        set({ error: (e as any)?.message ?? String(e), isLoading: false })
+        set({ error: onlineError(e), isLoading: false })
         throw e
       }
     },
@@ -846,7 +854,7 @@ export const useGameStore = create<StoreState>()((set, get) => {
 
         set({ room, players: cleanNames([...existing, player]), _myPlayerId: player.id, isLoading: false })
       } catch (e) {
-        set({ error: (e as any)?.message ?? String(e), isLoading: false })
+        set({ error: onlineError(e), isLoading: false })
         throw e
       }
     },
@@ -879,7 +887,7 @@ export const useGameStore = create<StoreState>()((set, get) => {
         for (const p of players) initPerm[p.id] = { flowers: p.flower_count, bombs: p.bomb_count }
         set({ gameState: gs, room: { ...room, status: 'playing' }, isLoading: false, _permCards: initPerm, _cpuDiscs: [] })
       } catch (e) {
-        set({ error: (e as any)?.message ?? String(e), isLoading: false })
+        set({ error: onlineError(e), isLoading: false })
         throw e
       }
     },
@@ -918,7 +926,7 @@ export const useGameStore = create<StoreState>()((set, get) => {
             : [...s.players, newPlayer],
         }))
       } catch (e) {
-        set({ error: (e as any)?.message ?? String(e), isLoading: false })
+        set({ error: onlineError(e), isLoading: false })
       } finally {
         _addingCpu = false
       }
@@ -1034,7 +1042,7 @@ export const useGameStore = create<StoreState>()((set, get) => {
           }
         }
       } catch (e) {
-        set({ error: (e as any)?.message ?? String(e), isLoading: false })
+        set({ error: onlineError(e), isLoading: false })
       } finally {
         _placingDisc = false
       }
@@ -1083,7 +1091,7 @@ export const useGameStore = create<StoreState>()((set, get) => {
         if (error) throw error
         set({ isLoading: false, _foldedPlayerIds: gameState.phase === 'place' ? [] : _foldedPlayerIds })
       } catch (e) {
-        set({ error: (e as any)?.message ?? String(e), isLoading: false })
+        set({ error: onlineError(e), isLoading: false })
       }
     },
 
@@ -1159,7 +1167,7 @@ export const useGameStore = create<StoreState>()((set, get) => {
         if (error) throw error
         set({ isLoading: false, _foldedPlayerIds: newFoldedIds })
       } catch (e) {
-        set({ error: (e as any)?.message ?? String(e), isLoading: false })
+        set({ error: onlineError(e), isLoading: false })
       }
     },
 
@@ -1226,7 +1234,7 @@ export const useGameStore = create<StoreState>()((set, get) => {
           }))
           return realType
         } catch (e) {
-          set({ error: (e as any)?.message ?? String(e), isLoading: false })
+          set({ error: onlineError(e), isLoading: false })
           return 'flower'
         }
       } finally {
