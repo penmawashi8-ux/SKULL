@@ -76,7 +76,7 @@ export const RESEARCH: Record<string, Research> = {
   sevens: { level: 'measured', finding: '止めは3回とも使ってよいと分かりました。「ふつう」3人が相手だと、止めない人の1位は22.5%、3回止める人は51.7%です。', href: a('sevens-complete-analysis') },
   daifugo: { level: 'measured', finding: '強いカードを最後まで残すと、「ふつう」3人が相手のときの1位は40.9%から35.5%に減りました。弱いペアを崩さないことのほうが大事です。', href: a('daifugo-complete-analysis') },
   'page-one': { level: 'measured', finding: '手札に多いマークから出すのが基本です。山札を引いた人のマークもねらうと、CPU「ふつう」2人を相手に勝つ割合が44.3%から47.9%に上がりました。', href: a('pageone-complete-analysis') },
-  coup: { level: 'todo', finding: 'うそは、どのくらいの割合でつくのがいちばん得か。' },
+  coup: { level: 'measured', finding: '残り1枚どうしの一騎打ちでは、宣言の22.4%をうそにするのが答えです。4人で遊ぶときは逆に損で、うそをつくと勝つ割合が45.7%から32.7%に下がりました。', href: a('bouryaku-complete-analysis') },
   bomb: { level: 'todo', finding: '爆弾を伏せる割合と、宣言する枚数のつり合い。' },
   'pig-tail': { level: 'todo', finding: '順番だけで、どれだけ有利不利が出るか。' },
   sugoroku: { level: 'todo', finding: '先に振る人がどれだけ有利か。「ドッスン」で逆転は増えるか。' },

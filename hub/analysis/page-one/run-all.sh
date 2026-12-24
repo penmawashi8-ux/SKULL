@@ -6,6 +6,6 @@ $T/draw 16000000 > out_draw.txt
 $T/luck 3200000 > out_luck.txt
 $T/match 320000 12800 40 > out_match.txt
 node crosscheck.cjs 15000 $T/site "$C" 3 > $T/3 & node crosscheck.cjs 15000 $T/site "$C" 4 > $T/4; wait
-cat $T/3 $T/4 > out_crosscheck.txt; rm -r $T
+cat $T/3 $T/4 > out_crosscheck.txt
 node strong.cjs 40000 "$C" > out_strong.txt
 rm -r $T
