@@ -1,0 +1,665 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<!-- ゲーム本体（iframe埋め込み用）。SEO上の正規ページは /games/minishogi 側。 -->
+<meta name="robots" content="noindex" />
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+<title>ミニ将棋｜ボドゲ広場</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    font-family: 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
+    background: #cfdfe4;
+    color: #1f323b;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .screen { width: 100%; max-width: 520px; padding: 20px 16px 32px; }
+  .hidden { display: none !important; }
+
+  /* ── メニュー ── */
+  .menu-title-en { font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase; color: #1f323b; font-weight: 700; text-align: center; margin-bottom: 6px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+  .menu-title-en::before, .menu-title-en::after { content: ''; width: 22px; height: 1px; background: currentColor; opacity: 0.5; }
+  .menu-title { font-size: 25px; font-weight: 900; text-align: center; letter-spacing: 0.08em; margin-bottom: 4px; }
+  .menu-sub { font-size: 12px; color: #1f323b; text-align: center; margin-bottom: 26px; line-height: 1.7; }
+  .section-label { font-size: 11px; font-weight: 700; color: #1f323b; letter-spacing: 0.15em; margin: 18px 0 10px; }
+  .opt-row { display: flex; gap: 8px; }
+  .opt-btn {
+    flex: 1; padding: 13px 6px; border-radius: 14px; border: 2px solid rgba(31, 50, 59, 0.34);
+    background: rgba(31, 50, 59, 0.12); color: #1f323b;
+    font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.15s; font-family: inherit;
+  }
+  .opt-btn.sel { background: rgba(47, 93, 115, 0.26); border-color: #1f323b; color: #1f323b; }
+  .opt-btn:active { transform: scale(0.96); }
+  .opt-btn small { display: block; font-size: 10px; font-weight: 400; margin-top: 2px; }
+
+  .rule-card {
+    margin-top: 6px; border-radius: 16px; padding: 14px 16px;
+    background: rgba(47, 93, 115, 0.09);
+    border: 1.5px solid rgba(47, 93, 115, 0.38);
+  }
+  .rule-card + .rule-card { margin-top: 10px; }
+  .rule-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .rule-name { font-size: 14px; font-weight: 800; color: #1f323b; }
+  .rule-tag { font-size: 9px; font-weight: 700; color: #fff; background: #2f5d73; border-radius: 999px; padding: 2px 8px; letter-spacing: 0.08em; }
+  .rule-tag.std { color: #1f323b; background: rgba(31, 50, 59, 0.18); }
+  .rule-desc { font-size: 11.5px; color: #1f323b; line-height: 1.75; margin-top: 8px; }
+  .toggle {
+    position: relative; width: 52px; height: 28px; border-radius: 999px; border: none; cursor: pointer;
+    background: rgba(31, 50, 59, 0.36); transition: background 0.2s; flex-shrink: 0;
+  }
+  .toggle::after {
+    content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%;
+    background: #fff; transition: transform 0.2s;
+  }
+  .toggle.on { background: #2f5d73; }
+  .toggle.on::after { transform: translateX(24px); background: #eaf2f4; }
+
+  .start-btn {
+    display: block; width: 100%; margin-top: 26px; padding: 16px; border: none; border-radius: 999px;
+    background: #2f5d73; color: #fff; font-size: 16px; font-weight: 900;
+    letter-spacing: 0.1em; cursor: pointer; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.26); font-family: inherit;
+    transition: transform 0.15s;
+  }
+  .start-btn:active { transform: scale(0.97); }
+  .start-btn:disabled { opacity: 0.4; cursor: default; }
+
+  /* ── オンライン対戦 ── */
+  .online-box { margin-top: 6px; display: flex; flex-direction: column; gap: 10px; }
+  .online-note { font-size: 11px; color: #1f323b; line-height: 1.7; }
+  .join-row { display: flex; gap: 8px; }
+  .code-input {
+    flex: 1; min-width: 0; padding: 12px 14px; border-radius: 14px; border: 2px solid rgba(31, 50, 59, 0.38);
+    background: rgba(31, 50, 59, 0.14); color: #1f323b; font-size: 16px; font-weight: 800; letter-spacing: 0.25em;
+    text-transform: uppercase; font-family: inherit; outline: none;
+  }
+  .code-input:focus { border-color: #1f323b; }
+  .join-btn {
+    padding: 12px 20px; border-radius: 14px; border: 2px solid rgba(47, 93, 115, 0.55);
+    background: rgba(47, 93, 115, 0.16); color: #1f323b; font-size: 13px; font-weight: 800;
+    cursor: pointer; font-family: inherit; flex-shrink: 0;
+  }
+  .online-status {
+    border-radius: 14px; padding: 14px 16px; background: rgba(31, 50, 59, 0.12);
+    border: 1.5px solid rgba(31, 50, 59, 0.29); font-size: 12px; line-height: 1.8;
+    color: #1f323b; word-break: break-all;
+  }
+  .online-status .room-code { font-size: 26px; font-weight: 900; letter-spacing: 0.3em; color: #1f323b; }
+  .copy-btn {
+    margin-top: 8px; padding: 9px 16px; border-radius: 999px; border: 1.5px solid rgba(47, 93, 115, 0.55);
+    background: rgba(47, 93, 115, 0.14); color: #1f323b; font-size: 12px; font-weight: 800;
+    cursor: pointer; font-family: inherit;
+  }
+
+  /* ── ゲーム画面 ── */
+  .hud { display: flex; align-items: stretch; gap: 8px; margin-bottom: 10px; }
+  .p-chip {
+    flex: 1; border-radius: 14px; padding: 8px 12px; border: 2px solid rgba(31, 50, 59, 0.24);
+    background: rgba(31, 50, 59, 0.10); transition: all 0.25s; display: flex; align-items: center; gap: 10px;
+  }
+  .p-chip.active { border-color: #1f323b; background: rgba(47, 93, 115, 0.18); }
+  .p-chip.done { opacity: 0.5; }
+  .p-chip svg { width: 26px; height: 26px; flex-shrink: 0; }
+  .p-chip .p-name { font-size: 10px; font-weight: 700; color: #1f323b; }
+  .p-chip .p-goal { font-size: 13px; font-weight: 900; line-height: 1.2; }
+  .hud-mid { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 46px; }
+  .hud-vs { font-size: 11px; font-weight: 900; color: #1f323b; letter-spacing: 0.1em; }
+  .hud-rule { font-size: 9px; font-weight: 700; color: #1f323b; margin-top: 2px; white-space: nowrap; }
+
+  .banner {
+    min-height: 34px; display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 800; margin-bottom: 10px; border-radius: 12px;
+    color: #1f323b; background: rgba(31, 50, 59, 0.10);
+    padding: 6px 12px; text-align: center; line-height: 1.5; transition: all 0.2s;
+  }
+  .banner.good { color: #1f323b; background: rgba(47, 93, 115, 0.20); }
+  .banner.bonus { color: #fff; background: #2f5d73; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.3); }
+
+  .board-wrap { background: #e3bd77; border: 4px solid #4a3524; border-radius: 12px; padding: 5px; touch-action: none; }
+  .board-wrap svg { display: block; width: 100%; height: auto; }
+  .sq { fill: #f0d194; stroke: #4a3524; stroke-width: 0.45; }
+  .sq.zone { fill: #f7e0b0; }
+  .sq.last { fill: #ffe27a; }
+  .sq.chk { fill: #f2a08e; }
+  .selring { fill: #8fd0b4; stroke: #4a3524; stroke-width: 0.6; pointer-events: none; }
+  .dot { fill: #1f6b4f; stroke: #fff; stroke-width: 0.5; pointer-events: none; }
+  .ring { fill: none; stroke: #b3261e; stroke-width: 1.4; pointer-events: none; }
+  .pc { pointer-events: none; }
+  .pc text { font-family: 'Zen Antique', 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif; font-weight: 700; text-anchor: middle; }
+  .pc.new { animation: popin 0.24s ease-out; }
+  @keyframes popin { 0% { opacity: 0.2; } 100% { opacity: 1; } }
+  .hit { fill: transparent; cursor: pointer; }
+  .stand { display: flex; align-items: center; gap: 6px; min-height: 56px; margin: 8px 0; padding: 5px 9px; border-radius: 12px; background: #fffaf0; border: 2px solid #4a3524; }
+  .stand p { font-size: 10.5px; font-weight: 700; width: 46px; flex-shrink: 0; line-height: 1.35; }
+  .stand .empty { font-size: 11px; color: #5c4733; }
+  .hp { position: relative; width: 46px; height: 44px; padding: 0; border: 2px solid transparent; border-radius: 10px; background: transparent; cursor: pointer; font-family: inherit; }
+  .hp svg { width: 38px; height: 38px; display: block; margin: 1px auto 0; }
+  .hp.sel { background: #8fd0b4; border-color: #4a3524; }
+  .hp:disabled { cursor: default; }
+  .hp b { position: absolute; right: -2px; bottom: -3px; font-size: 11px; background: #4a3524; color: #fff; border-radius: 999px; padding: 0 6px; line-height: 17px; }
+  .ctl-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
+  .promo-row { display: flex; gap: 12px; justify-content: center; }
+  .promo-row button { width: 118px; padding: 12px 6px; border-radius: 14px; border: 2px solid #4a3524; background: #fff; color: #4a3524; font-size: 14px; font-weight: 900; font-family: inherit; cursor: pointer; }
+  .promo-row svg { width: 58px; height: 58px; display: block; margin: 0 auto 6px; }
+  .order-view { display: flex; justify-content: center; gap: 2px; margin-top: 10px; }
+  .order-view svg { width: 38px; height: 38px; }
+
+  /* ── 操作まわり ── */
+  .ctl-row { display: flex; gap: 8px; margin-top: 10px; }
+  .ctl-btn {
+    flex: 1; padding: 11px 4px; border-radius: 13px; border: 2px solid rgba(47, 93, 115, 0.5);
+    background: rgba(47, 93, 115, 0.15); color: #1f323b; font-size: 12.5px; font-weight: 800;
+    cursor: pointer; font-family: inherit;
+  }
+  .ctl-btn:disabled { opacity: 0.35; cursor: default; }
+  .ctl-btn.warn { border-color: rgba(176, 58, 58, 0.55); background: rgba(176, 58, 58, 0.14); }
+  .ctl-btn:active:not(:disabled) { transform: scale(0.96); }
+
+  .side-note { font-size: 10px; text-align: center; margin-top: 10px; color: #1f323b; opacity: 0.85; line-height: 1.6; }
+
+  .quit-row { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 16px; }
+  .icon-btn {
+    width: 36px; height: 36px; border-radius: 50%; display: inline-flex; align-items: center;
+    justify-content: center; cursor: pointer; font-family: inherit;
+    background: rgba(31, 50, 59, 0.14); border: 1px solid rgba(31, 50, 59, 0.29); color: #1f323b;
+  }
+  .icon-btn.off { opacity: 0.55; }
+  .quit-btn {
+    background: rgba(31, 50, 59, 0.14); border: 1px solid rgba(31, 50, 59, 0.29); color: #1f323b;
+    font-size: 11px; font-weight: 700; border-radius: 999px; padding: 8px 20px; cursor: pointer; font-family: inherit;
+  }
+
+  /* ── 結果オーバーレイ ── */
+  .overlay {
+    position: fixed; inset: 0; background: rgba(207, 223, 228, 0.86); z-index: 50;
+    display: flex; align-items: center; justify-content: center; padding: 24px;
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  }
+  .result-box {
+    width: 100%; max-width: 340px; border-radius: 22px; padding: 30px 24px; text-align: center;
+    background: #eaf2f4; border: 2px solid rgba(47, 93, 115, 0.45);
+    box-shadow: 0 12px 40px rgba(90, 120, 135, 0.4);
+  }
+  .result-title { font-size: 22px; font-weight: 900; margin-bottom: 6px; }
+  .result-detail { font-size: 13px; color: #1f323b; margin-bottom: 22px; line-height: 1.7; }
+  .result-btns { display: flex; flex-direction: column; gap: 10px; }
+  .r-btn { padding: 13px; border-radius: 999px; border: none; font-size: 14px; font-weight: 800; cursor: pointer; font-family: inherit; }
+  .r-btn.primary { background: #2f5d73; color: #fff; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.24); }
+  .r-btn.ghost { background: rgba(31, 50, 59, 0.17); color: #1f323b; border: 1px solid rgba(31, 50, 59, 0.34); }
+  .home-link {
+    display: block; margin: 20px auto 0; text-align: center;
+    font-size: 12px; color: #1f323b; text-decoration: underline;
+    text-underline-offset: 3px; padding: 8px;
+  }
+  .home-link:active { opacity: 0.6; }
+</style>
+</head>
+<body>
+
+<!-- ── メニュー画面 ── -->
+<div class="screen" id="menu">
+  <p class="menu-title-en"><span>Mini Shogi 5x5</span></p>
+  <h1 class="menu-title">ミニ将棋</h1>
+  <p class="menu-sub">5×5の盤に、駒は6枚ずつ。<br />1局5分で終わる、小さな本物の将棋です。</p>
+
+  <p class="section-label" data-icon="gamepad">あそびかた</p>
+  <div class="opt-row" id="mode-row">
+    <button class="opt-btn sel" data-mode="cpu">CPUと対戦</button>
+    <button class="opt-btn" data-mode="pvp">2人で対戦<small>（1台で交互に）</small></button>
+    <button class="opt-btn" data-mode="online">オンライン対戦<small>（離れた友達と）</small></button>
+  </div>
+
+  <div id="online-block" class="hidden">
+    <p class="section-label" data-icon="globe">オンライン対戦</p>
+    <div class="online-box">
+      <button class="join-btn" id="quick-btn" style="width:100%;padding:14px;" data-icon="dice">野良マッチで対戦相手を探す</button>
+      <input class="code-input" id="quick-pass" maxlength="12" placeholder="あいことば（任意）" autocomplete="off" style="letter-spacing:normal;font-size:13px;" />
+      <p class="online-note" style="margin:0;">あいことば無しなら誰とでも、入れると同じあいことばの人とだけマッチします。</p>
+      <div style="height:1px;background:rgba(43, 35, 64, 0.24);margin:4px 0;"></div>
+      <button class="join-btn" id="host-btn" style="width:100%;padding:14px;" data-icon="key">部屋を作って友達を招待する</button>
+      <div class="join-row">
+        <input class="code-input" id="join-code" maxlength="4" inputmode="numeric" pattern="[0-9]*" placeholder="数字4ケタ" autocomplete="off" />
+        <button class="join-btn" id="join-btn">参加する</button>
+      </div>
+      <div class="online-status hidden" id="online-status"></div>
+      <p class="online-note">
+        部屋を作ると数字4ケタの部屋コードが表示されます。友達に伝えて「参加する」に入力してもらえば対戦開始。
+        並べ方やルールの設定は部屋を作った側（野良マッチでは先に待っていた側）のものが適用されます。
+        ※P2P通信のため、一部のネットワーク環境では接続できないことがあります。
+      </p>
+    </div>
+  </div>
+
+  <div id="level-block">
+    <p class="section-label" data-icon="cpu">CPUの強さ</p>
+    <div class="opt-row" id="level-row">
+      <button class="opt-btn" data-level="1">よわい</button>
+      <button class="opt-btn sel" data-level="2">ふつう</button>
+      <button class="opt-btn" data-level="3">つよい</button>
+      <button class="opt-btn" data-level="4">最強</button>
+    </div>
+    <p class="section-label" data-icon="flag">あなたの番</p>
+    <div class="opt-row" id="side-row">
+      <button class="opt-btn sel" data-side="0">先手</button>
+      <button class="opt-btn" data-side="1">後手</button>
+      <button class="opt-btn" data-side="r">おまかせ</button>
+    </div>
+  </div>
+
+  <p class="section-label" data-icon="target">設定</p>
+  <div class="rule-card">
+    <div class="rule-head"><div><span class="rule-name">動ける向きの印</span> <span class="rule-tag std">はじめての人向け</span></div>
+      <button class="toggle" id="t-hint" aria-label="動ける向きの印の有効・無効"></button></div>
+    <p class="rule-desc">駒に、動ける向きの印を付けます。点は1マス、線はどこまでも進めます。将棋を知らなくても、印を見れば動かせます。</p>
+  </div>
+  <div class="rule-card">
+    <div class="rule-head"><div><span class="rule-name">シャッフル配置</span> <span class="rule-tag">当サイトオリジナル</span></div>
+      <button class="toggle" id="t-shuf" aria-label="シャッフル配置の有効・無効"></button></div>
+    <p class="rule-desc">うしろの1段の並び順を、毎回くじで決めます。並び方は全部で120通り。2人の並びは同じなので、覚えた手順ではなく、その場で考える勝負になります。</p>
+  </div>
+  <div class="rule-card">
+    <div class="rule-head"><div><span class="rule-name">千日手は後手の勝ち</span> <span class="rule-tag std">5五将棋の決まり</span></div>
+      <button class="toggle" id="t-rep" aria-label="千日手は後手の勝ちの有効・無効"></button></div>
+    <p class="rule-desc">同じ局面が4回出たときの決まりです。入れると後手の勝ち、切ると引き分けになります。王手をかけ続けてくり返したときは、どちらでも、かけた側の負けです。</p>
+  </div>
+
+  <button class="start-btn" id="start-btn" data-icon="play:17"><span>ゲームスタート</span></button>
+
+  <a class="home-link" href="/" target="_top">← ボドゲ広場へもどる</a>
+</div>
+
+<!-- ── ゲーム画面 ── -->
+<div class="screen hidden" id="game">
+  <div class="banner" id="banner"></div>
+  <div class="stand" id="stand-top"></div>
+  <div class="board-wrap"><svg id="board" viewBox="0 0 100 100" aria-label="盤"></svg></div>
+  <div class="stand" id="stand-bot"></div>
+  <div class="ctl-row">
+    <button class="ctl-btn" id="undo-btn" data-icon="undo:14"><span>1手もどす</span></button>
+    <button class="ctl-btn warn" id="resign-btn" data-icon="flag:14"><span>投了する</span></button>
+  </div>
+  <p class="side-note" id="side-note"></p>
+  <div class="quit-row">
+    <button class="icon-btn" id="sfx-btn" title="音"></button>
+    <button class="quit-btn" id="quit-btn" data-icon="back:15"><span>メニューにもどる</span></button>
+  </div>
+</div>
+
+<!-- ── 成るかどうか ── -->
+<div class="overlay hidden" id="promo-ov">
+  <div class="result-box">
+    <p class="result-title">成りますか？</p>
+    <p class="result-detail" id="promo-text"></p>
+    <div class="promo-row"><button id="promo-yes"></button><button id="promo-no"></button></div>
+  </div>
+</div>
+
+<!-- ── 結果 ── -->
+<div class="overlay hidden" id="overlay">
+  <div class="result-box">
+    <p class="result-title" id="result-title"></p>
+    <p class="result-detail" id="result-detail"></p>
+    <div class="result-btns">
+      <button class="r-btn primary" id="retry-btn">もう一度あそぶ</button>
+      <button class="r-btn ghost" id="look-btn">盤を見る</button>
+      <button class="r-btn ghost" id="menu-btn">メニューにもどる</button>
+    </div>
+  </div>
+</div>
+
+<!-- あそびかた（/play/lib/rules.js が読む） -->
+<template id="rules-body">
+  <p class="goal">相手の<b>王</b>を、どこにも逃げられなくしたら勝ちです。</p>
+  <h3>すすめかた</h3>
+  <ol>
+    <li>交互に1手ずつ、自分の駒を1枚動かします。動かしたい駒をタップすると、行けるマスに印が出ます。</li>
+    <li>相手の駒がいるマスへ動くと、その駒を取れます。取った駒は「持ち駒」になります。</li>
+    <li>自分の番に、動かすかわりに、持ち駒を空いているマスへ<b>打つ</b>こともできます。</li>
+    <li>相手のいちばん奥の段に入ると、駒は<b>成って</b>強くなれます（王と金は成れません）。</li>
+  </ol>
+  <h3>駒の動き</h3>
+  <ul>
+    <li><b>王</b>：まわり8マスに1歩。</li>
+    <li><b>飛</b>：たてと横に、どこまでも。成ると<b>龍</b>になり、ななめにも1歩。</li>
+    <li><b>角</b>：ななめに、どこまでも。成ると<b>馬</b>になり、たて横にも1歩。</li>
+    <li><b>金</b>：前3方向と、横、まうしろに1歩。</li>
+    <li><b>銀</b>：前3方向と、ななめうしろに1歩。成ると金と同じ動き。</li>
+    <li><b>歩</b>：前に1歩だけ。成ると「<b>と</b>」になり、金と同じ動き。</li>
+  </ul>
+  <h3>できないこと</h3>
+  <ul>
+    <li><b>二歩</b>：自分の歩（と金は除く）がいる縦の列に、もう1枚歩を打つこと。</li>
+    <li><b>打ち歩詰め</b>：持ち駒の歩を打って、王を詰ませること。</li>
+    <li>歩を、いちばん奥の段に打つこと。</li>
+    <li>王を取られる手を指すこと。</li>
+  </ul>
+  <p>どれも、選べるマスに出ないようにしてあります。</p>
+  <h3>同じ局面が4回出たら</h3>
+  <p>「千日手」です。5五将棋では後手の勝ちになります。設定で引き分けにもできます。王手をかけ続けていたときは、かけた側の負けです。</p>
+</template>
+
+<script src="/play/lib/icons.js"></script>
+<script src="/play/lib/sfx.js"></script>
+<script src="/play/lib/peerjs.min.js"></script>
+<script src="/play/lib/p2p.js"></script>
+<script src="/play/lib/resume.js"></script>
+<script src="/play/minishogi/engine.js"></script>
+<script>
+(() => {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const sfx = (n, a) => { try { bgSfx.play(n, a); } catch (e) { /* 音が出ないだけ */ } };
+  const M = window.MiniShogi, KI = 6, NORMAL = [6, 3, 2, 4, 5];
+  const NAME = ['', '歩', '銀', '金', '角', '飛', '王', '', '', 'と', '成銀', '', '馬', '龍'];
+  const DR = [-1, -1, -1, 0, 0, 1, 1, 1], DC = [-1, 0, 1, -1, 1, -1, 0, 1];
+
+  /* ══════════════ 状態 ══════════════
+   * 対局は「並べ方 order」と「指した手 moves」だけで決まる。H は各手のあとの局面の列。
+   * 先手=0、後手=1。画面では自分がいつも手前。 */
+  let order = NORMAL, moves = [], H = [], S = null, last = [];
+  let mode = 'cpu', level = 2, side = '0', mySide = 0, view = 0, phase = 'menu';
+  let hint = true, shuf = false, repLose = true;
+  let sel = -1, asking = null, busy = false, epoch = 0, net = null, over = null;
+
+  /* ══════════════ 駒の絵 ══════════════ */
+  function pieceSvg(x, up) {                 // 20×20 の中。up=true なら手前の人の駒
+    const t = x & 15, two = t === 10, red = t > 8;
+    let h = '<path d="M10 1.3 16.4 4.6 18.1 18.3H1.9L3.6 4.6Z" fill="#fff6dc" stroke="#4a3524" stroke-width="0.8" stroke-linejoin="round"/>';
+    if (hint) {
+      const st = M.STEP[t], sl = M.SLIDE[t];
+      for (let d = 0; d < 8; d++) {
+        const l = Math.hypot(DR[d], DC[d]), ux = DC[d] / l, uy = DR[d] / l, k = DR[d] < 0 ? (DC[d] ? 7.2 : 6.6) : DR[d] ? (DC[d] ? 8.6 : 6.1) : 6.7;
+        const x1 = 10 + ux * k, y1 = 10.7 + uy * k;
+        if (sl & 1 << d) h += '<path d="M' + (x1 - ux * 1.5).toFixed(1) + ' ' + (y1 - uy * 1.5).toFixed(1) + 'l' + (ux * 2.6).toFixed(1) + ' ' + (uy * 2.6).toFixed(1) + '" stroke="#1f6b4f" stroke-width="1.3" stroke-linecap="round"/>';
+        else if (st & 1 << d) h += '<circle cx="' + x1.toFixed(1) + '" cy="' + y1.toFixed(1) + '" r="0.95" fill="#1f6b4f"/>';
+      }
+    }
+    const f = red ? '#b3261e' : '#2b1d12', sz = hint ? 8.6 : 10.6;
+    h += two ? '<text x="10" y="10.6" font-size="6" fill="' + f + '">成</text><text x="10" y="16.2" font-size="6" fill="' + f + '">銀</text>'
+      : '<text x="10" y="' + (hint ? 14 : 14.8) + '" font-size="' + sz + '" fill="' + f + '">' + NAME[t] + '</text>';
+    return up ? h : '<g transform="rotate(180 10 10)">' + h + '</g>';
+  }
+  const pic = (x, up) => '<svg class="pc" viewBox="0 0 20 20">' + pieceSvg(x, up) + '</svg>';
+  const flip = (c) => (view ? 24 - c : c);
+
+  function nameOf(p) {
+    if (mode === 'pvp') return p ? '後手' : '先手';
+    return p === mySide ? 'あなた' : mode === 'cpu' ? 'CPU' : '相手';
+  }
+  const canAct = () => phase === 'play' && !busy && !asking && (mode === 'pvp' || S[39] === mySide);
+  const targets = () => (sel < 0 ? [] : M.legal(S).filter((m) => (m & 31) === sel));
+
+  function draw() {
+    let h = '';
+    const chk = phase !== 'menu' && M.inCheck(S) ? S[37 + S[39]] : -1;
+    const xy = (c) => { const v = flip(c); return [v % 5 * 20, Math.floor(v / 5) * 20]; };
+    for (let c = 0; c < 25; c++) {
+      const [x, y] = xy(c), r = Math.floor(c / 5);
+      h += '<rect class="sq' + (r === 0 || r === 4 ? ' zone' : '') + (last.includes(c) ? ' last' : '') + (c === chk ? ' chk' : '') + '" x="' + x + '" y="' + y + '" width="20" height="20"/>';
+    }
+    if (sel >= 0 && sel < 25) { const [x, y] = xy(sel); h += '<rect class="selring" x="' + x + '" y="' + y + '" width="20" height="20"/>'; }
+    for (let c = 0; c < 25; c++) if (S[c]) {
+      const [x, y] = xy(c);
+      h += '<g class="pc' + (last[last.length - 1] === c ? ' new' : '') + '" transform="translate(' + (x + 0.9) + ' ' + (y + 0.7) + ') scale(0.91)">' + pieceSvg(S[c], S[c] >> 4 === view) + '</g>';
+    }
+    if (canAct()) for (const c of new Set(targets().map((m) => m >> 5 & 31))) {
+      const [x, y] = xy(c);
+      h += S[c] ? '<circle class="ring" cx="' + (x + 10) + '" cy="' + (y + 10) + '" r="9"/>' : '<circle class="dot" cx="' + (x + 10) + '" cy="' + (y + 10) + '" r="3"/>';
+    }
+    for (let c = 0; c < 25; c++) { const [x, y] = xy(c); h += '<rect class="hit" data-c="' + c + '" x="' + x + '" y="' + y + '" width="20" height="20"/>'; }
+    $('board').innerHTML = h;
+    for (const [id, p] of [['stand-top', view ^ 1], ['stand-bot', view]]) {
+      let s = '<p>' + nameOf(p) + '<br />持ち駒</p>', any = false;
+      for (const k of [5, 4, 3, 2, 1]) {
+        const n = S[M.HA[p] + k]; if (!n) continue; any = true;
+        s += '<button class="hp' + (sel === 25 + k && S[39] === p ? ' sel' : '') + '" data-k="' + k + '" data-p="' + p + '" aria-label="' + NAME[k] + '"' + (canAct() && S[39] === p ? '' : ' disabled') + '>' + pic(k, p === view) + (n > 1 ? '<b>' + n + '</b>' : '') + '</button>';
+      }
+      $(id).innerHTML = s + (any ? '' : '<span class="empty">まだありません</span>');
+    }
+  }
+  function moveName(i) {                     // i手目の手を「2四銀成」のように書く
+    const m = moves[i], p = H[i], f = m & 31, t = m >> 5 & 31;
+    return '54321'[t % 5] + '一二三四五'[Math.floor(t / 5)] + (f >= 25 ? NAME[f - 25] + '打' : NAME[p[f] & 15] + (m >> 10 ? '成' : ''));
+  }
+  function update() {
+    const b = $('banner'), n = moves.length, prev = n ? nameOf(H[n - 1][39]) + 'が ' + moveName(n - 1) + '。' : '';
+    let t, k = '';
+    if (phase === 'over') { t = $('result-title').textContent; k = 'bonus'; }
+    else if (mode !== 'pvp' && S[39] !== mySide) t = nameOf(S[39]) + (mode === 'cpu' ? 'が考えています…' : 'の番です');
+    else { t = prev + (M.inCheck(S) ? '王手です！王を守ってください' : nameOf(S[39]) + 'の番です'); k = 'good'; }
+    b.textContent = t; b.className = 'banner ' + k;
+    $('undo-btn').disabled = !!net || busy || !(phase === 'play' && n > (mode === 'cpu' && mySide ? 1 : 0));
+    $('resign-btn').disabled = phase !== 'play' || (mode !== 'pvp' && S[39] !== mySide);
+    const same = H.filter((x) => x.join() === S.join()).length;
+    $('side-note').textContent = phase === 'over' ? moves.length + '手で終わりました。'
+      : same > 1 ? '同じ局面が' + same + '回目です。4回で' + (repLose ? '後手の勝ち' : '引き分け') + 'になります。'
+      : n + '手目まで進みました。' + (mode === 'pvp' ? '' : 'あなたは' + (mySide ? '後手' : '先手') + 'です。');
+    draw();
+  }
+
+  /* ══════════════ 操作 ══════════════ */
+  $('board').addEventListener('click', (ev) => {
+    const el = ev.target.closest('[data-c]'); if (!el || !canAct()) return;
+    const c = +el.dataset.c, ms = targets().filter((m) => (m >> 5 & 31) === c);
+    if (ms.length > 1) { askPromo(ms); return; }
+    if (ms.length) { doMove(ms[0], true); return; }
+    if (S[c] && S[c] >> 4 === S[39]) { sel = sel === c ? -1 : c; sfx('pick'); } else sel = -1;
+    update();
+  });
+  for (const id of ['stand-top', 'stand-bot']) $(id).addEventListener('click', (ev) => {
+    const el = ev.target.closest('[data-k]'); if (!el || !canAct() || +el.dataset.p !== S[39]) return;
+    const k = 25 + +el.dataset.k; sel = sel === k ? -1 : k; sfx('pick'); update();
+  });
+  function askPromo(ms) {
+    const yes = ms.find((m) => m >> 10), no = ms.find((m) => !(m >> 10)), t = S[yes & 31] & 15;
+    asking = { yes: yes, no: no };
+    $('promo-text').textContent = NAME[t] + 'は、成ると「' + NAME[t | 8] + '」になります。' + (t === 2 ? '金と同じ動きに変わります。' : '');
+    $('promo-yes').innerHTML = pic(t | 8, true) + '成る'; $('promo-no').innerHTML = pic(t, true) + 'そのまま';
+    $('promo-ov').classList.remove('hidden');
+  }
+  for (const [id, k] of [['promo-yes', 'yes'], ['promo-no', 'no']]) $(id).addEventListener('click', () => {
+    if (!asking) return; const m = asking[k]; asking = null; $('promo-ov').classList.add('hidden'); if (canAct()) doMove(m, true);
+  });
+  $('undo-btn').addEventListener('click', () => {
+    if ($('undo-btn').disabled) return;
+    const n = mode === 'cpu' ? 2 : 1; moves.length = Math.max(0, moves.length - n);
+    replay(); sel = -1; sfx('pick'); update(); cpuTurn();
+  });
+  $('resign-btn').addEventListener('click', () => {
+    if ($('resign-btn').disabled) return;
+    if (!$('resign-btn').dataset.sure) { $('resign-btn').dataset.sure = 1; setLabel('もう一度押すと投了'); const e = epoch; setTimeout(() => { if (e === epoch) unsure(); }, 3000); return; }
+    unsure(); if (net) net.send({ t: 'resign' }); finish({ w: S[39] ^ 1, why: 'resign' });
+  });
+  const setLabel = (t) => { $('resign-btn').querySelector('span:last-child').textContent = t; };
+  function unsure() { delete $('resign-btn').dataset.sure; setLabel('投了する'); }
+
+  /* ══════════════ 手を進める ══════════════ */
+  function replay() {
+    H = [M.start(order)]; for (const m of moves) H.push(M.apply(H[H.length - 1], m));
+    S = H[H.length - 1]; setLast();
+  }
+  function setLast() { const m = moves[moves.length - 1]; last = m === undefined ? [] : (m & 31) < 25 ? [m & 31, m >> 5 & 31] : [m >> 5 & 31]; }
+  function doMove(m, mine) {
+    if (mine && net) net.send({ t: 'mv', m: m, n: moves.length });
+    const cap = S[m >> 5 & 31]; sel = -1; unsure();
+    moves.push(m); S = M.apply(S, m); H.push(S); setLast();
+    const r = M.result(H, repLose);
+    sfx(cap ? 'collect' : 'place');
+    if (r) { finish(r); return; }
+    update(); cpuTurn();
+  }
+  let worker = null, job = 0;
+  function ask(o, done) {                    // CPUの計算は別スレッドで。使えなければその場で
+    const id = ++job;
+    try {
+      if (!worker) worker = new Worker('/play/minishogi/engine.js');
+      worker.onmessage = (e) => { if (e.data.id === id && id === job) done(e.data.m); };
+      worker.onerror = () => { worker = null; if (id === job) { job++; done(M.think(H, o).m); } };
+      worker.postMessage({ id: id, H: H, o: o });
+    } catch (e) { setTimeout(() => { if (id === job) done(M.think(H, o).m); }, 30); }
+  }
+  function cpuTurn() {
+    if (phase !== 'play' || mode !== 'cpu' || S[39] === mySide) return;
+    busy = true; update();
+    const e = epoch, t0 = Date.now();
+    ask({ ...M.LEVELS[level], rep: repLose ? 1 : 0 }, (m) => {
+      setTimeout(() => { if (e !== epoch || phase !== 'play') return; busy = false; doMove(m, false); }, Math.max(0, 480 - (Date.now() - t0)));
+    });
+  }
+  function finish(r) {
+    phase = 'over'; busy = false; asking = null; over = r; sel = -1; $('promo-ov').classList.add('hidden');
+    const L = r.w < 0 ? '' : nameOf(r.w), O = r.w < 0 ? '' : nameOf(r.w ^ 1);
+    $('result-title').textContent = r.w < 0 ? '引き分け' : mode === 'pvp' ? L + 'の勝ち！' : r.w === mySide ? 'あなたの勝ち！' : 'あなたの負け…';
+    $('result-detail').textContent = (r.why === 'mate' ? O + 'の王が詰みました。' : r.why === 'stuck' ? O + 'は指せる手がありません。' : r.why === 'resign' ? O + 'が投了しました。'
+      : r.why === 'perp' ? O + 'が王手をかけ続けて、同じ局面が4回出ました。' : '同じ局面が4回出ました（千日手）。' + (r.w < 0 ? '' : '後手の勝ちになる決まりです。')) + moves.length + '手でした。';
+    update();
+    const e = epoch;
+    setTimeout(() => { if (e !== epoch) return; $('overlay').classList.remove('hidden'); if (r.w < 0) sfx('collect'); else sfx(mode === 'pvp' || r.w === mySide ? 'win' : 'bad'); }, 1100);
+  }
+
+  /* ══════════════ 開始 ══════════════ */
+  function shuffled() { const a = NORMAL.slice(); for (let i = 4; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  function show() { $('overlay').classList.add('hidden'); $('promo-ov').classList.add('hidden'); $('menu').classList.add('hidden'); $('game').classList.remove('hidden'); }
+  function newGame(o) {
+    epoch++; job++; order = o || (shuf ? shuffled() : NORMAL); moves = []; replay();
+    phase = 'play'; busy = false; asking = null; over = null; sel = -1; unsure();
+    view = mode === 'pvp' ? 0 : mySide;
+    show(); sfx('deal'); update(); cpuTurn();
+  }
+  function localStart() { if (mode === 'cpu') mySide = side === 'r' ? (Math.random() < 0.5 ? 0 : 1) : +side; else mySide = 0; newGame(); }
+  let backToMenu = function () {
+    epoch++; job++; phase = 'menu'; busy = false; asking = null;
+    if (net) { try { net.close(); } catch (e) { /* noop */ } net = null; }
+    for (const i of ['overlay', 'promo-ov', 'game', 'online-status']) $(i).classList.add('hidden');
+    $('menu').classList.remove('hidden');
+  };
+
+  /* ══════════════ メニュー ══════════════ */
+  function pickRow(rowId, attr, onPick) {
+    $(rowId).addEventListener('click', (e) => { const b = e.target.closest('[data-' + attr + ']'); if (b) { onPick(b.dataset[attr]); syncMenu(); sfx('pick'); } });
+  }
+  function syncMenu() {
+    for (const [r, a, v] of [['mode-row', 'mode', mode], ['level-row', 'level', String(level)], ['side-row', 'side', side]])
+      [...$(r).children].forEach((x) => x.classList.toggle('sel', x.dataset[a] === v));
+    $('t-hint').classList.toggle('on', hint); $('t-shuf').classList.toggle('on', shuf); $('t-rep').classList.toggle('on', repLose);
+    $('online-block').classList.toggle('hidden', mode !== 'online');
+    $('level-block').classList.toggle('hidden', mode !== 'cpu');
+    $('start-btn').classList.toggle('hidden', mode === 'online');
+  }
+  pickRow('mode-row', 'mode', (v) => { mode = v; });
+  pickRow('level-row', 'level', (v) => { level = +v; });
+  pickRow('side-row', 'side', (v) => { side = v; });
+  $('t-hint').addEventListener('click', () => { hint = !hint; syncMenu(); sfx('pick'); });
+  $('t-shuf').addEventListener('click', () => { shuf = !shuf; syncMenu(); sfx('pick'); });
+  $('t-rep').addEventListener('click', () => { repLose = !repLose; syncMenu(); sfx('pick'); });
+  $('start-btn').addEventListener('click', localStart);
+  $('retry-btn').addEventListener('click', () => { if (net || mode === 'online') { backToMenu(); return; } localStart(); });
+  $('look-btn').addEventListener('click', () => $('overlay').classList.add('hidden'));
+  $('menu-btn').addEventListener('click', () => backToMenu());
+  $('quit-btn').addEventListener('click', () => backToMenu());
+
+  /* ══════════════ オンライン対戦 ══════════════ */
+  function showStatus(html) { const s = $('online-status'); s.classList.remove('hidden'); s.innerHTML = html; }
+  function broken(title, detail) {
+    if (phase === 'over') return;
+    epoch++; phase = 'over'; busy = false; asking = null; sel = -1; $('promo-ov').classList.add('hidden');
+    $('result-title').textContent = title; $('result-detail').textContent = detail;
+    update(); $('overlay').classList.remove('hidden');
+  }
+  const desync = () => { broken('通信がずれました', 'おたがいの盤が食いちがったため、ここで終わりにします。'); if (net) net.close(); };
+  const validOrder = (o) => Array.isArray(o) && o.length === 5 && o.slice().sort().join() === '2,3,4,5,6';
+  function netHandlers() {
+    return {
+      onSearch(text) {
+        showStatus(text + '<br /><button class="copy-btn" id="cancel-btn">さがすのをやめる</button>');
+        $('cancel-btn').addEventListener('click', () => { if (net) { net.close(); net = null; } $('online-status').classList.add('hidden'); });
+      },
+      onMatched() { /* 先手・後手は、つながってから部屋を作った側がくじで決める */ },
+      onReady(code) {
+        const url = new URL(location.href); url.searchParams.set('room', code);
+        showStatus('部屋コード <span class="room-code">' + code + '</span><br />友達はこの数字4ケタを「参加する」に入力してね。<br />' +
+          '<button class="copy-btn" id="copy-btn">招待URLをコピー</button>（URLから直接入ることもできます）<br />友達が来るのを待っています…');
+        $('copy-btn').addEventListener('click', () => navigator.clipboard?.writeText(url.toString()).then(
+          () => { $('copy-btn').textContent = 'コピーしました！'; }, () => { /* 手でコピーしてもらう */ }));
+      },
+      onConnect() {
+        if (net && net.isHost) {
+          mySide = Math.random() < 0.5 ? 0 : 1; const o = shuf ? shuffled() : NORMAL;
+          net.send({ t: 'cfg', order: o, rep: repLose, you: mySide ^ 1 }); newGame(o);
+        } else showStatus('接続しました！まもなく対戦が始まります…');
+      },
+      onData(d) {
+        if (!d || typeof d !== 'object') return;
+        if (d.t === 'cfg' && phase === 'menu' && net && !net.isHost) {
+          if (!validOrder(d.order)) return; repLose = !!d.rep; mySide = d.you ? 1 : 0; syncMenu(); newGame(d.order); return;
+        }
+        if (phase !== 'play') return;
+        if (d.t === 'resign') { finish({ w: mySide, why: 'resign' }); return; }
+        if (d.t === 'mv') { if (S[39] === mySide || d.n !== moves.length || !M.legal(S).includes(d.m)) { desync(); return; } doMove(d.m, false); }
+      },
+      onClose() {
+        if (mode !== 'online' || phase === 'over') return;
+        if (phase === 'menu') { showStatus('相手との接続が切れました。もう一度部屋を作り直してください。'); return; }
+        broken('接続が切れました', 'あいてとの通信が切れてしまいました。メニューから入り直してください。');
+      },
+      onError(e) { showStatus('' + BGP2P.errorText(e)); },
+    };
+  }
+  function openNet(f) { if (net) { try { net.close(); } catch (e) { /* noop */ } } net = f(); }
+  $('host-btn').addEventListener('click', () => { openNet(() => BGP2P.host('minishogi', netHandlers())); showStatus('部屋を作っています…'); });
+  function join(code) {
+    if (!/^\d{4}$/.test(code)) { showStatus('数字4ケタを入れてください。'); return; }
+    openNet(() => BGP2P.join('minishogi', code, netHandlers())); showStatus('つないでいます…');
+  }
+  $('join-btn').addEventListener('click', () => join($('join-code').value.trim()));
+  $('quick-btn').addEventListener('click', () => { openNet(() => BGP2P.quickMatch('minishogi', $('quick-pass').value.trim(), netHandlers())); });
+
+  /* ══════════════ 途中から再開する ══════════════ */
+  const resume = BodogeResume('minishogi', {
+    snapshot() {
+      if (!S || net || mode === 'online' || phase !== 'play') return null;
+      return { order: order, moves: moves, mode: mode, level: level, side: side, mySide: mySide, hint: hint, shuf: shuf, repLose: repLose };
+    },
+    restore(s) {
+      if (!s || !validOrder(s.order) || !Array.isArray(s.moves)) return false;
+      let p = M.start(s.order); for (const m of s.moves) { if (!M.legal(p).includes(m)) return false; p = M.apply(p, m); }
+      epoch++; ({ order, moves, mode, level, side, mySide, hint, shuf, repLose } = s);
+      replay(); phase = 'play'; busy = false; view = mode === 'pvp' ? 0 : mySide; syncMenu(); show(); update(); cpuTurn();
+      return true;
+    },
+  });
+  resume.watch();
+  const menuOnly = backToMenu;
+  backToMenu = function () { menuOnly(); resume.clear(); };
+  const roomParam = new URLSearchParams(location.search).get('room');
+  if (roomParam && /^\d{4}$/.test(roomParam)) { mode = 'online'; syncMenu(); $('join-code').value = roomParam; join(roomParam); }
+  else { syncMenu(); resume.restore(); }
+
+  /* ══════════════ 音 ══════════════ */
+  function paintSfx() {
+    const off = bgSfx.muted(), b = $('sfx-btn');
+    bgSetIcon(b, off ? 'mute' : 'sound', 17); b.title = off ? '音を出す' : '音を消す'; b.classList.toggle('off', off);
+  }
+  $('sfx-btn').addEventListener('click', () => { bgSfx.toggle(); paintSfx(); });
+  document.addEventListener('pointerdown', () => { try { bgSfx.arm(); } catch (e) { /* noop */ } }, { once: true });
+  paintSfx();
+
+  /* ══════════════ 自動テスト用の窓口 ══════════════ */
+  window.__minishogi = { state: () => ({ S: S ? [...S] : null, n: moves.length, order: order, phase: phase, mySide: mySide, view: view, busy: busy, over: over, sel: sel }), legal: () => M.legal(S), can: canAct };
+})();
+</script>
+<!-- 駄菓子屋レトロ: もとの指定を後ろから塗り替える -->
+<style>:root{--g-strong:#7a4a12;--g-on:#ffffff;--g-pale:#f0dfb8}</style>
+<link rel="stylesheet" href="/play/lib/theme-b.css">
+<script src="/play/lib/fit.js"></script>
+<script src="/play/lib/icons-auto.js"></script>
+<script src="/play/lib/rules.js"></script>
+</body>
+</html>

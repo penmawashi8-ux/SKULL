@@ -1,0 +1,3 @@
+self d3-3 REP0 n 902 w 478 l 379 dr 45 rep 45 ply 39810
+self d3-3 REP0 n 916 w 533 l 350 dr 33 rep 33 ply 39732
+self d3-3 REP0 n 978 w 565 l 379 dr 34 rep 34 ply 42741

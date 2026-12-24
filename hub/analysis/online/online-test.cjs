@@ -23,6 +23,7 @@ const [game = 'blokus', way = 'room'] = process.argv.slice(2);
   const [h, g] = pages;
   if (game === 'obake') await h.click('#peek-toggle');
   if (game === 'koikoi') await h.click('#t-peek');
+  if (game === 'minishogi') await h.click('#t-shuf');
   if (way === 'quick') {
     await h.click('#quick-btn'); await h.waitForFunction(() => /待って/.test(document.getElementById('online-status').textContent), null, { timeout: 30000 });
     await g.click('#quick-btn');
@@ -48,6 +49,7 @@ const [game = 'blokus', way = 'room'] = process.argv.slice(2);
   }
   if (game === 'obake') await require('./obake-play.cjs')(pages, process.argv[4] === 'cheat');
   if (game === 'koikoi') await require('./koikoi-play.cjs')(pages);
+  if (game === 'minishogi') await require('./minishogi-play.cjs')(pages);
   console.log('  JSエラー', errs.length, errs.slice(0, 3).join(' / '));
   await b.close(); if (errs.length) process.exit(1);
 })().catch(e => { console.error('失敗:', e.message.split('\n')[0]); process.exit(1); });

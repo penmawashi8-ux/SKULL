@@ -44,3 +44,7 @@ analysis/*/hex
 analysis/*/blokus
 analysis/*/obake
 analysis/koikoi/koikoi
+analysis/minishogi/minishogi
+analysis/minishogi/perft
+analysis/minishogi/out_feat.txt
+analysis/minishogi/part_*.txt

@@ -1,0 +1,4 @@
+// 実際の対局の形を数える: 何手で終わるか、打つ手・成る手の割合（ゲームのCPUつよいどうし・最初の4手はでたらめ）
+require('../../public/play/minishogi/engine.js'); const M = globalThis.MiniShogi, S = +process.argv[2] || 30, T = Date.now(); let g = 0, ply = 0, dr = 0, pr = 0, chk = 0, c = {};
+while (Date.now() - T < S * 1000) { const H = [M.start()]; let r; while (!(r = M.result(H, 1)) && H.length < 300) { const p = H[H.length - 1], L = M.legal(p), m = H.length < 5 ? L[Math.floor(Math.random() * L.length)] : M.think(H, { depth: 3, noise: 30, rep: 1 }).m; if ((m & 31) >= 25) dr++; if (m >> 10) pr++; ply++; H.push(M.apply(p, m)); if (M.inCheck(H[H.length - 1])) chk++; } g++; const k = r ? r.why : 'long'; c[k] = (c[k] || 0) + 1; }
+console.log(`局 ${g} 平均 ${(ply / g).toFixed(1)}手 打つ手 ${(100 * dr / ply).toFixed(1)}% 成る手 ${(100 * pr / ply).toFixed(1)}% 王手 ${(100 * chk / ply).toFixed(1)}% 終わりかた ${JSON.stringify(c)}`);
