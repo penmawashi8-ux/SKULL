@@ -55,6 +55,8 @@ THEME = {
     'hex':        ('#d0dcda', '#1d6660'),
     'obake':      ('#cfdfe4', '#4f93cf'),
     'blokus':     ('#ded6ef', '#4a3a85'),
+    'machinami':  ('#f3dcc8', '#9c4a1f'),
+    'minishogi':  ('#f0dfb8', '#7a4a12'),
     'koikoi':     ('#f3d9dc', '#a3243b'),
 }
 
@@ -502,6 +504,25 @@ def draw(gid, accent):
             out += suit(SPADE, x + 13, top + n * 13 + 1, 1.25, A)
         return out
 
+    if gid == 'machinami':
+        # 4枚のタイルが並んだ地図。道が左下から右へ抜け、家と森がある
+        out = ''
+        for x, y, c in ((29, 29, '#a9cf8f'), (60, 29, '#f0b08c'), (29, 60, '#ece3a8'), (60, 60, '#ece3a8')):
+            out += f'<rect x="{x}" y="{y}" width="31" height="31" fill="{c}" stroke="{INK}" stroke-width="3.5"/>'
+        road = 'M44.5 91V75.5H91'
+        out += f'<path d="{road}" fill="none" stroke="{INK}" stroke-width="13"/><path d="{road}" fill="none" stroke="{CARD}" stroke-width="7"/>'
+        for x, y in ((38, 46), (51, 43)):
+            out += f'<path d="M{x} {y}v9" stroke="{INK}" stroke-width="3.4"/><circle cx="{x}" cy="{y - 2}" r="6.4" fill="#4f8f4a" stroke="{INK}" stroke-width="2.8"/>'
+        out += (f'<rect x="67.5" y="43" width="16" height="11" fill="{CARD}" stroke="{INK}" stroke-width="2.8"/>'
+                f'<path d="M64 44 75.5 33.5 87 44Z" fill="#c8452f" stroke="{INK}" stroke-width="2.8" stroke-linejoin="round"/>')
+        return out
+    if gid == 'minishogi':
+        # 将棋の駒2枚。手前の駒は、上と左右ななめに動ける印つき
+        def koma(x, y, k, rot, fill, marks=''):
+            return (f'<g transform="rotate({rot} {x} {y}) translate({x} {y}) scale({k})">'
+                    f'<path d="M0-26 17-17 21 25H-21L-17-17Z" fill="{fill}" stroke="{INK}" stroke-width="{4/k:.1f}" stroke-linejoin="round"/>{marks}</g>')
+        king = f'<path d="M-9-8H9M0-8V14M-7 3H7M-11 14H11" stroke="{INK}" stroke-width="4" stroke-linecap="round" fill="none"/>'
+        return koma(79, 44, .72, 180, '#e9c98a') + koma(52, 66, 1.12, 0, CARD, king)
     if gid == 'koikoi':
         # 「芒に月」と「桜」の2枚。花札だとひと目で分かる組み合わせ
         petal = ''.join(f'<circle cx="{17 + 8 * dx:.1f}" cy="{25 + 8 * dy:.1f}" r="6.2" fill="#f6a8bd" stroke="{INK}" stroke-width="2.4"/>'

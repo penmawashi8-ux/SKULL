@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs><clipPath id="c-machinami"><circle cx="60" cy="60" r="49.8"/></clipPath></defs>
+  <circle cx="62" cy="63" r="52" fill="#4a3524" opacity="0.26"/>
+  <circle cx="60" cy="60" r="52" fill="#f3dcc8" stroke="#4a3524" stroke-width="4.5"/>
+  <rect x="29" y="29" width="31" height="31" fill="#a9cf8f" stroke="#4a3524" stroke-width="3.5"/><rect x="60" y="29" width="31" height="31" fill="#f0b08c" stroke="#4a3524" stroke-width="3.5"/><rect x="29" y="60" width="31" height="31" fill="#ece3a8" stroke="#4a3524" stroke-width="3.5"/><rect x="60" y="60" width="31" height="31" fill="#ece3a8" stroke="#4a3524" stroke-width="3.5"/><path d="M44.5 91V75.5H91" fill="none" stroke="#4a3524" stroke-width="13"/><path d="M44.5 91V75.5H91" fill="none" stroke="#fffaf0" stroke-width="7"/><path d="M38 46v9" stroke="#4a3524" stroke-width="3.4"/><circle cx="38" cy="44" r="6.4" fill="#4f8f4a" stroke="#4a3524" stroke-width="2.8"/><path d="M51 43v9" stroke="#4a3524" stroke-width="3.4"/><circle cx="51" cy="41" r="6.4" fill="#4f8f4a" stroke="#4a3524" stroke-width="2.8"/><rect x="67.5" y="43" width="16" height="11" fill="#fffaf0" stroke="#4a3524" stroke-width="2.8"/><path d="M64 44 75.5 33.5 87 44Z" fill="#c8452f" stroke="#4a3524" stroke-width="2.8" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,563 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<!-- ゲーム本体（iframe埋め込み用）。SEO上の正規ページは /games/backgammon 側。 -->
+<meta name="robots" content="noindex" />
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+<title>バックギャモン｜ボドゲ広場</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    font-family: 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
+    background: #cfdfe4;
+    color: #1f323b;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .screen { width: 100%; max-width: 520px; padding: 20px 16px 32px; }
+  .hidden { display: none !important; }
+
+  /* ── メニュー ── */
+  .menu-title-en { font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase; color: #1f323b; font-weight: 700; text-align: center; margin-bottom: 6px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+  .menu-title-en::before, .menu-title-en::after { content: ''; width: 22px; height: 1px; background: currentColor; opacity: 0.5; }
+  .menu-title { font-size: 25px; font-weight: 900; text-align: center; letter-spacing: 0.08em; margin-bottom: 4px; }
+  .menu-sub { font-size: 12px; color: #1f323b; text-align: center; margin-bottom: 26px; line-height: 1.7; }
+  .section-label { font-size: 11px; font-weight: 700; color: #1f323b; letter-spacing: 0.15em; margin: 18px 0 10px; }
+  .opt-row { display: flex; gap: 8px; }
+  .opt-btn {
+    flex: 1; padding: 13px 6px; border-radius: 14px; border: 2px solid rgba(31, 50, 59, 0.34);
+    background: rgba(31, 50, 59, 0.12); color: #1f323b;
+    font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.15s; font-family: inherit;
+  }
+  .opt-btn.sel { background: rgba(47, 93, 115, 0.26); border-color: #1f323b; color: #1f323b; }
+  .opt-btn:active { transform: scale(0.96); }
+  .opt-btn small { display: block; font-size: 10px; font-weight: 400; margin-top: 2px; }
+
+  .rule-card {
+    margin-top: 6px; border-radius: 16px; padding: 14px 16px;
+    background: rgba(47, 93, 115, 0.09);
+    border: 1.5px solid rgba(47, 93, 115, 0.38);
+  }
+  .rule-card + .rule-card { margin-top: 10px; }
+  .rule-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .rule-name { font-size: 14px; font-weight: 800; color: #1f323b; }
+  .rule-tag { font-size: 9px; font-weight: 700; color: #fff; background: #2f5d73; border-radius: 999px; padding: 2px 8px; letter-spacing: 0.08em; }
+  .rule-tag.std { color: #1f323b; background: rgba(31, 50, 59, 0.18); }
+  .rule-desc { font-size: 11.5px; color: #1f323b; line-height: 1.75; margin-top: 8px; }
+  .toggle {
+    position: relative; width: 52px; height: 28px; border-radius: 999px; border: none; cursor: pointer;
+    background: rgba(31, 50, 59, 0.36); transition: background 0.2s; flex-shrink: 0;
+  }
+  .toggle::after {
+    content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%;
+    background: #fff; transition: transform 0.2s;
+  }
+  .toggle.on { background: #2f5d73; }
+  .toggle.on::after { transform: translateX(24px); background: #eaf2f4; }
+
+  .start-btn {
+    display: block; width: 100%; margin-top: 26px; padding: 16px; border: none; border-radius: 999px;
+    background: #2f5d73; color: #fff; font-size: 16px; font-weight: 900;
+    letter-spacing: 0.1em; cursor: pointer; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.26); font-family: inherit;
+    transition: transform 0.15s;
+  }
+  .start-btn:active { transform: scale(0.97); }
+  .start-btn:disabled { opacity: 0.4; cursor: default; }
+
+  /* ── オンライン対戦 ── */
+  .online-box { margin-top: 6px; display: flex; flex-direction: column; gap: 10px; }
+  .online-note { font-size: 11px; color: #1f323b; line-height: 1.7; }
+  .join-row { display: flex; gap: 8px; }
+  .code-input {
+    flex: 1; min-width: 0; padding: 12px 14px; border-radius: 14px; border: 2px solid rgba(31, 50, 59, 0.38);
+    background: rgba(31, 50, 59, 0.14); color: #1f323b; font-size: 16px; font-weight: 800; letter-spacing: 0.25em;
+    text-transform: uppercase; font-family: inherit; outline: none;
+  }
+  .code-input:focus { border-color: #1f323b; }
+  .join-btn {
+    padding: 12px 20px; border-radius: 14px; border: 2px solid rgba(47, 93, 115, 0.55);
+    background: rgba(47, 93, 115, 0.16); color: #1f323b; font-size: 13px; font-weight: 800;
+    cursor: pointer; font-family: inherit; flex-shrink: 0;
+  }
+  .online-status {
+    border-radius: 14px; padding: 14px 16px; background: rgba(31, 50, 59, 0.12);
+    border: 1.5px solid rgba(31, 50, 59, 0.29); font-size: 12px; line-height: 1.8;
+    color: #1f323b; word-break: break-all;
+  }
+  .online-status .room-code { font-size: 26px; font-weight: 900; letter-spacing: 0.3em; color: #1f323b; }
+  .copy-btn {
+    margin-top: 8px; padding: 9px 16px; border-radius: 999px; border: 1.5px solid rgba(47, 93, 115, 0.55);
+    background: rgba(47, 93, 115, 0.14); color: #1f323b; font-size: 12px; font-weight: 800;
+    cursor: pointer; font-family: inherit;
+  }
+
+  /* ── ゲーム画面 ── */
+  .hud { display: flex; align-items: stretch; gap: 8px; margin-bottom: 10px; }
+  .p-chip {
+    flex: 1; border-radius: 14px; padding: 8px 12px; border: 2px solid rgba(31, 50, 59, 0.24);
+    background: rgba(31, 50, 59, 0.10); transition: all 0.25s; display: flex; align-items: center; gap: 10px;
+  }
+  .p-chip.active { border-color: #1f323b; background: rgba(47, 93, 115, 0.18); }
+  .p-chip.done { opacity: 0.5; }
+  .p-chip svg { width: 26px; height: 26px; flex-shrink: 0; }
+  .p-chip .p-name { font-size: 10px; font-weight: 700; color: #1f323b; }
+  .p-chip .p-goal { font-size: 13px; font-weight: 900; line-height: 1.2; }
+  .hud-mid { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 46px; }
+  .hud-vs { font-size: 11px; font-weight: 900; color: #1f323b; letter-spacing: 0.1em; }
+  .hud-rule { font-size: 9px; font-weight: 700; color: #1f323b; margin-top: 2px; white-space: nowrap; }
+
+  .banner {
+    min-height: 34px; display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 800; margin-bottom: 10px; border-radius: 12px;
+    color: #1f323b; background: rgba(31, 50, 59, 0.10);
+    padding: 6px 12px; text-align: center; line-height: 1.5; transition: all 0.2s;
+  }
+  .banner.good { color: #1f323b; background: rgba(47, 93, 115, 0.20); }
+  .banner.bonus { color: #fff; background: #2f5d73; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.3); }
+
+  .chips { display: flex; gap: 6px; margin-bottom: 8px; }
+  .chip { flex: 1; min-width: 0; display: flex; align-items: center; gap: 5px; padding: 7px 8px; border: 2px solid #4a3524; border-radius: 11px; background: #fffaf0; font-size: 11px; font-weight: 700; }
+  .chip.active { background: #ffd277; }
+  .chip .cn { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; }
+  .chip b { font-size: 17px; font-weight: 900; }
+  .cdot { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid #4a3524; flex-shrink: 0; }
+  .chip .cn small { display: block; font-size: 10px; font-weight: 500; }
+  .chip i { font-style: normal; font-size: 11px; }
+  .board-wrap { background: #b98550; border: 4px solid #4a3524; border-radius: 10px; padding: 2px; }
+  .board-wrap svg { display: block; width: 100%; height: auto; touch-action: manipulation; }
+  .hit { fill: transparent; cursor: pointer; }
+  .cnt { font-size: 10.5px; font-weight: 900; text-anchor: middle; font-family: inherit; }
+  .dice { display: flex; gap: 9px; align-items: center; justify-content: center; height: 54px; margin-top: 10px; }
+  .big { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 54px; font-family: inherit; font-weight: 700; color: #4a3524; font-size: 15px; border: 3px solid #4a3524; border-radius: 14px; background: #ffd277; cursor: pointer; }
+  .ctl-btn.hot { background: #bfe3d2; border-color: #1f6b4f; }
+
+  /* ── 操作まわり ── */
+  .ctl-row { display: flex; gap: 8px; margin-top: 10px; }
+  .ctl-btn {
+    flex: 1; padding: 11px 4px; border-radius: 13px; border: 2px solid rgba(47, 93, 115, 0.5);
+    background: rgba(47, 93, 115, 0.15); color: #1f323b; font-size: 12.5px; font-weight: 800;
+    cursor: pointer; font-family: inherit;
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  }
+  .ctl-btn:disabled { opacity: 0.35; cursor: default; }
+  .ctl-btn.warn { border-color: rgba(176, 58, 58, 0.55); background: rgba(176, 58, 58, 0.14); }
+  .ctl-btn:active:not(:disabled) { transform: scale(0.96); }
+
+  .side-note { font-size: 10px; text-align: center; margin-top: 10px; color: #1f323b; opacity: 0.85; line-height: 1.6; }
+
+  .quit-row { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 16px; }
+  .icon-btn {
+    width: 36px; height: 36px; border-radius: 50%; display: inline-flex; align-items: center;
+    justify-content: center; cursor: pointer; font-family: inherit;
+    background: rgba(31, 50, 59, 0.14); border: 1px solid rgba(31, 50, 59, 0.29); color: #1f323b;
+  }
+  .icon-btn.off { opacity: 0.55; }
+  .quit-btn {
+    background: rgba(31, 50, 59, 0.14); border: 1px solid rgba(31, 50, 59, 0.29); color: #1f323b;
+    font-size: 11px; font-weight: 700; border-radius: 999px; padding: 8px 20px; cursor: pointer; font-family: inherit;
+  }
+
+  /* ── 結果オーバーレイ ── */
+  .overlay {
+    position: fixed; inset: 0; background: rgba(207, 223, 228, 0.86); z-index: 50;
+    display: flex; align-items: center; justify-content: center; padding: 24px;
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  }
+  .result-box {
+    width: 100%; max-width: 340px; border-radius: 22px; padding: 30px 24px; text-align: center;
+    background: #eaf2f4; border: 2px solid rgba(47, 93, 115, 0.45);
+    box-shadow: 0 12px 40px rgba(90, 120, 135, 0.4);
+  }
+  .result-title { font-size: 22px; font-weight: 900; margin-bottom: 6px; }
+  .result-detail { font-size: 13px; color: #1f323b; margin-bottom: 22px; line-height: 1.7; }
+  .result-btns { display: flex; flex-direction: column; gap: 10px; }
+  .r-btn { padding: 13px; border-radius: 999px; border: none; font-size: 14px; font-weight: 800; cursor: pointer; font-family: inherit; }
+  .r-btn.primary { background: #2f5d73; color: #fff; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.24); }
+  .r-btn.ghost { background: rgba(31, 50, 59, 0.17); color: #1f323b; border: 1px solid rgba(31, 50, 59, 0.34); }
+  .home-link {
+    display: block; margin: 20px auto 0; text-align: center;
+    font-size: 12px; color: #1f323b; text-decoration: underline;
+    text-underline-offset: 3px; padding: 8px;
+  }
+  .home-link:active { opacity: 0.6; }
+</style>
+</head>
+<body>
+
+<!-- ── メニュー画面 ── -->
+<div class="screen" id="menu">
+  <p class="menu-title-en"><span>Backgammon</span></p>
+  <h1 class="menu-title">バックギャモン</h1>
+  <p class="menu-sub">サイコロで駒を進める、世界中で親しまれてきたゲーム。<br />駒を先に全部、盤の外へ上げたほうの勝ち。</p>
+
+  <p class="section-label" data-icon="gamepad">あそびかた</p>
+  <div class="opt-row" id="mode-row">
+    <button class="opt-btn sel" data-mode="cpu">CPUと対戦</button>
+    <button class="opt-btn" data-mode="pvp">2人で<small>（1台で交互に）</small></button>
+    <button class="opt-btn" data-mode="online">オンライン対戦<small>（2人）</small></button>
+  </div>
+
+  <div id="online-block" class="hidden">
+    <p class="section-label" data-icon="globe">オンライン対戦</p>
+    <div class="online-box">
+      <button class="join-btn" id="quick-btn" style="width:100%;padding:14px;" data-icon="dice">野良マッチで対戦相手を探す</button>
+      <input class="code-input" id="quick-pass" maxlength="12" placeholder="あいことば（任意）" autocomplete="off" style="letter-spacing:normal;font-size:13px;" />
+      <p class="online-note" style="margin:0;">あいことば無しなら誰とでも、入れると同じあいことばの人とだけマッチします。</p>
+      <div style="height:1px;background:rgba(43, 35, 64, 0.24);margin:4px 0;"></div>
+      <button class="join-btn" id="host-btn" style="width:100%;padding:14px;" data-icon="key">部屋を作って友達を招待する</button>
+      <div class="join-row">
+        <input class="code-input" id="join-code" maxlength="4" inputmode="numeric" pattern="[0-9]*" placeholder="数字4ケタ" autocomplete="off" />
+        <button class="join-btn" id="join-btn">参加する</button>
+      </div>
+      <div class="online-status hidden" id="online-status"></div>
+      <p class="online-note">
+        部屋を作ると数字4ケタの部屋コードが表示されます。友達に伝えて「参加する」に入力してもらえば対戦開始。
+        何点先取かは部屋を作った側（野良マッチでは先に待っていた側）のものが適用されます。
+        ※P2P通信のため、一部のネットワーク環境では接続できないことがあります。
+      </p>
+    </div>
+  </div>
+
+  <div id="level-block">
+    <p class="section-label" data-icon="cpu">CPUの強さ</p>
+    <div class="opt-row" id="level-row">
+      <button class="opt-btn" data-level="0">よわい</button>
+      <button class="opt-btn sel" data-level="1">ふつう</button>
+      <button class="opt-btn" data-level="2">つよい</button>
+      <button class="opt-btn" data-level="3">最強</button>
+    </div>
+  </div>
+
+  <p class="section-label" data-icon="target">長さ</p>
+  <div class="opt-row" id="size-row">
+    <button class="opt-btn sel" data-goal="1">1ゲーム</button>
+    <button class="opt-btn" data-goal="3">3点先取</button>
+    <button class="opt-btn" data-goal="5">5点先取</button>
+  </div>
+
+  <p class="section-label" data-icon="flag">設定</p>
+  <div class="rule-card">
+    <div class="rule-head"><div><span class="rule-name">あぶない形を教える</span> <span class="rule-tag std">はじめての人向け</span></div>
+      <button class="toggle" id="t-hint" aria-label="あぶない形を教えるの有効・無効"></button></div>
+    <p class="rule-desc">動かし終わったとき、相手の次の目36通りのうち、何通りで自分の駒が取られるかを出します。</p>
+  </div>
+
+  <button class="start-btn" id="start-btn" data-icon="play:17"><span>ゲームスタート</span></button>
+
+  <a class="home-link" href="/" target="_top">← ボドゲ広場へもどる</a>
+</div>
+
+<!-- ── ゲーム画面 ── -->
+<div class="screen hidden" id="game">
+  <div class="chips" id="chips"></div>
+  <div class="banner" id="banner"></div>
+  <div class="board-wrap"><svg id="board" aria-label="バックギャモンの盤"></svg></div>
+  <div class="dice" id="dice"></div>
+  <div class="ctl-row">
+    <button class="ctl-btn" id="undo-btn" data-icon="undo:14"><span>1つもどす</span></button>
+    <button class="ctl-btn" id="ok-btn" data-icon="check:14"><span>決定</span></button>
+  </div>
+  <p class="side-note" id="side-note"></p>
+  <div class="quit-row">
+    <button class="icon-btn" id="sfx-btn" title="音"></button>
+    <button class="quit-btn" id="quit-btn" data-icon="back:15"><span>メニューにもどる</span></button>
+  </div>
+</div>
+
+<!-- ── 結果 ── -->
+<div class="overlay hidden" id="overlay">
+  <div class="result-box">
+    <p class="result-title" id="result-title"></p>
+    <p class="result-detail" id="result-detail"></p>
+    <div class="result-btns">
+      <button class="r-btn primary" id="retry-btn">もう一度あそぶ</button>
+      <button class="r-btn ghost" id="look-btn">盤を見る</button>
+      <button class="r-btn ghost" id="menu-btn">メニューにもどる</button>
+    </div>
+  </div>
+</div>
+
+<!-- あそびかた（/play/lib/rules.js が読む） -->
+<template id="rules-body">
+  <p class="goal">自分の15枚の駒を、サイコロで進めます。<b>先に全部を盤の外へ上げた人</b>の勝ちです。</p>
+  <h3>進む向き</h3>
+  <p>白は、右上から左へ進み、左下へまわって、右下へ帰ります。赤はその逆の道です。最後の6列が自分の<b>陣地</b>です。</p>
+  <h3>自分の番にすること</h3>
+  <ol>
+    <li>サイコロを2つ振ります。目の数だけ、駒を進めます。1つの駒に2つの目を使っても、2つの駒に分けてもかまいません。</li>
+    <li>ゾロ目なら、同じ目を4回使えます。</li>
+    <li>緑の丸の駒をタップして、明るくなった先をタップします。全部動かしたら「決定」です。</li>
+  </ol>
+  <h3>止まれる場所</h3>
+  <ul>
+    <li>相手の駒が<b>2枚以上</b>ある列には、止まれません。</li>
+    <li>相手の駒が<b>1枚だけ</b>の列に止まると、その駒を<b>たたいて</b>、まん中のバーに送れます。</li>
+    <li>バーに駒がある人は、まずそれを、相手の陣地へ戻さなければいけません。戻れないときは、番がなくなります。</li>
+  </ul>
+  <h3>上がり</h3>
+  <p>15枚が全部、自分の陣地に入ったら、盤の外へ上げられます。目の数とぴったりの列の駒を上げます。目のほうが大きいときは、いちばん遠い列の駒を上げられます。</p>
+  <h3>目は、できるだけ使う</h3>
+  <p>動かせるかぎり、2つの目を両方使います。どちらか1つしか使えないときは、大きいほうを使います。</p>
+  <h3>点</h3>
+  <ul>
+    <li>ふつうの勝ち：1点</li>
+    <li>相手が1枚も上がっていない（<b>ギャモン</b>）：2点</li>
+    <li>そのうえ、相手の駒がバーか自分の陣地に残っている（<b>バックギャモン</b>）：3点</li>
+  </ul>
+  <p>点を2倍にしていく「ダブリングキューブ」は使いません。</p>
+</template>
+
+<script src="/play/lib/icons.js"></script>
+<script src="/play/lib/sfx.js"></script>
+<script src="/play/lib/peerjs.min.js"></script>
+<script src="/play/lib/p2p.js"></script>
+<script src="/play/lib/resume.js"></script>
+<script src="/play/backgammon/net.js"></script>
+<script src="/play/backgammon/engine.js"></script>
+<script>
+(() => {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const sfx = (n, a) => { try { bgSfx.play(n, a); } catch (e) { /* 音が出ないだけ */ } };
+  const B = window.BG, INK = '#4a3524', COL = ['#fffaf0', '#9e2f3c'], ED = ['#4a3524', '#5b1620'], NAMES = ['白', '赤'];
+
+  /* ══════════════ 状態 ══════════════
+   * S: {a: 盤, turn, step: 'roll'|'move', dice, left: 残りの目, hist: この番に動かした手, n: 進んだ数, score, game} */
+  let S = null, mode = 'cpu', level = 1, goal = 1, risk = true, mySide = 0, phase = 'menu';
+  let sel = 0, busy = false, epoch = 0, net = null, note = '', rolling = null, worker = null, wid = 0, lastTo = [], riskN = -1;
+  const d6 = () => 1 + Math.floor(Math.random() * 6);
+  const okDice = (d) => Array.isArray(d) && d.length === 2 && d.every((x) => [1, 2, 3, 4, 5, 6].includes(x)), okOpen = (d) => okDice(d) && d[0] !== d[1];
+  function opening() { let a, b; do { a = d6(); b = d6(); } while (a === b); return [a, b]; }     // [白, 赤] の1つずつ。大きいほうが先
+  const nameOf = (p) => (mode === 'pvp' ? NAMES[p] : p === mySide ? 'あなた' : mode === 'online' ? '相手' : 'CPU');
+  const canAct = () => phase === 'play' && !busy && !rolling && (mode === 'pvp' || S.turn === mySide);
+  const legal = () => (S.step === 'move' ? B.nexts(S.a, S.turn, S.left, S.dice) : []);
+  /* f の駒が、続けて動かせば届くところ。{先: [[f,d],…]} */
+  function reach(f) {
+    const out = {}; (function go(a, left, at, mv) { for (const m of B.nexts(a, S.turn, left, S.dice)) if (m.f === at) { const b = B.step(a, S.turn, m.f, m.d), r = left.slice(); r.splice(r.indexOf(m.d), 1); const q = mv.concat([[m.f, m.d]]); if (!out[m.t] || out[m.t].length > q.length) out[m.t] = q; if (m.t && r.length) go(b, r, m.t, q); } })(S.a, S.left, f, []);
+    return out;
+  }
+
+  /* ══════════════ 絵 ══════════════
+   * 列は左から 6本・バー・6本・上がり。白の1〜6が右下、赤はその裏側 */
+  const CW = 23, BAR = 24, LX = 6, H = 306;
+  const colX = (c) => LX + c * CW + (c > 5 ? BAR : 0) + CW / 2;
+  function place(p, i) { const w = p ? 25 - i : i; return w <= 12 ? { x: colX(12 - w), up: 0 } : { x: colX(w - 13), up: 1 }; }     // 白から見た番号に直して場所へ
+  const OFFX = LX + 12 * CW + BAR + 15;
+  function man(x, y, p, r) { return '<circle cx="' + x + '" cy="' + y + '" r="' + (r || 10.4) + '" fill="' + COL[p] + '" stroke="' + ED[p] + '" stroke-width="1.6"/><circle cx="' + x + '" cy="' + y + '" r="' + ((r || 10.4) - 4) + '" fill="none" stroke="' + (p ? '#e5a7a0' : '#d8b98a') + '" stroke-width="1.2"/>'; }
+  function draw() {
+    const act = canAct() && S.step === 'move', p = S.turn, L = act ? legal() : [], src = new Set(L.map((m) => m.f)), to = act && sel ? reach(sel) : {};
+    let h = '<rect width="336" height="' + H + '" fill="#e9d3a4"/><rect x="' + (LX + 6 * CW) + '" y="0" width="' + BAR + '" height="' + H + '" fill="#b98550"/><rect x="' + (OFFX - 13) + '" y="4" width="30" height="' + (H - 8) + '" rx="4" fill="#caa068" stroke="' + INK + '" stroke-width="1"/>';
+    for (let c = 0; c < 12; c++) for (const up of [0, 1]) { const x = colX(c), dark = (c + up) % 2; h += '<path d="M' + (x - CW / 2 + .8) + ' ' + (up ? 2 : H - 2) + 'L' + x + ' ' + (up ? 126 : H - 126) + 'L' + (x + CW / 2 - .8) + ' ' + (up ? 2 : H - 2) + 'Z" fill="' + (dark ? '#c0763f' : '#8fae84') + '" stroke="' + INK + '" stroke-width=".7"/>'; }
+    const mark = (x, y, w, hh) => '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + hh + '" rx="4" fill="rgba(255,243,184,.75)" stroke="#1f6b4f" stroke-width="2" stroke-dasharray="4 3"/>';
+    for (const t in to) { if (+t === 0) h += mark(OFFX - 12, p ? 6 : H / 2 + 4, 28, H / 2 - 10); else { const q = place(p, +t); h += mark(q.x - CW / 2 + 1, q.up ? 4 : H - 144, CW - 2, 140); } }
+    for (let s = 0; s < 2; s++) for (let i = 1; i < 25; i++) {
+      const n = S.a[s][i]; if (!n) continue; const q = place(s, i), gap = n > 5 ? 100 / (n - 1) : 21.4;
+      for (let k = 0; k < n; k++) { const y = 13 + k * gap; h += man(q.x, q.up ? y : H - y, s); }
+      const ty = 13 + (n - 1) * gap, y = q.up ? ty : H - ty; if (n > 5) h += '<text class="cnt" x="' + q.x + '" y="' + (y + 3.6) + '" fill="' + (s ? '#fffaf0' : INK) + '">' + n + '</text>';
+      if (act && s === p && src.has(i)) h += '<circle cx="' + q.x + '" cy="' + y + '" r="11.4" fill="none" stroke="' + (sel === i ? '#b3261e' : '#1f6b4f') + '" stroke-width="3"/>';
+    }
+    for (let s = 0; s < 2; s++) {
+      const n = S.a[s][25], bx = LX + 6 * CW + BAR / 2, by = s ? H / 2 + 34 : H / 2 - 34; if (n) { h += man(bx, by, s) + (n > 1 ? '<text class="cnt" x="' + bx + '" y="' + (by + 3.6) + '" fill="' + (s ? '#fffaf0' : INK) + '">' + n + '</text>' : ''); if (act && s === p && src.has(25)) h += '<circle cx="' + bx + '" cy="' + by + '" r="11.8" fill="none" stroke="' + (sel === 25 ? '#b3261e' : '#1f6b4f') + '" stroke-width="3"/>'; }
+      for (let k = 0; k < S.a[s][0]; k++) h += '<rect x="' + (OFFX - 10) + '" y="' + (s ? 9 + k * 9 : H - 17 - k * 9) + '" width="24" height="7.8" rx="1.6" fill="' + COL[s] + '" stroke="' + ED[s] + '" stroke-width="1"/>';
+    }
+    lastTo.forEach(([s, i]) => { if (!i || i > 24 || !S.a[s][i]) return; const q = place(s, i); h += '<circle cx="' + q.x + '" cy="' + (q.up ? 140 : H - 140) + '" r="3.2" fill="#b3261e"/>'; });
+    for (let c = 0; c < 12; c++) for (const up of [0, 1]) h += '<rect class="hit" data-w="' + (up ? c + 13 : 12 - c) + '" x="' + (colX(c) - CW / 2) + '" y="' + (up ? 0 : H / 2) + '" width="' + CW + '" height="' + H / 2 + '"/>';
+    h += '<rect class="hit" data-w="bar" x="' + (LX + 6 * CW) + '" y="0" width="' + BAR + '" height="' + H + '"/><rect class="hit" data-w="off" x="' + (OFFX - 14) + '" y="0" width="34" height="' + H + '"/>';
+    $('board').setAttribute('viewBox', '0 0 336 ' + H); $('board').innerHTML = h;
+  }
+  const PIP = { 1: [[10, 10]], 2: [[6, 6], [14, 14]], 3: [[5.5, 5.5], [10, 10], [14.5, 14.5]], 4: [[6, 6], [14, 6], [6, 14], [14, 14]], 5: [[5.5, 5.5], [14.5, 5.5], [10, 10], [5.5, 14.5], [14.5, 14.5]], 6: [[6, 5], [6, 10], [6, 15], [14, 5], [14, 10], [14, 15]] };
+  const die = (n, px, used) => '<svg viewBox="0 0 20 20" width="' + px + '" height="' + px + '"' + (used ? ' style="opacity:.32"' : '') + '><rect x="1" y="1" width="18" height="18" rx="4" fill="#fffaf0" stroke="' + INK + '" stroke-width="1.6"/>' + PIP[n].map((p) => '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="1.9" fill="' + (n === 1 ? '#b3261e' : INK) + '"/>').join('') + '</svg>';
+  function dieRow() {
+    if (rolling) return rolling.map((n) => die(n, 40)).join(''); if (!S.dice) return ''; const all = S.dice[0] === S.dice[1] ? Array(4).fill(S.dice[0]) : S.dice.slice(), l = S.left.slice();
+    return all.map((n) => { const k = l.indexOf(n); if (k >= 0) l.splice(k, 1); return die(n, 40, k < 0); }).join('');
+  }
+  function update() {
+    $('chips').innerHTML = [0, 1].map((p) => '<div class="chip' + (phase === 'play' && S.turn === p ? ' active' : '') + '"><span class="cdot" style="background:' + COL[p] + '"></span><span class="cn">' + nameOf(p) + '<small>のこり ' + B.pip(S.a[p]) + '目</small></span>' + (goal > 1 ? '<b>' + S.score[p] + '<i>/' + goal + '</i></b>' : '') + '</div>').join('');
+    const act = canAct(), b = $('banner'), L = act ? legal() : []; let t, k = '';
+    if (phase === 'over' || phase === 'between') { t = $('result-title').textContent; k = 'bonus'; }
+    else if (rolling) t = nameOf(S.turn) + 'がサイコロを振っています';
+    else if (!act) t = note || nameOf(S.turn) + (mode === 'cpu' ? 'が考えています…' : 'の番です');
+    else { k = 'good'; const w = mode === 'pvp' ? nameOf(S.turn) + '：' : ''; t = S.step === 'roll' ? note + w + 'サイコロを振ってください' : L.length ? note + w + (sel ? '動かす先をタップ' : S.a[S.turn][25] ? 'バーの駒を先に戻します' : '緑の丸の駒をタップ') : w + (S.hist.length ? 'これでよければ「決定」' : '動かせる駒がありません'); }
+    b.textContent = t; b.className = 'banner ' + k;
+    $('dice').innerHTML = act && S.step === 'roll' ? '<button class="big" id="roll-btn">' + die(3, 24) + die(5, 24) + '<span>サイコロを振る</span></button>' : dieRow();
+    $('undo-btn').disabled = !act || !S.hist.length; $('ok-btn').disabled = !act || S.step !== 'move' || L.length > 0; $('ok-btn').classList.toggle('hot', !$('ok-btn').disabled);
+    $('ok-btn').querySelector('span').textContent = act && S.step === 'move' && !L.length && !S.hist.length ? '番をわたす' : '決定';
+    if (act && S.step === 'move' && !L.length && risk && S.hist.length && riskN < 0) riskN = hitCount();
+    $('side-note').textContent = phase !== 'play' ? '' : act && risk && riskN >= 0 && !L.length && S.hist.length ? (riskN ? '次の相手の目36通りのうち、' + riskN + '通りで、あなたの駒が取られる形です。' : '次の番に取られる心配はありません。') : 'あなたの駒は' + (mySide ? '赤' : '白') + '。' + (mySide ? '右上' : '右下') + 'へ集めてから、盤の外へ上げます。';
+    if (mode === 'pvp' && $('side-note').textContent.startsWith('あなたの駒は')) $('side-note').textContent = '白は右下、赤は右上へ集めてから、盤の外へ上げます。';
+    draw();
+  }
+  /* 相手の次の目36通りのうち、自分の駒をたたける目の数 */
+  function hitCount() { let n = 0; const p = S.turn; for (let x = 1; x < 7; x++) for (let y = 1; y <= x; y++) if (B.plays(S.a, 1 - p, x === y ? [x, x, x, x] : [x, y]).some((q) => q.a[p][25] > S.a[p][25])) n += x === y ? 1 : 2; return n; }
+
+  /* ══════════════ 操作 ══════════════ */
+  $('board').addEventListener('click', (ev) => {
+    const el = ev.target.closest('[data-w]'); if (!el || !canAct() || S.step !== 'move') return; const p = S.turn, w = el.dataset.w, i = w === 'bar' ? 25 : w === 'off' ? 0 : p ? 25 - +w : +w;
+    if (sel) { const r = reach(sel); if (r[i]) { moveBy(r[i]); return; } }
+    if (i && sel !== i && legal().some((m) => m.f === i)) { sel = i; sfx('pick'); } else sel = 0;
+    update();
+  });
+  function moveBy(mv) { let hit = false; for (const [f, d] of mv) { const b = B.step(S.a, S.turn, f, d); hit = hit || b.hit; S.hist.push([f, d, S.a]); S.a = B.copy(b); S.left.splice(S.left.indexOf(d), 1); } sfx(hit ? 'special' : 'place'); sel = 0; riskN = -1; note = hit ? 'たたいた！ ' : ''; lastTo = []; const L = legal(); if (L.length && L.every((m) => m.f === 25)) sel = 25; update(); }
+  $('undo-btn').addEventListener('click', () => { if (!canAct() || !S.hist.length) return; const [, d, a] = S.hist.pop(); S.a = a; S.left.push(d); sel = 0; note = ''; riskN = -1; sfx('undo'); update(); });
+  $('ok-btn').addEventListener('click', () => { if (!canAct() || S.step !== 'move' || legal().length) return; const mv = S.hist.map((x) => [x[0], x[1]]); if (net) net.send({ t: 'mv', n: S.n, mv: mv }); endTurn(mv); });
+  $('dice').addEventListener('click', (ev) => { if (!ev.target.closest('#roll-btn') || !canAct() || S.step !== 'roll') return; const d = [d6(), d6()]; if (net) net.send({ t: 'roll', n: S.n, d: d }); doRoll(d); });
+
+  /* ══════════════ 進行 ══════════════ */
+  function doRoll(d) {
+    const e = epoch; let k = 0; sfx('flip'); note = ''; S.n++; S.step = 'move'; S.dice = d.slice(); S.left = d[0] === d[1] ? Array(4).fill(d[0]) : d.slice(); S.hist = []; sel = 0; riskN = -1;
+    (function f() { if (e !== epoch) return; if (k++ < 6) { rolling = [d6(), d6()]; update(); setTimeout(f, 60); return; } rolling = null; afterRoll(); }());
+  }
+  function afterRoll() { const L = legal(); if (canAct() && L.length && L.every((m) => m.f === 25)) sel = 25; lastTo = canAct() ? [] : lastTo; update(); if (mode === 'cpu' && S.turn !== mySide) think(); }
+  function okMoves(mv) { let a = S.a, l = S.left.slice(); for (const x of mv) { if (!Array.isArray(x) || !B.nexts(a, S.turn, l, S.dice).some((m) => m.f === x[0] && m.d === x[1])) return false; a = B.step(a, S.turn, x[0], x[1]); l.splice(l.indexOf(x[1]), 1); } return !B.nexts(a, S.turn, l, S.dice).length; }
+  /* 相手の手を、1つずつ動かして見せる */
+  function showMoves(mv) {
+    const e = epoch, p = S.turn; busy = true; lastTo = []; note = mv.length ? '' : nameOf(p) + 'は動かせません'; update(); let k = 0;
+    (function f() { if (e !== epoch) return; if (k < mv.length) { const [fr, d] = mv[k++], b = B.step(S.a, p, fr, d); if (b.hit) note = nameOf(p) + 'にたたかれた！'; sfx(b.hit ? 'special' : 'place'); S.a = B.copy(b); S.left.splice(S.left.indexOf(d), 1); lastTo.push([p, Math.max(0, fr - d)]); update(); setTimeout(f, 380); return; } busy = false; endTurn(mv); }());
+  }
+  function endTurn(mv) {
+    const p = S.turn, w = B.done(S.a, p); S.n++; if (w) { finish(p, w); return; }
+    const n = mv.length ? note : nameOf(p) + 'は動かせませんでした。 '; S.turn = 1 - p; S.step = 'roll'; S.dice = null; S.left = []; S.hist = []; sel = 0; riskN = -1; note = p === mySide && mode !== 'pvp' ? '' : n && !n.endsWith(' ') ? n + ' ' : n; update(); cpuRoll();
+  }
+  function cpuRoll() { if (phase === 'play' && mode === 'cpu' && S.turn !== mySide && S.step === 'roll') { const e = epoch; busy = true; update(); setTimeout(() => { if (e !== epoch) return; busy = false; doRoll([d6(), d6()]); }, 450); } }
+  function think() {
+    const e = epoch, id = ++wid, L = B.nexts(S.a, S.turn, S.left, S.dice); busy = true; update(); if (!L.length) { setTimeout(() => { if (e === epoch) showMoves([]); }, 700); return; }
+    const go = (mv) => { if (e !== epoch || id !== wid) return; wid++; setTimeout(() => { if (e === epoch) showMoves(mv); }, 300); }, here = () => go(B.pick(S.a, S.turn, S.left, level).mv);
+    if (!worker) { try { worker = new Worker('engine.js'); worker.onerror = () => { worker = 0; }; } catch (x) { worker = 0; } }
+    if (worker) { worker.onmessage = (v) => { if (v.data.id === id) go(v.data.mv); }; worker.postMessage({ id: id, a: S.a, p: S.turn, dice: S.left, lv: level }); setTimeout(() => { if (e === epoch && id === wid) here(); }, 6000); } else setTimeout(here, 30);
+  }
+  function finish(w, pt) {
+    S.score[w] += pt; const last = S.score[w] >= goal, kind = ['', '', 'ギャモン勝ち（2点）', 'バックギャモン勝ち（3点）'][pt]; phase = last ? 'over' : 'between'; busy = false; note = '';
+    const me = mode === 'pvp' || w === mySide; $('result-title').textContent = last ? (mode === 'pvp' ? nameOf(w) + 'の勝ち！' : me ? 'あなたの勝ち！' : 'あなたの負け…') : nameOf(w) + 'が' + pt + '点！';
+    $('result-detail').textContent = (kind ? kind + '。' : '') + (goal > 1 ? nameOf(0) + ' ' + S.score[0] + ' − ' + S.score[1] + ' ' + nameOf(1) : 'のこり ' + B.pip(S.a[1 - w]) + '目の差でした。');
+    $('retry-btn').textContent = last ? 'もう一度あそぶ' : mode === 'online' && net && !net.isHost ? '相手を待っています…' : '次のゲームへ';
+    update(); const e = epoch; setTimeout(() => { if (e !== epoch) return; $('overlay').classList.remove('hidden'); sfx(me ? 'win' : 'bad'); }, 800);
+  }
+
+  /* ══════════════ 開始 ══════════════ */
+  function show() { $('overlay').classList.add('hidden'); $('menu').classList.add('hidden'); $('game').classList.remove('hidden'); }
+  function newMatch(d) { S = { score: [0, 0], game: 0 }; startGame(d || opening()); }
+  function startGame(d) {
+    epoch++; const f = d[0] > d[1] ? 0 : 1; S = { a: B.start(), turn: f, step: 'move', dice: [d[f], d[1 - f]], left: [d[f], d[1 - f]], hist: [], n: 0, score: S.score, game: S.game + 1 };
+    phase = 'play'; busy = false; rolling = null; sel = 0; lastTo = []; riskN = -1; note = '最初は' + nameOf(f) + 'から（' + d[f] + ' 対 ' + d[1 - f] + '）。'; show(); sfx('deal'); update();
+    if (mode === 'cpu' && f !== mySide) { const e = epoch; busy = true; update(); setTimeout(() => { if (e === epoch) think(); }, 900); }
+  }
+  let backToMenu = function () {
+    epoch++; phase = 'menu'; busy = false; rolling = null;
+    if (net) { try { net.close(); } catch (e) { /* noop */ } net = null; }
+    for (const i of ['overlay', 'game', 'online-status']) $(i).classList.add('hidden');
+    $('menu').classList.remove('hidden');
+  };
+
+  /* ══════════════ メニュー ══════════════ */
+  function pickRow(rowId, attr, onPick) { $(rowId).addEventListener('click', (e) => { const b = e.target.closest('[data-' + attr + ']'); if (b) { onPick(b.dataset[attr]); syncMenu(); sfx('pick'); } }); }
+  function syncMenu() {
+    for (const [r, a, v] of [['mode-row', 'mode', mode], ['level-row', 'level', String(level)], ['size-row', 'goal', String(goal)]])
+      [...$(r).children].forEach((x) => x.classList.toggle('sel', x.dataset[a] === v));
+    $('t-hint').classList.toggle('on', risk);
+    $('online-block').classList.toggle('hidden', mode !== 'online'); $('level-block').classList.toggle('hidden', mode !== 'cpu'); $('start-btn').classList.toggle('hidden', mode === 'online');
+  }
+  pickRow('mode-row', 'mode', (v) => { mode = v; }); pickRow('level-row', 'level', (v) => { level = +v; }); pickRow('size-row', 'goal', (v) => { goal = +v; });
+  $('t-hint').addEventListener('click', () => { risk = !risk; syncMenu(); sfx('pick'); });
+  const localStart = () => { mySide = 0; newMatch(); };
+  $('start-btn').addEventListener('click', localStart);
+  $('retry-btn').addEventListener('click', () => {
+    if (phase === 'between') { if (mode === 'online') { if (net && net.isHost) { const d = opening(); net.send({ t: 'next', d: d }); startGame(d); } return; } startGame(opening()); return; }
+    if (net || mode === 'online') { backToMenu(); return; } localStart();
+  });
+  $('look-btn').addEventListener('click', () => $('overlay').classList.add('hidden'));
+  $('banner').addEventListener('click', () => { if (phase === 'between' || phase === 'over') $('overlay').classList.remove('hidden'); });
+  $('menu-btn').addEventListener('click', () => backToMenu()); $('quit-btn').addEventListener('click', () => backToMenu());
+
+  /* ══════════════ オンライン対戦（2人） ══════════════ */
+  function showStatus(html) { const s = $('online-status'); s.classList.remove('hidden'); s.innerHTML = html; }
+  function broken(title, detail) { if (phase === 'over') return; epoch++; phase = 'over'; busy = false; ghost = null; $('result-title').textContent = title; $('result-detail').textContent = detail; update(); $('overlay').classList.remove('hidden'); }
+  const desync = () => { broken('通信がずれました', 'おたがいの盤が食いちがったため、ここで終わりにします。'); if (net) net.close(); };
+  function netHandlers() {
+    return {
+      onSearch(text) {
+        showStatus(text + '<br /><button class="copy-btn" id="cancel-btn">さがすのをやめる</button>');
+        $('cancel-btn').addEventListener('click', () => { if (net) { net.close(); net = null; } $('online-status').classList.add('hidden'); });
+      },
+      onMatched() { /* 順番は、つながってから部屋を作った側が決める */ },
+      onReady(code) {
+        const url = new URL(location.href); url.searchParams.set('room', code);
+        showStatus('部屋コード <span class="room-code">' + code + '</span><br />友達はこの数字4ケタを「参加する」に入力してね。<br /><button class="copy-btn" id="copy-btn">招待URLをコピー</button>（URLから直接入ることもできます）<br />友達が来るのを待っています…');
+        $('copy-btn').addEventListener('click', () => navigator.clipboard?.writeText(url.toString()).then(() => { $('copy-btn').textContent = 'コピーしました！'; }, () => { /* 手でコピーしてもらう */ }));
+      },
+      onConnect() {
+        if (net && net.isHost) { mySide = 0; const d = opening(); net.send({ t: 'cfg', goal: goal, d: d }); newMatch(d); }
+        else showStatus('接続しました！まもなく対戦が始まります…');
+      },
+      onData(d) {
+        if (!d || typeof d !== 'object') return;
+        if (d.t === 'cfg' && phase === 'menu' && net && !net.isHost) {
+          if (![1, 3, 5].includes(d.goal) || !okOpen(d.d)) return;
+          goal = d.goal; mySide = 1; syncMenu(); newMatch(d.d); return;
+        }
+        if (d.t === 'next' && phase === 'between' && !net.isHost && okOpen(d.d)) { startGame(d.d); return; }
+        if (phase !== 'play') return;
+        if (S.turn === mySide || d.n !== S.n) { desync(); return; }
+        if (d.t === 'roll' && S.step === 'roll' && okDice(d.d)) doRoll(d.d);
+        else if (d.t === 'mv' && S.step === 'move' && Array.isArray(d.mv) && okMoves(d.mv)) showMoves(d.mv);
+        else desync();
+      },
+      onClose() {
+        if (mode !== 'online' || phase === 'over') return;
+        if (phase === 'menu') { showStatus('相手との接続が切れました。もう一度部屋を作り直してください。'); return; }
+        broken('接続が切れました', 'あいてとの通信が切れてしまいました。メニューから入り直してください。');
+      },
+      onError(e) { showStatus('' + BGP2P.errorText(e)); },
+    };
+  }
+  function openNet(f) { if (net) { try { net.close(); } catch (e) { /* noop */ } } net = f(); }
+  $('host-btn').addEventListener('click', () => { openNet(() => BGP2P.host('backgammon', netHandlers())); showStatus('部屋を作っています…'); });
+  function join(code) { if (!/^\d{4}$/.test(code)) { showStatus('数字4ケタを入れてください。'); return; } openNet(() => BGP2P.join('backgammon', code, netHandlers())); showStatus('つないでいます…'); }
+  $('join-btn').addEventListener('click', () => join($('join-code').value.trim()));
+  $('quick-btn').addEventListener('click', () => { openNet(() => BGP2P.quickMatch('backgammon', $('quick-pass').value.trim(), netHandlers())); });
+
+  /* ══════════════ 途中から再開する ══════════════ */
+  const okBoard = (a) => Array.isArray(a) && a.length === 2 && a.every((r) => Array.isArray(r) && r.length === 26 && r.every((x) => Number.isInteger(x) && x >= 0) && r.reduce((x, y) => x + y, 0) === 15);
+  const resume = BodogeResume('backgammon', {
+    snapshot() {
+      if (!S || net || mode === 'online' || (phase !== 'play' && phase !== 'between')) return null;
+      const o = { mode: mode, level: level, goal: goal, risk: risk, score: S.score, game: S.game }; if (phase === 'between') return Object.assign(o, { between: 1 });
+      return Object.assign(o, { a: S.hist.length ? S.hist[0][2] : S.a, turn: S.turn, step: S.step, dice: S.dice, n: S.n, lastTo: S.hist.length ? [] : lastTo });
+    },
+    restore(s) {
+      if (!s || !Array.isArray(s.score)) return false; epoch++; ({ mode, level, goal, risk } = s); mySide = 0; syncMenu();
+      if (s.between) { S = { score: s.score, game: s.game }; startGame(opening()); return true; }
+      if (!okBoard(s.a) || (s.step === 'move' && !okDice(s.dice))) return false;
+      S = { a: s.a, turn: s.turn ? 1 : 0, step: s.step, dice: s.dice, left: s.step === 'move' ? (s.dice[0] === s.dice[1] ? Array(4).fill(s.dice[0]) : s.dice.slice()) : [], hist: [], n: s.n, score: s.score, game: s.game };
+      phase = 'play'; busy = false; rolling = null; sel = 0; note = ''; riskN = -1; lastTo = []; show(); if (S.step === 'move') { if (mode === 'cpu' && S.turn !== mySide) think(); else afterRoll(); } else { update(); cpuRoll(); } return true;
+    },
+  });
+  resume.watch();
+  const menuOnly = backToMenu; backToMenu = function () { menuOnly(); resume.clear(); };
+  const roomParam = new URLSearchParams(location.search).get('room');
+  if (roomParam && /^\d{4}$/.test(roomParam)) { mode = 'online'; syncMenu(); $('join-code').value = roomParam; join(roomParam); } else { syncMenu(); resume.restore(); }
+
+  /* ══════════════ 音 ══════════════ */
+  function paintSfx() { const off = bgSfx.muted(), b = $('sfx-btn'); bgSetIcon(b, off ? 'mute' : 'sound', 17); b.title = off ? '音を出す' : '音を消す'; b.classList.toggle('off', off); }
+  $('sfx-btn').addEventListener('click', () => { bgSfx.toggle(); paintSfx(); });
+  document.addEventListener('pointerdown', () => { try { bgSfx.arm(); } catch (e) { /* noop */ } }, { once: true });
+  paintSfx();
+
+  /* 自動テスト用の窓口 */
+  window.__backgammon = { state: () => JSON.parse(JSON.stringify({ S: S, phase: phase, mySide: mySide, busy: busy, sel: sel, rolling: rolling, riskN: riskN })), can: canAct, legal: legal, set: (f) => { f(S); update(); } };
+})();
+</script>
+<!-- 駄菓子屋レトロ: もとの指定を後ろから塗り替える -->
+<style>:root{--g-strong:#7d2430;--g-on:#ffffff;--g-pale:#f0d5d2}</style>
+<link rel="stylesheet" href="/play/lib/theme-b.css">
+<script src="/play/lib/fit.js"></script>
+<script src="/play/lib/icons-auto.js"></script>
+<script src="/play/lib/rules.js"></script>
+</body>
+</html>

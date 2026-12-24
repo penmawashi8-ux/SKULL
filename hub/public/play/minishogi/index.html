@@ -157,6 +157,7 @@
     flex: 1; padding: 11px 4px; border-radius: 13px; border: 2px solid rgba(47, 93, 115, 0.5);
     background: rgba(47, 93, 115, 0.15); color: #1f323b; font-size: 12.5px; font-weight: 800;
     cursor: pointer; font-family: inherit;
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
   }
   .ctl-btn:disabled { opacity: 0.35; cursor: default; }
   .ctl-btn.warn { border-color: rgba(176, 58, 58, 0.55); background: rgba(176, 58, 58, 0.14); }
@@ -262,7 +263,7 @@
   <div class="rule-card">
     <div class="rule-head"><div><span class="rule-name">シャッフル配置</span> <span class="rule-tag">当サイトオリジナル</span></div>
       <button class="toggle" id="t-shuf" aria-label="シャッフル配置の有効・無効"></button></div>
-    <p class="rule-desc">うしろの1段の並び順を、毎回くじで決めます。並び方は全部で120通り。2人の並びは同じなので、覚えた手順ではなく、その場で考える勝負になります。</p>
+    <p class="rule-desc">うしろの1段の並び順を、毎回くじで決めます。出るのは、計算で先手と後手が五分に近いと分かった31通りだけ。覚えた手順ではなく、その場で考える勝負になります。</p>
   </div>
   <div class="rule-card">
     <div class="rule-head"><div><span class="rule-name">千日手は後手の勝ち</span> <span class="rule-tag std">5五将棋の決まり</span></div>
@@ -525,7 +526,10 @@
   }
 
   /* ══════════════ 開始 ══════════════ */
-  function shuffled() { const a = NORMAL.slice(); for (let i = 4; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  // シャッフル配置のくじ。120通りを計算で試し、先手と後手が五分に近かった並びだけを入れてある
+  // （残りには、始まる前に勝負が決まっているものが混ざる。analysis/minishogi/fair.py の結果）
+  const FAIR = '64325 62435 65423 65243 46325 46352 46253 46532 43652 45362 36425 36452 36245 34256 32465 35264 35246 26453 26345 26354 24356 24563 23564 25364 54362 54326 54263 53462 53426 52463 52436'.split(' ');
+  function shuffled() { return FAIR[Math.floor(Math.random() * FAIR.length)].split('').map(Number); }
   function show() { $('overlay').classList.add('hidden'); $('promo-ov').classList.add('hidden'); $('menu').classList.add('hidden'); $('game').classList.remove('hidden'); }
   function newGame(o) {
     epoch++; job++; order = o || (shuf ? shuffled() : NORMAL); moves = []; replay();

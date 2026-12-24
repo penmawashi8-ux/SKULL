@@ -76,6 +76,8 @@ export const RESEARCH: Record<string, Research> = {
   sevens: { level: 'measured', finding: '止めは3回とも使ってよいと分かりました。「ふつう」3人が相手だと、止めない人の1位は22.5%、3回止める人は51.7%です。', href: a('sevens-complete-analysis') },
   daifugo: { level: 'measured', finding: '強いカードを最後まで残すと、「ふつう」3人が相手のときの1位は40.9%から35.5%に減りました。弱いペアを崩さないことのほうが大事です。', href: a('daifugo-complete-analysis') },
   'page-one': { level: 'measured', finding: '手札に多いマークから出すのが基本です。山札を引いた人のマークもねらうと、CPU「ふつう」2人を相手に勝つ割合が44.3%から47.9%に上がりました。', href: a('pageone-complete-analysis') },
+  machinami: { level: 'measured', finding: '取れる点を取るだけの人に、「次の人に渡さない」ことまで考える人は61.7%勝ちました。あと1枚で閉じる形を残すと、46%の割合ですぐに点を取られます。', href: a('machinami-complete-analysis') },
+  minishogi: { level: 'measured', finding: '先手の勝率は、3手読みどうしで55.4%、7手読みどうしで41.5%。強くなるほど後手が有利になります。1手目に王の前の歩を突くのは、はっきり悪い手でした。', href: a('minishogi-complete-analysis') },
   koikoi: { level: 'measured', finding: 'こいこいをするかは、相手の「あと1枚」の役で決めます。1つも無く、6点までなら続けるほうが得。必ず続けると、上がりは19.9%だけでした。', href: a('koikoi-complete-analysis') },
   coup: { level: 'measured', finding: '残り1枚どうしの一騎打ちでは、宣言の22.4%をうそにするのが答えです。4人で遊ぶときは逆に損で、うそをつくと勝つ割合が45.7%から32.7%に下がりました。', href: a('bouryaku-complete-analysis') },
   bomb: { level: 'part', finding: '2人戦なら、1枚目に爆弾を伏せるのは、先に置く人が21%、後から置く人が62%でちょうどよいと分かりました。3人以上は、まだ解けていません。', href: a('bomb-complete-analysis') },

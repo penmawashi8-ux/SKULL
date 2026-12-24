@@ -9,6 +9,8 @@ export const ICON_PATHS = {
   eye: "<path d=\"M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6Z\"/><circle cx=\"12\" cy=\"12\" r=\"2.6\"/>",
   deal: "<rect x=\"2.5\" y=\"8\" width=\"10\" height=\"13\" rx=\"2\"/><path d=\"M6.5 5.4 14.4 3.9a2 2 0 0 1 2.34 1.6l.5 2.6\"/><path d=\"M16 15h5.5\"/><path d=\"M19 12.5 21.5 15 19 17.5\"/>",
   addcell: "<rect x=\"3\" y=\"4\" width=\"11\" height=\"16\" rx=\"2\"/><path d=\"M19 8v8\"/><path d=\"M15 12h8\"/>",
+  refresh: "<path d=\"M20 12a8 8 0 1 1-2.6-5.9L20 8.5\"/><path d=\"M20 3.5v5h-5\"/>",
+  flip: "<path d=\"M12 3v18\" stroke-dasharray=\"2.5 2.5\"/><path d=\"M9 6 3 18h6zM15 6l6 12h-6z\"/>",
   recycle: "<path d=\"M4 12a8 8 0 0 1 13.7-5.6L21 9\"/><path d=\"M21 4v5h-5\"/><path d=\"M20 12a8 8 0 0 1-13.7 5.6L3 15\"/><path d=\"M3 20v-5h5\"/>",
   trophy: "<path d=\"M7 4h10v5a5 5 0 0 1-10 0V4Z\"/><path d=\"M7 6H4v1a4 4 0 0 0 3 3.9\"/><path d=\"M17 6h3v1a4 4 0 0 1-3 3.9\"/><path d=\"M10 19h4\"/><path d=\"M12 14v5\"/><path d=\"M8 21h8\"/>",
   cards: "<rect x=\"3\" y=\"6\" width=\"11\" height=\"15\" rx=\"2\"/><path d=\"M8 3.6 17.6 2a2 2 0 0 1 2.3 1.6l1.9 11\"/>",

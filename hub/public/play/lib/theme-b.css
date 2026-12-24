@@ -53,7 +53,7 @@ body {
 }
 /* アイコンを先頭に差した要素は、どれも同じ間隔にそろえる */
 .rule-name, .table-label, .hand-label, .start-btn, .quit-btn,
-.join-btn, .copy-btn, .act-btn, .r-btn, .cr-add {
+.join-btn, .copy-btn, .act-btn, .r-btn, .cr-add, .ctl-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;

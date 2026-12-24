@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<!-- ゲーム本体（iframe埋め込み用）。SEO上の正規ページは /games/shimabiraki 側。 -->
+<meta name="robots" content="noindex" />
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+<title>しまびらき｜ボドゲ広場</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    font-family: 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
+    background: #cfdfe4;
+    color: #1f323b;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .screen { width: 100%; max-width: 520px; padding: 20px 16px 32px; }
+  .hidden { display: none !important; }
+
+  /* ── メニュー ── */
+  .menu-title-en { font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase; color: #1f323b; font-weight: 700; text-align: center; margin-bottom: 6px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+  .menu-title-en::before, .menu-title-en::after { content: ''; width: 22px; height: 1px; background: currentColor; opacity: 0.5; }
+  .menu-title { font-size: 25px; font-weight: 900; text-align: center; letter-spacing: 0.08em; margin-bottom: 4px; }
+  .menu-sub { font-size: 12px; color: #1f323b; text-align: center; margin-bottom: 26px; line-height: 1.7; }
+  .section-label { font-size: 11px; font-weight: 700; color: #1f323b; letter-spacing: 0.15em; margin: 18px 0 10px; }
+  .opt-row { display: flex; gap: 8px; }
+  .opt-btn {
+    flex: 1; padding: 13px 6px; border-radius: 14px; border: 2px solid rgba(31, 50, 59, 0.34);
+    background: rgba(31, 50, 59, 0.12); color: #1f323b;
+    font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.15s; font-family: inherit;
+  }
+  .opt-btn.sel { background: rgba(47, 93, 115, 0.26); border-color: #1f323b; color: #1f323b; }
+  .opt-btn:active { transform: scale(0.96); }
+  .opt-btn small { display: block; font-size: 10px; font-weight: 400; margin-top: 2px; }
+
+  .rule-card {
+    margin-top: 6px; border-radius: 16px; padding: 14px 16px;
+    background: rgba(47, 93, 115, 0.09);
+    border: 1.5px solid rgba(47, 93, 115, 0.38);
+  }
+  .rule-card + .rule-card { margin-top: 10px; }
+  .rule-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .rule-name { font-size: 14px; font-weight: 800; color: #1f323b; }
+  .rule-tag { font-size: 9px; font-weight: 700; color: #fff; background: #2f5d73; border-radius: 999px; padding: 2px 8px; letter-spacing: 0.08em; }
+  .rule-tag.std { color: #1f323b; background: rgba(31, 50, 59, 0.18); }
+  .rule-desc { font-size: 11.5px; color: #1f323b; line-height: 1.75; margin-top: 8px; }
+  .toggle {
+    position: relative; width: 52px; height: 28px; border-radius: 999px; border: none; cursor: pointer;
+    background: rgba(31, 50, 59, 0.36); transition: background 0.2s; flex-shrink: 0;
+  }
+  .toggle::after {
+    content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%;
+    background: #fff; transition: transform 0.2s;
+  }
+  .toggle.on { background: #2f5d73; }
+  .toggle.on::after { transform: translateX(24px); background: #eaf2f4; }
+
+  .start-btn {
+    display: block; width: 100%; margin-top: 26px; padding: 16px; border: none; border-radius: 999px;
+    background: #2f5d73; color: #fff; font-size: 16px; font-weight: 900;
+    letter-spacing: 0.1em; cursor: pointer; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.26); font-family: inherit;
+    transition: transform 0.15s;
+  }
+  .start-btn:active { transform: scale(0.97); }
+  .start-btn:disabled { opacity: 0.4; cursor: default; }
+
+  /* ── オンライン対戦 ── */
+  .online-box { margin-top: 6px; display: flex; flex-direction: column; gap: 10px; }
+  .online-note { font-size: 11px; color: #1f323b; line-height: 1.7; }
+  .join-row { display: flex; gap: 8px; }
+  .code-input {
+    flex: 1; min-width: 0; padding: 12px 14px; border-radius: 14px; border: 2px solid rgba(31, 50, 59, 0.38);
+    background: rgba(31, 50, 59, 0.14); color: #1f323b; font-size: 16px; font-weight: 800; letter-spacing: 0.25em;
+    text-transform: uppercase; font-family: inherit; outline: none;
+  }
+  .code-input:focus { border-color: #1f323b; }
+  .join-btn {
+    padding: 12px 20px; border-radius: 14px; border: 2px solid rgba(47, 93, 115, 0.55);
+    background: rgba(47, 93, 115, 0.16); color: #1f323b; font-size: 13px; font-weight: 800;
+    cursor: pointer; font-family: inherit; flex-shrink: 0;
+  }
+  .online-status {
+    border-radius: 14px; padding: 14px 16px; background: rgba(31, 50, 59, 0.12);
+    border: 1.5px solid rgba(31, 50, 59, 0.29); font-size: 12px; line-height: 1.8;
+    color: #1f323b; word-break: break-all;
+  }
+  .online-status .room-code { font-size: 26px; font-weight: 900; letter-spacing: 0.3em; color: #1f323b; }
+  .copy-btn {
+    margin-top: 8px; padding: 9px 16px; border-radius: 999px; border: 1.5px solid rgba(47, 93, 115, 0.55);
+    background: rgba(47, 93, 115, 0.14); color: #1f323b; font-size: 12px; font-weight: 800;
+    cursor: pointer; font-family: inherit;
+  }
+
+  /* ── ゲーム画面 ── */
+  .hud { display: flex; align-items: stretch; gap: 8px; margin-bottom: 10px; }
+  .p-chip {
+    flex: 1; border-radius: 14px; padding: 8px 12px; border: 2px solid rgba(31, 50, 59, 0.24);
+    background: rgba(31, 50, 59, 0.10); transition: all 0.25s; display: flex; align-items: center; gap: 10px;
+  }
+  .p-chip.active { border-color: #1f323b; background: rgba(47, 93, 115, 0.18); }
+  .p-chip.done { opacity: 0.5; }
+  .p-chip svg { width: 26px; height: 26px; flex-shrink: 0; }
+  .p-chip .p-name { font-size: 10px; font-weight: 700; color: #1f323b; }
+  .p-chip .p-goal { font-size: 13px; font-weight: 900; line-height: 1.2; }
+  .hud-mid { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 46px; }
+  .hud-vs { font-size: 11px; font-weight: 900; color: #1f323b; letter-spacing: 0.1em; }
+  .hud-rule { font-size: 9px; font-weight: 700; color: #1f323b; margin-top: 2px; white-space: nowrap; }
+
+  .banner {
+    min-height: 34px; display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 800; margin-bottom: 10px; border-radius: 12px;
+    color: #1f323b; background: rgba(31, 50, 59, 0.10);
+    padding: 6px 12px; text-align: center; line-height: 1.5; transition: all 0.2s;
+  }
+  .banner.good { color: #1f323b; background: rgba(47, 93, 115, 0.20); }
+  .banner.bonus { color: #fff; background: #2f5d73; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.3); }
+
+  .chips { display: flex; gap: 6px; margin-bottom: 8px; }
+  .chip { flex: 1; min-width: 0; display: flex; align-items: center; gap: 5px; padding: 7px 8px; border: 2px solid #4a3524; border-radius: 11px; background: #fffaf0; font-size: 11px; font-weight: 700; }
+  .chip.active { background: #ffd277; }
+  .chip .cn { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; }
+  .chip b { font-size: 17px; font-weight: 900; }
+  .cdot { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid #4a3524; flex-shrink: 0; }
+  .chip .cn small { display: block; font-size: 9px; font-weight: 500; }
+  .goals { display: flex; gap: 6px; margin-bottom: 8px; }
+  .goal { flex: 1; min-width: 0; padding: 4px 4px 5px; border: 2px dashed rgba(74, 53, 36, 0.5); border-radius: 9px; background: #fffaf0; text-align: center; font-size: 10px; font-weight: 700; line-height: 1.35; }
+  .goal span { display: block; } .goal b { font-size: 11px; color: #b3261e; } .goal.done { border-style: solid; border-width: 3px; } .goal.done b { color: #4a3524; }
+  .board-wrap { background: #8fc3cc; border: 4px solid #4a3524; border-radius: 12px; padding: 0; }
+  .board-wrap svg { display: block; width: 100%; height: auto; touch-action: manipulation; }
+  .nm { font-size: 11px; font-weight: 900; text-anchor: middle; fill: #4a3524; font-family: inherit; }
+  .can { fill: rgba(255, 243, 184, 0.45); stroke: #1f6b4f; stroke-width: 2.4; stroke-dasharray: 4 2.6; }
+  .hit { fill: transparent; } .hit.go { cursor: pointer; }
+  .hand { display: flex; gap: 8px; margin-top: 10px; }
+  .res { flex: 1; display: flex; align-items: center; justify-content: center; gap: 5px; padding: 6px 4px; border: 2px solid rgba(74, 53, 36, 0.35); border-radius: 11px; background: #fffaf0; font-family: inherit; color: #4a3524; }
+  .res b { font-size: 19px; font-weight: 900; } .res small { font-size: 9px; } .res:not(:disabled) { border-color: #1f6b4f; background: #bfe3d2; cursor: pointer; }
+  .res:disabled { color: #4a3524; opacity: 1; }
+  .panel { min-height: 104px; margin-top: 10px; display: flex; gap: 8px; align-items: stretch; justify-content: center; }
+  .panel button { font-family: inherit; font-weight: 700; color: #4a3524; cursor: pointer; }
+  .dice { display: flex; gap: 12px; align-items: center; }
+  .big { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 14px; font-size: 15px; border: 3px solid #4a3524; border-radius: 14px; background: #ffd277; }
+  .die-opt { flex: 1; min-width: 0; padding: 8px 6px; border: 3px solid #4a3524; border-radius: 13px; background: #fffaf0; display: flex; flex-direction: column; gap: 7px; }
+  .dl { display: flex; gap: 6px; align-items: center; text-align: left; font-size: 11px; line-height: 1.3; } .dl > svg { flex-shrink: 0; }
+  .dl small { display: flex; align-items: center; gap: 1px; font-size: 10px; min-height: 16px; font-weight: 500; } .dl small b { font-size: 12px; margin-right: 3px; } .nil { opacity: .7; }
+  .gifts, .acts { display: flex; gap: 8px; width: 100%; align-items: center; }
+  .gift { flex: 1; display: flex; align-items: center; justify-content: center; gap: 4px; padding: 12px 4px; font-size: 12px; border: 3px solid #4a3524; border-radius: 13px; background: #fffaf0; } .gift.no { flex: .7; border-width: 2px; }
+  .sw { display: flex; align-items: center; font-size: 13px; font-weight: 700; }
+  .act2 { flex: 1; padding: 14px 6px; font-size: 14px; border: 3px solid #4a3524; border-radius: 13px; background: #bfe3d2; } .act2.end { background: #fffaf0; } .act2:disabled { opacity: .45; cursor: default; }
+
+  /* ── 操作まわり ── */
+  .ctl-row { display: flex; gap: 8px; margin-top: 10px; }
+  .ctl-btn {
+    flex: 1; padding: 11px 4px; border-radius: 13px; border: 2px solid rgba(47, 93, 115, 0.5);
+    background: rgba(47, 93, 115, 0.15); color: #1f323b; font-size: 12.5px; font-weight: 800;
+    cursor: pointer; font-family: inherit;
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  }
+  .ctl-btn:disabled { opacity: 0.35; cursor: default; }
+  .ctl-btn.warn { border-color: rgba(176, 58, 58, 0.55); background: rgba(176, 58, 58, 0.14); }
+  .ctl-btn:active:not(:disabled) { transform: scale(0.96); }
+
+  .side-note { font-size: 10px; text-align: center; margin-top: 10px; color: #1f323b; opacity: 0.85; line-height: 1.6; }
+
+  .quit-row { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 16px; }
+  .icon-btn {
+    width: 36px; height: 36px; border-radius: 50%; display: inline-flex; align-items: center;
+    justify-content: center; cursor: pointer; font-family: inherit;
+    background: rgba(31, 50, 59, 0.14); border: 1px solid rgba(31, 50, 59, 0.29); color: #1f323b;
+  }
+  .icon-btn.off { opacity: 0.55; }
+  .quit-btn {
+    background: rgba(31, 50, 59, 0.14); border: 1px solid rgba(31, 50, 59, 0.29); color: #1f323b;
+    font-size: 11px; font-weight: 700; border-radius: 999px; padding: 8px 20px; cursor: pointer; font-family: inherit;
+  }
+
+  /* ── 結果オーバーレイ ── */
+  .overlay {
+    position: fixed; inset: 0; background: rgba(207, 223, 228, 0.86); z-index: 50;
+    display: flex; align-items: center; justify-content: center; padding: 24px;
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  }
+  .result-box {
+    width: 100%; max-width: 340px; border-radius: 22px; padding: 30px 24px; text-align: center;
+    background: #eaf2f4; border: 2px solid rgba(47, 93, 115, 0.45);
+    box-shadow: 0 12px 40px rgba(90, 120, 135, 0.4);
+  }
+  .result-title { font-size: 22px; font-weight: 900; margin-bottom: 6px; }
+  .result-detail { font-size: 13px; color: #1f323b; margin-bottom: 22px; line-height: 1.7; }
+  .result-btns { display: flex; flex-direction: column; gap: 10px; }
+  .r-btn { padding: 13px; border-radius: 999px; border: none; font-size: 14px; font-weight: 800; cursor: pointer; font-family: inherit; }
+  .r-btn.primary { background: #2f5d73; color: #fff; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.24); }
+  .r-btn.ghost { background: rgba(31, 50, 59, 0.17); color: #1f323b; border: 1px solid rgba(31, 50, 59, 0.34); }
+  .home-link {
+    display: block; margin: 20px auto 0; text-align: center;
+    font-size: 12px; color: #1f323b; text-decoration: underline;
+    text-underline-offset: 3px; padding: 8px;
+  }
+  .home-link:active { opacity: 0.6; }
+</style>
+</head>
+<body>
+
+<!-- ── メニュー画面 ── -->
+<div class="screen" id="menu">
+  <p class="menu-title-en"><span>Shimabiraki</span></p>
+  <h1 class="menu-title">しまびらき</h1>
+  <p class="menu-sub">サイコロの実りで小屋を建て、島をひらこう。<br />1つの目はみんなへ、もう1つは自分だけに2倍。</p>
+
+  <p class="section-label" data-icon="gamepad">あそびかた</p>
+  <div class="opt-row" id="mode-row">
+    <button class="opt-btn sel" data-mode="cpu">CPUと対戦</button>
+    <button class="opt-btn" data-mode="pvp">みんなで<small>（1台で交互に）</small></button>
+    <button class="opt-btn" data-mode="online">オンライン対戦<small>（2人）</small></button>
+  </div>
+
+  <div id="online-block" class="hidden">
+    <p class="section-label" data-icon="globe">オンライン対戦</p>
+    <div class="online-box">
+      <button class="join-btn" id="quick-btn" style="width:100%;padding:14px;" data-icon="dice">野良マッチで対戦相手を探す</button>
+      <input class="code-input" id="quick-pass" maxlength="12" placeholder="あいことば（任意）" autocomplete="off" style="letter-spacing:normal;font-size:13px;" />
+      <p class="online-note" style="margin:0;">あいことば無しなら誰とでも、入れると同じあいことばの人とだけマッチします。</p>
+      <div style="height:1px;background:rgba(43, 35, 64, 0.24);margin:4px 0;"></div>
+      <button class="join-btn" id="host-btn" style="width:100%;padding:14px;" data-icon="key">部屋を作って友達を招待する</button>
+      <div class="join-row">
+        <input class="code-input" id="join-code" maxlength="4" inputmode="numeric" pattern="[0-9]*" placeholder="数字4ケタ" autocomplete="off" />
+        <button class="join-btn" id="join-btn">参加する</button>
+      </div>
+      <div class="online-status hidden" id="online-status"></div>
+      <p class="online-note">
+        部屋を作ると数字4ケタの部屋コードが表示されます。友達に伝えて「参加する」に入力してもらえば対戦開始。
+        ゴールの点は部屋を作った側（野良マッチでは先に待っていた側）のものが適用されます。
+        ※P2P通信のため、一部のネットワーク環境では接続できないことがあります。
+      </p>
+    </div>
+  </div>
+
+  <div id="people-block">
+    <p class="section-label" data-icon="users">人数（あなたを入れて）</p>
+    <div class="opt-row" id="people-row">
+      <button class="opt-btn sel" data-people="2">2人</button>
+      <button class="opt-btn" data-people="3">3人</button>
+      <button class="opt-btn" data-people="4">4人</button>
+    </div>
+  </div>
+
+  <div id="level-block">
+    <p class="section-label" data-icon="cpu">CPUの強さ</p>
+    <div class="opt-row" id="level-row">
+      <button class="opt-btn" data-level="0">よわい</button>
+      <button class="opt-btn sel" data-level="1">ふつう</button>
+      <button class="opt-btn" data-level="2">つよい</button>
+    </div>
+  </div>
+
+  <p class="section-label" data-icon="target">ゴールの点</p>
+  <div class="opt-row" id="size-row">
+    <button class="opt-btn" data-target="15">15点<small>はやめ</small></button>
+    <button class="opt-btn sel" data-target="20">20点<small>ふつう</small></button>
+    <button class="opt-btn" data-target="25">25点<small>じっくり</small></button>
+  </div>
+
+  <button class="start-btn" id="start-btn" data-icon="play:17"><span>ゲームスタート</span></button>
+
+  <a class="home-link" href="/" target="_top">← ボドゲ広場へもどる</a>
+</div>
+
+<!-- ── ゲーム画面 ── -->
+<div class="screen hidden" id="game">
+  <div class="chips" id="chips"></div>
+  <div class="banner" id="banner"></div>
+  <div class="goals" id="goals"></div>
+  <div class="board-wrap"><svg id="board" aria-label="島"></svg></div>
+  <div class="hand" id="hand"></div>
+  <div class="panel" id="panel"></div>
+  <p class="side-note" id="side-note"></p>
+  <div class="quit-row">
+    <button class="icon-btn" id="sfx-btn" title="音"></button>
+    <button class="quit-btn" id="quit-btn" data-icon="back:15"><span>メニューにもどる</span></button>
+  </div>
+</div>
+
+<!-- ── 結果 ── -->
+<div class="overlay hidden" id="overlay">
+  <div class="result-box">
+    <p class="result-title" id="result-title"></p>
+    <p class="result-detail" id="result-detail"></p>
+    <div class="result-btns">
+      <button class="r-btn primary" id="retry-btn">もう一度あそぶ</button>
+      <button class="r-btn ghost" id="look-btn">盤を見る</button>
+      <button class="r-btn ghost" id="menu-btn">メニューにもどる</button>
+    </div>
+  </div>
+</div>
+
+<!-- あそびかた（/play/lib/rules.js が読む） -->
+<template id="rules-body">
+  <p class="goal">島に小屋と村を建てて、<b>点を集めます</b>。だれかがゴールの点（ふつうは20点）に届いたら、その周の最後の人まで打って終わり。点のいちばん多い人の勝ちです。</p>
+  <h3>はじめに</h3>
+  <p>順番に小屋を1つずつ置き、2周目は逆の順番で、もう1つずつ置きます。置いたマスの資源を1つもらえます。</p>
+  <h3>自分の番にすること</h3>
+  <ol>
+    <li>サイコロを2つ振ります。</li>
+    <li>1つを<b>みんなの実り</b>、もう1つを<b>自分だけの実り</b>に決めます。その数字のマスに建物があると、小屋なら1つ、村なら2つ、資源が手に入ります。自分だけの実りは、その2倍です。</li>
+    <li>資源を使って建てます。何回でも建てられます。終わったら「番を終わる」を押します。</li>
+  </ol>
+  <p>実りが1つも無かったときは、好きな資源を1つもらえます。</p>
+  <h3>建てるもの</h3>
+  <ul>
+    <li><b>小屋</b>（1点）：木1・麦1。自分の建物のとなりの、空いたマスに建てます。</li>
+    <li><b>村</b>（3点）：石2・麦1。自分の小屋を村に変えます。</li>
+  </ul>
+  <h3>交換と港</h3>
+  <p>同じ資源3つを、好きな資源1つと交換できます。いかりの印がある<b>港</b>に建物があれば、2つで交換できます。</p>
+  <h3>めあて</h3>
+  <p>島の上に3つ出ています。<b>自分の番に、先に満たした1人だけ</b>が2点もらえます。めあては毎回変わります。</p>
+  <p>点が同じときは、あとの番の人の勝ちです。</p>
+</template>
+
+<script src="/play/lib/icons.js"></script>
+<script src="/play/lib/sfx.js"></script>
+<script src="/play/lib/peerjs.min.js"></script>
+<script src="/play/lib/p2p.js"></script>
+<script src="/play/lib/resume.js"></script>
+<script src="/play/shimabiraki/engine.js"></script>
+<script>
+(() => {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const sfx = (n, a) => { try { bgSfx.play(n, a); } catch (e) { /* 音が出ないだけ */ } };
+  const G = window.Shima, COL = ['#c8452f', '#2f6fb0', '#e0a11b', '#6b4fa0'], INK = '#4a3524', RC = ['#a9cf8f', '#cfc6b8', '#f3dc8a'], LAND = ['森', '山', '畑'];
+
+  /* ══════════════ 状態 ══════════════
+   * 島 set0 と、手と出目の記録 log だけで対局が決まる。S はそこから作った今の形 */
+  let S = null, set0 = null, log = [], mode = 'cpu', level = 1, people = 2, target = 20, first = 0, mySide = 0, phase = 'menu';
+  let ghost = null, giving = -1, busy = false, epoch = 0, net = null, note = '', lastH = -1, rolling = null, flash = [];
+  const d6 = () => 1 + Math.floor(Math.random() * 6);
+  const same = (a, b) => a.slice().sort((x, y) => x - y).join() === b.slice().sort((x, y) => x - y).join();
+  const goodSet = (s) => s && Array.isArray(s.tiles) && s.tiles[G.LAKE] === -1 && same(s.tiles, G.setup().tiles) && Array.isArray(s.goals) && s.goals.length === 3 && new Set(s.goals).size === 3 && s.goals.every((g) => g >= 0 && g < 8 && g % 1 === 0);
+  const good = (m, d) => G.valid(S, m) && (m.a !== 'roll' || (Array.isArray(d) && d.length === 2 && d.every((x) => [1, 2, 3, 4, 5, 6].includes(x))));
+
+  /* ══════════════ 絵 ══════════════ */
+  const RIC = [
+    '<path d="M10 17v-5" stroke="' + INK + '" stroke-width="2"/><path d="M10 2 4 12.5h12Z" fill="#4f8f4a" stroke="' + INK + '" stroke-width="1.3" stroke-linejoin="round"/>',
+    '<path d="M3 15 5 8l5-4 6 3 1.5 8Z" fill="#a59b8d" stroke="' + INK + '" stroke-width="1.3" stroke-linejoin="round"/><path d="M5 8l5 2 6-3M10 10v5" stroke="' + INK + '" stroke-width="1" fill="none"/>',
+    '<path d="M10 18V7" stroke="' + INK + '" stroke-width="1.4"/><g fill="#e0a11b" stroke="' + INK + '" stroke-width="1"><ellipse cx="10" cy="4.5" rx="2" ry="3"/><ellipse cx="6.6" cy="8.5" rx="1.9" ry="3" transform="rotate(-35 6.6 8.5)"/><ellipse cx="13.4" cy="8.5" rx="1.9" ry="3" transform="rotate(35 13.4 8.5)"/></g>'];
+  const ric = (r, px) => '<svg viewBox="0 0 20 20" width="' + px + '" height="' + px + '">' + RIC[r] + '</svg>';
+  const PIP = { 1: [[10, 10]], 2: [[6, 6], [14, 14]], 3: [[5.5, 5.5], [10, 10], [14.5, 14.5]], 4: [[6, 6], [14, 6], [6, 14], [14, 14]], 5: [[5.5, 5.5], [14.5, 5.5], [10, 10], [5.5, 14.5], [14.5, 14.5]], 6: [[6, 5], [6, 10], [6, 15], [14, 5], [14, 10], [14, 15]] };
+  const die = (n, px) => '<svg viewBox="0 0 20 20" width="' + px + '" height="' + px + '"><rect x="1" y="1" width="18" height="18" rx="4" fill="#fffaf0" stroke="' + INK + '" stroke-width="1.6"/>' + (PIP[n] || []).map((p) => '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="1.9" fill="' + (n === 1 ? '#b3261e' : INK) + '"/>').join('') + '</svg>';
+  const U = 20, W3 = Math.sqrt(3) * U, POS = G.HEX.map(([q, r]) => [W3 * (q + r / 2), 1.5 * U * r]);
+  const hexPath = (x, y, u) => 'M' + [0, 1, 2, 3, 4, 5].map((i) => { const a = Math.PI / 180 * (60 * i - 90); return (x + u * Math.cos(a)).toFixed(2) + ' ' + (y + u * Math.sin(a)).toFixed(2); }).join('L') + 'Z';
+  const hut = (x, y, c) => '<path d="M' + (x - 6) + ' ' + y + 'v7h12v-7" fill="#fffaf0" stroke="' + INK + '" stroke-width="1.5"/><path d="M' + (x - 8) + ' ' + (y + 1) + 'L' + x + ' ' + (y - 7) + 'L' + (x + 8) + ' ' + (y + 1) + 'Z" fill="' + c + '" stroke="' + INK + '" stroke-width="1.5" stroke-linejoin="round"/>';
+  const vil = (x, y, c) => '<path d="M' + (x + 3) + ' ' + (y + 7) + 'V' + (y - 9) + 'h7v16" fill="#fffaf0" stroke="' + INK + '" stroke-width="1.5"/><path d="M' + (x + 1.6) + ' ' + (y - 8) + 'l4.9-6 4.9 6Z" fill="' + c + '" stroke="' + INK + '" stroke-width="1.5" stroke-linejoin="round"/>' + hut(x - 4, y, c);
+
+  function nameOf(p) { return mode === 'pvp' ? (p + 1) + '人目' : p === mySide ? 'あなた' : mode === 'online' ? '相手' : people > 2 ? 'CPU' + p : 'CPU'; }
+  const canAct = () => phase === 'play' && !busy && (mode === 'pvp' || S.turn === mySide);
+  const me = () => (mode === 'pvp' ? S.turn : mySide);
+  const has = (a, h) => G.moves(S).some((m) => m.a === a && m.h === h);
+  /* タップで建てられるもの。はじめの置く番・小屋・村 */
+  const target4 = (h) => (S.phase === 'start' ? (has('place', h) ? { a: 'place', h: h } : null) : S.phase !== 'act' ? null : has('hut', h) ? { a: 'hut', h: h } : has('vil', h) ? { a: 'vil', h: h } : null);
+  function draw() {
+    const act = canAct(); let h = '';
+    const coast = POS.map((p, i) => G.RING[i] === 3 ? '<path d="' + hexPath(p[0], p[1], U * 1.24) + '" fill="#efe0b4"/>' : '').join(''); h += coast;
+    G.HEX.forEach((_, i) => {
+      const [x, y] = POS[i], own = S.own[i];
+      if (i === G.LAKE) { h += '<path d="' + hexPath(x, y, U - .6) + '" fill="#8fc3cc" stroke="' + INK + '" stroke-width="1.2"/><path d="M' + (x - 9) + ' ' + (y - 3) + 'q3-3 6 0t6 0 6 0M' + (x - 9) + ' ' + (y + 5) + 'q3-3 6 0t6 0 6 0" fill="none" stroke="#fffaf0" stroke-width="1.6"/>'; return; }
+      const can = act && target4(i), gh = ghost && ghost.h === i, fl = flash.includes(S.num[i]);
+      h += '<path d="' + hexPath(x, y, U - .6) + '" fill="' + RC[S.res[i]] + '" stroke="' + INK + '" stroke-width="1"/>';
+      if (own >= 0) h += '<path d="' + hexPath(x, y, U - 2.4) + '" fill="none" stroke="' + COL[own] + '" stroke-width="3.4"/>';
+      if (can && !gh) h += '<path class="can" d="' + hexPath(x, y, U - 2.6) + '"/>';
+      if (gh) h += '<path d="' + hexPath(x, y, U - 2.6) + '" fill="#fff3b8" stroke="#1f6b4f" stroke-width="3"/>';
+      const lv = gh ? (ghost.a === 'vil' ? 2 : 1) : S.lv[i], c = COL[gh ? S.turn : own];
+      if (lv) { h += lv === 2 ? vil(x + 2, y + 3, c) : hut(x + 3, y + 2, c); h += '<circle cx="' + (x - 11.5) + '" cy="' + (y - 5.5) + '" r="5" fill="' + (fl ? '#ffd277' : '#fffaf0') + '" stroke="' + INK + '" stroke-width="1"/><text class="nm" x="' + (x - 11.5) + '" y="' + (y - 2.6) + '" style="font-size:8px">' + S.num[i] + '</text>'; }
+      else h += '<g transform="translate(' + (x - 6) + ' ' + (y - 17) + ') scale(.62)">' + RIC[S.res[i]] + '</g><circle cx="' + x + '" cy="' + (y + 6) + '" r="7.6" fill="' + (fl ? '#ffd277' : '#fffaf0') + '" stroke="' + INK + '" stroke-width="1"/><text class="nm" x="' + x + '" y="' + (y + 10) + '">' + S.num[i] + '</text>';
+      if (i === lastH) h += '<circle cx="' + (x + 11) + '" cy="' + (y - 10) + '" r="3" fill="#b3261e" stroke="#fffaf0" stroke-width="1"/>';
+      if (G.PORT[i]) { const k = 1.33, X = x * k * .94, Y = y * k * .94; h += '<g transform="translate(' + X + ' ' + Y + ')"><circle r="8" fill="#fffaf0" stroke="' + INK + '" stroke-width="1.2"/><path d="M0-5V5M-3-2.6h6M-4.6 1.4Q-4 5 0 5T4.6 1.4" fill="none" stroke="#2f6fb0" stroke-width="1.6" stroke-linecap="round"/></g>'; }
+    });
+    G.HEX.forEach((_, i) => { h += '<path class="hit' + (act && target4(i) ? ' go' : '') + '" data-h="' + i + '" d="' + hexPath(POS[i][0], POS[i][1], U) + '"/>'; });
+    $('board').setAttribute('viewBox', '-141 -127 282 254'); $('board').innerHTML = h;
+  }
+  function gainText(p, d, k) { const y = G.yields(S, p, d).map((n) => n * (k || 1)); return y.map((n, r) => n ? ric(r, 15) + '<b>' + n + '</b>' : '').join('') || '<span class="nil">なし</span>'; }
+  function panel() {
+    const act = canAct(), p = me(), H = S.hand[p], rt = G.rate(S, p); let h = '';
+    if (phase === 'over') h = '';
+    else if (!act) h = S.dice ? '<div class="dice">' + die(S.dice[0], 40) + die(S.dice[1], 40) + '</div>' : '';
+    else if (rolling) h = '<div class="dice">' + die(rolling[0], 48) + die(rolling[1], 48) + '</div>';
+    else if (S.phase === 'roll') h = '<button class="big" data-do="roll">' + die(5, 24) + '<span>サイコロを2つ振る</span></button>';
+    else if (S.phase === 'die') h = [0, 1].filter((i) => i === 0 || S.dice[0] !== S.dice[1]).map((i) => { const a = S.dice[i], b = S.dice[1 - i], o = S.hand.map((_, k) => k).filter((k) => k !== p); return '<button class="die-opt" data-do="die" data-i="' + i + '"><span class="dl">' + die(a, 30) + '<span>みんなに<small>自分 ' + gainText(p, a) + '</small><small>' + (o.length > 1 ? 'ほか' : nameOf(o[0])) + ' ' + (() => { const y = [0, 0, 0]; o.forEach((k) => G.yields(S, k, a).forEach((n, r) => { y[r] += n; })); return y.map((n, r) => n ? ric(r, 15) + '<b>' + n + '</b>' : '').join('') || '<span class="nil">なし</span>'; })() + '</small></span></span><span class="dl">' + die(b, 30) + '<span>自分だけ2倍<small>自分 ' + gainText(p, b, 2) + '</small></span></span></button>'; }).join('');
+    else if (S.phase === 'gift') h = '<div class="gifts">' + [0, 1, 2].map((r) => '<button class="gift" data-do="gift" data-r="' + r + '">' + ric(r, 26) + '<span>' + G.RES[r] + 'を1つ</span></button>').join('') + '</div>';
+    else if (S.phase === 'act') h = giving >= 0 ? '<div class="gifts"><span class="sw">' + ric(giving, 20) + '×' + rt + ' を</span>' + [0, 1, 2].filter((r) => r !== giving).map((r) => '<button class="gift" data-do="swap" data-r="' + r + '">' + ric(r, 24) + '<span>' + G.RES[r] + '1つに</span></button>').join('') + '<button class="gift no" data-do="noswap"><span>やめる</span></button></div>'
+      : '<div class="acts"><button class="act2" data-do="build"' + (ghost ? '' : ' disabled') + '>' + (ghost && ghost.a === 'vil' ? '村にする' : '小屋を建てる') + '</button><button class="act2 end" data-do="end">番を終わる</button></div>';
+    else if (S.phase === 'start') h = '<div class="acts"><button class="act2" data-do="build"' + (ghost ? '' : ' disabled') + '>ここに小屋を置く</button></div>';
+    $('panel').innerHTML = h;
+    $('hand').innerHTML = [0, 1, 2].map((r) => '<button class="res" data-r="' + r + '"' + (act && S.phase === 'act' && !rolling && H[r] >= rt ? '' : ' disabled') + '>' + ric(r, 24) + '<b>' + H[r] + '</b><small>' + (H[r] >= rt && act && S.phase === 'act' ? '交換できる' : G.RES[r]) + '</small></button>').join('');
+  }
+  function update() {
+    $('chips').innerHTML = S.hand.map((H, p) => '<div class="chip' + (phase === 'play' && S.turn === p ? ' active' : '') + '"><span class="cdot" style="background:' + COL[p] + '"></span><span class="cn">' + nameOf(p) + '<small>手持ち' + (H[0] + H[1] + H[2]) + '</small></span><b>' + G.score(S, p) + '</b></div>').join('');
+    $('goals').innerHTML = S.goals.map((g, i) => '<div class="goal' + (S.got[i] >= 0 ? ' done" style="border-color:' + COL[S.got[i]] : '') + '"><span>' + G.GOAL[g].name + '</span><b>' + (S.got[i] >= 0 ? nameOf(S.got[i]) : G.count(S, me(), i) + '／' + G.NEED[g]) + '</b></div>').join('');
+    const act = canAct(), b = $('banner'); let t, k = '';
+    if (phase === 'over') { t = $('result-title').textContent; k = 'bonus'; }
+    else if (!act) t = note + nameOf(S.turn) + (mode === 'cpu' ? 'の番…' : 'の番です');
+    else {
+      k = 'good'; const who = mode === 'pvp' ? nameOf(S.turn) + '：' : '';
+      t = who + (S.phase === 'start' ? (ghost ? LAND[S.res[ghost.h]] + 'の' + S.num[ghost.h] + 'に置きますか？' : '小屋を置くマスを選んでください（' + (S.placed < S.np ? 1 : 2) + 'つ目）') : S.phase === 'roll' ? note + 'サイコロを振ってください' : S.phase === 'die' ? 'どちらの目を、自分だけ2倍にしますか？' : S.phase === 'gift' ? '実りが無かったので、好きな資源を1つ' : giving >= 0 ? '何と交換しますか？' : ghost ? (ghost.a === 'vil' ? '村にする：石2・麦1（3点）' : '小屋を建てる：木1・麦1（1点）') : G.moves(S).some((m) => m.a === 'hut' || m.a === 'vil') ? '明るいマスに建てられます' : '建てられるものがありません');
+      if (S.last && S.phase !== 'start') t += '（最後の周）';
+    }
+    b.textContent = t; b.className = 'banner ' + k;
+    $('side-note').textContent = phase === 'over' ? 'おつかれさまでした。' : S.target + '点に届いた人が出たら、その周で終わり。' + (G.rate(S, me()) === 2 ? '港があるので、同じ資源2つで交換できます。' : '同じ資源3つで、好きな1つと交換できます。');
+    draw(); panel();
+  }
+
+  /* ══════════════ 操作 ══════════════ */
+  $('board').addEventListener('click', (ev) => {
+    const el = ev.target.closest('[data-h]'); if (!el || !canAct() || rolling) return; const h = +el.dataset.h, m = target4(h);
+    if (ghost && ghost.h === h) { build(); return; }
+    ghost = m; giving = -1; if (m) sfx('pick'); update();
+  });
+  const build = () => { if (canAct() && ghost) send(ghost); };
+  $('hand').addEventListener('click', (ev) => { const el = ev.target.closest('[data-r]'); if (!el || el.disabled || !canAct()) return; giving = giving === +el.dataset.r ? -1 : +el.dataset.r; ghost = null; sfx('pick'); update(); });
+  $('panel').addEventListener('click', (ev) => {
+    const el = ev.target.closest('[data-do]'); if (!el || el.disabled || !canAct() || rolling) return; const d = el.dataset;
+    if (d.do === 'build') build(); else if (d.do === 'roll') { const x = [d6(), d6()]; rollShow(x, () => send({ a: 'roll' }, x)); }
+    else if (d.do === 'die') send({ a: 'die', i: +d.i }); else if (d.do === 'gift') send({ a: 'gift', r: +d.r });
+    else if (d.do === 'swap') send({ a: 'swap', from: giving, to: +d.r }); else if (d.do === 'noswap') { giving = -1; update(); } else if (d.do === 'end') send({ a: 'end' });
+  });
+  function rollShow(x, then) { const e = epoch; let n = 0; sfx('flip'); const f = () => { if (e !== epoch) return; if (n++ < 6) { rolling = [d6(), d6()]; panel(); setTimeout(f, 60); } else { rolling = null; then(); } }; f(); }
+  function send(m, d) { if (net) net.send({ t: 'mv', n: log.length, mv: m, d: d || null }); play(m, d); }
+
+  /* ══════════════ 手を進める ══════════════ */
+  function play(m, d) {
+    ghost = null; giving = -1; const who = S.turn, got = S.got.slice(), was = S.last, before = S.hand.map((h) => h.slice());
+    G.apply(S, m, d); log.push(d ? [m, d] : [m]); note = '';
+    if (m.a === 'place' || m.a === 'hut' || m.a === 'vil') { lastH = m.h; sfx(m.a === 'vil' ? 'collect' : 'place'); const g = S.got.findIndex((x, i) => x !== got[i]); if (g >= 0) { note = 'めあて「' + G.GOAL[S.goals[g]].name + '」' + nameOf(who) + 'に2点！ '; sfx('win'); } }
+    else if (m.a === 'die') { flash = S.dice.slice(); const y = S.hand[who].map((n, r) => n - before[who][r]); note = nameOf(who) + 'は ' + (y.map((n, r) => n ? G.RES[r] + n : '').filter(Boolean).join('・') || '実りなし') + '。'; sfx('deal'); const e = epoch; setTimeout(() => { if (e === epoch && flash.length) { flash = []; draw(); } }, 1400); }
+    else if (m.a === 'swap' || m.a === 'gift') sfx('tap'); else if (m.a === 'end') { flash = []; sfx('pick'); }
+    if (S.last && !was) note += nameOf(who) + 'が' + S.target + '点！ この周で終わりです。';
+    if (S.phase === 'over') { finish(); return; }
+    update(); cpuTurn();
+  }
+  function cpuTurn() {
+    if (phase !== 'play' || mode !== 'cpu' || S.turn === mySide) { busy = false; return; }
+    busy = true; update(); const e = epoch;
+    setTimeout(() => {
+      if (e !== epoch) return; const m = G.pick(S, level), go = () => { if (e !== epoch) return; busy = false; play(m, m.a === 'roll' ? [d6(), d6()] : undefined); };
+      if (m.h !== undefined) { ghost = m; draw(); setTimeout(go, 380); } else go();
+    }, S.phase === 'die' ? 700 : S.phase === 'act' ? 420 : 300);
+  }
+  function finish() {
+    phase = 'over'; busy = false; note = ''; const w = S.winner;
+    $('result-title').textContent = mode === 'pvp' ? nameOf(w) + 'の勝ち！' : w === mySide ? 'あなたの勝ち！' : people > 2 ? nameOf(w) + 'の勝ち' : 'あなたの負け…';
+    const v = S.hand.map((_, p) => G.score(S, p));
+    $('result-detail').textContent = v.map((x, p) => [x, p]).sort((a, b) => b[0] - a[0] || (a[1] === w ? -1 : 1)).map(([x, p]) => nameOf(p) + ' ' + x + '点').join(' ／ ') + (v.filter((x) => x === v[w]).length > 1 ? '（同点は、あとの番の人の勝ち）' : '');
+    update(); const e = epoch; setTimeout(() => { if (e !== epoch) return; $('overlay').classList.remove('hidden'); sfx(mode === 'pvp' || w === mySide ? 'win' : 'bad'); }, 900);
+  }
+
+  /* ══════════════ 開始 ══════════════ */
+  function show() { $('overlay').classList.add('hidden'); $('menu').classList.add('hidden'); $('game').classList.remove('hidden'); }
+  function rebuild() { S = G.create(people, set0, first, target); lastH = -1; for (const x of log) { if (!good(x[0], x[1])) return false; G.apply(S, x[0], x[1]); if (x[0].h !== undefined) lastH = x[0].h; } return true; }
+  function newGame(d, f) { epoch++; set0 = d || G.setup(); first = f === undefined ? Math.floor(Math.random() * people) : f; log = []; note = ''; busy = false; ghost = null; giving = -1; flash = []; rolling = null; rebuild(); phase = 'play'; show(); sfx('deal'); update(); cpuTurn(); }
+  let backToMenu = function () {
+    epoch++; phase = 'menu'; busy = false; ghost = null; rolling = null;
+    if (net) { try { net.close(); } catch (e) { /* noop */ } net = null; }
+    for (const i of ['overlay', 'game', 'online-status']) $(i).classList.add('hidden');
+    $('menu').classList.remove('hidden');
+  };
+
+  /* ══════════════ メニュー ══════════════ */
+  function pickRow(rowId, attr, onPick) { $(rowId).addEventListener('click', (e) => { const b = e.target.closest('[data-' + attr + ']'); if (b) { onPick(b.dataset[attr]); syncMenu(); sfx('pick'); } }); }
+  function syncMenu() {
+    for (const [r, a, v] of [['mode-row', 'mode', mode], ['level-row', 'level', String(level)], ['people-row', 'people', String(people)], ['size-row', 'target', String(target)]])
+      [...$(r).children].forEach((x) => x.classList.toggle('sel', x.dataset[a] === v));
+    $('online-block').classList.toggle('hidden', mode !== 'online'); $('level-block').classList.toggle('hidden', mode !== 'cpu');
+    $('people-block').classList.toggle('hidden', mode === 'online'); $('start-btn').classList.toggle('hidden', mode === 'online');
+  }
+  pickRow('mode-row', 'mode', (v) => { mode = v; }); pickRow('level-row', 'level', (v) => { level = +v; });
+  pickRow('people-row', 'people', (v) => { people = +v; }); pickRow('size-row', 'target', (v) => { target = +v; });
+  const localStart = () => { mySide = 0; newGame(); };
+  $('start-btn').addEventListener('click', localStart);
+  $('retry-btn').addEventListener('click', () => { if (net || mode === 'online') { backToMenu(); return; } localStart(); });
+  $('look-btn').addEventListener('click', () => $('overlay').classList.add('hidden'));
+  $('menu-btn').addEventListener('click', () => backToMenu()); $('quit-btn').addEventListener('click', () => backToMenu());
+
+  /* ══════════════ オンライン対戦（2人） ══════════════ */
+  function showStatus(html) { const s = $('online-status'); s.classList.remove('hidden'); s.innerHTML = html; }
+  function broken(title, detail) { if (phase === 'over') return; epoch++; phase = 'over'; busy = false; ghost = null; $('result-title').textContent = title; $('result-detail').textContent = detail; update(); $('overlay').classList.remove('hidden'); }
+  const desync = () => { broken('通信がずれました', 'おたがいの盤が食いちがったため、ここで終わりにします。'); if (net) net.close(); };
+  function netHandlers() {
+    return {
+      onSearch(text) {
+        showStatus(text + '<br /><button class="copy-btn" id="cancel-btn">さがすのをやめる</button>');
+        $('cancel-btn').addEventListener('click', () => { if (net) { net.close(); net = null; } $('online-status').classList.add('hidden'); });
+      },
+      onMatched() { /* 順番は、つながってから部屋を作った側が決める */ },
+      onReady(code) {
+        const url = new URL(location.href); url.searchParams.set('room', code);
+        showStatus('部屋コード <span class="room-code">' + code + '</span><br />友達はこの数字4ケタを「参加する」に入力してね。<br /><button class="copy-btn" id="copy-btn">招待URLをコピー</button>（URLから直接入ることもできます）<br />友達が来るのを待っています…');
+        $('copy-btn').addEventListener('click', () => navigator.clipboard?.writeText(url.toString()).then(() => { $('copy-btn').textContent = 'コピーしました！'; }, () => { /* 手でコピーしてもらう */ }));
+      },
+      onConnect() {
+        if (net && net.isHost) { people = 2; mySide = 0; const d = G.setup(), f = Math.random() < 0.5 ? 0 : 1; net.send({ t: 'cfg', target: target, set: d, first: f }); newGame(d, f); }
+        else showStatus('接続しました！まもなく対戦が始まります…');
+      },
+      onData(d) {
+        if (!d || typeof d !== 'object') return;
+        if (d.t === 'cfg' && phase === 'menu' && net && !net.isHost) {
+          if (![15, 20, 25].includes(d.target) || !goodSet(d.set)) return;
+          target = d.target; people = 2; mySide = 1; syncMenu(); newGame(d.set, d.first ? 1 : 0); return;
+        }
+        if (phase !== 'play' || d.t !== 'mv') return;
+        if (S.turn === mySide || d.n !== log.length || !good(d.mv, d.d)) { desync(); return; }
+        play(d.mv, d.d);
+      },
+      onClose() {
+        if (mode !== 'online' || phase === 'over') return;
+        if (phase === 'menu') { showStatus('相手との接続が切れました。もう一度部屋を作り直してください。'); return; }
+        broken('接続が切れました', 'あいてとの通信が切れてしまいました。メニューから入り直してください。');
+      },
+      onError(e) { showStatus('' + BGP2P.errorText(e)); },
+    };
+  }
+  function openNet(f) { if (net) { try { net.close(); } catch (e) { /* noop */ } } net = f(); }
+  $('host-btn').addEventListener('click', () => { openNet(() => BGP2P.host('shimabiraki', netHandlers())); showStatus('部屋を作っています…'); });
+  function join(code) { if (!/^\d{4}$/.test(code)) { showStatus('数字4ケタを入れてください。'); return; } openNet(() => BGP2P.join('shimabiraki', code, netHandlers())); showStatus('つないでいます…'); }
+  $('join-btn').addEventListener('click', () => join($('join-code').value.trim()));
+  $('quick-btn').addEventListener('click', () => { openNet(() => BGP2P.quickMatch('shimabiraki', $('quick-pass').value.trim(), netHandlers())); });
+
+  /* ══════════════ 途中から再開する ══════════════ */
+  const resume = BodogeResume('shimabiraki', {
+    snapshot() { return !S || net || mode === 'online' || phase !== 'play' ? null : { set0: set0, log: log, first: first, mode: mode, level: level, people: people, target: target }; },
+    restore(s) {
+      if (!s || !goodSet(s.set0) || !Array.isArray(s.log)) return false;
+      epoch++; ({ set0, log, first, mode, level, people, target } = s); mySide = 0; note = '';
+      if (!rebuild()) return false;
+      phase = 'play'; busy = false; ghost = null; giving = -1; syncMenu(); show(); update(); cpuTurn(); return true;
+    },
+  });
+  resume.watch();
+  const menuOnly = backToMenu; backToMenu = function () { menuOnly(); resume.clear(); };
+  const roomParam = new URLSearchParams(location.search).get('room');
+  if (roomParam && /^\d{4}$/.test(roomParam)) { mode = 'online'; syncMenu(); $('join-code').value = roomParam; join(roomParam); } else { syncMenu(); resume.restore(); }
+
+  /* ══════════════ 音 ══════════════ */
+  function paintSfx() { const off = bgSfx.muted(), b = $('sfx-btn'); bgSetIcon(b, off ? 'mute' : 'sound', 17); b.title = off ? '音を出す' : '音を消す'; b.classList.toggle('off', off); }
+  $('sfx-btn').addEventListener('click', () => { bgSfx.toggle(); paintSfx(); });
+  document.addEventListener('pointerdown', () => { try { bgSfx.arm(); } catch (e) { /* noop */ } }, { once: true });
+  paintSfx();
+
+  /* 自動テスト用の窓口 */
+  window.__shimabiraki = { state: () => JSON.parse(JSON.stringify({ S: S, phase: phase, mySide: mySide, busy: busy, ghost: ghost, giving: giving, rolling: rolling, n: log.length })), can: () => canAct() && !rolling, moves: () => G.moves(S) };
+})();
+</script>
+<!-- 駄菓子屋レトロ: もとの指定を後ろから塗り替える -->
+<style>:root{--g-strong:#1f6680;--g-on:#ffffff;--g-pale:#cfe6ea}</style>
+<link rel="stylesheet" href="/play/lib/theme-b.css">
+<script src="/play/lib/fit.js"></script>
+<script src="/play/lib/icons-auto.js"></script>
+<script src="/play/lib/rules.js"></script>
+</body>
+</html>

@@ -49,6 +49,9 @@ const [game = 'blokus', way = 'room'] = process.argv.slice(2);
   }
   if (game === 'obake') await require('./obake-play.cjs')(pages, process.argv[4] === 'cheat');
   if (game === 'koikoi') await require('./koikoi-play.cjs')(pages);
+  if (game === 'shimabiraki') await require('./shimabiraki-play.cjs')(pages);
+  if (game === 'backgammon') await require('./backgammon-play.cjs')(pages);
+  if (game === 'machinami') await require('./machinami-play.cjs')(pages);
   if (game === 'minishogi') await require('./minishogi-play.cjs')(pages);
   console.log('  JSエラー', errs.length, errs.slice(0, 3).join(' / '));
   await b.close(); if (errs.length) process.exit(1);

@@ -1,3 +1,7 @@
 self d7-7 REP1 n 5 w 2 l 3 dr 0 rep 0 ply 290
 self d7-7 REP1 n 9 w 6 l 3 dr 0 rep 0 ply 358
 self d7-7 REP1 n 8 w 4 l 4 dr 0 rep 0 ply 436
+self d7-7 REP1 n 75 w 26 l 49 dr 0 rep 1 ply 3621
+self d7-7 REP1 n 63 w 30 l 33 dr 0 rep 0 ply 2934
+self d7-7 REP1 n 73 w 37 l 36 dr 0 rep 0 ply 3549
+self d7-7 REP1 n 145 w 52 l 93 dr 0 rep 0 ply 6758

@@ -31,6 +31,8 @@
     // お助けセル（臨時の置き場がひとつ増える）
     addcell: '<rect x="3" y="4" width="11" height="16" rx="2"/><path d="M19 8v8"/><path d="M15 12h8"/>',
     // 山札を戻す（空になった山札）
+    refresh: '<path d="M20 12a8 8 0 1 1-2.6-5.9L20 8.5"/><path d="M20 3.5v5h-5"/>',
+    flip: '<path d="M12 3v18" stroke-dasharray="2.5 2.5"/><path d="M9 6 3 18h6zM15 6l6 12h-6z"/>',
     recycle: '<path d="M4 12a8 8 0 0 1 13.7-5.6L21 9"/><path d="M21 4v5h-5"/>'
            + '<path d="M20 12a8 8 0 0 1-13.7 5.6L3 15"/><path d="M3 20v-5h5"/>',
     // クリア

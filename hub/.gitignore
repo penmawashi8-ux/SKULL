@@ -50,3 +50,7 @@ analysis/minishogi/out_feat.txt
 analysis/minishogi/part_*.txt
 analysis/machinami/pilot
 analysis/machinami/dump
+analysis/machinami/machinami
+analysis/backgammon/train
+analysis/backgammon/dump
+analysis/backgammon/backgammon

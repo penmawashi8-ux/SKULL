@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs><clipPath id="c-minishogi"><circle cx="60" cy="60" r="49.8"/></clipPath></defs>
+  <circle cx="62" cy="63" r="52" fill="#4a3524" opacity="0.26"/>
+  <circle cx="60" cy="60" r="52" fill="#f0dfb8" stroke="#4a3524" stroke-width="4.5"/>
+  <g transform="rotate(180 79 44) translate(79 44) scale(0.72)"><path d="M0-26 17-17 21 25H-21L-17-17Z" fill="#e9c98a" stroke="#4a3524" stroke-width="5.6" stroke-linejoin="round"/></g><g transform="rotate(0 52 66) translate(52 66) scale(1.12)"><path d="M0-26 17-17 21 25H-21L-17-17Z" fill="#fffaf0" stroke="#4a3524" stroke-width="3.6" stroke-linejoin="round"/><path d="M-9-8H9M0-8V14M-7 3H7M-11 14H11" stroke="#4a3524" stroke-width="4" stroke-linecap="round" fill="none"/></g>
+</svg>
