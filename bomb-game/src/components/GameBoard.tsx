@@ -141,7 +141,8 @@ export function GameBoard({ onGameEnd, onReturnToHub }: Props) {
 
   useEffect(() => {
     setHasPlacedThisTurn(false)
-  }, [gameState?.current_player_id, gameState?.round_number, gameState?.phase])
+    // 札が残っているのが自分だけだと同じ人の番が続くので、手番の開始時刻も見る
+  }, [gameState?.current_player_id, gameState?.round_number, gameState?.phase, gameState?.turn_started_at])
 
   useEffect(() => {
     if (!_cpuLog) return

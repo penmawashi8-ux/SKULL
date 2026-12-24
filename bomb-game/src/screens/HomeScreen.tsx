@@ -98,7 +98,7 @@ export function HomeScreen() {
           className="text-[#5c4733] text-sm"
           style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}
         >
-          3〜6人 • スマートフォン対応
+          1〜6人 • スマートフォン対応
         </p>
 
         {/* ボドゲ広場へ。記事の中（iframe）で開かれていても親ごと移動させたいので _top */}

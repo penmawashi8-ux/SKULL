@@ -1,0 +1,7 @@
+// 自分どうしの対戦から「残り人数ごとの優勝の見込み」を求める。 fit 表 試合数 > out_value.txt
+// 見込みは、枚数・勝ち点・始める人の重みの比とみなし、もっともらしさが最大になるように合わせる
+#include "bm.hpp"
+struct S { int al, c[6], w[6], win, s; };
+int main(int c, char** v) { Tab T = load(v[1]); long M = atol(v[2]); rng.seed(5); vector<S> D[7]; Tbl t(&T); Pol* P[6]; for (auto& x : P) x = &t;
+  for (int n = 3; n <= 6; n++) for (long i = 0; i < M; i++) { vector<S> cur; vector<array<int, 6>> who; int w = playLog(n, P, i % n, nullptr, [&](const G& g, int s) { S x{}; array<int, 6> id{}; for (int k = 0; k < n; k++) if (!g.out[k]) { if (k == s) x.s = x.al; x.c[x.al] = g.own(k); x.w[x.al] = g.w[k]; id[x.al++] = k; } if (x.al > 2) cur.push_back(x), who.push_back(id); }); for (size_t j = 0; j < cur.size(); j++) { for (int k = 0; k < cur[j].al; k++) if (who[j][k] == w) cur[j].win = k; D[cur[j].al].push_back(cur[j]); } }
+  for (int a = 3; a < 7; a++) { double q[7] = {-3, -3, -1.5, -.5, 0, .8, 0}; for (int it = 0; it < 300; it++) { double g[7] = {}; size_t N = min<size_t>(D[a].size(), 60000); for (size_t j = 0; j < N; j++) { S& x = D[a][j]; double e[6], s = 0; for (int k = 0; k < a; k++) s += e[k] = exp(q[x.c[k]] + x.w[k] * q[5] + (k == x.s) * q[6]); for (int k = 0; k < a; k++) { double d = (k == x.win) - e[k] / s; g[x.c[k]] += d; g[5] += x.w[k] * d; g[6] += (k == x.s) * d; } } for (int k = 1; k < 7; k++) q[k] += 4 * g[k] / N; } printf("%d人 %.4f %.4f %.4f 1 %.4f %.4f\n", a, exp(q[1] - q[4]), exp(q[2] - q[4]), exp(q[3] - q[4]), exp(q[5]), exp(q[6])); } }

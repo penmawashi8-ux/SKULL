@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BOMBは爆弾を何割伏せる？｜2人戦のちょうどよい割合を計算した - ボドゲ広場</title>
+  <meta name="description" content="ブラフゲームBOMBで、爆弾を伏せる割合と宣言する枚数を計算しました。先に置く人と後から置く人で答えが大きく変わります。わざと爆弾を踏む場面や、CPU「むずかしい」の弱点を直した話も紹介します。" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://boardgamecat.com/blog/bomb-complete-analysis.html" />
+  <meta property="og:title" content="BOMBは爆弾を何割伏せる？｜2人戦のちょうどよい割合を計算した - ボドゲ広場" />
+  <meta property="og:description" content="ブラフゲームBOMBで、爆弾を伏せる割合と宣言する枚数を計算しました。先に置く人と後から置く人で答えが大きく変わります。わざと爆弾を踏む場面や、CPU「むずかしい」の弱点を直した話も紹介します。" />
+  <meta property="og:image" content="https://boardgamecat.com/og-image.png" />
+  <meta property="og:locale" content="ja_JP" />
+  <link rel="canonical" href="https://boardgamecat.com/blog/bomb-complete-analysis.html" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5436923510883200" crossorigin="anonymous"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "BOMBは爆弾を何割伏せる？｜2人戦のちょうどよい割合を計算した",
+  "description": "ブラフゲームBOMBで、爆弾を伏せる割合と宣言する枚数を計算しました。先に置く人と後から置く人で答えが大きく変わります。わざと爆弾を踏む場面や、CPU「むずかしい」の弱点を直した話も紹介します。",
+  "url": "https://boardgamecat.com/blog/bomb-complete-analysis.html",
+  "datePublished": "2026-12-24",
+  "dateModified": "2026-12-24",
+  "inLanguage": "ja",
+  "author": {
+    "@type": "Person",
+    "name": "ねこまる",
+    "url": "https://boardgamecat.com/about"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "ボドゲ広場",
+    "url": "https://boardgamecat.com"
+  },
+  "about": {
+    "@type": "Game",
+    "name": "BOMB",
+    "url": "https://boardgamecat.com/games/bomb"
+  }
+}
+  </script>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #fffaf0; color: #4a3524; font-family: 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif; line-height: 1.8; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    header { background: #fffaf0; border-bottom: 2px solid rgba(74,53,36,0.17); padding: 14px 20px; position: sticky; top: 0; z-index: 10;  }
+    .header-inner { max-width: 720px; margin: 0 auto; display: flex; align-items: center; gap: 8px; }
+    .breadcrumb-link { font-size: 12px; color: #543f2b; }
+    .breadcrumb-link:hover { color: #633a18; }
+    .sep { color: #4c4235; font-size: 12px; }
+    .current-bc { font-size: 12px; color: #543f2b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .container { max-width: 720px; margin: 0 auto; padding: 0 20px 80px; }
+    .article-header { padding: 36px 0 28px; }
+    .tag { display: inline-block; font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: #633a18; background: #fb923c1a; border: 1px solid #fb923c4d; padding: 3px 10px; border-radius: 20px; margin-bottom: 14px; }
+    h1 { font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; font-size: 24px; font-weight: 900; color: #4a3524; line-height: 1.55; margin-bottom: 14px; }
+    .meta { font-size: 11px; color: #543f2b; }
+    .divider { height: 1px; background: linear-gradient(to right, transparent, rgba(74,53,36,0.24), transparent); margin: 0 0 28px; }
+    .lead { font-size: 14px; color: #856d42; background: #fffaf0; border-left: 3px solid #c6732f; padding: 14px 16px; border-radius: 0 8px 8px 0; margin-bottom: 32px; line-height: 1.8; }
+    .toc { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin-bottom: 32px; }
+    .toc-title { font-size: 11px; letter-spacing: 0.15em; color: #633a18; margin-bottom: 10px; font-weight: 700; }
+    .toc ol { padding-left: 20px; margin: 0; }
+    .toc li { font-size: 13px; color: #514328; margin-bottom: 5px; }
+    .toc a:hover { color: #4a3524; }
+    h2 { font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; font-size: 18px; font-weight: 700; color: #4a3524; margin: 36px 0 12px; padding-left: 12px; border-left: 3px solid #c6732f; line-height: 1.5; scroll-margin-top: 70px; }
+    h3 { font-size: 15px; font-weight: 700; color: #514328; margin: 24px 0 8px; }
+    p { font-size: 14px; color: #514328; margin-bottom: 16px; line-height: 1.85; }
+    ul, ol { padding-left: 22px; margin-bottom: 16px; }
+    li { font-size: 14px; color: #514328; margin-bottom: 6px; line-height: 1.8; }
+    strong { color: #514328; }
+    .info-box { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin: 20px 0; }
+    .info-box-title { font-size: 11px; letter-spacing: 0.15em; color: #633a18; margin-bottom: 10px; font-weight: 700; }
+    .table-wrap { overflow-x: auto; margin: 20px 0 28px; }
+    .card-table { width: 100%; border-collapse: collapse; min-width: 460px; }
+    .card-table th { font-size: 11px; letter-spacing: 0.1em; color: #633a18; font-weight: 700; padding: 8px 12px; border-bottom: 1px solid #fb923c40; text-align: left; white-space: nowrap; }
+    .card-table td { font-size: 13px; color: #514328; padding: 10px 12px; border-bottom: 1px solid rgba(74,53,36,0.14); line-height: 1.6; vertical-align: top; white-space: nowrap; }
+    .card-table tr:last-child td { border-bottom: none; }
+    .card-num { font-weight: 700; color: #633a18; font-size: 14px; white-space: nowrap; }
+    .hi { color: #633a18; font-weight: 700; }
+    .tip-box { background: #fb923c12; border: 1px solid #fb923c33; border-radius: 14px; padding: 16px 18px; margin: 24px 0; }
+    .tip-label { font-size: 10px; letter-spacing: 0.2em; color: #633a18; font-weight: 700; margin-bottom: 8px; }
+    .tip-box p { font-size: 13px; color: #514328; margin: 0; }
+    .warn-box { background: #fffaf0; border: 1px solid rgba(198, 161, 47, 0.2); border-radius: 14px; padding: 16px 18px; margin: 20px 0; }
+    .warn-label { font-size: 10px; letter-spacing: 0.2em; color: #534314; font-weight: 700; margin-bottom: 8px; }
+    .warn-box p { font-size: 13px; color: #514328; margin: 0; }
+    .diagram { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 12px; padding: 16px 18px; margin: 18px 0; font-size: 14px; line-height: 1.7; color: #856d42; overflow-x: auto; white-space: pre; }
+    .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 5px; font-size: 12px; }
+    .bar-label { width: 58px; text-align: right; color: #543f2b; flex-shrink: 0; }
+    .bar-track { flex: 1; background: #fffaf0; border-radius: 4px; height: 14px; overflow: hidden; }
+    .bar-fill { background: #ac5358; height: 100%; border-radius: 4px; }
+    .bar-val { width: 92px; color: #543f2b; font-size: 11px; flex-shrink: 0; }
+    .cta { display: block; background: #ad5a29; color: #fffaf0; text-align: center; padding: 18px 24px; border-radius: 999px; font-weight: 700; font-size: 16px; margin: 36px 0 20px; box-shadow: 3px 3px 0 #4a3524; transition: opacity 0.2s; font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; }
+    .cta:hover { opacity: 0.9; }
+    .cta-sub { font-size: 11px; font-weight: 400; opacity: 0.8; display: block; margin-top: 4px; }
+    .author-box { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin: 32px 0; }
+    .author-label { font-size: 9px; letter-spacing: 0.2em; color: #543f2b; font-weight: 700; margin-bottom: 6px; }
+    .author-name { font-size: 14px; font-weight: 700; color: #4a3524; margin-bottom: 6px; }
+    .author-bio { font-size: 13px; color: #543f2b; line-height: 1.75; margin: 0; }
+    .related { margin-top: 48px; padding-top: 28px; border-top: 1px solid rgba(74,53,36,0.19); }
+    .related-title { font-size: 11px; letter-spacing: 0.2em; color: #543f2b; margin-bottom: 14px; }
+    .related-list { display: flex; flex-direction: column; gap: 10px; }
+    .related-link { background: #fffaf0; border: 1px solid rgba(74,53,36,0.19); border-radius: 14px; padding: 12px 16px; font-size: 13px; color: #856d42; transition: border-color 0.2s; }
+    .related-link:hover { border-color: #fb923c4d; color: #4a3524; }
+    footer { border-top: 2px solid rgba(74,53,36,0.14); padding: 32px 20px; text-align: center; }
+    .footer-logo { font-size: 11px; color: #4e4113; letter-spacing: 0.2em; margin-bottom: 10px; }
+    .footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 20px; margin-bottom: 14px; }
+    .footer-links a { font-size: 11px; color: #543f2b; white-space: nowrap; }
+    .footer-links a:hover { color: #514328; }
+    .footer-copy { font-size: 11px; color: #4f4335; }
+    .site-nav { max-width: 900px; margin: 0 auto 28px; display: flex; flex-wrap: wrap;
+      gap: 24px 40px; text-align: left; }
+    .site-nav-col { min-width: 140px; }
+    .site-nav-col p { font-size: 11px; letter-spacing: 0.12em; color: #543f2b;
+      font-weight: 700; margin-bottom: 8px; }
+    .site-nav-col a { display: block; font-size: 12px; color: #543f2b;
+      line-height: 1.9; white-space: nowrap; }
+    .site-nav-col a:hover { color: #514328; }
+  </style>
+  <!-- retro-theme -->
+  <link rel="stylesheet" href="/blog/article.css" />
+  <style>:root { --accent: #ac5358; }</style>
+  <!-- retro-theme -->
+
+  
+  
+  
+  
+  
+  
+  <!-- breadcrumb-jsonld -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ボドゲ広場","item":"https://boardgamecat.com/"},{"@type":"ListItem","position":2,"name":"ブログ","item":"https://boardgamecat.com/blog/"},{"@type":"ListItem","position":3,"name":"BOMBは爆弾を何割伏せる？｜2人戦のちょうどよい割合を計算した","item":"https://boardgamecat.com/blog/bomb-complete-analysis.html"}]}</script>
+  <!-- /breadcrumb-jsonld -->
+</head>
+<body>
+  <style>
+    /* この記事の表は列が多いので、せまい画面でも横に出さずに収める */
+    .card-table { min-width: 0; }
+    .card-table th, .card-table td { padding-left: 7px; padding-right: 7px; }
+    .card-table th { letter-spacing: 0.04em; }
+    .card-table td.card-num { white-space: nowrap; }
+    .card-table th, .card-table td { white-space: normal; }
+    .obfig { padding: 14px 8px; }
+    .kgrid td, .kgrid th { padding: 7px 2px; text-align: center; font-size: 12px; }
+    .card-table.kgrid { min-width: 0; }
+    .knote { font-size: 13px; }
+    .obfig text { font-size: 12px; fill: #514328; }
+  </style>
+
+  <header>
+    <div class="header-inner">
+      <a href="/" class="breadcrumb-link">ボドゲ広場</a>
+      <span class="sep">/</span>
+      <a href="/blog/" class="breadcrumb-link">ブログ</a>
+      <span class="sep">/</span>
+      <span class="current-bc">爆弾の割合</span>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="article-header">
+      <span class="tag">データ解析</span>
+      <h1>BOMBは<br>爆弾を何割伏せる？</h1>
+      <p class="meta">2026.12.24 ｜ ボドゲ広場</p>
+    </div>
+    <div class="divider"></div>
+
+    <div class="lead">爆弾を伏せるか、りんごを伏せるか。何枚めくれると言うか。「BOMB」の読み合いに、ちょうどよい割合はあるのでしょうか。2人戦を終わりから逆向きに計算したところ、<strong>先に置く人と後から置く人で、爆弾の割合がまるで違いました</strong>。</div>
+<div class="toc"><p class="toc-title">この記事の内容</p><ol><li><a href="#kotae">先に答え</a></li><li><a href="#senko">分かっていること</a></li><li><a href="#futari">2人戦の1枚目</a></li><li><a href="#kaeshi">「1枚」と言われたら</a></li><li><a href="#mikomi">勝ち点と札、どちらが大事？</a></li><li><a href="#cpu">CPU「むずかしい」の大きな穴</a></li><li><a href="#kotsu">あそぶときのこつ</a></li><li><a href="#data">計算の方法と検算</a></li></ol></div>
+
+<h2 id="kotae">先に答え</h2>
+<div class="info-box"><p class="info-box-title">2人戦のちょうどよい割合</p><ul>
+<li><strong>先に置く人の1枚目は、爆弾が21%。</strong>5回に1回くらいです。</li>
+<li><strong>後から置く人の1枚目は、爆弾が62%。</strong>こちらは半分より多く爆弾を伏せます。</li>
+<li><strong>爆弾を伏せた先手は、いつも「1枚」と言う。</strong>りんごのときも約半分は「1枚」と言って、見分けがつかないようにします。</li>
+<li><strong>たくさん積む必要はない。</strong>ほとんどの勝負は、おたがいに1枚置いたところで始まります。</li></ul></div>
+
+<h2 id="senko">分かっていること</h2>
+<p>BOMBは「スカル」という海外のゲームに着想を得て作りました。スカルには、大学などの研究がいくつかあります。</p>
+<ul><li>2013年の<a href="https://www.researchgate.net/publication/258994233_A_bounds-driven_analysis_of_Skull_and_Roses_cards_game">Baffierさんたちの論文</a>は、ゲームの長さや場面の数を見つもりました。概要では、強いAIを作るのは将棋や囲碁より難しいかもしれないと述べています。</li>
+<li>オランダのフローニンゲン大学の<a href="https://fse.studenttheses.ub.rug.nl/33905/">卒業研究</a>は、はったりを使う打ち方のほうが、使わない打ち方より少し強かったと報告しています。</li></ul>
+<p>どちらも、内容は公開されている概要で確かめました。「爆弾を何割伏せるか」の答えは、探したかぎり見つかりませんでした。<strong>ここから先は、すべてこのサイトで計算した結果です</strong>。</p>
+
+<h2 id="futari">2人戦の1枚目</h2>
+<div class="info-box obfig"><p class="info-box-title">1枚目に爆弾を伏せる割合</p><svg viewBox="0 0 340 290" role="img" aria-label="1枚目に爆弾を伏せる割合" style="width:100%;height:auto;display:block"><rect x="0" y="0" width="12" height="12" rx="3" fill="#d9a05b"/><text x="18" y="11">先に置く人</text><rect x="104" y="0" width="12" height="12" rx="3" fill="#ac5358"/><text x="122" y="11">後から置く人</text><text x="0" y="36">0対0</text><path d="M0 42h71.1q4 0 4 4v10q0 4 -4 4H0z" fill="#d9a05b"/><text x="83.1" y="56" font-weight="700">21.4%</text><path d="M0 62h211.7q4 0 4 4v10q0 4 -4 4H0z" fill="#ac5358"/><text x="223.7" y="76" font-weight="700">61.5%</text><text x="0" y="103">先手が0対1</text><path d="M0 109h81.2q4 0 4 4v10q0 4 -4 4H0z" fill="#d9a05b"/><text x="93.2" y="123" font-weight="700">24.3%</text><path d="M0 129h235.2q4 0 4 4v10q0 4 -4 4H0z" fill="#ac5358"/><text x="247.2" y="143" font-weight="700">68.2%</text><text x="0" y="170">先手が1対0</text><path d="M0 176h140.9q4 0 4 4v10q0 4 -4 4H0z" fill="#d9a05b"/><text x="152.9" y="190" font-weight="700">41.3%</text><path d="M0 196h240.8q4 0 4 4v10q0 4 -4 4H0z" fill="#ac5358"/><text x="252.8" y="210" font-weight="700">69.8%</text><text x="0" y="237">1対1</text><path d="M0 243h149.3q4 0 4 4v10q0 4 -4 4H0z" fill="#d9a05b"/><text x="161.3" y="257" font-weight="700">43.7%</text><path d="M0 263h264.0q4 0 4 4v10q0 4 -4 4H0z" fill="#ac5358"/><text x="276.0" y="277" font-weight="700">76.4%</text></svg></div>
+<p class="knote">手札が4枚どうしのとき。数字は先手から見た勝ち点です。</p>
+<p>後の人が爆弾を多く伏せるのは、<strong>先手がすぐに宣言してくるから</strong>です。先手の「2枚」は、相手の札もめくるという意味。そこに爆弾があれば、先手は札を失います。</p>
+<p>勝ち点が1つある人は、次に成功すると優勝です。だから勝負が進むほど、おたがいに爆弾が増えます。</p>
+<h3>先手の宣言</h3>
+<div class="table-wrap"><table class="card-table"><thead><tr><th>勝ち点</th><th>りんごで1枚</th><th>りんごで2枚</th><th>もう1枚置く</th><th>爆弾で1枚</th></tr></thead><tbody><tr><td>0対0</td><td class="card-num">48%</td><td class="card-num">51%</td><td class="card-num">1%</td><td class="card-num">100%</td></tr><tr><td>自分が0対1で負けている</td><td class="card-num">33%</td><td class="card-num">50%</td><td class="card-num">17%</td><td class="card-num">100%</td></tr><tr><td>自分が1対0で勝っている</td><td class="card-num">51%</td><td class="card-num">48%</td><td class="card-num">2%</td><td class="card-num">100%</td></tr><tr><td>1対1</td><td class="card-num">34%</td><td class="card-num">40%</td><td class="card-num">26%</td><td class="card-num">100%</td></tr></tbody></table></div>
+<p class="knote">おたがいに1枚置いたあと、先手が選ぶ割合です。</p>
+<p>0対0では、りんごを伏せた先手は「1枚」と「2枚」をほぼ半々で使います。いっぽう爆弾を伏せた先手は、かならず「1枚」。だから「1枚」と言われたとき、そこに爆弾がある割合は36%です。</p>
+
+<h2 id="kaeshi">「1枚」と言われたら</h2>
+<p>後の人の答えは、自分の札で決まります。</p>
+<ul><li><strong>りんごなら、かならず「2枚」。</strong>相手が爆弾の回もありますが、引き下がるより得です。</li><li><strong>爆弾なら、降りるのが基本。</strong>ただし35%は、自分の爆弾を踏むと分かっていて「2枚」と言います。</li></ul>
+<div class="info-box"><p class="info-box-title">わざと爆弾を踏む？</p><p>降りると、相手は「1枚」を成功させて勝ち点を取るかもしれません。そこで<strong>札を1枚あきらめて、相手の成功を止める</strong>のです。先手が王手の1対0ではこの割合が60%、1対1では71%まで上がります。</p></div>
+
+<h2 id="mikomi">勝ち点と札、どちらが大事？</h2>
+<p>優勝できる見込みを、2人戦で計算しました。どれも自分から始めるときの数字です。</p>
+<div class="table-wrap"><table class="card-table"><thead><tr><th>場面</th><th>優勝の見込み</th></tr></thead><tbody><tr><td>始まったところ</td><td class="card-num">52.9%</td></tr><tr><td>勝ち点を1つ取った</td><td class="card-num">74.0%</td></tr><tr><td>相手に1つ取られた</td><td class="card-num">31.7%</td></tr><tr><td>自分の札が1枚減った</td><td class="card-num">39.6%</td></tr><tr><td>自分の札が2枚減った</td><td class="card-num">21.0%</td></tr><tr><td>相手の札が1枚減った</td><td class="card-num">66.4%</td></tr></tbody></table></div>
+<p>勝ち点を取ると21ポイント上がり、札を1枚失うと13ポイント下がります。<strong>成功の得は、失敗の損より大きい</strong>。少し危なくても、宣言する価値があります。</p>
+
+<h2 id="cpu">CPU「むずかしい」の大きな穴</h2>
+<p>調べる中で、CPU「むずかしい」に弱点が見つかりました。ためしたのは、とても単純な打ち方です。</p>
+<div class="info-box"><p class="info-box-title">「強気」の打ち方</p><p>いつもりんごを置く。宣言できるようになったら、すぐに「場の全部の枚数」と言う。それだけ。</p></div>
+<div class="table-wrap"><table class="card-table"><thead><tr><th>人数</th><th>前のむずかしい</th><th>新しいむずかしい</th><th>五分なら</th></tr></thead><tbody><tr><td>2人</td><td class="card-num">100%</td><td class="card-num">29%</td><td class="card-num">50%</td></tr><tr><td>3人</td><td class="card-num">100%</td><td class="card-num">4%</td><td class="card-num">33%</td></tr><tr><td>4人</td><td class="card-num">100%</td><td class="card-num">6%</td><td class="card-num">25%</td></tr><tr><td>5人</td><td class="card-num">99%</td><td class="card-num">0%</td><td class="card-num">20%</td></tr><tr><td>6人</td><td class="card-num">98%</td><td class="card-num">0%</td><td class="card-num">17%</td></tr></tbody></table></div>
+<p class="knote">「強気」の1人が優勝した割合。ほかの人は全員そのCPUです。</p>
+<p>前のCPUは爆弾をほとんど伏せなかったので、全部めくってもまず安全でした。しかも、自分の山に爆弾があっても高い枚数を言い、自分で踏むことがありました。</p>
+<p>そこで「むずかしい」を作り直しました。2人のときは、この記事のちょうどよい割合で打ちます。3人以上では、自分どうしの対戦を何百万回もくり返して身につけた打ち方です。</p>
+<div class="table-wrap"><table class="card-table"><thead><tr><th>人数</th><th>ふつう</th><th>前のむずかしい</th><th>五分なら</th></tr></thead><tbody><tr><td>2人</td><td class="card-num">7%</td><td class="card-num">11%</td><td class="card-num">50%</td></tr><tr><td>3人</td><td class="card-num">13%</td><td class="card-num">19%</td><td class="card-num">33%</td></tr><tr><td>4人</td><td class="card-num">10%</td><td class="card-num">23%</td><td class="card-num">25%</td></tr><tr><td>5人</td><td class="card-num">10%</td><td class="card-num">20%</td><td class="card-num">20%</td></tr><tr><td>6人</td><td class="card-num">12%</td><td class="card-num">14%</td><td class="card-num">17%</td></tr></tbody></table></div>
+<p class="knote">新しい「むずかしい」に囲まれた1人が優勝した割合です。</p>
+<p>5人戦では前のCPUともほぼ互角ですが、ほかの人数では勝ち越します。もちろん、ほかの人の伏せた札をのぞくことはありません。見ているのは、枚数と宣言だけです。</p>
+<p>もう1つ、<strong>自分だけ札が残っているときに、続けて置けない不具合</strong>も直しました。</p>
+
+<h2 id="kotsu">あそぶときのこつ</h2>
+<ul><li><strong>すぐ宣言されそうな席なら、爆弾を多めに。</strong>後から置く人ほど、わなが効きます。</li><li><strong>爆弾を伏せても「1枚」と言ってみる。</strong>りんごの人が「2枚」と乗ってくれば、その人が踏みます。</li><li><strong>相手が王手なら、降りる前に考える。</strong>札を1枚失っても、止める価値があります。</li><li><strong>CPUのエモートは気にしない。</strong>伏せた札と関係なく、でたらめに送っています。</li></ul>
+
+<h2 id="data">計算の方法と検算</h2>
+<p>2人戦は、1ラウンドごとに勝ち点が増えるか、札が減るかのどちらかです。そこで優勝に近い場面から順に、全部で128の場面を解きました。どちらが打ち方を変えても、もう得をしない割合を求めています。</p>
+<div class="info-box"><p class="info-box-title">確かめたこと</p><ul><li><b>とけ残り。</b>相手に合わせて打ち方を変えても、増える優勝の割合は平均0.04ポイント、いちばん大きい場面でも1.8ポイントでした。</li><li><b>実際に戦わせる。</b>この割合どうしで20万回戦うと、先手の優勝は53.0%。計算の52.9%と合います。「強気」には73%勝ちました。</li><li><b>本物のゲームとの照合。</b>公開しているゲームのプログラムを動かし、強さ2種類と2〜6人の10通りを8千回ずつ対戦。「強気」の優勝の割合は、どれも計算と合いました。</li></ul></div>
+<p><strong>おおまかにしたところ</strong>が1つあります。札を失ったとき、それが爆弾かりんごかは相手に見えません。計算では、相手の見立てを「残りの枚数÷4の割合で爆弾がある」としました。前のラウンドでめくれた札から推理することは、入っていません。</p>
+<p>3人以上のちょうどよい割合は、まだ解けていません。CPUの打ち方も、いちばん良いと証明できたものではありません。</p>
+<h3>計算に使ったもの</h3>
+<ul><li><code>hub/analysis/bomb/duel.cpp</code> — 2人戦を解く</li><li><code>hub/analysis/bomb/learn.cpp</code> — 3人以上の打ち方を学ぶ</li><li><code>hub/analysis/bomb/match.cpp</code> — CPUどうしの対戦</li><li><code>hub/analysis/bomb/duelplay.cpp</code> — 解いた割合で実際に戦わせる</li><li><code>hub/analysis/bomb/crosscheck.mjs</code> — 本物のゲームとの照合</li></ul>
+<a href="/games/bomb" class="cta">BOMBであそぶ<span class="cta-sub">無料・登録不要。CPU対戦は1人から</span></a>
+
+
+
+
+
+
+
+    <div class="author-box">
+      <p class="author-label">この記事について</p>
+      <p class="author-name">ボドゲ広場</p>
+      <p class="author-bio">このサイトで遊べるゲームを、自分たちで解析して書いています。計算結果の数字は、すべて公開しているプログラムの出力です。先行研究は、本文に出どころを書いています。読み切れなかったものは、読み切れなかったと書いています。</p>
+    </div>
+
+    <div class="related">
+      <p class="related-title">関連記事</p>
+      <div class="related-list">
+        <a class="related-link" href="/blog/bomb-online-free.html">BOMBのルールと遊び方</a>
+        <a class="related-link" href="/blog/bluff-game-tips.html">ブラフゲームで勝つ5つのコツ</a>
+        <a class="related-link" href="/blog/bouryaku-complete-analysis.html">謀略の解析</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- site-nav -->
+  <nav class="site-nav">
+      <div class="site-nav-col">
+        <p>収録ゲーム</p>
+        <a href="/games/bomb">BOMB</a>
+        <a href="/games/pig-tail">ぶたのしっぽ</a>
+        <a href="/games/keiba">バーチャル競馬</a>
+        <a href="/games/page-one">ページワン</a>
+        <a href="/games/coup">謀略</a>
+        <a href="/games/shinkei">神経衰弱</a>
+        <a href="/games/reversi">リバーシ</a>
+        <a href="/games/mancala">マンカラ</a>
+        <a href="/games/morris">ナインメンズモリス</a>
+        <a href="/games/obake">おばけ合戦</a>
+        <a href="/games/blokus">かどつなぎ</a>
+        <a href="/games/hex">ヘックス</a>
+        <a href="/games/connect4">四目並べ</a>
+        <a href="/games/gomoku">五目並べ</a>
+        <a href="/games/marubatsu">まるばつ</a>
+        <a href="/games/daifugo">大富豪</a>
+        <a href="/games/babanuki">ババ抜き</a>
+        <a href="/games/sevens">7並べ</a>
+        <a href="/games/sugoroku">すごろく</a>
+        <a href="/games/poko-light">ポコっとライト</a>
+        <a href="/games/solitaire">ソリティア</a>
+        <a href="/games/hitblow">ヒットアンドブロー</a>
+        <a href="/games/yacht">ヤッツィー</a>
+        <a href="/games/blackjack">ブラックジャック</a>
+        <a href="/games/tripeaks">トライピークス</a>
+        <a href="/games/pyramid">ピラミッド</a>
+        <a href="/games/picross">お絵かきロジック</a>
+        <a href="/games/15puzzle">15パズル</a>
+        <a href="/games/2048">2048</a>
+        <a href="/games/mine">マインスイーパ</a>
+        <a href="/games/sudoku">ナンプレ</a>
+        <a href="/games/freecell">フリーセル</a>
+        <a href="/games/spider">スパイダーソリティア</a>
+        <a href="/games/neko">ねこさがし</a>
+      </div>
+      <div class="site-nav-col">
+        <p>ゲームを探す</p>
+        <a href="/list/">収録ゲーム一覧</a>
+        <a href="/list/hitori">ひとりで遊べる</a>
+        <a href="/list/minna">みんなで遊べる</a>
+        <a href="/list/online">オンライン対戦</a>
+        <a href="/list/trump">トランプゲーム</a>
+        <a href="/list/party">ブラフ・パーティー</a>
+      </div>
+      <div class="site-nav-col">
+        <p>ルール・攻略</p>
+        <a href="/blog/daifugo-rules.html">大富豪のルール完全ガイド</a>
+        <a href="/blog/sevens-rules.html">7並べのルールと勝ち方</a>
+        <a href="/blog/babanuki-rules.html">ババ抜きのルールとコツ</a>
+        <a href="/blog/pageone-rules.html">ページワンのルール</a>
+        <a href="/blog/trump-games-guide.html">トランプゲームの選び方</a>
+        <a href="/blog/free-online-boardgames.html">無料で遊べるボードゲーム</a>
+        <a href="/blog/hitori-himatsubushi-game.html">ひとりの暇つぶしゲーム14選</a>
+      </div>
+      <div class="site-nav-col">
+        <p>サイト情報</p>
+        <a href="/research">研究室</a>
+        <a href="/blog/">ブログ</a>
+        <a href="/about">企業情報</a>
+        <a href="/privacy-policy">プライバシーポリシー</a>
+        <a href="/terms">利用規約</a>
+        <a href="/contact">お問い合わせ</a>
+      </div>
+  </nav>
+  <!-- /site-nav -->
+  <footer>
+    <p class="footer-logo">ボドゲ広場</p>
+    <div class="footer-links">
+      <a href="/">トップ</a>
+      <a href="/blog/">ブログ</a>
+      <a href="/about">運営者情報</a>
+      <a href="/privacy-policy">プライバシーポリシー</a>
+      <a href="/terms">利用規約</a>
+      <a href="/contact">お問い合わせ</a>
+    </div>
+    <p class="footer-copy">© 2026 ボドゲ広場</p>
+  </footer>
+</body>
+</html>

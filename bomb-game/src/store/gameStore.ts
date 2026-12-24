@@ -3,7 +3,7 @@ import type { RealtimeChannel } from '@supabase/supabase-js'
 import { supabase, getSessionId } from '../lib/supabase'
 import { generateRoomCode, getInitialPlayerState, getWinner } from '../lib/gameEngine'
 import { safeName } from '../lib/ngName'
-import { cpuDecidePlace, cpuDecideBidOrFold, cpuDecideFlipTarget } from '../lib/cpuAI'
+import { cpuDecideTurn, cpuDecideBidOrFold, cpuDecideFlipTarget } from '../lib/cpuAI'
 import { clearCpuGame, saveCpuGame, type CpuSnapshot } from '../lib/cpuSave'
 import type { Room, Player, GameState, PlacedDisc, DiscType, PlayerColor, EmoteType } from '../types/game'
 
@@ -40,11 +40,20 @@ function getNextPlayerWithHand(players: Player[], currentPlayerId: string): Play
     .filter(p => !p.is_eliminated)
     .sort((a, b) => a.seat_order - b.seat_order)
   const idx = all.findIndex(p => p.id === currentPlayerId)
-  for (let i = 1; i < all.length; i++) {
+  // 最後は自分に戻る。札が残っているのが自分だけなら、続けて置くか宣言するかを選べる
+  for (let i = 1; i <= all.length; i++) {
     const candidate = all[(idx + i) % all.length]
     if (candidate.flower_count + candidate.bomb_count > 0) return candidate
   }
   return null
+}
+
+/** 札を置いたあとの手番。札を持つ人がもういなければ、最初の席から宣言の段に入る */
+function afterPlacing(players: Player[], currentPlayerId: string): { phase: 'place' | 'bid'; current_player_id: string | null } {
+  const next = getNextPlayerWithHand(players, currentPlayerId)
+  if (next) return { phase: 'place', current_player_id: next.id }
+  const first = [...players].filter(p => !p.is_eliminated).sort((a, b) => a.seat_order - b.seat_order)[0]
+  return { phase: 'bid', current_player_id: first?.id ?? null }
 }
 
 function allHandsEmpty(players: Player[]): boolean {
@@ -200,41 +209,33 @@ export const useGameStore = create<StoreState>()((set, get) => {
         return
       }
 
-      // CPU decides: if allPlaced, may choose to bid instead of placing
-      let shouldBid = false
-      if (placed && hasHand) {
-        // Decide stochastically based on difficulty
-        const bidChance = cpuDifficulty === 'hard' ? 0.5 : cpuDifficulty === 'normal' ? 0.35 : 0.2
-        shouldBid = Math.random() < bidChance
-      }
-
-      if (shouldBid) {
-        // CPU starts bidding
-        const totalDiscs = publicDiscs.filter(d => d.round_number === round).length
-        const minBid = gameState.highest_bid + 1
-        if (minBid <= totalDiscs) {
-          const next = getNextActivePlayer(players, currentPlayer.id, _foldedPlayerIds)
-          set(prev => ({
-            gameState: {
-              ...prev.gameState!,
-              phase: 'bid',
-              highest_bid: minBid,
-              highest_bidder_id: currentPlayer.id,
-              current_player_id: next?.id ?? null,
-              turn_started_at: ts(),
-              updated_at: ts(),
-            },
-            _foldedPlayerIds: [],
-            _cpuLog: { id: crypto.randomUUID(), message: `${currentPlayer.player_name} が ${minBid} 枚と宣言`, type: 'bid' },
-          }))
-          await _runCpuLoop()
-          return
-        }
-      }
-
-      const discType = await cpuDecidePlace(currentPlayer, gameState, cpuDifficulty)
+      // 全員が1枚以上置いていれば、置くかわりに宣言してもよい
+      const move = await cpuDecideTurn(currentPlayer, gameState, players, allReal, cpuDifficulty, placed)
       // Re-verify turn hasn't shifted during the AI think delay
       if (get().gameState?.current_player_id !== currentPlayer.id) return
+
+      if (move.action === 'bid') {
+        const totalDiscs = publicDiscs.filter(d => d.round_number === round).length
+        const next = getNextActivePlayer(players, currentPlayer.id, _foldedPlayerIds)
+        // 場の総数を宣言したら、もう上乗せできないのでそのままめくる
+        const goToFlip = move.amount >= totalDiscs || !next
+        set(prev => ({
+          gameState: {
+            ...prev.gameState!,
+            phase: goToFlip ? 'flip' : 'bid',
+            highest_bid: move.amount,
+            highest_bidder_id: currentPlayer.id,
+            current_player_id: goToFlip ? currentPlayer.id : next!.id,
+            turn_started_at: ts(),
+            updated_at: ts(),
+          },
+          _foldedPlayerIds: [],
+          _cpuLog: { id: crypto.randomUUID(), message: `${currentPlayer.player_name} が ${move.amount} 枚と宣言`, type: 'bid' },
+        }))
+        await _runCpuLoop()
+        return
+      }
+      const discType = move.disc
       const position = publicDiscs.filter(
         d => d.player_id === currentPlayer.id && d.round_number === round,
       ).length + 1
@@ -527,32 +528,23 @@ export const useGameStore = create<StoreState>()((set, get) => {
         const placed = allPlacedAtLeastOnce(players, publicDiscs, round)
 
         if (!hasHand) {
-          const next = getNextActivePlayer(players, cpuPlayer.id)
-          await supabase.from('game_states').update({ current_player_id: next?.id ?? null, turn_started_at: ts(), updated_at: ts() }).eq('id', gs2.id)
+          await supabase.from('game_states').update({ ...afterPlacing(players, cpuPlayer.id), turn_started_at: ts(), updated_at: ts() }).eq('id', gs2.id)
           return
         }
 
-        let shouldBid = false
-        if (placed && hasHand) {
-          const bidChance = cpuDifficulty === 'hard' ? 0.5 : cpuDifficulty === 'normal' ? 0.35 : 0.2
-          shouldBid = Math.random() < bidChance
-        }
-
-        if (shouldBid) {
+        const move = await cpuDecideTurn(cpuPlayer, gs2, players, allReal, cpuDifficulty, placed)
+        if (move.action === 'bid') {
           const totalDiscs = publicDiscs.filter(d => d.round_number === round).length
-          const minBid = gs2.highest_bid + 1
-          if (minBid <= totalDiscs) {
-            const next = getNextActivePlayer(players, cpuPlayer.id, _foldedPlayerIds)
-            await supabase.from('game_states').update({
-              phase: 'bid', highest_bid: minBid, highest_bidder_id: cpuPlayer.id,
-              current_player_id: next?.id ?? null, turn_started_at: ts(), updated_at: ts(),
-            }).eq('id', gs2.id)
-            set({ _foldedPlayerIds: [], _cpuLog: { id: crypto.randomUUID(), message: `${cpuPlayer.player_name} が ${minBid} 枚と宣言`, type: 'bid' } })
-            return
-          }
+          const next = getNextActivePlayer(players, cpuPlayer.id, _foldedPlayerIds)
+          const goToFlip = move.amount >= totalDiscs || !next
+          await supabase.from('game_states').update({
+            phase: goToFlip ? 'flip' : 'bid', highest_bid: move.amount, highest_bidder_id: cpuPlayer.id,
+            current_player_id: goToFlip ? cpuPlayer.id : next!.id, turn_started_at: ts(), updated_at: ts(),
+          }).eq('id', gs2.id)
+          set({ _foldedPlayerIds: [], _cpuLog: { id: crypto.randomUUID(), message: `${cpuPlayer.player_name} が ${move.amount} 枚と宣言`, type: 'bid' } })
+          return
         }
-
-        const discType = await cpuDecidePlace(cpuPlayer, gs2, cpuDifficulty)
+        const discType = move.disc
         const position = publicDiscs.filter(d => d.player_id === cpuPlayer.id && d.round_number === round).length + 1
         const { data: insertedDisc } = await supabase.from('placed_discs').insert({
           room_id: room.id, player_id: cpuPlayer.id, round_number: round, disc_type: discType, position,
@@ -572,8 +564,7 @@ export const useGameStore = create<StoreState>()((set, get) => {
           : null
 
         const updatedPlayers = players.map(p => p.id !== cpuPlayer.id ? p : { ...p, flower_count: newFlower, bomb_count: newBomb })
-        const next = getNextActivePlayer(updatedPlayers, cpuPlayer.id)
-        await supabase.from('game_states').update({ current_player_id: next?.id ?? null, turn_started_at: ts(), updated_at: ts(), ...(cpuEmote ? { last_emote: cpuEmote } : {}) }).eq('id', gs2.id)
+        await supabase.from('game_states').update({ ...afterPlacing(updatedPlayers, cpuPlayer.id), turn_started_at: ts(), updated_at: ts(), ...(cpuEmote ? { last_emote: cpuEmote } : {}) }).eq('id', gs2.id)
         return
       }
 
