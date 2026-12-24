@@ -1,0 +1,3 @@
+// crosscheck 用: 人(0 端に近い札から / 1 かんたんな決まり) 対 CPU(2 ふつう 3 つよい 1 よわい) 3人。  ./site 局数 人 CPU
+#include "sev.hpp"
+int main(int c, char **a) { init(); int N = atoi(a[1]), me = atoi(a[2]), lv = atoi(a[3]); Pol R{EVAL, 10, 3}; R.th = 1.01; Pol h = me ? R : Pol{FAR_}, o{lv == 1 ? FAR_ : lv == 2 ? FUTSU : TSUYOI}; double r = 0, r2 = 0, w = 0; std::mutex mu; par(32, [&](int k) { G g(k + 5); double x = 0, y = 0, z = 0; for (int i = 0; i < N / 32; i++) { Pol p[4] = {h, o, o, o}; St s; deal(s, 4, g); int q = play(s, p, g).rank[0]; x += q; y += q * q; z += q == 1; } std::lock_guard<std::mutex> L(mu); r += x; r2 += y; w += z; }); N = N / 32 * 32; printf("%.5f %.5f %.5f\n", r / N, std::sqrt(r2 / N - r / N * r / N), w / N); }

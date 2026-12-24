@@ -73,7 +73,7 @@ export const RESEARCH: Record<string, Research> = {
   babanuki: { level: 'measured', finding: '6人で20万局まわすと、負ける確率はいちばん不利な席で24.04%、いちばん有利な席で7.66%でした。', href: a('babanuki-seat-simulation') },
 
   gomoku: { level: 'part', finding: '先手必勝が証明されているのは15×15の盤。11×11では、白の2手目20通りのうち5通りで黒の必勝を確かめました。残りは分かっていません。', href: a('gomoku-complete-analysis') },
-  sevens: { level: 'todo', finding: 'カードを止めるのは、何枚目まで得なのか。' },
+  sevens: { level: 'measured', finding: '止めは3回とも使ってよいと分かりました。「ふつう」3人が相手だと、止めない人の1位は22.5%、3回止める人は51.7%です。', href: a('sevens-complete-analysis') },
   daifugo: { level: 'todo', finding: '強いカードを先に使うのと残すのとで、勝つ割合はどれだけ変わるか。' },
   'page-one': { level: 'todo', finding: 'どのカードから出すと、早くあがりやすいか。' },
   coup: { level: 'todo', finding: 'うそは、どのくらいの割合でつくのがいちばん得か。' },
