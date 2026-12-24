@@ -52,8 +52,10 @@ static void net(const int *ix, const float *v, int n, float *h, float *o) {
 }
 static void eval(const Pos *p, float *o) { int ix[64]; float v[64], h[NHM]; int n = feat(p, ix, v); net(ix, v, n, h, o); }
 static inline float eq(const float *o) { return 2 * o[0] - 1 + o[1] - o[2]; }          /* 点の見込み（ギャモン2点） */
+/* 負けそうでまだ1つも上がれていないとき、相手の陣地に残した駒を急がせる（3点負けをさける）。engine.js と同じ */
+static float left(const Pos *q) { const int8_t *m = q->a[0], *o = q->a[1]; if (m[0] || o[25] || pip(o) > 60) return 0; int s = 0; for (int i = 19; i < 26; i++) s += (i - 18) * m[i]; return s * .03f; }
 /* 動かしたあとの形 q（a[0] が動かした人）の、動かした人にとっての見込み */
-static float after(const Pos *q) { int d = done(q, 0); if (d) return d; Pos r = flip(q); float o[3]; eval(&r, o); return -eq(o); }
+static float after(const Pos *q) { int d = done(q, 0); if (d) return d; Pos r = flip(q); float o[3]; eval(&r, o); return -eq(o) - left(q); }
 static int choose(const List *L) { int b = 0; float bv = -9; for (int i = 0; i < L->n; i++) { float v = after(&L->p[i]); if (v > bv) bv = v, b = i; } return b; }
 static float ply2(const Pos *q) {            /* 相手の21通りの出目と、いちばん良い返しまで読む */
   int d = done(q, 0); if (d) return d; static __thread List L; Pos r = flip(q); float s = 0; for (int a = 1; a < 7; a++) for (int b = 1; b <= a; b++) { gen(&L, &r, a, b); float bv = -9; for (int i = 0; i < L.n; i++) { float v = after(&L.p[i]); if (v > bv) bv = v; } s += (a == b ? 1 : 2) * bv; } return -s / 36;

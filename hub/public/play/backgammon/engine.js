@@ -57,7 +57,9 @@
   }
   function eq(o) { return 2 * o[0] - 1 + o[1] - o[2]; }
   /* p が動かし終わった形の、p にとっての点の見込み */
-  function after(a, p) { var d = done(a, p); return d || -eq(evaluate(a, 1 - p)); }
+  function after(a, p) { var d = done(a, p); return d || -eq(evaluate(a, 1 - p)) - left(a, p); }
+  /* 負けそうでまだ1つも上がれていないとき、相手の陣地に駒を残すと3点負けになる。おくれた駒ほど急がせる */
+  function left(a, p) { var o = a[1 - p], m = a[p], s = 0; if (m[0] || o[25] || pip(o) > 60) return 0; for (var i = 19; i < 26; i++) s += (i - 18) * m[i]; return s * 0.03; }
   function look(a, p) { var d = done(a, p); if (d) return d; var s = 0; for (var x = 1; x < 7; x++) for (var y = 1; y <= x; y++) { var b = -9; plays(a, 1 - p, x === y ? [x, x, x, x] : [x, y]).forEach(function (q) { var v = after(q.a, 1 - p); if (v > b) b = v; }); s += (x === y ? 1 : 2) * b; } return -s / 36; }
   /* 強さ 0よわい（駒を進めるだけ） 1ふつう（見込みに大きなゆらぎ） 2つよい（見込みどおり） 3最強（相手の21通りの目まで読む） */
   function pick(a, p, dice, lv, rnd) {
