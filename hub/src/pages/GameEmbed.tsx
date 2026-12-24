@@ -207,7 +207,7 @@ export default function GameEmbed({ gameId }: { gameId: string }) {
               height: frameHeight ? `${frameHeight}px` : 'min(86dvh, 760px)',
               minHeight: frameHeight ? undefined : '440px',
             }}
-            allow="fullscreen"
+            allow="fullscreen; clipboard-write"
           />
         </div>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 4px 0' }}>

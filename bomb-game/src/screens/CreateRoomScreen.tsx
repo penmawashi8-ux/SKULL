@@ -1,3 +1,4 @@
+import { copyText } from '../lib/copyText'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useGameStore } from '../store/gameStore'
@@ -37,7 +38,8 @@ export function CreateRoomScreen() {
 
   function handleCopy() {
     if (!roomCode) return
-    navigator.clipboard.writeText(roomCode).then(() => {
+    void copyText(roomCode).then(ok => {
+      if (!ok) return
       setCopied(true)
       setTimeout(() => setCopied(false), 2000)
     })

@@ -1,3 +1,4 @@
+import { copyText } from '../lib/copyText'
 import { useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { useNavigate, useParams } from 'react-router-dom'
@@ -72,7 +73,8 @@ export function LobbyScreen() {
 
   function handleCopy() {
     if (!roomCode) return
-    navigator.clipboard.writeText(roomCode).then(() => {
+    void copyText(roomCode).then(ok => {
+      if (!ok) return
       setCopied(true)
       setTimeout(() => setCopied(false), 2000)
     })
