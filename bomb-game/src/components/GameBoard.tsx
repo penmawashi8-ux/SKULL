@@ -337,6 +337,8 @@ export function GameBoard({ onGameEnd, onReturnToHub }: Props) {
         const freshPlayer = freshState.players.find(p => p.id === myPlayer.id)
         if (freshPlayer && freshPlayer.win_count + 1 >= 2) {
           setModal({ show: true, type: 'win', nonce: ++modalNonceRef.current, challenger: myPlayer })
+          // 勝ちを部屋に書いて、ほかの人の画面にも結果を出す
+          if (!freshState.isCpuGame) await advanceAfterChallenge('win')
         } else {
           setModal({ show: true, type: 'success', nonce: ++modalNonceRef.current, challenger: myPlayer })
         }
@@ -345,7 +347,7 @@ export function GameBoard({ onGameEnd, onReturnToHub }: Props) {
         setIsActing(false)
       }
     }
-  }, [myPlayer, gameState, flipDisc, myDiscs, publicDiscs, players, highestBid])
+  }, [myPlayer, gameState, flipDisc, myDiscs, publicDiscs, players, highestBid, advanceAfterChallenge])
 
   const triggerAutoAction = useCallback(async () => {
     if (!myPlayer || !gameState || actionLockRef.current) return
@@ -436,6 +438,7 @@ export function GameBoard({ onGameEnd, onReturnToHub }: Props) {
         <div className="flex items-center gap-2">
           <button
             onClick={() => setShowExitConfirm(true)}
+            aria-label="ゲームをやめる"
             className="text-[#5c4733] hover:text-[#4a3524] transition-colors text-xs px-1.5 py-1 rounded"
             style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}
           >

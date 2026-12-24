@@ -13,7 +13,7 @@ const MODES = [
   },
   {
     label: 'オンライン対戦',
-    sub: 'ルームコードで友達と',
+    sub: '友達と・だれかと',
     path: null,
     fill: 'bg-[#d53439]',
     on: 'text-[#fffaf0]',
@@ -94,20 +94,27 @@ export function ModeSelectScreen() {
 
         {/* Online submenu */}
         {showOnline && (
-          <div className="flex gap-3 pt-1">
+          <div className="flex gap-2 pt-1">
             <button
               onClick={() => { playButtonPress(); navigate('/online/create') }}
               className="flex-1 py-3 rounded-xl bg-[rgba(213,52,57,0.60)] border border-[rgba(213,52,57,0.30)] text-[#4a3524] text-sm font-semibold active:scale-[0.97] transition-transform"
               style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}
             >
-              ＋ ルームを作る
+              ルームを作る
             </button>
             <button
-              onClick={() => { playButtonPress(); navigate('/online/rooms') }}
+              onClick={() => { playButtonPress(); navigate('/online/join') }}
               className="flex-1 py-3 rounded-xl bg-[rgba(213,52,57,0.60)] border border-[rgba(213,52,57,0.30)] text-[#4a3524] text-sm font-semibold active:scale-[0.97] transition-transform"
               style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}
             >
-              → ルームを探す
+              コードで入る
+            </button>
+            <button
+              onClick={() => { playButtonPress(); navigate('/online/quick') }}
+              className="flex-1 py-3 rounded-xl bg-[rgba(213,52,57,0.60)] border border-[rgba(213,52,57,0.30)] text-[#4a3524] text-sm font-semibold active:scale-[0.97] transition-transform"
+              style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}
+            >
+              だれかと遊ぶ
             </button>
           </div>
         )}

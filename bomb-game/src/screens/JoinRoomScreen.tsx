@@ -39,6 +39,8 @@ export function JoinRoomScreen() {
       if (!useGameStore.getState().error) {
         navigate(`/room/${code.toUpperCase()}`)
       }
+    } catch {
+      // わけは store の error に入っていて、画面に出る
     } finally {
       joiningRef.current = false
       setIsSubmitting(false)

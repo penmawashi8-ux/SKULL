@@ -19,7 +19,7 @@ export function LobbyScreen() {
   const navigate = useNavigate()
   const {
     room, players, sessionId, isLoading, error,
-    subscribeToRoom, unsubscribeFromRoom, startGame, addCpuPlayer,
+    subscribeToRoom, leaveRoom, startGame, addCpuPlayer,
   } = useGameStore()
 
   const [copied, setCopied] = useState(false)
@@ -92,7 +92,7 @@ export function LobbyScreen() {
       {/* Header */}
       <div className="px-4 pt-6 pb-3">
         <button
-          onClick={() => { unsubscribeFromRoom(); navigate('/menu') }}
+          onClick={() => { leaveRoom(); navigate('/menu') }}
           className="text-[#5c4733] hover:text-[#4a3524] transition-colors text-sm mb-3"
           style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}
         >

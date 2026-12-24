@@ -99,6 +99,8 @@ export type Database = {
           highest_bidder_id: string | null
           pass_count: number
           flip_count: number
+          /** この回に降りた人（順番どおり） */
+          folded_ids?: string[]
           turn_started_at: string | null
           last_emote: { playerId: string; type: EmoteType; sentAt: string } | null
           created_at: string

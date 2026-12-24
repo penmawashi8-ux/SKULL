@@ -3,7 +3,6 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useGameStore } from '../store/gameStore'
 import { nameError } from '../lib/ngName'
-import { Icon } from '../components/Icon'
 
 const RANDOM_NAMES = ['騎士', '魔法使い', '盗賊', '詩人', '商人', '旅人', '冒険者', '忍者', '吟遊詩人', '錬金術師']
 
@@ -14,8 +13,6 @@ export function CreateRoomScreen() {
   const [defaultName]              = useState(() => RANDOM_NAMES[Math.floor(Math.random() * RANDOM_NAMES.length)])
   const [name, setName]           = useState('')
   const [maxPlayers, setMaxPlayers] = useState(4)
-  const [usePassword, setUsePassword] = useState(false)
-  const [password, setPassword]   = useState('')
   const [roomCode, setRoomCode]   = useState<string | null>(null)
   const [copied, setCopied]       = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -28,9 +25,10 @@ export function CreateRoomScreen() {
     if (isSubmitting || isLoading) return
     setIsSubmitting(true)
     try {
-      const pw = usePassword && password.trim() ? password.trim() : undefined
-      const code = await createRoom(name.trim() || defaultName, maxPlayers, pw)
+      const code = await createRoom(name.trim() || defaultName, maxPlayers)
       setRoomCode(code)
+    } catch {
+      // わけは store の error に入っていて、画面に出る
     } finally {
       setIsSubmitting(false)
     }
@@ -115,36 +113,6 @@ export function CreateRoomScreen() {
               </div>
             </div>
 
-            {/* Password */}
-            <div>
-              <button
-                onClick={() => { setUsePassword(v => !v); setPassword('') }}
-                className="flex items-center gap-2 text-[#5c4733] text-sm"
-                style={{ fontFamily: "'Zen Maru Gothic', sans-serif", touchAction: 'manipulation' }}
-              >
-                <span
-                  className={`w-5 h-5 rounded border-2 flex items-center justify-center transition-colors ${
-                    usePassword ? 'border-[#d53439] bg-[rgba(213,52,57,0.60)]' : 'border-[rgba(74,53,36,0.32)] bg-transparent'
-                  }`}
-                >
-                  {usePassword && <span className="text-[#d53439]"><Icon name="check" size={13} /></span>}
-                </span>
-                パスワードを設定する
-              </button>
-              {usePassword && (
-                <input
-                  type="text"
-                  value={password}
-                  onChange={e => setPassword(e.target.value)}
-                  maxLength={20}
-                  placeholder="パスワードを入力"
-                  autoComplete="off"
-                  className="mt-3 w-full px-4 py-3 rounded-xl bg-[rgba(74,53,36,0.03)] border border-[rgba(74,53,36,0.16)] text-[#4a3524] placeholder-white/20 focus:outline-none focus:border-[rgba(213,52,57,0.60)] text-lg"
-                  style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}
-                />
-              )}
-            </div>
-
             {nameNg && (
           <p className="text-[#d53439] text-sm text-center" style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}>
             {nameNg}
@@ -195,6 +163,9 @@ export function CreateRoomScreen() {
               </p>
               <p className="text-[#5c4733] text-xs" style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}>
                 友達にこのコードを教えてください
+              </p>
+              <p className="text-[#5c4733] text-xs text-center px-4 leading-relaxed" style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}>
+                この画面が部屋になります。遊び終わるまで閉じないでください
               </p>
             </div>
 
