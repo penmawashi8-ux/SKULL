@@ -115,8 +115,7 @@ new = sub(r'<span class="current-bc">.*?</span>', '<span class="current-bc">謀�
 new = sub(r'<h1>.*?</h1>', '<h1>謀略で、うそは<br>何割つくのが得か</h1>', new)
 new = sub(r'<div class="lead">.*?(?=\s*<div class="author-box">)', f'<div class="lead">{LEAD}</div>\n{toc}\n{body}', new)
 new = sub(r'<div class="related-list">.*?</div>', '''<div class="related-list">
-        <a class="related-link" href="/blog/bouryaku-strategy.html">謀略の攻略・戦略ガイド</a>
-        <a class="related-link" href="/blog/bouryaku-online-free.html">謀略のルールと遊び方</a>
+        <a class="related-link" href="/blog/bouryaku-online-free.html">謀略のルールと勝ち方｜うそをついてもいいブラフゲーム</a>
         <a class="related-link" href="/blog/pageone-complete-analysis.html">ページワンで勝つには何を出すか</a>
       </div>''', new)
 core = lambda t: re.search(r'<div class="lead">.*?<div class="author-box">', t, re.S)[0]

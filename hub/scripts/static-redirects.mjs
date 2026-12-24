@@ -1,10 +1,11 @@
 // vercel.json の redirects を、静的ホストでも効く形で出力する。
 //
 // GitHub Pages には .htaccess も設定ファイルも無く、サーバー側の
-// リダイレクトを書けない。そのまま移すと、旧URL3本が404になる。
+// リダイレクトを書けない。そのまま移すと、旧URLが404になる。
 //   /blog/poko-light-plus-{5x6,3x3,4x4,5x5,6x6}.html
 //        → /blog/poko-light-plus-guide.html（サイズ別4本を1本に統合した）
 //   /blog/pageone-online-free.html → /blog/pageone-rules.html（同じ内容の記事が2本あった）
+//   内容が重なる記事5本を、残す側の記事へ統合した（2026.12.24）
 //   /games/g-board-app            → /
 //   /games/racing-board           → /
 //
@@ -24,6 +25,11 @@ const ORIGIN = 'https://boardgamecat.com'
 
 // vercel.json の redirects と同じ内容を保つこと
 const REDIRECTS = [
+  ['blog/poko-light-strategy.html', '/blog/poko-light-series-intro.html'],
+  ['blog/pigtail-online-free.html', '/blog/pigtail-strategy.html'],
+  ['blog/bouryaku-strategy.html', '/blog/bouryaku-online-free.html'],
+  ['blog/skull-like-game-online.html', '/blog/bomb-online-free.html'],
+  ['blog/free-online-boardgames.html', '/blog/friends-online-boardgame.html'],
   ['blog/pageone-online-free.html', '/blog/pageone-rules.html'],
   ['blog/poko-light-plus-5x6.html', '/blog/poko-light-plus-guide.html'],
   ['blog/poko-light-plus-3x3.html', '/blog/poko-light-plus-guide.html'],

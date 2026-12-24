@@ -19,7 +19,7 @@ const FOOTER_ARTICLES = [
   { href: '/blog/babanuki-rules.html', label: 'ババ抜きのルールとコツ' },
   { href: '/blog/pageone-rules.html', label: 'ページワンのルール' },
   { href: '/blog/trump-games-guide.html', label: 'トランプゲームの選び方' },
-  { href: '/blog/free-online-boardgames.html', label: '無料で遊べるボードゲーム' },
+  { href: '/blog/friends-online-boardgame.html', label: '友達と遊ぶ方法' },
   { href: '/blog/hitori-himatsubushi-game.html', label: 'ひとりの暇つぶしゲーム14選' },
 ]
 

@@ -188,7 +188,6 @@ export const GAME_CONTENT: Record<string, GameContent> = {
     related: [
       { title: 'BOMBは爆弾を何割伏せる？｜2人戦のちょうどよい割合を計算した', href: '/blog/bomb-complete-analysis.html' },
       { title: 'BOMBのルールと遊び方｜エモートで相手を揺さぶれ', href: '/blog/bomb-online-free.html' },
-      { title: 'スカル（Skull）みたいなゲームをオンラインで無料プレイ', href: '/blog/skull-like-game-online.html' },
       { title: 'ブラフゲームで勝つ5つのコツ｜嘘と読み合いを制する', href: '/blog/bluff-game-tips.html' },
     ],
   },
@@ -270,8 +269,7 @@ export const GAME_CONTENT: Record<string, GameContent> = {
     ],
     related: [
       { title: 'ぶたのしっぽで勝つコツを計算｜勝っているときほど、めくる', href: '/blog/pigtail-complete-analysis.html' },
-      { title: 'ぶたのしっぽのルールと遊び方｜オンラインで無料プレイ', href: '/blog/pigtail-online-free.html' },
-      { title: 'ぶたのしっぽで勝つ！攻略と戦略ガイド', href: '/blog/pigtail-strategy.html' },
+      { title: 'ぶたのしっぽのルールと勝ち方｜めくるか、手札を出すか', href: '/blog/pigtail-strategy.html' },
       { title: 'トランプゲームの選び方ガイド｜人数・時間・覚えやすさで選ぶ', href: '/blog/trump-games-guide.html' },
     ],
   },
@@ -523,8 +521,7 @@ export const GAME_CONTENT: Record<string, GameContent> = {
     ],
     related: [
       { title: '謀略で、うそは何割つくのが得か｜人数で答えが逆になる', href: '/blog/bouryaku-complete-analysis.html' },
-      { title: '謀略のルールと遊び方｜嘘が戦略になるブラフゲーム', href: '/blog/bouryaku-online-free.html' },
-      { title: '謀略の攻略・必勝戦略ガイド｜チャレンジの判断基準とキャラ別の立ち回り', href: '/blog/bouryaku-strategy.html' },
+      { title: '謀略のルールと勝ち方｜うそをついてもいいブラフゲーム', href: '/blog/bouryaku-online-free.html' },
       { title: 'ブラフゲームで勝つ5つのコツ｜心理戦の基本', href: '/blog/bluff-game-tips.html' },
     ],
   },
@@ -607,7 +604,7 @@ export const GAME_CONTENT: Record<string, GameContent> = {
     related: [
       { title: '神経衰弱の2枚目は何をめくるべきか', href: '/blog/shinkei-complete-analysis.html' },
       { title: '神経衰弱で勝つ記憶術｜覚え方のコツと1枚目の選び方', href: '/blog/shinkei-suijaku-tips.html' },
-      { title: '無料で遊べるオンラインボードゲームおすすめ5選', href: '/blog/free-online-boardgames.html' },
+      { title: '友達とオンラインボードゲームを楽しむ方法', href: '/blog/friends-online-boardgame.html' },
       { title: 'トランプゲームの選び方ガイド｜人数・時間・覚えやすさで選ぶ', href: '/blog/trump-games-guide.html' },
     ],
   },
@@ -1800,7 +1797,6 @@ export const GAME_CONTENT: Record<string, GameContent> = {
       { name: 'まるばつ', id: 'marubatsu', reason: '短時間で1試合が終わる手軽な頭脳ゲーム' },
     ],
     related: [
-      { title: 'ポコっとライト攻略ガイド｜全点灯を狙う基本戦術', href: '/blog/poko-light-strategy.html' },
       { title: 'ポコっとライト全盤面解析｜解ける盤面の割合と最短手数', href: '/blog/poko-light-complete-analysis.html' },
       { title: 'ポコっとライト攻略①｜仕組みと基本ルールを理解しよう', href: '/blog/poko-light-series-intro.html' },
     ],

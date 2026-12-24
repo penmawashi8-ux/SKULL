@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ぶたのしっぽで勝つ！攻略と戦略｜上達のための考え方ガイド - ボドゲ広場</title>
-  <meta name="description" content="ぶたのしっぽの中級者向け攻略ガイド。「山からめくるか手札から出すか」の判断基準・中央の山のマークを数えるリスク管理・同数字ルール時の注意点・CPU対戦の活用法など、勝率を上げるための戦略を徹底解説。" />
+  <title>ぶたのしっぽのルールと勝ち方｜めくるか、手札を出すか - ボドゲ広場</title>
+  <meta name="description" content="ぶたのしっぽのルールと勝ち方を解説。めくったカードのマークが直前と同じなら、山を全部引き取ります。輪からめくるか、手札から出すかの決めかたを、計算の結果をもとに紹介します。" />
   <meta property="og:type" content="article" />
   <meta property="og:url" content="https://boardgamecat.com/blog/pigtail-strategy.html" />
-  <meta property="og:title" content="ぶたのしっぽで勝つ！攻略と戦略｜上達のための考え方ガイド - ボドゲ広場" />
-  <meta property="og:description" content="ぶたのしっぽの攻略・戦略ガイド。めくるか手札から出すかの判断基準や、山のマークを数えるリスク管理など、勝率を上げる考え方を徹底解説。" />
+  <meta property="og:title" content="ぶたのしっぽのルールと勝ち方｜めくるか、手札を出すか - ボドゲ広場" />
+  <meta property="og:description" content="ぶたのしっぽのルールと勝ち方を解説。めくったカードのマークが直前と同じなら、山を全部引き取ります。輪からめくるか、手札から出すかの決めかたを、計算の結果をもとに紹介します。" />
   <meta property="og:image" content="https://boardgamecat.com/og-image.png" />
   <meta property="og:locale" content="ja_JP" />
   <link rel="canonical" href="https://boardgamecat.com/blog/pigtail-strategy.html" />
@@ -20,8 +20,8 @@
   {
     "@context": "https://schema.org",
     "@type": "Article",
-    "headline": "ぶたのしっぽで勝つ！攻略と戦略｜上達のための考え方ガイド",
-    "description": "ぶたのしっぽの攻略・戦略ガイド。めくるか手札から出すかの判断基準や、山のマークを数えるリスク管理など、勝率を上げる考え方を徹底解説。",
+    "headline": "ぶたのしっぽのルールと勝ち方｜めくるか、手札を出すか",
+    "description": "ぶたのしっぽのルールと勝ち方を解説。めくったカードのマークが直前と同じなら、山を全部引き取ります。輪からめくるか、手札から出すかの決めかたを、計算の結果をもとに紹介します。",
     "url": "https://boardgamecat.com/blog/pigtail-strategy.html",
     "datePublished": "2026-06-02",
     "author": { "@type": "Person", "name": "ねこまる", "url": "https://boardgamecat.com/about" },
@@ -98,6 +98,10 @@
     .site-nav-col a { display: block; font-size: 12px; color: #543f2b;
       line-height: 1.9; white-space: nowrap; }
     .site-nav-col a:hover { color: #514328; }
+  .step { background: #fffaf0; border: 1px solid rgba(198, 47, 121, 0.2); border-radius: 14px; padding: 16px 18px; margin-bottom: 12px; display: flex; gap: 14px; align-items: flex-start; }
+    .step-num { background: #c62f79; color: #fffaf0; font-size: 12px; font-weight: 700; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; }
+    .step-body { font-size: 14px; color: #514328; line-height: 1.75; }
+    .step-body strong { color: #4a3524; }
   </style>
   <!-- retro-theme -->
   <link rel="stylesheet" href="/blog/article.css" />
@@ -105,7 +109,7 @@
   <!-- retro-theme -->
 
   <!-- breadcrumb-jsonld -->
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ボドゲ広場","item":"https://boardgamecat.com/"},{"@type":"ListItem","position":2,"name":"ブログ","item":"https://boardgamecat.com/blog/"},{"@type":"ListItem","position":3,"name":"ぶたのしっぽで勝つ！攻略と戦略｜上達のための考え方ガイド","item":"https://boardgamecat.com/blog/pigtail-strategy.html"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ボドゲ広場","item":"https://boardgamecat.com/"},{"@type":"ListItem","position":2,"name":"ブログ","item":"https://boardgamecat.com/blog/"},{"@type":"ListItem","position":3,"name":"ぶたのしっぽのルールと勝ち方｜めくるか、手札を出すか","item":"https://boardgamecat.com/blog/pigtail-strategy.html"}]}</script>
   <!-- /breadcrumb-jsonld -->
 </head>
 <body>
@@ -122,13 +126,13 @@
   <div class="container">
     <div class="article-header">
       <span class="tag">攻略・戦略</span>
-      <h1>ぶたのしっぽで勝つ！攻略と戦略<br>上達のための考え方ガイド</h1>
-      <p class="meta">2026.06.02 ｜ ボドゲ広場</p>
+      <h1>ぶたのしっぽのルールと勝ち方<br>めくるか、手札を出すか</h1>
+      <p class="meta">2026.06.02（2026.12.24 更新）｜ ボドゲ広場</p>
     </div>
     <div class="divider"></div>
 
     <div class="lead">
-      ぶたのしっぽは「運ゲー」に見えて、実は毎ターン訪れる<strong>「サークル（山）からめくるか、手札から出すか」という二択の判断</strong>によって勝率が大きく変わるゲームです。このガイドでは、ルールを覚えた後の一歩先——「どう考えて選ぶか」という戦略の核心を解説します。初心者を卒業して強くなりたい方にぴったりの内容です。
+      「ぶたのしっぽ」は、順番にカードを出して中央に積み、<strong>直前のカードとマークが同じなら、山を全部引き取る</strong>トランプゲームです。運だけに見えますが、毎回の<strong>「輪からめくるか、手札から出すか」</strong>の選びかたで、勝つ割合が大きく変わります。前半でルールを、後半で勝ち方を説明します。
     </div>
 
     <div class="info-box">
@@ -137,13 +141,32 @@
         <div class="info-item"><strong>プレイ人数</strong>3〜6人（CPU対戦対応・1人でもプレイ可）</div>
         <div class="info-item"><strong>ジャンル</strong>トランプ・運と判断</div>
         <div class="info-item"><strong>料金</strong>無料（登録不要）</div>
-        <div class="info-item"><strong>対象</strong>ルールを把握している中級者向け</div>
+        <div class="info-item"><strong>使用カード</strong>52枚（ジョーカーなし）</div>
       </div>
     </div>
 
-    <h2>ぶたのしっぽの基本おさらい</h2>
-    <p>ぶたのしっぽでは、ジョーカーを除く52枚のカードを円形（サークル）に裏向きで並べ、自分の番が来たらカードを1枚、中央の山に表向きで出します。出したカードのマーク（スート）が<strong>山の一番上のカードと同じだった場合、出した本人が中央の山をまるごと引き取る</strong>ことになります。引き取ったカードはペナルティとして手札に加わり、最終的に<strong>ペナルティの枚数が最も少ないプレイヤーが勝ち</strong>です。</p>
-    <p>ここで攻略上もっとも重要なのが、自分の番に出すカードを<strong>「サークルから1枚めくる」か「手札（過去に引き取ったカード）から1枚出す」かを選べる</strong>という点です。サークルのカードは裏向きで中身が分かりませんが、手札のカードは中身が分かっています。この二択こそが、ぶたのしっぽにおける戦略の出発点です。</p>
+    <h2>ぶたのしっぽのルール</h2>
+    <div class="step">
+      <span class="step-num">1</span>
+      <span class="step-body">ジョーカーを除いた<strong>52枚</strong>を、裏向きで円形に並べます。この輪を「サークル」と呼びます。</span>
+    </div>
+    <div class="step">
+      <span class="step-num">2</span>
+      <span class="step-body">順番に、<strong>サークルから1枚めくって</strong>、中央の山に表向きで置きます。</span>
+    </div>
+    <div class="step">
+      <span class="step-num">3</span>
+      <span class="step-body">出したカードのマーク（♠・♥・♦・♣）が<strong>直前のカードと同じ</strong>なら、出した人が中央の山を全部引き取ります。</span>
+    </div>
+    <div class="step">
+      <span class="step-num">4</span>
+      <span class="step-body">引き取ったカードは手札になります。次からは、めくる代わりに<strong>手札から1枚出す</strong>こともできます。</span>
+    </div>
+    <div class="step">
+      <span class="step-num">5</span>
+      <span class="step-body">サークルがなくなったら終わり。<strong>手札がいちばん少ない人の勝ち</strong>です。</span>
+    </div>
+    <p>サークルのカードは裏向きなので、何が出るか分かりません。手札のカードは中身が分かっています。この違いが、勝ち方の出発点です。</p>
 
     <h2>毎ターンの判断基準——めくるか、出すか</h2>
 
@@ -185,7 +208,7 @@
     <p>山が10枚を超えていても、トップとマークの違う手札なら絶対に安全です。大きな山が来たときこそ、手札が逃げ道になります。</p>
 
     <h2>オプションルール「数字一致」採用時の注意</h2>
-    <p>設定で「数字（ランク）が一致した場合もペナルティ」というオプションルールを有効にできます。この場合、マークだけでなく数字の一致でも山を引き取ることになるため、ゲーム全体の危険度が大きく変わります。</p>
+    <p>設定で「数字（ランク）が一致した場合もペナルティ」というオプションルールを有効にできます。たとえば♥7の次に♠7を出すと、マークは違っても山を引き取ります。この場合、マークだけでなく数字の一致でも山を引き取ることになるため、ゲーム全体の危険度が大きく変わります。</p>
 
     <div class="warn-box">
       <p class="warn-label">CAUTION</p>
@@ -245,7 +268,6 @@
       <p class="related-title">関連記事</p>
       <div class="related-list">
         <a href="/blog/pigtail-complete-analysis.html" class="related-link">ぶたのしっぽで勝つコツを計算｜勝っているときほど、めくる</a>
-        <a href="/blog/pigtail-online-free.html" class="related-link">ぶたのしっぽのルールと遊び方｜オンラインで無料プレイ</a>
         <a href="/blog/pageone-strategy.html" class="related-link">ページワン攻略ガイド｜リードを制して手札を0にする戦術</a>
         <a href="/blog/friends-online-boardgame.html" class="related-link">友達とオンラインボードゲームを楽しむ方法｜準備ゼロで始める完全ガイド</a>
       </div>
@@ -307,7 +329,7 @@
         <a href="/blog/babanuki-rules.html">ババ抜きのルールとコツ</a>
         <a href="/blog/pageone-rules.html">ページワンのルール</a>
         <a href="/blog/trump-games-guide.html">トランプゲームの選び方</a>
-        <a href="/blog/free-online-boardgames.html">無料で遊べるボードゲーム</a>
+        <a href="/blog/friends-online-boardgame.html">友達と遊ぶ方法</a>
         <a href="/blog/hitori-himatsubushi-game.html">ひとりの暇つぶしゲーム14選</a>
       </div>
       <div class="site-nav-col">

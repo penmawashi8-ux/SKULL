@@ -50,6 +50,31 @@
   ],
   "redirects": [
     {
+      "source": "/blog/poko-light-strategy.html",
+      "destination": "/blog/poko-light-series-intro.html",
+      "permanent": true
+    },
+    {
+      "source": "/blog/pigtail-online-free.html",
+      "destination": "/blog/pigtail-strategy.html",
+      "permanent": true
+    },
+    {
+      "source": "/blog/bouryaku-strategy.html",
+      "destination": "/blog/bouryaku-online-free.html",
+      "permanent": true
+    },
+    {
+      "source": "/blog/skull-like-game-online.html",
+      "destination": "/blog/bomb-online-free.html",
+      "permanent": true
+    },
+    {
+      "source": "/blog/free-online-boardgames.html",
+      "destination": "/blog/friends-online-boardgame.html",
+      "permanent": true
+    },
+    {
       "source": "/blog/pageone-online-free.html",
       "destination": "/blog/pageone-rules.html",
       "permanent": true
