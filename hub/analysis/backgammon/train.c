@@ -15,6 +15,6 @@ int main(int ac, char **av) {
       if (n0) a = 1 + rn(6), b = 1 + rn(6); gen(&L, &p, a, b); Pos q = L.p[choose(&L)]; int d = done(&q, 0);
       if (d) { t[0] = 1; t[1] = d > 1; t[2] = 0; } else { Pos r = flip(&q); float u[3]; eval(&r, u); t[0] = 1 - u[0]; t[1] = u[2]; t[2] = u[1]; p = r; }
       if (n0) learn(ix, v, n, h, o, t, al); if (d) { w1 += !(n0 & 1); gm += d > 1; ply += n0 + 1; break; } }
-    if (++g % 50000 == 0) { printf("%ld局 %.0f秒 先手%.2f%% ギャモン%.2f%% 手数%.1f\n", g, el, 100. * w1 / 50000, 100. * gm / 50000, ply / 50000.); fflush(stdout); w1 = gm = ply = 0; } }
+    if (++g % 50000 == 0) { printf("%ld局 %.0f秒 先手%.2f%% ギャモン%.2f%% 手数%.1f\n", g, el, 100. * w1 / 50000, 100. * gm / 50000, ply / 50000.); fflush(stdout); w1 = gm = ply = 0; save(av[5]); } }
   save(av[5]); printf("合計 %ld局\n", g);
 }

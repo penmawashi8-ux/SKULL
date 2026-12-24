@@ -65,7 +65,7 @@ export default function GameEmbed({ gameId }: { gameId: string }) {
       if (!frameRef.current || e.source !== frameRef.current.contentWindow) return
       const h = Number(data.height)
       if (!Number.isFinite(h)) return
-      setFrameHeight(Math.round(Math.min(1000, Math.max(360, h))))
+      setFrameHeight(Math.round(Math.min(1200, Math.max(360, h))))
     }
     window.addEventListener('message', onMessage)
     return () => window.removeEventListener('message', onMessage)

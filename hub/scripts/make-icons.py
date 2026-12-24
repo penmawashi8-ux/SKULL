@@ -55,6 +55,7 @@ THEME = {
     'hex':        ('#d0dcda', '#1d6660'),
     'obake':      ('#cfdfe4', '#4f93cf'),
     'blokus':     ('#ded6ef', '#4a3a85'),
+    'shimabiraki':  ('#cfe6ea', '#1f6680'),
     'machinami':  ('#f3dcc8', '#9c4a1f'),
     'minishogi':  ('#f0dfb8', '#7a4a12'),
     'koikoi':     ('#f3d9dc', '#a3243b'),
@@ -504,6 +505,17 @@ def draw(gid, accent):
             out += suit(SPADE, x + 13, top + n * 13 + 1, 1.25, A)
         return out
 
+    if gid == 'shimabiraki':
+        # 六角の島に、小屋が1軒。海の波
+        import math
+        hx = lambda x, y, u: 'M' + 'L'.join(f'{x + u * math.cos(math.radians(60 * i - 90)):.1f} {y + u * math.sin(math.radians(60 * i - 90)):.1f}' for i in range(6)) + 'Z'
+        out = ''
+        for x, y, c in ((44, 39, '#a9cf8f'), (76, 39, '#f3dc8a'), (28, 66.5, '#cfc6b8'), (60, 66.5, '#a9cf8f'), (92, 66.5, '#f3dc8a')):
+            out += f'<path d="{hx(x, y, 18.4)}" fill="{c}" stroke="{INK}" stroke-width="3.2" stroke-linejoin="round"/>'
+        out += (f'<rect x="51.5" y="65" width="17" height="12" fill="{CARD}" stroke="{INK}" stroke-width="3"/>'
+                f'<path d="M47.5 66 60 54 72.5 66Z" fill="#c8452f" stroke="{INK}" stroke-width="3" stroke-linejoin="round"/>'
+                f'<path d="M37 97q6-5 12 0t12 0 12 0 12 0" fill="none" stroke="#1f6680" stroke-width="4" stroke-linecap="round"/>')
+        return out
     if gid == 'machinami':
         # 4枚のタイルが並んだ地図。道が左下から右へ抜け、家と森がある
         out = ''
