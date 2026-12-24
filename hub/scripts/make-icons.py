@@ -55,6 +55,7 @@ THEME = {
     'hex':        ('#d0dcda', '#1d6660'),
     'obake':      ('#cfdfe4', '#4f93cf'),
     'blokus':     ('#ded6ef', '#4a3a85'),
+    'backgammon':  ('#f0d5d2', '#7d2430'),
     'kabe':  ('#ecdcc6', '#7a4b2a'),
     'kaisen':  ('#cddff0', '#1d4e79'),
     'shimabiraki':  ('#cfe6ea', '#1f6680'),
@@ -507,6 +508,15 @@ def draw(gid, accent):
             out += suit(SPADE, x + 13, top + n * 13 + 1, 1.25, A)
         return out
 
+    if gid == 'backgammon':
+        # 三角のならぶ盤に、赤と白の駒
+        out = f'<rect x="25" y="27" width="70" height="66" rx="5" fill="#ecd3a4" stroke="{INK}" stroke-width="3.4"/>'
+        for i in range(4):
+            x = 28 + i * 16
+            out += f'<path d="M{x} 29.5h16l-8 26Z" fill="{("#7d2430", CARD)[i % 2]}" stroke="{INK}" stroke-width="1.8"/><path d="M{x} 90.5h16l-8 -26Z" fill="{(CARD, "#7d2430")[i % 2]}" stroke="{INK}" stroke-width="1.8"/>'
+        for x, y, c in ((36, 82, '#c8452f'), (36, 67, '#c8452f'), (84, 82, '#c8452f'), (52, 38, CARD), (52, 53, CARD), (84, 38, CARD)):
+            out += f'<circle cx="{x}" cy="{y}" r="7.6" fill="{c}" stroke="{INK}" stroke-width="2.8"/>'
+        return out
     if gid == 'kabe':
         # 3×3のマスに、かべが2枚と、赤と青のコマ
         out = ''.join(f'<rect x="{25 + i % 3 * 25}" y="{25 + i // 3 * 25}" width="20" height="20" rx="3" fill="{CARD}" stroke="{INK}" stroke-width="2.4"/>' for i in range(9))

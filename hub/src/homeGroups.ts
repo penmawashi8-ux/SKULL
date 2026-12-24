@@ -5,7 +5,7 @@ import type { Game } from './games'
 import { maxPlayers } from './gameLists'
 
 export const GROUPS: { label: string; ids: string[] }[] = [
-  { label: 'ボードゲーム', ids: ['kabe', 'kaisen', 'shimabiraki', 'machinami', 'reversi', 'gomoku', 'connect4', 'marubatsu', 'hex', 'blokus', 'mancala', 'morris', 'minishogi', 'obake', 'sugoroku'] },
+  { label: 'ボードゲーム', ids: ['backgammon', 'kabe', 'kaisen', 'shimabiraki', 'machinami', 'reversi', 'gomoku', 'connect4', 'marubatsu', 'hex', 'blokus', 'mancala', 'morris', 'minishogi', 'obake', 'sugoroku'] },
   { label: 'トランプ・花札', ids: ['daifugo', 'babanuki', 'sevens', 'shinkei', 'page-one', 'pig-tail', 'koikoi'] },
   { label: 'だまし合い・予想', ids: ['bomb', 'coup', 'keiba'] },
   { label: 'パズル', ids: ['sudoku', 'mine', '2048', 'picross', '15puzzle', 'neko', 'poko-light', 'hitblow'] },
@@ -41,6 +41,7 @@ export const NAME_BREAKS: Record<string, string[]> = {
   shimabiraki: ['しまびらき'],
   kaisen: ['海戦', 'ゲーム'],
   kabe: ['かべで', '通せんぼ'],
+  backgammon: ['バック', 'ギャモン'],
   koikoi: ['花札', 'こいこい'],
   obake: ['おばけ', '合戦'],
   mine: ['マイン', 'スイーパ'],

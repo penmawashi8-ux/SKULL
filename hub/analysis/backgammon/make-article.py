@@ -30,9 +30,9 @@ def bars(title, rows, hot):
     return f'<div class="info-box obfig"><p class="info-box-title">{title}</p><svg viewBox="0 0 340 {len(rows)*32}" role="img" aria-label="{title}" style="width:100%;height:auto;display:block">{o}</svg></div>'
 
 def line():
-    lo, hi = -20, 30; X = lambda v: 34 + (v - lo) * 290 / (hi - lo); Y = lambda p: 150 - p * 1.4; o = ''
+    lo, hi = -20, 28; X = lambda v: 34 + (v - lo) * 290 / (hi - lo); Y = lambda p: 150 - p * 1.4; o = ''
     for p in (0, 25, 50, 75, 100): o += f'<path d="M34 {Y(p):.1f}H324" stroke="#4a3524" stroke-opacity="{.5 if p == 50 else .18}" {"stroke-dasharray='3 3'" if p == 50 else ""}/><text x="28" y="{Y(p) + 4:.1f}" text-anchor="end">{p}</text>'
-    for v in (-20, -10, 0, 10, 20, 30): o += f'<text x="{X(v):.1f}" y="168" text-anchor="middle">{v:+d}</text>'.replace('+0', '0')
+    for v in (-20, -10, 0, 10, 20): o += f'<text x="{X(v):.1f}" y="168" text-anchor="middle">{v:+d}</text>'.replace('+0', '0')
     P = [(v, race(v - 1, v + 1)) for v in range(lo, hi + 1, 2)]; o += '<path d="M' + 'L'.join(f'{X(v):.1f} {Y(p):.1f}' for v, p in P) + '" fill="none" stroke="#7d2430" stroke-width="3" stroke-linejoin="round"/>'
     return f'<div class="info-box obfig"><p class="info-box-title">すれちがったあとの差と、振る人の勝率（%）</p><svg viewBox="0 0 334 174" role="img" aria-label="目の差が大きいほど、振る人の勝率が上がる" style="width:100%;height:auto;display:block">{o}</svg></div>'
 FI, GAM, BKG = 100 * W / G, 100 * (GA + BK) / G, 100 * BK / G; PS, PR, PB = plan('s'), plan('r'), plan('b')
@@ -59,7 +59,7 @@ body = f'''
 
 {h('hajime')}
 {table(['しらべたこと', '結果'], [['先に振った人の勝率', pc(FI)], ['ギャモン以上（2点か3点）', pc(GAM)], ['うち、バックギャモン（3点）', pc(BKG)], ['1局の手数（2人合わせて）', f'{PLY / G:.0f}手'], ['1局で駒をたたく回数（2人合わせて）', f'{HT / G:.1f}回']])}
-<p>{G:,}局の結果です。先に振る得は、サイコロ1回の半分ほどの重みしかありません。勝ち負けのほとんどは、そのあとの出目と動かしかたで決まります。</p>
+<p>{G:,}局の結果です。先に振る得は、100局打って1勝か2勝ぶんです。勝ち負けのほとんどは、そのあとの出目と動かしかたで決まります。</p>
 
 {h('ataru')}
 <p>2つのサイコロの出かたは36通り。そのうち何通りで、ちょうど1つだけの駒に届くかを数えました。1つの目で届く場合も、2つを足して届く場合も、ゾロ目で届く場合も入れています。あいだに、じゃまな場所は無いものとします。</p>
@@ -74,8 +74,8 @@ body = f'''
 <ol><li><b>重ねられる目は、重ねる。</b>{dd('31') if '31' in OP else '3と1'}なら5の場所、{dd('42')}なら4の場所、{dd('61')}なら7の場所に、2つそろえられます。</li><li><b>6と5は、うしろの駒を逃がす。</b>24から13まで、一気に味方の所へ届きます。</li><li><b>どちらもできない目は、うしろを少し出すか、13から次の種をおろす。</b>この2つは差が小さく、好みで選んでもかまいません。</li></ol>
 
 {h('sakusen')}
-<p>同じCPUに、くせを1つだけつけて、ふつうに打つCPUと対局させました。</p>
-{table(['くせ', '対局数', '勝率', '1局の点'], [[l, f'{x[0]:,}', pc(x[1]), f'{-x[2]:+.2f}'] for l, x in (('走るだけ（うしろの駒を急いで逃がす）', PR), ('当てない（相手の駒をたたかない）', PB), ('安全第一（たたかれる形をさける）', PS))])}
+<p>同じCPUに、くせを1つだけつけて、ふつうに打つCPUと対局させました。「走るだけ」は、うしろの駒を急いで逃がします。「たたかない」は、相手の駒に当てません。「安全第一」は、たたかれる形をとにかくさけます。</p>
+{table(['くせ', '対局数', '勝率', '1局の点'], [[l, f'{x[0]:,}', pc(x[1]), f'{-x[2]:+.2f}'] for l, x in (('走るだけ', PR), ('たたかない', PB), ('安全第一', PS))])}
 <p>どのくせも、大きく負けこしました。いちばん弱いのは「走るだけ」です。うしろの駒を急いで逃がすと、1つだけの駒がならんで、つぎつぎにたたかれます。相手をたたかないのも損です。たたくと、相手の進んだ目が消えるうえに、入り直しで番も使わせられます。</p>
 <p>こわがって1つだけの駒を全部さけると、よい場所を取りに行けません。序盤は、たたかれても失うものが少ないので、少しくらいの危険は引き受けるほうが得です。</p>
 

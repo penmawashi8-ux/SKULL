@@ -76,6 +76,7 @@ export const RESEARCH: Record<string, Research> = {
   sevens: { level: 'measured', finding: '止めは3回とも使ってよいと分かりました。「ふつう」3人が相手だと、止めない人の1位は22.5%、3回止める人は51.7%です。', href: a('sevens-complete-analysis') },
   daifugo: { level: 'measured', finding: '強いカードを最後まで残すと、「ふつう」3人が相手のときの1位は40.9%から35.5%に減りました。弱いペアを崩さないことのほうが大事です。', href: a('daifugo-complete-analysis') },
   'page-one': { level: 'measured', finding: '手札に多いマークから出すのが基本です。山札を引いた人のマークもねらうと、CPU「ふつう」2人を相手に勝つ割合が44.3%から47.9%に上がりました。', href: a('pageone-complete-analysis') },
+  backgammon: { level: 'measured', finding: '先に振った人の勝率は51.4%。1つだけの駒は、6マスはなれた所がいちばんあぶなく、36通りのうち17通りでたたかれます。', href: a('backgammon-complete-analysis') },
   kabe: { level: 'part', finding: '5×5の盤は、かべが1人4枚までなら後手の勝ち、5枚なら先手の勝ち。2,532,560通りのかべの形を全部調べた答えです。', href: a('kabe-complete-analysis') },
   kaisen: { level: 'measured', finding: '8×8の海なら、くじで撃つと平均60.0発。船が置ける場所の数をかぞえて撃つと、29.5発で全部見つかります。船がいる確率は、角が9.8%、まん中が23.6%です。', href: a('kaisen-complete-analysis') },
   shimabiraki: { level: 'measured', finding: 'サイコロの目は、相手の実りが少なくなるほうを配るのが得。くじで選ぶ人に69.5%勝ちました。はじめの小屋は木と麦に1つずつ置くと、勝率57.3%です。', href: a('shimabiraki-complete-analysis') },

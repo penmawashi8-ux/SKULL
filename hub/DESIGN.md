@@ -53,6 +53,7 @@
 | connect4 | `#363a66` | 白 | `#d8dbe6` |
 | obake | `#2f5d73` | 白 | `#cfdfe4` |
 | blokus | `#5e45a8` | 白 | `#ded6ef` |
+| backgammon | `#7d2430` | 白 | `#f0d5d2` |
 | kabe | `#7a4b2a` | 白 | `#ecdcc6` |
 | kaisen | `#1d4e79` | 白 | `#cddff0` |
 | shimabiraki | `#1f6680` | 白 | `#cfe6ea` |

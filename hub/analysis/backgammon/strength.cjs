@@ -1,0 +1,3 @@
+// ゲーム本体のCPUの強さくらべ。引数: 強さA 強さB 秒
+require('../../public/play/backgammon/net.js'); require('../../public/play/backgammon/engine.js'); const B = globalThis.BG, [, , x, y, sec] = process.argv.map(Number), d6 = () => 1 + Math.floor(Math.random() * 6); let g = 0, w = 0, pt = 0; const T = Date.now();
+while (Date.now() - T < sec * 1000) { let a = B.start(), p = g & 1; for (let k = 0; ; k++) { let i = d6(), j = d6(); if (!k) while (i === j) j = d6(); a = B.pick(a, p, i === j ? [i, i, i, i] : [i, j], p ? y : x).a; const e = B.done(a, p); if (e) { if (!p) w++; pt += p ? -e : e; break; } p = 1 - p; } g++; } console.log(`strength:${x}:${y} ${g} ${w} ${pt}`);

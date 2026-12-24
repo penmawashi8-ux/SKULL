@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>バックギャモンの最初の一手と、当たる確率を計算した - ボドゲ広場</title>
+  <meta name="description" content="バックギャモンの最初の出目15通りの動かしかたを、最後まで打って比べました。1つだけの駒がたたかれる確率の表、先に振る人の有利、走るだけの作戦の弱さ、競走で何マス先なら勝てるかも計算しています。" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://boardgamecat.com/blog/backgammon-complete-analysis.html" />
+  <meta property="og:title" content="バックギャモンの最初の一手と、当たる確率を計算した - ボドゲ広場" />
+  <meta property="og:description" content="バックギャモンの最初の出目15通りの動かしかたを、最後まで打って比べました。1つだけの駒がたたかれる確率の表、先に振る人の有利、走るだけの作戦の弱さ、競走で何マス先なら勝てるかも計算しています。" />
+  <meta property="og:image" content="https://boardgamecat.com/og-image.png" />
+  <meta property="og:locale" content="ja_JP" />
+  <link rel="canonical" href="https://boardgamecat.com/blog/backgammon-complete-analysis.html" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5436923510883200" crossorigin="anonymous"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "バックギャモンの最初の一手と、当たる確率を計算した",
+  "description": "バックギャモンの最初の出目15通りの動かしかたを、最後まで打って比べました。1つだけの駒がたたかれる確率の表、先に振る人の有利、走るだけの作戦の弱さ、競走で何マス先なら勝てるかも計算しています。",
+  "url": "https://boardgamecat.com/blog/backgammon-complete-analysis.html",
+  "datePublished": "2026-12-24",
+  "dateModified": "2026-12-24",
+  "inLanguage": "ja",
+  "author": {
+    "@type": "Person",
+    "name": "ねこまる",
+    "url": "https://boardgamecat.com/about"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "ボドゲ広場",
+    "url": "https://boardgamecat.com"
+  },
+  "about": {
+    "@type": "Game",
+    "name": "バックギャモン",
+    "url": "https://boardgamecat.com/games/backgammon"
+  }
+}
+  </script>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #fffaf0; color: #4a3524; font-family: 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif; line-height: 1.8; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    header { background: #fffaf0; border-bottom: 2px solid rgba(74,53,36,0.17); padding: 14px 20px; position: sticky; top: 0; z-index: 10;  }
+    .header-inner { max-width: 720px; margin: 0 auto; display: flex; align-items: center; gap: 8px; }
+    .breadcrumb-link { font-size: 12px; color: #543f2b; }
+    .breadcrumb-link:hover { color: #633a18; }
+    .sep { color: #4c4235; font-size: 12px; }
+    .current-bc { font-size: 12px; color: #543f2b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .container { max-width: 720px; margin: 0 auto; padding: 0 20px 80px; }
+    .article-header { padding: 36px 0 28px; }
+    .tag { display: inline-block; font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: #633a18; background: #fb923c1a; border: 1px solid #fb923c4d; padding: 3px 10px; border-radius: 20px; margin-bottom: 14px; }
+    h1 { font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; font-size: 24px; font-weight: 900; color: #4a3524; line-height: 1.55; margin-bottom: 14px; }
+    .meta { font-size: 11px; color: #543f2b; }
+    .divider { height: 1px; background: linear-gradient(to right, transparent, rgba(74,53,36,0.24), transparent); margin: 0 0 28px; }
+    .lead { font-size: 14px; color: #856d42; background: #fffaf0; border-left: 3px solid #c6732f; padding: 14px 16px; border-radius: 0 8px 8px 0; margin-bottom: 32px; line-height: 1.8; }
+    .toc { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin-bottom: 32px; }
+    .toc-title { font-size: 11px; letter-spacing: 0.15em; color: #633a18; margin-bottom: 10px; font-weight: 700; }
+    .toc ol { padding-left: 20px; margin: 0; }
+    .toc li { font-size: 13px; color: #514328; margin-bottom: 5px; }
+    .toc a:hover { color: #4a3524; }
+    h2 { font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; font-size: 18px; font-weight: 700; color: #4a3524; margin: 36px 0 12px; padding-left: 12px; border-left: 3px solid #c6732f; line-height: 1.5; scroll-margin-top: 70px; }
+    h3 { font-size: 15px; font-weight: 700; color: #514328; margin: 24px 0 8px; }
+    p { font-size: 14px; color: #514328; margin-bottom: 16px; line-height: 1.85; }
+    ul, ol { padding-left: 22px; margin-bottom: 16px; }
+    li { font-size: 14px; color: #514328; margin-bottom: 6px; line-height: 1.8; }
+    strong { color: #514328; }
+    .info-box { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin: 20px 0; }
+    .info-box-title { font-size: 11px; letter-spacing: 0.15em; color: #633a18; margin-bottom: 10px; font-weight: 700; }
+    .table-wrap { overflow-x: auto; margin: 20px 0 28px; }
+    .card-table { width: 100%; border-collapse: collapse; min-width: 460px; }
+    .card-table th { font-size: 11px; letter-spacing: 0.1em; color: #633a18; font-weight: 700; padding: 8px 12px; border-bottom: 1px solid #fb923c40; text-align: left; white-space: nowrap; }
+    .card-table td { font-size: 13px; color: #514328; padding: 10px 12px; border-bottom: 1px solid rgba(74,53,36,0.14); line-height: 1.6; vertical-align: top; white-space: nowrap; }
+    .card-table tr:last-child td { border-bottom: none; }
+    .card-num { font-weight: 700; color: #633a18; font-size: 14px; white-space: nowrap; }
+    .hi { color: #633a18; font-weight: 700; }
+    .tip-box { background: #fb923c12; border: 1px solid #fb923c33; border-radius: 14px; padding: 16px 18px; margin: 24px 0; }
+    .tip-label { font-size: 10px; letter-spacing: 0.2em; color: #633a18; font-weight: 700; margin-bottom: 8px; }
+    .tip-box p { font-size: 13px; color: #514328; margin: 0; }
+    .warn-box { background: #fffaf0; border: 1px solid rgba(198, 161, 47, 0.2); border-radius: 14px; padding: 16px 18px; margin: 20px 0; }
+    .warn-label { font-size: 10px; letter-spacing: 0.2em; color: #534314; font-weight: 700; margin-bottom: 8px; }
+    .warn-box p { font-size: 13px; color: #514328; margin: 0; }
+    .diagram { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 12px; padding: 16px 18px; margin: 18px 0; font-size: 14px; line-height: 1.7; color: #856d42; overflow-x: auto; white-space: pre; }
+    .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 5px; font-size: 12px; }
+    .bar-label { width: 58px; text-align: right; color: #543f2b; flex-shrink: 0; }
+    .bar-track { flex: 1; background: #fffaf0; border-radius: 4px; height: 14px; overflow: hidden; }
+    .bar-fill { background: #2f5f8f; height: 100%; border-radius: 4px; }
+    .bar-val { width: 92px; color: #543f2b; font-size: 11px; flex-shrink: 0; }
+    .cta { display: block; background: #ad5a29; color: #fffaf0; text-align: center; padding: 18px 24px; border-radius: 999px; font-weight: 700; font-size: 16px; margin: 36px 0 20px; box-shadow: 3px 3px 0 #4a3524; transition: opacity 0.2s; font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; }
+    .cta:hover { opacity: 0.9; }
+    .cta-sub { font-size: 11px; font-weight: 400; opacity: 0.8; display: block; margin-top: 4px; }
+    .author-box { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin: 32px 0; }
+    .author-label { font-size: 9px; letter-spacing: 0.2em; color: #543f2b; font-weight: 700; margin-bottom: 6px; }
+    .author-name { font-size: 14px; font-weight: 700; color: #4a3524; margin-bottom: 6px; }
+    .author-bio { font-size: 13px; color: #543f2b; line-height: 1.75; margin: 0; }
+    .related { margin-top: 48px; padding-top: 28px; border-top: 1px solid rgba(74,53,36,0.19); }
+    .related-title { font-size: 11px; letter-spacing: 0.2em; color: #543f2b; margin-bottom: 14px; }
+    .related-list { display: flex; flex-direction: column; gap: 10px; }
+    .related-link { background: #fffaf0; border: 1px solid rgba(74,53,36,0.19); border-radius: 14px; padding: 12px 16px; font-size: 13px; color: #856d42; transition: border-color 0.2s; }
+    .related-link:hover { border-color: #fb923c4d; color: #4a3524; }
+    footer { border-top: 2px solid rgba(74,53,36,0.14); padding: 32px 20px; text-align: center; }
+    .footer-logo { font-size: 11px; color: #4e4113; letter-spacing: 0.2em; margin-bottom: 10px; }
+    .footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 20px; margin-bottom: 14px; }
+    .footer-links a { font-size: 11px; color: #543f2b; white-space: nowrap; }
+    .footer-links a:hover { color: #514328; }
+    .footer-copy { font-size: 11px; color: #4f4335; }
+    .site-nav { max-width: 900px; margin: 0 auto 28px; display: flex; flex-wrap: wrap;
+      gap: 24px 40px; text-align: left; }
+    .site-nav-col { min-width: 140px; }
+    .site-nav-col p { font-size: 11px; letter-spacing: 0.12em; color: #543f2b;
+      font-weight: 700; margin-bottom: 8px; }
+    .site-nav-col a { display: block; font-size: 12px; color: #543f2b;
+      line-height: 1.9; white-space: nowrap; }
+    .site-nav-col a:hover { color: #514328; }
+  </style>
+  <!-- retro-theme -->
+  <link rel="stylesheet" href="/blog/article.css" />
+  <style>:root { --accent: #2f5f8f; }</style>
+  <!-- retro-theme -->
+
+  
+  
+  
+  
+  
+  
+  <!-- breadcrumb-jsonld -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ボドゲ広場","item":"https://boardgamecat.com/"},{"@type":"ListItem","position":2,"name":"ブログ","item":"https://boardgamecat.com/blog/"},{"@type":"ListItem","position":3,"name":"バックギャモンの最初の一手と、当たる確率を計算した","item":"https://boardgamecat.com/blog/backgammon-complete-analysis.html"}]}</script>
+  <!-- /breadcrumb-jsonld -->
+</head>
+<body>
+  <style>
+    /* この記事の表は列が多いので、せまい画面でも横に出さずに収める */
+    .card-table { min-width: 0; }
+    .card-table th, .card-table td { padding-left: 7px; padding-right: 7px; }
+    .card-table th { letter-spacing: 0.04em; }
+    .card-table td.card-num { white-space: nowrap; }
+    .card-table th, .card-table td { white-space: normal; }
+    .obfig { padding: 14px 8px; }
+    .kgrid td, .kgrid th { padding: 7px 2px; text-align: center; font-size: 12px; }
+    .card-table.kgrid { min-width: 0; }
+    .knote { font-size: 13px; }
+    .obfig text { font-size: 12px; fill: #514328; }
+  </style>
+
+  <header>
+    <div class="header-inner">
+      <a href="/" class="breadcrumb-link">ボドゲ広場</a>
+      <span class="sep">/</span>
+      <a href="/blog/" class="breadcrumb-link">ブログ</a>
+      <span class="sep">/</span>
+      <span class="current-bc">バックギャモンの最初の一手</span>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="article-header">
+      <span class="tag">データ解析</span>
+      <h1>バックギャモンの最初の一手と、<br>当たる確率を計算した</h1>
+      <p class="meta">2026.12.24 ｜ ボドゲ広場</p>
+    </div>
+    <div class="divider"></div>
+
+    <div class="lead">バックギャモンは、サイコロで進む競走です。それでも、最初の動かしかた1つで有利にも不利にもなります。自分どうしの対局で強くなったCPUを使って、最初の出目15通りの動かしかたを計算しました。<strong>先に振った人の勝率は51.4%</strong>。1つだけの駒がたたかれる確率と、競走で何マス先なら勝てるかも、表にしています。</div>
+<div class="toc"><p class="toc-title">この記事の内容</p><ol><li><a href="#kotae">先に答え</a></li><li><a href="#senko">研究で分かっていること</a></li><li><a href="#hajime">先に振る人は、少しだけ有利</a></li><li><a href="#ataru">1つだけの駒が、たたかれる確率</a></li><li><a href="#itte">最初の出目15通りの動かしかた</a></li><li><a href="#sakusen">走るだけ、逃げるだけでは勝てない</a></li><li><a href="#race">競走は、何マス先なら勝てるか</a></li><li><a href="#data">計算の方法と検算</a></li></ol></div>
+
+<h2 id="kotae">先に答え</h2>
+<div class="info-box"><p class="info-box-title">この記事で分かること</p><ul>
+<li><strong>1つだけの駒は、相手から7マス以上はなす。</strong>6マスはなれた駒が当たるのは36通りのうち17通り。7マスなら6通りに減ります。</li>
+<li><strong>最初の出目でいちばんうれしいのは3と1。</strong>8/5 6/5と動かして、大事な場所をふさぎます。</li>
+<li><strong>走るだけの作戦は弱い。</strong>ふつうに打つ相手に、3.9%しか勝てませんでした。</li>
+<li><strong>すれちがったあと、振る番で10マス先にいれば、80%勝てます。</strong></li></ul></div>
+
+<h2 id="senko">研究で分かっていること</h2>
+<p>バックギャモンは、コンピューターの研究で大きく変わったゲームです。</p>
+<ul><li>1990年代の<a href="https://en.wikipedia.org/wiki/TD-Gammon">TDギャモン</a>は、自分どうしの対局だけで強くなりました。人が正しいと思っていた手のいくつかを、くつがえしています。</li>
+<li>いまの<a href="https://en.wikipedia.org/wiki/Backgammon_opening_theory">最初の手の定石</a>は、同じ形から何千回も打ってみる「ロールアウト」という計算で決められています。</li>
+<li><a href="https://bkgm.com/openings/rollouts.html">ロールアウトの集計</a>では、大きく勝つ「ギャモン」が27.6%、さらに大きい「バックギャモン」が1.2%の割合で起きるとされています。</li></ul>
+<p>この記事では、同じやりかたを小さな規模で試しました。使ったのは、このサイトのCPUと同じ計算です。点を倍にする「ダブリングキューブ」は入れていません。</p>
+
+<h2 id="hajime">先に振る人は、少しだけ有利</h2>
+<div class="table-wrap"><table class="card-table"><thead><tr><th>しらべたこと</th><th>結果</th></tr></thead><tbody><tr><td>先に振った人の勝率</td><td class="card-num">51.4%</td></tr><tr><td>ギャモン以上（2点か3点）</td><td class="card-num">26.8%</td></tr><tr><td>うち、バックギャモン（3点）</td><td class="card-num">0.7%</td></tr><tr><td>1局の手数（2人合わせて）</td><td class="card-num">54手</td></tr><tr><td>1局で駒をたたく回数（2人合わせて）</td><td class="card-num">7.2回</td></tr></tbody></table></div>
+<p>209,737局の結果です。先に振る得は、100局打って1勝か2勝ぶんです。勝ち負けのほとんどは、そのあとの出目と動かしかたで決まります。</p>
+
+<h2 id="ataru">1つだけの駒が、たたかれる確率</h2>
+<p>2つのサイコロの出かたは36通り。そのうち何通りで、ちょうど1つだけの駒に届くかを数えました。1つの目で届く場合も、2つを足して届く場合も、ゾロ目で届く場合も入れています。あいだに、じゃまな場所は無いものとします。</p>
+<div class="table-wrap"><table class="card-table"><thead><tr><th>はなれた数</th><th>当たる出目</th><th>確率</th></tr></thead><tbody><tr><td>1マス</td><td class="card-num">11通り</td><td class="card-num">30.6%</td></tr><tr><td>2マス</td><td class="card-num">12通り</td><td class="card-num">33.3%</td></tr><tr><td>3マス</td><td class="card-num">14通り</td><td class="card-num">38.9%</td></tr><tr><td>4マス</td><td class="card-num">15通り</td><td class="card-num">41.7%</td></tr><tr><td>5マス</td><td class="card-num">15通り</td><td class="card-num">41.7%</td></tr><tr><td>6マス</td><td class="card-num">17通り</td><td class="card-num">47.2%</td></tr><tr><td>7マス</td><td class="card-num">6通り</td><td class="card-num">16.7%</td></tr><tr><td>8マス</td><td class="card-num">6通り</td><td class="card-num">16.7%</td></tr><tr><td>9マス</td><td class="card-num">5通り</td><td class="card-num">13.9%</td></tr><tr><td>10マス</td><td class="card-num">3通り</td><td class="card-num">8.3%</td></tr><tr><td>11マス</td><td class="card-num">2通り</td><td class="card-num">5.6%</td></tr><tr><td>12マス</td><td class="card-num">3通り</td><td class="card-num">8.3%</td></tr></tbody></table></div>
+<p>6マスまでは、近いほど安全です。<strong>7マスになると、急に当たりにくくなります。</strong>サイコロ1つでは届かなくなるからです。どうしても1つだけ残すなら、すぐ目の前か、7マス以上うしろに。ゲームで「あぶない形を教える」を入れると、いまの盤での数が出ます。</p>
+
+<h2 id="itte">最初の出目15通りの動かしかた</h2>
+<p>場所の番号は、「あと何目で盤の外に出るか」です。いちばん遠い2つの駒が24、出る手前が1。「24/18」は、24の駒を18へ動かすことを表します。下の行に並べた手は、差が計算の誤差のうちだったものです。</p>
+<div class="table-wrap"><table class="card-table"><thead><tr><th>出目</th><th>動かしかた</th><th>点の見込み</th></tr></thead><tbody><tr><td>3と1</td><td class="card-num"><b>8/5 6/5</b></td><td class="card-num">+0.16</td></tr><tr><td>4と2</td><td class="card-num"><b>8/4 6/4</b></td><td class="card-num">+0.13</td></tr><tr><td>6と1</td><td class="card-num"><b>13/7 8/7</b></td><td class="card-num">+0.12</td></tr><tr><td>5と3</td><td class="card-num"><b>8/3 6/3</b></td><td class="card-num">+0.07</td></tr><tr><td>6と5</td><td class="card-num"><b>24/13</b><br><span style="font-weight:400">24/18 13/8</span></td><td class="card-num">+0.07</td></tr><tr><td>5と4</td><td class="card-num"><b>24/20 13/8</b><br><span style="font-weight:400">13/8 13/9</span></td><td class="card-num">+0.05</td></tr><tr><td>6と3</td><td class="card-num"><b>24/18 13/10</b><br><span style="font-weight:400">24/15</span></td><td class="card-num">+0.03</td></tr><tr><td>4と3</td><td class="card-num"><b>24/20 24/21</b><br><span style="font-weight:400">24/20 13/10</span><br><span style="font-weight:400">24/21 13/9</span></td><td class="card-num">+0.03</td></tr><tr><td>3と2</td><td class="card-num"><b>24/22 13/10</b><br><span style="font-weight:400">24/21 13/11</span><br><span style="font-weight:400">13/10 13/11</span></td><td class="card-num">+0.02</td></tr><tr><td>6と4</td><td class="card-num"><b>8/2 6/2</b><br><span style="font-weight:400">24/18 13/9</span><br><span style="font-weight:400">24/14</span></td><td class="card-num">+0.02</td></tr><tr><td>5と2</td><td class="card-num"><b>13/8 13/11</b><br><span style="font-weight:400">24/22 13/8</span></td><td class="card-num">+0.02</td></tr><tr><td>4と1</td><td class="card-num"><b>24/23 13/9</b></td><td class="card-num">+0.01</td></tr><tr><td>2と1</td><td class="card-num"><b>24/23 13/11</b><br><span style="font-weight:400">24/21</span></td><td class="card-num">+0.01</td></tr><tr><td>6と2</td><td class="card-num"><b>24/18 13/11</b><br><span style="font-weight:400">24/16</span></td><td class="card-num">+0.00</td></tr><tr><td>5と1</td><td class="card-num"><b>24/23 13/8</b><br><span style="font-weight:400">13/8 6/5</span></td><td class="card-num">+0.00</td></tr></tbody></table></div>
+<p>点の見込みは、その手のあと最後まで打ったときの、1局あたりの平均の点です。プラスなら自分が有利。いちばん良い3と1と、いちばん悪い5と1では、0.16点の差があります。</p>
+<p>考えかたは3つにまとまります。</p>
+<ol><li><b>重ねられる目は、重ねる。</b>3と1なら5の場所、4と2なら4の場所、6と1なら7の場所に、2つそろえられます。</li><li><b>6と5は、うしろの駒を逃がす。</b>24から13まで、一気に味方の所へ届きます。</li><li><b>どちらもできない目は、うしろを少し出すか、13から次の種をおろす。</b>この2つは差が小さく、好みで選んでもかまいません。</li></ol>
+
+<h2 id="sakusen">走るだけ、逃げるだけでは勝てない</h2>
+<p>同じCPUに、くせを1つだけつけて、ふつうに打つCPUと対局させました。「走るだけ」は、うしろの駒を急いで逃がします。「たたかない」は、相手の駒に当てません。「安全第一」は、たたかれる形をとにかくさけます。</p>
+<div class="table-wrap"><table class="card-table"><thead><tr><th>くせ</th><th>対局数</th><th>勝率</th><th>1局の点</th></tr></thead><tbody><tr><td>走るだけ</td><td class="card-num">23,294</td><td class="card-num">3.9%</td><td class="card-num">-1.60</td></tr><tr><td>たたかない</td><td class="card-num">29,807</td><td class="card-num">24.3%</td><td class="card-num">-0.66</td></tr><tr><td>安全第一</td><td class="card-num">4,219</td><td class="card-num">25.9%</td><td class="card-num">-0.62</td></tr></tbody></table></div>
+<p>どのくせも、大きく負けこしました。いちばん弱いのは「走るだけ」です。うしろの駒を急いで逃がすと、1つだけの駒がならんで、つぎつぎにたたかれます。相手をたたかないのも損です。たたくと、相手の進んだ目が消えるうえに、入り直しで番も使わせられます。</p>
+<p>こわがって1つだけの駒を全部さけると、よい場所を取りに行けません。序盤は、たたかれても失うものが少ないので、少しくらいの危険は引き受けるほうが得です。</p>
+
+<h2 id="race">競走は、何マス先なら勝てるか</h2>
+<p>2人の駒がすれちがうと、もうたたき合いは起きません。あとは、残りの目の合計が小さいほうが有利な、ただの競走です。自分の残りが50から89目のときに、振る番の人が勝つ割合を調べました。</p>
+<div class="info-box obfig"><p class="info-box-title">すれちがったあとの差と、振る人の勝率（%）</p><svg viewBox="0 0 334 174" role="img" aria-label="目の差が大きいほど、振る人の勝率が上がる" style="width:100%;height:auto;display:block"><path d="M34 150.0H324" stroke="#4a3524" stroke-opacity="0.18" /><text x="28" y="154.0" text-anchor="end">0</text><path d="M34 115.0H324" stroke="#4a3524" stroke-opacity="0.18" /><text x="28" y="119.0" text-anchor="end">25</text><path d="M34 80.0H324" stroke="#4a3524" stroke-opacity="0.5" stroke-dasharray='3 3'/><text x="28" y="84.0" text-anchor="end">50</text><path d="M34 45.0H324" stroke="#4a3524" stroke-opacity="0.18" /><text x="28" y="49.0" text-anchor="end">75</text><path d="M34 10.0H324" stroke="#4a3524" stroke-opacity="0.18" /><text x="28" y="14.0" text-anchor="end">100</text><text x="34.0" y="168" text-anchor="middle">-20</text><text x="94.4" y="168" text-anchor="middle">-10</text><text x="154.8" y="168" text-anchor="middle">0</text><text x="215.2" y="168" text-anchor="middle">+10</text><text x="275.7" y="168" text-anchor="middle">+20</text><path d="M34.0 125.5L46.1 122.3L58.2 112.3L70.2 108.5L82.3 105.2L94.4 95.6L106.5 85.4L118.6 81.4L130.7 73.5L142.8 71.2L154.8 66.0L166.9 58.5L179.0 53.8L191.1 49.1L203.2 44.0L215.2 38.2L227.3 32.3L239.4 28.8L251.5 27.6L263.6 22.7L275.7 20.7L287.8 17.6L299.8 15.2L311.9 14.6L324.0 13.3" fill="none" stroke="#7d2430" stroke-width="3" stroke-linejoin="round"/></svg></div>
+<div class="table-wrap"><table class="card-table"><thead><tr><th>相手との差（振る番の人から見て）</th><th>勝率</th></tr></thead><tbody><tr><td>10目おくれ</td><td class="card-num">38.9%</td></tr><tr><td>5目おくれ</td><td class="card-num">51.8%</td></tr><tr><td>同じ</td><td class="card-num">60.0%</td></tr><tr><td>5目先</td><td class="card-num">70.2%</td></tr><tr><td>10目先</td><td class="card-num">79.9%</td></tr><tr><td>15目先</td><td class="card-num">86.5%</td></tr><tr><td>20目先</td><td class="card-num">92.4%</td></tr></tbody></table></div>
+<p>サイコロ1回の平均は、ゾロ目を入れて約8目です。振る番だというだけで、その半分ほど先にいるのと同じ値打ちがあります。だから、同じ残りなら振る番の人が有利です。</p>
+
+<h2 id="data">計算の方法と検算</h2>
+<div class="info-box"><p class="info-box-title">確かめたこと</p><ul>
+<li><b>動かしかたの一致。</b>計算用のプログラムと、ゲーム本体で、20,000局面の動かしかた316,620通りを比べました。食いちがいは0です。</li>
+<li><b>CPUの覚えかた。</b>人の手本は使わず、CPUどうしの約90万局だけで覚えました。ギャモンの割合は、上のロールアウトの集計に近い数になっています。別の種から同じだけ覚えさせたCPUと戦わせても、ほぼ五分でした。</li>
+<li><b>15通りの手。</b>それぞれ上位3つの手を、17,170局以上ずつ、最後まで打って比べました。誤差は±0.021点以内です。</li></ul></div>
+<p>専門のソフトほど深くは読んでいません。差の小さい手の順番は、入れかわることがあります。</p>
+<h3>計算に使ったもの</h3>
+<ul><li><code>hub/analysis/backgammon/train.c</code> — 自分どうしの対局で覚えるプログラム</li><li><code>hub/analysis/backgammon/main.c</code> — 最初の手・作戦・競走の計算</li><li><code>hub/analysis/backgammon/crosscheck.cjs</code> — ゲーム本体との照合</li></ul>
+<a href="/games/backgammon" class="cta">バックギャモンであそぶ<span class="cta-sub">無料・登録不要。CPU4段階とオンライン対戦</span></a>
+
+
+
+
+
+
+
+    <div class="author-box">
+      <p class="author-label">この記事について</p>
+      <p class="author-name">ボドゲ広場</p>
+      <p class="author-bio">このサイトで遊べるゲームを、自分たちで解析して書いています。計算結果の数字は、すべて公開しているプログラムの出力です。先行研究は、本文に出どころを書いています。読み切れなかったものは、読み切れなかったと書いています。</p>
+    </div>
+
+    <div class="related">
+      <p class="related-title">関連記事</p>
+      <div class="related-list">
+        <a class="related-link" href="/blog/yacht-complete-analysis.html">ヤッツィーを計算で調べた</a>
+        <a class="related-link" href="/blog/mancala-complete-analysis.html">マンカラの必勝法を計算した</a>
+        <a class="related-link" href="/blog/sugoroku-complete-analysis.html">すごろくを計算した</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- site-nav -->
+  <nav class="site-nav">
+      <div class="site-nav-col">
+        <p>収録ゲーム</p>
+        <a href="/games/bomb">BOMB</a>
+        <a href="/games/pig-tail">ぶたのしっぽ</a>
+        <a href="/games/keiba">バーチャル競馬</a>
+        <a href="/games/page-one">ページワン</a>
+        <a href="/games/coup">謀略</a>
+        <a href="/games/shinkei">神経衰弱</a>
+        <a href="/games/koikoi">花札 こいこい</a>
+        <a href="/games/reversi">リバーシ</a>
+        <a href="/games/mancala">マンカラ</a>
+        <a href="/games/morris">ナインメンズモリス</a>
+        <a href="/games/backgammon">バックギャモン</a>
+        <a href="/games/kabe">かべで通せんぼ</a>
+        <a href="/games/kaisen">海戦ゲーム</a>
+        <a href="/games/shimabiraki">しまびらき</a>
+        <a href="/games/machinami">まちなみタイル</a>
+        <a href="/games/minishogi">ミニ将棋</a>
+        <a href="/games/obake">おばけ合戦</a>
+        <a href="/games/blokus">かどつなぎ</a>
+        <a href="/games/hex">ヘックス</a>
+        <a href="/games/connect4">四目並べ</a>
+        <a href="/games/gomoku">五目並べ</a>
+        <a href="/games/marubatsu">まるばつ</a>
+        <a href="/games/daifugo">大富豪</a>
+        <a href="/games/babanuki">ババ抜き</a>
+        <a href="/games/sevens">7並べ</a>
+        <a href="/games/sugoroku">すごろく</a>
+        <a href="/games/poko-light">ポコっとライト</a>
+        <a href="/games/solitaire">ソリティア</a>
+        <a href="/games/hitblow">ヒットアンドブロー</a>
+        <a href="/games/yacht">ヤッツィー</a>
+        <a href="/games/blackjack">ブラックジャック</a>
+        <a href="/games/tripeaks">トライピークス</a>
+        <a href="/games/pyramid">ピラミッド</a>
+        <a href="/games/picross">お絵かきロジック</a>
+        <a href="/games/15puzzle">15パズル</a>
+        <a href="/games/2048">2048</a>
+        <a href="/games/mine">マインスイーパ</a>
+        <a href="/games/sudoku">ナンプレ</a>
+        <a href="/games/freecell">フリーセル</a>
+        <a href="/games/spider">スパイダーソリティア</a>
+        <a href="/games/neko">ねこさがし</a>
+      </div>
+      <div class="site-nav-col">
+        <p>ゲームを探す</p>
+        <a href="/list/">収録ゲーム一覧</a>
+        <a href="/list/hitori">ひとりで遊べる</a>
+        <a href="/list/minna">みんなで遊べる</a>
+        <a href="/list/online">オンライン対戦</a>
+        <a href="/list/trump">トランプゲーム</a>
+        <a href="/list/party">ブラフ・パーティー</a>
+      </div>
+      <div class="site-nav-col">
+        <p>ルール・攻略</p>
+        <a href="/blog/daifugo-rules.html">大富豪のルール完全ガイド</a>
+        <a href="/blog/sevens-rules.html">7並べのルールと勝ち方</a>
+        <a href="/blog/babanuki-rules.html">ババ抜きのルールとコツ</a>
+        <a href="/blog/pageone-rules.html">ページワンのルール</a>
+        <a href="/blog/trump-games-guide.html">トランプゲームの選び方</a>
+        <a href="/blog/friends-online-boardgame.html">友達と遊ぶ方法</a>
+        <a href="/blog/hitori-himatsubushi-game.html">ひとりの暇つぶしゲーム14選</a>
+      </div>
+      <div class="site-nav-col">
+        <p>サイト情報</p>
+        <a href="/research">研究室</a>
+        <a href="/blog/">ブログ</a>
+        <a href="/about">企業情報</a>
+        <a href="/privacy-policy">プライバシーポリシー</a>
+        <a href="/terms">利用規約</a>
+        <a href="/contact">お問い合わせ</a>
+      </div>
+  </nav>
+  <!-- /site-nav -->
+  <footer>
+    <p class="footer-logo">ボドゲ広場</p>
+    <div class="footer-links">
+      <a href="/">トップ</a>
+      <a href="/blog/">ブログ</a>
+      <a href="/about">運営者情報</a>
+      <a href="/privacy-policy">プライバシーポリシー</a>
+      <a href="/terms">利用規約</a>
+      <a href="/contact">お問い合わせ</a>
+    </div>
+    <p class="footer-copy">© 2026 ボドゲ広場</p>
+  </footer>
+</body>
+</html>
