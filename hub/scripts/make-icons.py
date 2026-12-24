@@ -55,6 +55,7 @@ THEME = {
     'hex':        ('#d0dcda', '#1d6660'),
     'obake':      ('#cfdfe4', '#4f93cf'),
     'blokus':     ('#ded6ef', '#4a3a85'),
+    'koikoi':     ('#f3d9dc', '#a3243b'),
 }
 
 
@@ -500,6 +501,16 @@ def draw(gid, accent):
                 out += f'<path d="M{x} {y}h26" stroke="{INK}" stroke-width="3"/>'
             out += suit(SPADE, x + 13, top + n * 13 + 1, 1.25, A)
         return out
+
+    if gid == 'koikoi':
+        # 「芒に月」と「桜」の2枚。花札だとひと目で分かる組み合わせ
+        petal = ''.join(f'<circle cx="{17 + 8 * dx:.1f}" cy="{25 + 8 * dy:.1f}" r="6.2" fill="#f6a8bd" stroke="{INK}" stroke-width="2.4"/>'
+                        for dx, dy in ((0, -1), (.95, -.31), (.59, .81), (-.59, .81), (-.95, -.31)))
+        sakura = petal + f'<circle cx="17" cy="25" r="3.6" fill="{A}" stroke="{INK}" stroke-width="2"/>'
+        moon = (f'<path d="M1.7 4a2.3 2.3 0 0 1 2.3-2.3h26a2.3 2.3 0 0 1 2.3 2.3v30H1.7Z" fill="#d9502f"/>'
+                f'<circle cx="17" cy="18" r="10.5" fill="{CARD}" stroke="{INK}" stroke-width="2.6"/>'
+                f'<path d="M1.7 38Q17 24 32.3 38V46a2.3 2.3 0 0 1-2.3 2.3H4A2.3 2.3 0 0 1 1.7 46Z" fill="#5b5146" stroke="{INK}" stroke-width="2.6"/>')
+        return card(25, 34, 34, 50, -10, body=sakura) + card(58, 32, 34, 50, 9, body=moon)
 
     raise SystemExit('知らないゲーム: ' + gid)
 

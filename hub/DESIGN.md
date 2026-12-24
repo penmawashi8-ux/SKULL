@@ -53,6 +53,7 @@
 | connect4 | `#363a66` | 白 | `#d8dbe6` |
 | obake | `#2f5d73` | 白 | `#cfdfe4` |
 | blokus | `#5e45a8` | 白 | `#ded6ef` |
+| koikoi | `#a3243b` | 白 | `#f3d9dc` |
 | hex | `#227872` | 白 | `#d0dcda` |
 | poko-light | `#f4d867` | 墨 | `#f3edd8` |
 | keiba | `#93b12f` | 墨 | `#ecf1da` |

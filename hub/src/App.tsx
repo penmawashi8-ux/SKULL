@@ -77,7 +77,7 @@ function GameIcon({ game }: { game: Game }) {
   )
 }
 
-// 1本ぶんのタイル。34本を一目で見渡せるよう、アイコンと名前だけにする。
+// 1本ぶんのタイル。全部を一目で見渡せるよう、アイコンと名前だけにする。
 // 説明・人数・時間は /list/ の一覧と各ゲームのページに載せている。
 function GameTile({ game }: { game: Game }) {
   const parts = NAME_BREAKS[game.id] ?? [game.name]

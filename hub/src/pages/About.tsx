@@ -28,6 +28,7 @@ const GAME_GROUPS: { heading: string; items: [string, string][] }[] = [
       ['shinkei', '神経衰弱（オリジナルルール「泥棒セブン」／1〜2人）'],
       ['pig-tail', 'ぶたのしっぽ（1〜6人・CPU対戦・オンライン対戦）'],
       ['page-one', 'ページワン（1〜4人・CPU対戦・オンライン対戦）'],
+      ['koikoi', '花札 こいこい（オリジナルルール「のぞき札」／1〜2人）'],
     ],
   },
   {

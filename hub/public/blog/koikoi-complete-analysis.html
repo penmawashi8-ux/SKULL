@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>こいこいは、いつ言えば得か｜見るのは相手の「あと1枚」 - ボドゲ広場</title>
+  <meta name="description" content="花札のこいこいで、役ができたら上がるべきか、続けるべきか。CPUどうしの300万局で、同じ場面から両方を試して計算しました。こいこいの目安、親の有利、いちばん強い札、役の出やすさまで。" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://boardgamecat.com/blog/koikoi-complete-analysis.html" />
+  <meta property="og:title" content="こいこいは、いつ言えば得か｜見るのは相手の「あと1枚」 - ボドゲ広場" />
+  <meta property="og:description" content="花札のこいこいで、役ができたら上がるべきか、続けるべきか。CPUどうしの300万局で、同じ場面から両方を試して計算しました。こいこいの目安、親の有利、いちばん強い札、役の出やすさまで。" />
+  <meta property="og:image" content="https://boardgamecat.com/og-image.png" />
+  <meta property="og:locale" content="ja_JP" />
+  <link rel="canonical" href="https://boardgamecat.com/blog/koikoi-complete-analysis.html" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5436923510883200" crossorigin="anonymous"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "こいこいは、いつ言えば得か｜見るのは相手の「あと1枚」",
+  "description": "花札のこいこいで、役ができたら上がるべきか、続けるべきか。CPUどうしの300万局で、同じ場面から両方を試して計算しました。こいこいの目安、親の有利、いちばん強い札、役の出やすさまで。",
+  "url": "https://boardgamecat.com/blog/koikoi-complete-analysis.html",
+  "datePublished": "2026-12-24",
+  "dateModified": "2026-12-24",
+  "inLanguage": "ja",
+  "author": {
+    "@type": "Person",
+    "name": "ねこまる",
+    "url": "https://boardgamecat.com/about"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "ボドゲ広場",
+    "url": "https://boardgamecat.com"
+  },
+  "about": {
+    "@type": "Game",
+    "name": "花札 こいこい",
+    "url": "https://boardgamecat.com/games/koikoi"
+  }
+}
+  </script>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #fffaf0; color: #4a3524; font-family: 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif; line-height: 1.8; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    header { background: #fffaf0; border-bottom: 2px solid rgba(74,53,36,0.17); padding: 14px 20px; position: sticky; top: 0; z-index: 10;  }
+    .header-inner { max-width: 720px; margin: 0 auto; display: flex; align-items: center; gap: 8px; }
+    .breadcrumb-link { font-size: 12px; color: #543f2b; }
+    .breadcrumb-link:hover { color: #633a18; }
+    .sep { color: #4c4235; font-size: 12px; }
+    .current-bc { font-size: 12px; color: #543f2b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .container { max-width: 720px; margin: 0 auto; padding: 0 20px 80px; }
+    .article-header { padding: 36px 0 28px; }
+    .tag { display: inline-block; font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: #633a18; background: #fb923c1a; border: 1px solid #fb923c4d; padding: 3px 10px; border-radius: 20px; margin-bottom: 14px; }
+    h1 { font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; font-size: 24px; font-weight: 900; color: #4a3524; line-height: 1.55; margin-bottom: 14px; }
+    .meta { font-size: 11px; color: #543f2b; }
+    .divider { height: 1px; background: linear-gradient(to right, transparent, rgba(74,53,36,0.24), transparent); margin: 0 0 28px; }
+    .lead { font-size: 14px; color: #856d42; background: #fffaf0; border-left: 3px solid #c6732f; padding: 14px 16px; border-radius: 0 8px 8px 0; margin-bottom: 32px; line-height: 1.8; }
+    .toc { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin-bottom: 32px; }
+    .toc-title { font-size: 11px; letter-spacing: 0.15em; color: #633a18; margin-bottom: 10px; font-weight: 700; }
+    .toc ol { padding-left: 20px; margin: 0; }
+    .toc li { font-size: 13px; color: #514328; margin-bottom: 5px; }
+    .toc a:hover { color: #4a3524; }
+    h2 { font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; font-size: 18px; font-weight: 700; color: #4a3524; margin: 36px 0 12px; padding-left: 12px; border-left: 3px solid #c6732f; line-height: 1.5; scroll-margin-top: 70px; }
+    h3 { font-size: 15px; font-weight: 700; color: #514328; margin: 24px 0 8px; }
+    p { font-size: 14px; color: #514328; margin-bottom: 16px; line-height: 1.85; }
+    ul, ol { padding-left: 22px; margin-bottom: 16px; }
+    li { font-size: 14px; color: #514328; margin-bottom: 6px; line-height: 1.8; }
+    strong { color: #514328; }
+    .info-box { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin: 20px 0; }
+    .info-box-title { font-size: 11px; letter-spacing: 0.15em; color: #633a18; margin-bottom: 10px; font-weight: 700; }
+    .table-wrap { overflow-x: auto; margin: 20px 0 28px; }
+    .card-table { width: 100%; border-collapse: collapse; min-width: 460px; }
+    .card-table th { font-size: 11px; letter-spacing: 0.1em; color: #633a18; font-weight: 700; padding: 8px 12px; border-bottom: 1px solid #fb923c40; text-align: left; white-space: nowrap; }
+    .card-table td { font-size: 13px; color: #514328; padding: 10px 12px; border-bottom: 1px solid rgba(74,53,36,0.14); line-height: 1.6; vertical-align: top; white-space: nowrap; }
+    .card-table tr:last-child td { border-bottom: none; }
+    .card-num { font-weight: 700; color: #633a18; font-size: 14px; white-space: nowrap; }
+    .hi { color: #633a18; font-weight: 700; }
+    .tip-box { background: #fb923c12; border: 1px solid #fb923c33; border-radius: 14px; padding: 16px 18px; margin: 24px 0; }
+    .tip-label { font-size: 10px; letter-spacing: 0.2em; color: #633a18; font-weight: 700; margin-bottom: 8px; }
+    .tip-box p { font-size: 13px; color: #514328; margin: 0; }
+    .warn-box { background: #fffaf0; border: 1px solid rgba(198, 161, 47, 0.2); border-radius: 14px; padding: 16px 18px; margin: 20px 0; }
+    .warn-label { font-size: 10px; letter-spacing: 0.2em; color: #534314; font-weight: 700; margin-bottom: 8px; }
+    .warn-box p { font-size: 13px; color: #514328; margin: 0; }
+    .diagram { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 12px; padding: 16px 18px; margin: 18px 0; font-size: 14px; line-height: 1.7; color: #856d42; overflow-x: auto; white-space: pre; }
+    .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 5px; font-size: 12px; }
+    .bar-label { width: 58px; text-align: right; color: #543f2b; flex-shrink: 0; }
+    .bar-track { flex: 1; background: #fffaf0; border-radius: 4px; height: 14px; overflow: hidden; }
+    .bar-fill { background: #2f5f8f; height: 100%; border-radius: 4px; }
+    .bar-val { width: 92px; color: #543f2b; font-size: 11px; flex-shrink: 0; }
+    .cta { display: block; background: #ad5a29; color: #fffaf0; text-align: center; padding: 18px 24px; border-radius: 999px; font-weight: 700; font-size: 16px; margin: 36px 0 20px; box-shadow: 3px 3px 0 #4a3524; transition: opacity 0.2s; font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; }
+    .cta:hover { opacity: 0.9; }
+    .cta-sub { font-size: 11px; font-weight: 400; opacity: 0.8; display: block; margin-top: 4px; }
+    .author-box { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin: 32px 0; }
+    .author-label { font-size: 9px; letter-spacing: 0.2em; color: #543f2b; font-weight: 700; margin-bottom: 6px; }
+    .author-name { font-size: 14px; font-weight: 700; color: #4a3524; margin-bottom: 6px; }
+    .author-bio { font-size: 13px; color: #543f2b; line-height: 1.75; margin: 0; }
+    .related { margin-top: 48px; padding-top: 28px; border-top: 1px solid rgba(74,53,36,0.19); }
+    .related-title { font-size: 11px; letter-spacing: 0.2em; color: #543f2b; margin-bottom: 14px; }
+    .related-list { display: flex; flex-direction: column; gap: 10px; }
+    .related-link { background: #fffaf0; border: 1px solid rgba(74,53,36,0.19); border-radius: 14px; padding: 12px 16px; font-size: 13px; color: #856d42; transition: border-color 0.2s; }
+    .related-link:hover { border-color: #fb923c4d; color: #4a3524; }
+    footer { border-top: 2px solid rgba(74,53,36,0.14); padding: 32px 20px; text-align: center; }
+    .footer-logo { font-size: 11px; color: #4e4113; letter-spacing: 0.2em; margin-bottom: 10px; }
+    .footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 20px; margin-bottom: 14px; }
+    .footer-links a { font-size: 11px; color: #543f2b; white-space: nowrap; }
+    .footer-links a:hover { color: #514328; }
+    .footer-copy { font-size: 11px; color: #4f4335; }
+    .site-nav { max-width: 900px; margin: 0 auto 28px; display: flex; flex-wrap: wrap;
+      gap: 24px 40px; text-align: left; }
+    .site-nav-col { min-width: 140px; }
+    .site-nav-col p { font-size: 11px; letter-spacing: 0.12em; color: #543f2b;
+      font-weight: 700; margin-bottom: 8px; }
+    .site-nav-col a { display: block; font-size: 12px; color: #543f2b;
+      line-height: 1.9; white-space: nowrap; }
+    .site-nav-col a:hover { color: #514328; }
+  </style>
+  <!-- retro-theme -->
+  <link rel="stylesheet" href="/blog/article.css" />
+  <style>:root { --accent: #2f5f8f; }</style>
+  <!-- retro-theme -->
+
+  
+  
+  
+  
+  
+  
+  <!-- breadcrumb-jsonld -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ボドゲ広場","item":"https://boardgamecat.com/"},{"@type":"ListItem","position":2,"name":"ブログ","item":"https://boardgamecat.com/blog/"},{"@type":"ListItem","position":3,"name":"こいこいは、いつ言えば得か｜見るのは相手の「あと1枚」","item":"https://boardgamecat.com/blog/koikoi-complete-analysis.html"}]}</script>
+  <!-- /breadcrumb-jsonld -->
+</head>
+<body>
+  <style>
+    /* この記事の表は列が多いので、せまい画面でも横に出さずに収める */
+    .card-table { min-width: 0; }
+    .card-table th, .card-table td { padding-left: 7px; padding-right: 7px; }
+    .card-table th { letter-spacing: 0.04em; }
+    .card-table td.card-num { white-space: nowrap; }
+    .card-table th, .card-table td { white-space: normal; }
+    .obfig { padding: 14px 8px; }
+    .kgrid td, .kgrid th { padding: 7px 2px; text-align: center; font-size: 12px; }
+    .card-table.kgrid { min-width: 0; }
+    .knote { font-size: 13px; }
+    .obfig text { font-size: 12px; fill: #514328; }
+  </style>
+
+  <header>
+    <div class="header-inner">
+      <a href="/" class="breadcrumb-link">ボドゲ広場</a>
+      <span class="sep">/</span>
+      <a href="/blog/" class="breadcrumb-link">ブログ</a>
+      <span class="sep">/</span>
+      <span class="current-bc">こいこいは、いつ言えば得か</span>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="article-header">
+      <span class="tag">データ解析</span>
+      <h1>こいこいは、<br>いつ言えば得か</h1>
+      <p class="meta">2026.12.24 ｜ ボドゲ広場</p>
+    </div>
+    <div class="divider"></div>
+
+    <div class="lead">こいこいで役ができると、「勝負」と言って上がるか、「こいこい」と言って続けるかを選びます。どちらが得なのでしょう。CPUどうしで300万局を打たせて、同じ場面から両方を試しました。分かれ目は、<strong>相手が「あと1枚」の役を持っているかどうか</strong>。先に出す親の有利と、いちばん値打ちのある1枚も分かりました。</div>
+<div class="toc"><p class="toc-title">この記事の内容</p><ol><li><a href="#kotae">先に答え</a></li><li><a href="#senko">これまでに分かっていたこと</a></li><li><a href="#koikoi">こいこいは、いつ言えば得か</a></li><li><a href="#itsumo">「いつもこいこい」と「いつも勝負」</a></li><li><a href="#oya">親は、どれくらい有利か</a></li><li><a href="#fuda">いちばん強い1枚は、盃</a></li><li><a href="#yaku">どの役で上がっているか</a></li><li><a href="#hajime">配られた瞬間に決まる局</a></li><li><a href="#jissen">遊ぶときは、こうする</a></li><li><a href="#data">計算の方法と検算</a></li></ol></div>
+
+<h2 id="kotae">先に答え</h2>
+<div class="info-box"><p class="info-box-title">この記事で分かること</p><ul>
+<li><strong>相手に「あと1枚」の役がなく、自分の点が6点までなら、こいこい。</strong>上がるより平均で3点ほど得でした。</li>
+<li><strong>相手に「あと1枚」の役が1つでもあるなら、基本は勝負。</strong>2つ以上あるなら、必ず勝負です。</li>
+<li><strong>7点以上できたら、勝負。</strong>2倍になる点を、手放さないほうが得です。</li>
+<li><strong>「7点以上は2倍」がないルールなら、3点からは勝負。</strong>答えが変わります。</li>
+<li><strong>いちばん値打ちのある札は、菊に盃。</strong>親が有利なのも、ほとんどが、この札を使う役のおかげでした。</li></ul></div>
+
+<h2 id="senko">これまでに分かっていたこと</h2>
+<p>こいこいは、相手の手札も山札も見えないゲームです。最善の打ちかたは、まだ解かれていません。強いプログラムを作る研究は、いくつもあります。</p>
+<ul><li>2017年に、佐藤直之さん、上原隆平さん、池田心さんが、対戦をくり返して学ぶプログラムを<a href="https://dspace.jaist.ac.jp/dspace/handle/10119/15102">報告</a>しました。でたらめに打つ相手と、決まった手順で打つ相手の、どちらよりも強くなりました。</li>
+<li>同じ年に、やり方を2つ比べた<a href="https://dspace.jaist.ac.jp/dspace/handle/10119/16089">続きの研究</a>も出ています。</li></ul>
+<p>ただ、「どんなときにこいこいと言えばよいか」を、人が使える形でまとめたものは、探した範囲では見つかりませんでした。<strong>ここから先が、この記事で新しく計算したこと</strong>です。</p>
+
+<h2 id="koikoi">こいこいは、いつ言えば得か</h2>
+<p>役ができて、まだ手札が残っている場面を集めました。その場面から「勝負」と「こいこい」の両方を最後まで打って、点の差を平均します。相手が「あと1枚」で作れる役の数で分けると、はっきり差が出ました。</p>
+<div class="table-wrap"><table class="card-table"><thead><tr><th>いまの点</th><th>相手に無い</th><th>1つ</th><th>2つ以上</th></tr></thead><tbody><tr><td>1-2点</td><td class="card-num">+2.9点</td><td class="card-num">−0.2点</td><td class="card-num">−3.0点</td></tr><tr><td>3-6点</td><td class="card-num">+3.2点</td><td class="card-num">−1.3点</td><td class="card-num">−4.6点</td></tr><tr><td>7点以上</td><td class="card-num">−3.7点</td><td class="card-num">−8.4点</td><td class="card-num">−11.9点</td></tr></tbody></table></div>
+<p class="knote">こいこいをしたときの点から、すぐ上がったときの点を引いた差。プラスならこいこいが得です。全部で264万場面。</p>
+<p>相手に「あと1枚」の役が無ければ、1点でも5点でも、こいこいのほうが約3点得です。1つあると損に変わり、2つ以上なら大きく損をします。<strong>見るのは自分の手より、相手の取り札</strong>です。</p>
+<p>「あと1枚」に数えるのは、次の形です。</p>
+<ul><li>三光・猪鹿蝶・赤短・青短のうち、2枚を持っている</li><li>盃、幕、月のどれかを持っていて、花見か月見で一杯があと1枚</li><li>タネか短冊が4枚、カスが9枚</li></ul>
+<p>どれも、足りない札を自分がもう取っていれば、数えません。光札は、雨を除いて数えます。</p>
+<h3>1点か2点しかないときは、少しだけ強気でよい</h3>
+<p>自分が1点か2点で、相手の「あと1枚」が1つだけのときは、差が−0.2点しかありません。負けているときなど、大きな点がほしい場面なら、こいこいもありえます。</p>
+<h3>7点以上なら、上がる</h3>
+<p>このサイトのはじめの設定では、7点以上で点が2倍になります。相手に「あと1枚」が無くても、こいこいは3.7点の損でした。</p>
+<h3>「7点以上は2倍」がないルールなら、答えが変わる</h3>
+<p>点数の決まりは、家や地方でちがいます。2倍をなしにして同じ計算をすると、相手に「あと1枚」が無い場面でも、3〜6点でのこいこいは1.2点の損になりました。1〜2点のときだけ、1.1点の得です。<strong>こいこいが得になるのは、7点以上になると2倍になるから</strong>でした。遊ぶ前に、このルールがあるかを確かめてください。</p>
+<p>「こいこい返し」のほうは、なしにしても大きくは変わりません。上がられたときの損が減るので、相手の「あと1枚」が1つだけなら、3〜6点で+0.1点と、ほぼ五分になります。</p>
+
+<h2 id="itsumo">「いつもこいこい」と「いつも勝負」</h2>
+<p>打ちかたを決めたプログラムどうしを、60万局ずつ戦わせました。相手は、役ができたら必ず上がるプログラムです。</p>
+<div class="table-wrap"><table class="card-table"><thead><tr><th>こいこいの決めかた</th><th>上がり</th><th>上がられ</th><th>1局の平均</th></tr></thead><tbody><tr><td>必ずこいこい</td><td class="card-num">19.9%</td><td class="card-num">70.3%</td><td class="card-num">−1.15点</td></tr><tr><td>「あと1枚」が無く、6点までならこいこい</td><td class="card-num">41.4%</td><td class="card-num">54.2%</td><td class="card-num">+0.58点</td></tr><tr><td>「あと1枚」が1つまで、6点までならこいこい</td><td class="card-num">34.2%</td><td class="card-num">59.8%</td><td class="card-num">+0.51点</td></tr></tbody></table></div>
+<p>必ずこいこいをすると、上がれるのは19.9%、5局に1局だけで、大きく負けます。おもしろいのは2行目です。<strong>上がる回数は相手より少ないのに、点では勝っています。</strong>続けることで、1回の点が大きくなるからです。</p>
+
+<h2 id="oya">親は、どれくらい有利か</h2>
+<p>同じ強さどうしの300万局では、親が上がったのは48.0%、子は46.1%、流れが5.9%でした。点では、親が1局に平均0.46点の得です。</p>
+<p>ところが、花見で一杯と月見で一杯をなしにすると、この差がほとんど消えます。</p>
+<div class="table-wrap"><table class="card-table"><thead><tr><th>ルール</th><th>親の上がり</th><th>子の上がり</th><th>流れ</th><th>親の得</th></tr></thead><tbody><tr><td>はじめの設定</td><td class="card-num">48.1%</td><td class="card-num">46.0%</td><td class="card-num">5.9%</td><td class="card-num">+0.47点</td></tr><tr><td>花見・月見なし</td><td class="card-num">43.6%</td><td class="card-num">44.3%</td><td class="card-num">12.1%</td><td class="card-num">+0.06点</td></tr><tr><td>こいこい返しなし</td><td class="card-num">48.1%</td><td class="card-num">46.0%</td><td class="card-num">5.9%</td><td class="card-num">+0.52点</td></tr><tr><td>7点の2倍なし</td><td class="card-num">48.1%</td><td class="card-num">46.0%</td><td class="card-num">5.9%</td><td class="card-num">+0.18点</td></tr></tbody></table></div>
+<p>先に札を出せる親は、盃や幕や月を先に取りやすい。<strong>親の有利のほとんどは、そこから来ている</strong>と考えられます。このサイトでは、親を1局ごとに交代します。親の回数をそろえたいときは、6局か12局を選んでください。</p>
+
+<h2 id="fuda">いちばん強い1枚は、盃</h2>
+<p>はじめの8枚にその札が入っていたとき、その局が平均で何点の得になったかを数えました。400万人分の手札の平均です。</p>
+<div class="info-box obfig"><p class="info-box-title">手札にあると、うれしい札</p><svg viewBox="0 0 340 224" role="img" aria-label="手札にあると、うれしい札" style="width:100%;height:auto;display:block"><text x="0" y="18">菊に盃</text><path d="M96 5h168.0q4 0 4 4v10q0 4 -4 4H96z" fill="#a3243b"/><text x="276.0" y="18" font-weight="700">2.8点</text><text x="0" y="50">桜に幕</text><path d="M96 37h158.1q4 0 4 4v10q0 4 -4 4H96z" fill="#a3243b"/><text x="266.1" y="50" font-weight="700">2.7点</text><text x="0" y="82">芒に月</text><path d="M96 69h154.7q4 0 4 4v10q0 4 -4 4H96z" fill="#a3243b"/><text x="262.7" y="82" font-weight="700">2.6点</text><text x="0" y="114">松に鶴</text><path d="M96 101h42.5q4 0 4 4v10q0 4 -4 4H96z" fill="#b9a58c"/><text x="150.5" y="114" font-weight="700">0.8点</text><text x="0" y="146">桐に鳳凰</text><path d="M96 133h37.3q4 0 4 4v10q0 4 -4 4H96z" fill="#b9a58c"/><text x="145.3" y="146" font-weight="700">0.7点</text><text x="0" y="178">桜の赤短</text><path d="M96 165h35.0q4 0 4 4v10q0 4 -4 4H96z" fill="#b9a58c"/><text x="143.0" y="178" font-weight="700">0.6点</text><text x="0" y="210">菊の青短</text><path d="M96 197h34.1q4 0 4 4v10q0 4 -4 4H96z" fill="#b9a58c"/><text x="142.1" y="210" font-weight="700">0.6点</text></svg></div>
+<p>上の3枚だけが飛びぬけています。どれも、花見か月見で一杯の札です。2枚で5点の役になるので、早く、しかも何度もできます。同じ光札でも、鶴や鳳凰は0.8点と0.7点しかありません。盃を持っている局は、54.0%で上がれました。</p>
+
+<h2 id="yaku">どの役で上がっているか</h2>
+<p>上がったときに、どの役ができていたかを数えました。1回の上がりに、いくつも入っていることがあります。</p>
+<div class="info-box obfig"><p class="info-box-title">上がったときにできていた役</p><svg viewBox="0 0 340 352" role="img" aria-label="上がったときにできていた役" style="width:100%;height:auto;display:block"><text x="0" y="18">カス</text><path d="M96 5h168.0q4 0 4 4v10q0 4 -4 4H96z" fill="#b9a58c"/><text x="276.0" y="18" font-weight="700">29.9%</text><text x="0" y="50">タン</text><path d="M96 37h158.3q4 0 4 4v10q0 4 -4 4H96z" fill="#b9a58c"/><text x="266.3" y="50" font-weight="700">28.3%</text><text x="0" y="82">タネ</text><path d="M96 69h92.8q4 0 4 4v10q0 4 -4 4H96z" fill="#b9a58c"/><text x="200.8" y="82" font-weight="700">16.9%</text><text x="0" y="114">月見で一杯</text><path d="M96 101h92.5q4 0 4 4v10q0 4 -4 4H96z" fill="#a3243b"/><text x="200.5" y="114" font-weight="700">16.8%</text><text x="0" y="146">花見で一杯</text><path d="M96 133h89.2q4 0 4 4v10q0 4 -4 4H96z" fill="#a3243b"/><text x="197.2" y="146" font-weight="700">16.2%</text><text x="0" y="178">三光</text><path d="M96 165h61.9q4 0 4 4v10q0 4 -4 4H96z" fill="#b9a58c"/><text x="169.9" y="178" font-weight="700">11.5%</text><text x="0" y="210">猪鹿蝶</text><path d="M96 197h25.0q4 0 4 4v10q0 4 -4 4H96z" fill="#b9a58c"/><text x="133.0" y="210" font-weight="700">5.0%</text><text x="0" y="242">赤短</text><path d="M96 229h24.8q4 0 4 4v10q0 4 -4 4H96z" fill="#b9a58c"/><text x="132.8" y="242" font-weight="700">5.0%</text><text x="0" y="274">青短</text><path d="M96 261h23.5q4 0 4 4v10q0 4 -4 4H96z" fill="#b9a58c"/><text x="131.5" y="274" font-weight="700">4.8%</text><text x="0" y="306">雨四光</text><path d="M96 293h20.9q4 0 4 4v10q0 4 -4 4H96z" fill="#b9a58c"/><text x="128.9" y="306" font-weight="700">4.3%</text><text x="0" y="338">四光</text><path d="M96 325h1.0q4 0 4 4v10q0 4 -4 4H96z" fill="#b9a58c"/><text x="108.5" y="338" font-weight="700">0.8%</text></svg></div>
+<p>五光は0.05%、上がり2,000回に1回ほどです。地味なカスとタンが、上がりを支えています。1回の上がりは平均6.5点、7点以上の役で上がるのは21.7%でした。</p>
+
+<h2 id="hajime">配られた瞬間に決まる局</h2>
+<p>配られた8枚に、同じ月が4枚そろっていれば「手四」、同じ月の2枚組が4つなら「くっつき」です。どちらもすぐに上がりで、6点もらえます。起こる割合は、数え上げれば正確に出せます。</p>
+<div class="table-wrap"><table class="card-table"><thead><tr><th>配られた手札</th><th>起こる割合</th><th>めやす</th></tr></thead><tbody><tr><td>手四</td><td class="card-num">0.4317%</td><td class="card-num">232回に1回</td></tr><tr><td>くっつき</td><td class="card-num">0.1700%</td><td class="card-num">588回に1回</td></tr></tbody></table></div>
+
+<h2 id="jissen">遊ぶときは、こうする</h2>
+<ol><li>はじめの手札に<strong>盃・幕・月</strong>があれば、早めに取りに行く。場に出ていたら、相手より先に取る。</li><li>役ができたら、<strong>相手の取り札を見て、「あと1枚」の役を数える</strong>。</li><li>1つも無く、自分の点が6点までなら、こいこい。ただし「7点以上は2倍」がないなら、2点まで。</li><li>1つでもあれば、上がる。7点以上でも、上がる。</li></ol>
+<p>このサイトのゲームでは、役ができたときに、相手の「あと1枚」の役が画面に出ます。数えるのは、そちらにまかせられます。</p>
+<div class="warn-box"><p class="warn-label">上がれなくても、あわてない</p><p>この決めかたで打っても、上がる回数は相手より少なくなります。こいこいのあとに上がられることも、2〜3割はあります。1局ではなく、6局や12局の合計で見てください。</p></div>
+
+<h2 id="data">計算の方法と検算</h2>
+<p>ルールは、三光5点、雨四光7点、四光8点、五光10点。猪鹿蝶・赤短・青短・花見・月見は5点です。7点以上で2倍、こいこい返しで2倍。手札の役と、場に同じ月が4枚ある配りは、除いてあります。</p>
+<div class="info-box"><p class="info-box-title">確かめたこと</p><ul>
+<li><b>本物のゲームとの照合。</b>解析用のプログラムと、このサイトのゲームの計算を別々に書きました。3,000局、38,723手を打ち、CPUが選ぶ札、取り札、点を1手ずつ比べて、食いちがいは0でした。</li>
+<li><b>配りの確率。</b>手四とくっつきの割合は、6,000万回配った結果とも一致しました。</li>
+<li><b>ルールを変えた場合。</b>花見・月見や、こいこい返しを切っても、「相手にあと1枚の役が無く、6点までならこいこいが得」「2つ以上あれば損」は変わりませんでした。変わったのは、7点の2倍を切ったときだけです。</li></ul></div>
+<p>これは、決まった打ちかたのCPUどうしの結果です。最善の打ちかたを解いたわけではありません。このサイトのCPU「つよい」は、見えない札を何度も配り直して先を読むので、ここで使った「ふつう」より1局に約1点多く取ります。強い人どうしなら、数字は変わります。</p>
+<h3>計算に使ったもの</h3>
+<ul><li><code>hub/analysis/koikoi/koikoi.c</code> — ルールとCPU</li><li><code>hub/analysis/koikoi/main.h</code> — こいこいの損得、親の有利、札の値打ち</li><li><code>hub/analysis/koikoi/exact.py</code> — 配りの確率</li><li><code>hub/analysis/koikoi/crosscheck.cjs</code> — ゲーム本体との照合</li></ul>
+<a href="/games/koikoi" class="cta">花札 こいこいであそぶ<span class="cta-sub">無料・登録不要。CPU3段階とオンライン対戦</span></a>
+
+
+
+
+
+
+
+    <div class="author-box">
+      <p class="author-label">この記事について</p>
+      <p class="author-name">ボドゲ広場</p>
+      <p class="author-bio">このサイトで遊べるゲームを、自分たちで解析して書いています。計算結果の数字は、すべて公開しているプログラムの出力です。先行研究は、本文に出どころを書いています。読み切れなかったものは、読み切れなかったと書いています。</p>
+    </div>
+
+    <div class="related">
+      <p class="related-title">関連記事</p>
+      <div class="related-list">
+        <a class="related-link" href="/blog/blackjack-complete-analysis.html">ブラックジャックの基本戦略を計算した</a>
+        <a class="related-link" href="/blog/sevens-complete-analysis.html">7並べの「止め」は何回まで得か</a>
+        <a class="related-link" href="/blog/two-player-online-boardgame.html">2人で遊べる無料オンラインゲーム</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- site-nav -->
+  <nav class="site-nav">
+      <div class="site-nav-col">
+        <p>収録ゲーム</p>
+        <a href="/games/bomb">BOMB</a>
+        <a href="/games/pig-tail">ぶたのしっぽ</a>
+        <a href="/games/keiba">バーチャル競馬</a>
+        <a href="/games/page-one">ページワン</a>
+        <a href="/games/coup">謀略</a>
+        <a href="/games/shinkei">神経衰弱</a>
+        <a href="/games/koikoi">花札 こいこい</a>
+        <a href="/games/reversi">リバーシ</a>
+        <a href="/games/mancala">マンカラ</a>
+        <a href="/games/morris">ナインメンズモリス</a>
+        <a href="/games/obake">おばけ合戦</a>
+        <a href="/games/blokus">かどつなぎ</a>
+        <a href="/games/hex">ヘックス</a>
+        <a href="/games/connect4">四目並べ</a>
+        <a href="/games/gomoku">五目並べ</a>
+        <a href="/games/marubatsu">まるばつ</a>
+        <a href="/games/daifugo">大富豪</a>
+        <a href="/games/babanuki">ババ抜き</a>
+        <a href="/games/sevens">7並べ</a>
+        <a href="/games/sugoroku">すごろく</a>
+        <a href="/games/poko-light">ポコっとライト</a>
+        <a href="/games/solitaire">ソリティア</a>
+        <a href="/games/hitblow">ヒットアンドブロー</a>
+        <a href="/games/yacht">ヤッツィー</a>
+        <a href="/games/blackjack">ブラックジャック</a>
+        <a href="/games/tripeaks">トライピークス</a>
+        <a href="/games/pyramid">ピラミッド</a>
+        <a href="/games/picross">お絵かきロジック</a>
+        <a href="/games/15puzzle">15パズル</a>
+        <a href="/games/2048">2048</a>
+        <a href="/games/mine">マインスイーパ</a>
+        <a href="/games/sudoku">ナンプレ</a>
+        <a href="/games/freecell">フリーセル</a>
+        <a href="/games/spider">スパイダーソリティア</a>
+        <a href="/games/neko">ねこさがし</a>
+      </div>
+      <div class="site-nav-col">
+        <p>ゲームを探す</p>
+        <a href="/list/">収録ゲーム一覧</a>
+        <a href="/list/hitori">ひとりで遊べる</a>
+        <a href="/list/minna">みんなで遊べる</a>
+        <a href="/list/online">オンライン対戦</a>
+        <a href="/list/trump">トランプゲーム</a>
+        <a href="/list/party">ブラフ・パーティー</a>
+      </div>
+      <div class="site-nav-col">
+        <p>ルール・攻略</p>
+        <a href="/blog/daifugo-rules.html">大富豪のルール完全ガイド</a>
+        <a href="/blog/sevens-rules.html">7並べのルールと勝ち方</a>
+        <a href="/blog/babanuki-rules.html">ババ抜きのルールとコツ</a>
+        <a href="/blog/pageone-rules.html">ページワンのルール</a>
+        <a href="/blog/trump-games-guide.html">トランプゲームの選び方</a>
+        <a href="/blog/friends-online-boardgame.html">友達と遊ぶ方法</a>
+        <a href="/blog/hitori-himatsubushi-game.html">ひとりの暇つぶしゲーム14選</a>
+      </div>
+      <div class="site-nav-col">
+        <p>サイト情報</p>
+        <a href="/research">研究室</a>
+        <a href="/blog/">ブログ</a>
+        <a href="/about">企業情報</a>
+        <a href="/privacy-policy">プライバシーポリシー</a>
+        <a href="/terms">利用規約</a>
+        <a href="/contact">お問い合わせ</a>
+      </div>
+  </nav>
+  <!-- /site-nav -->
+  <footer>
+    <p class="footer-logo">ボドゲ広場</p>
+    <div class="footer-links">
+      <a href="/">トップ</a>
+      <a href="/blog/">ブログ</a>
+      <a href="/about">運営者情報</a>
+      <a href="/privacy-policy">プライバシーポリシー</a>
+      <a href="/terms">利用規約</a>
+      <a href="/contact">お問い合わせ</a>
+    </div>
+    <p class="footer-copy">© 2026 ボドゲ広場</p>
+  </footer>
+</body>
+</html>

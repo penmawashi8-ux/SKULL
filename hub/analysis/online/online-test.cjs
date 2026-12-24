@@ -12,12 +12,17 @@ const [game = 'blokus', way = 'room'] = process.argv.slice(2);
   for (let i = 0; i < 2; i++) {
     const p = await (await b.newContext()).newPage();
     p.on('pageerror', e => errs.push(`${i}: ${e.message}`));
+    // 花札は演出が長いので、ゲーム側の待ち時間だけ8分の1に縮める（通信部品はそのまま）
+    if (game === 'koikoi') await p.addInitScript(() => {
+      Object.defineProperty(window, 'BodogeTimers', { configurable: true, set(v) { Object.defineProperty(window, 'BodogeTimers', { value: () => { const t = v(), s = t.set; t.set = (f, d, ...a) => s(f, (d || 0) / 8, ...a); return t; }, writable: true, configurable: true }); }, get() { return undefined; } });
+    });
     await p.goto(`http://127.0.0.1:8807/play/${game}/${Q}`);
     await p.click('#mode-row [data-mode="online"]');
     pages.push(p);
   }
   const [h, g] = pages;
   if (game === 'obake') await h.click('#peek-toggle');
+  if (game === 'koikoi') await h.click('#t-peek');
   if (way === 'quick') {
     await h.click('#quick-btn'); await h.waitForFunction(() => /待って/.test(document.getElementById('online-status').textContent), null, { timeout: 30000 });
     await g.click('#quick-btn');
@@ -42,6 +47,7 @@ const [game = 'blokus', way = 'room'] = process.argv.slice(2);
     }
   }
   if (game === 'obake') await require('./obake-play.cjs')(pages, process.argv[4] === 'cheat');
+  if (game === 'koikoi') await require('./koikoi-play.cjs')(pages);
   console.log('  JSエラー', errs.length, errs.slice(0, 3).join(' / '));
   await b.close(); if (errs.length) process.exit(1);
 })().catch(e => { console.error('失敗:', e.message.split('\n')[0]); process.exit(1); });

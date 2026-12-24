@@ -1,0 +1,1051 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<!-- ゲーム本体（iframe埋め込み用）。SEO上の正規ページは /games/koikoi 側。 -->
+<meta name="robots" content="noindex" />
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+<title>花札 こいこい｜ボドゲ広場</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    font-family: 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
+    background: #eaddc1;
+    color: #5c4733;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .screen { width: 100%; max-width: 560px; padding: 20px 16px 32px; }
+  .hidden { display: none !important; }
+
+  /* ── メニュー ── */
+  .menu-title-en { font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase; color: #5c4733; font-weight: 700; text-align: center; margin-bottom: 6px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+  .menu-title-en::before, .menu-title-en::after { content: ''; width: 22px; height: 1px; background: currentColor; opacity: 0.5; }
+  .menu-title { font-size: 30px; font-weight: 900; text-align: center; letter-spacing: 0.1em; margin-bottom: 4px; }
+  .menu-sub { font-size: 12px; color: #5c4733; text-align: center; margin-bottom: 26px; line-height: 1.7; }
+  .section-label { font-size: 11px; font-weight: 700; color: #5c4733; letter-spacing: 0.15em; margin: 18px 0 10px; }
+  .opt-row { display: flex; gap: 8px; }
+  .opt-btn {
+    flex: 1; padding: 13px 6px; border-radius: 14px; border: 2px solid rgba(74, 53, 36, 0.34);
+    background: rgba(74, 53, 36, 0.12); color: #5c4733;
+    font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.15s; font-family: inherit;
+  }
+  .opt-btn.sel { background: rgba(83, 169, 172, 0.16); border-color: #5c4733; color: #5c4733; box-shadow: none; }
+  .opt-btn:active { transform: scale(0.96); }
+
+  .rule-card {
+    margin-top: 6px; border-radius: 16px; padding: 14px 16px;
+    background: rgba(202, 158, 53, 0.07);
+    border: 1.5px solid rgba(202, 158, 53, 0.35);
+  }
+  .rule-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .rule-name { font-size: 14px; font-weight: 800; color: #5c4733; }
+  .rule-tag { font-size: 9px; font-weight: 700; color: #5c4733; background: #ca9e35; border-radius: 999px; padding: 2px 8px; letter-spacing: 0.08em; }
+  .rule-desc { font-size: 11.5px; color: #5c4733; line-height: 1.75; margin-top: 8px; }
+  .toggle {
+    position: relative; width: 52px; height: 28px; border-radius: 999px; border: none; cursor: pointer;
+    background: rgba(74, 53, 36, 0.36); transition: background 0.2s; flex-shrink: 0;
+  }
+  .toggle::after {
+    content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%;
+    background: #fff; transition: transform 0.2s;
+  }
+  .toggle.on { background: #ca9e35; }
+  .toggle.on::after { transform: translateX(24px); background: #eaddc1; }
+
+  .start-btn {
+    display: block; width: 100%; margin-top: 26px; padding: 16px; border: none; border-radius: 999px;
+    background: rgba(83, 169, 172, 0.9); color: #5c4733; font-size: 16px; font-weight: 900;
+    letter-spacing: 0.1em; cursor: pointer; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.32); font-family: inherit;
+    transition: transform 0.15s;
+  }
+  .start-btn:active { transform: scale(0.97); }
+  .start-btn:disabled { opacity: 0.4; cursor: default; }
+
+  /* ── オンライン対戦 ── */
+  .online-box { margin-top: 6px; display: flex; flex-direction: column; gap: 10px; }
+  .online-note { font-size: 11px; color: #5c4733; line-height: 1.7; }
+  .join-row { display: flex; gap: 8px; }
+  .code-input {
+    flex: 1; min-width: 0; padding: 12px 14px; border-radius: 14px; border: 2px solid rgba(74, 53, 36, 0.38);
+    background: rgba(74, 53, 36, 0.14); color: #5c4733; font-size: 16px; font-weight: 800; letter-spacing: 0.25em;
+    text-transform: uppercase; font-family: inherit; outline: none;
+  }
+  .code-input:focus { border-color: #5c4733; }
+  .join-btn {
+    padding: 12px 20px; border-radius: 14px; border: none; background: rgba(83, 169, 172, 0.18);
+    color: #5c4733; border: 2px solid rgba(83, 169, 172, 0.5); font-size: 13px; font-weight: 800;
+    cursor: pointer; font-family: inherit; flex-shrink: 0;
+  }
+  .online-status {
+    border-radius: 14px; padding: 14px 16px; background: rgba(74, 53, 36, 0.12);
+    border: 1.5px solid rgba(74, 53, 36, 0.29); font-size: 12px; line-height: 1.8;
+    color: #5c4733; word-break: break-all;
+  }
+  .online-status .room-code { font-size: 26px; font-weight: 900; letter-spacing: 0.3em; color: #5c4733; }
+  .copy-btn {
+    margin-top: 8px; padding: 9px 16px; border-radius: 999px; border: 1.5px solid rgba(83, 169, 172, 0.5);
+    background: rgba(83, 169, 172, 0.14); color: #5c4733; font-size: 12px; font-weight: 800;
+    cursor: pointer; font-family: inherit;
+  }
+
+  /* ── ゲーム画面 ── */
+  .hud { display: flex; align-items: stretch; gap: 8px; margin-bottom: 10px; }
+  .p-chip {
+    flex: 1; border-radius: 14px; padding: 8px 12px; border: 2px solid rgba(74, 53, 36, 0.24);
+    background: rgba(74, 53, 36, 0.10); transition: all 0.25s;
+  }
+  .p-chip.active { border-color: #5c4733; background: rgba(83, 169, 172, 0.12); box-shadow: none; }
+  .p-chip .p-name { font-size: 11px; font-weight: 700; color: #5c4733; }
+  .p-chip.active .p-name { color: #5c4733; }
+  .p-chip .p-score { font-size: 18px; font-weight: 900; }
+  .p-chip .p-score small { font-size: 10px; font-weight: 700; color: #5c4733; margin-left: 3px; }
+  .hud-mid { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 56px; }
+  .hud-vs { font-size: 11px; font-weight: 900; color: #5c4733; letter-spacing: 0.1em; }
+  .hud-rule { font-size: 9px; font-weight: 700; color: #5c4733; margin-top: 2px; white-space: nowrap; }
+
+  .banner {
+    min-height: 34px; display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 800; margin-bottom: 10px; border-radius: 12px;
+    color: #5c4733; background: rgba(74, 53, 36, 0.10);
+    padding: 6px 12px; text-align: center; line-height: 1.5; transition: all 0.2s;
+  }
+  .banner.good { color: #5c4733; background: rgba(89, 166, 120, 0.1); }
+  .banner.bad { color: #5c4733; }
+  .banner.thief { color: #5c4733; background: #cd9d32; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.36); }
+
+  .quit-row { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 16px; }
+  .icon-btn {
+    width: 36px; height: 36px; border-radius: 50%; display: inline-flex; align-items: center;
+    justify-content: center; cursor: pointer; font-family: inherit;
+    background: rgba(74, 53, 36, 0.14); border: 1px solid rgba(74, 53, 36, 0.29); color: #5c4733;
+  }
+  .icon-btn.off { opacity: 0.55; }
+  .quit-btn {
+    background: rgba(74, 53, 36, 0.14); border: 1px solid rgba(74, 53, 36, 0.29); color: #5c4733;
+    font-size: 11px; font-weight: 700; border-radius: 999px; padding: 8px 20px; cursor: pointer; font-family: inherit;
+  }
+
+  /* ── 結果オーバーレイ ── */
+  .overlay {
+    position: fixed; inset: 0; background: rgba(246, 233, 205, 0.82); z-index: 50;
+    display: flex; align-items: center; justify-content: center; padding: 24px;
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  }
+  .result-box {
+    width: 100%; max-width: 340px; border-radius: 22px; padding: 30px 24px; text-align: center;
+    background: #e6d9be; border: 2px solid rgba(83, 169, 172, 0.3);
+    box-shadow: 0 12px 40px rgba(255, 243, 214, 0.5);
+  }
+  .result-emoji { font-size: 44px; margin-bottom: 10px; }
+  .result-title { font-size: 22px; font-weight: 900; margin-bottom: 6px; }
+  .result-detail { font-size: 13px; color: #5c4733; margin-bottom: 22px; line-height: 1.7; }
+  .result-btns { display: flex; flex-direction: column; gap: 10px; }
+  .r-btn { padding: 13px; border-radius: 999px; border: none; font-size: 14px; font-weight: 800; cursor: pointer; font-family: inherit; }
+  .r-btn.primary { background: rgba(83, 169, 172, 0.9); color: #5c4733; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28); }
+  .r-btn.ghost { background: rgba(74, 53, 36, 0.17); color: #5c4733; border: 1px solid rgba(74, 53, 36, 0.34); }
+  .home-link {
+    display: block; margin: 20px auto 0; text-align: center;
+    font-size: 12px; color: #5c4733; text-decoration: underline;
+    text-underline-offset: 3px; padding: 8px;
+  }
+  .home-link:active { opacity: 0.6; }
+
+  /* ── 花札 ── */
+  #game { padding-top: 14px; }
+  .k { display: block; width: 100%; aspect-ratio: 60 / 96; }
+  .hud { margin-bottom: 8px; }
+  .p-chip { padding: 6px 10px; }
+  .oya { display: inline-block; font-size: 10px; font-weight: 700; border: 1.5px solid #4a3524; border-radius: 6px; padding: 0 5px; margin-left: 5px; background: #ffd277; color: #4a3524; }
+  .kk { display: inline-block; font-size: 10px; font-weight: 700; border-radius: 6px; padding: 1px 6px; margin-left: 5px; background: #a3243b; color: #fff; }
+  .cap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1.25fr) minmax(0, 2fr); gap: 6px; background: #fffaf0; border: 2px solid #4a3524; border-radius: 12px; padding: 5px 7px 6px; min-height: 62px; }
+  .cap .t { font-size: 10px; font-weight: 700; color: #5c4733; line-height: 1.3; margin-bottom: 2px; white-space: nowrap; }
+  .cap .r { display: flex; padding-right: 22px; }
+  .cap .r > i { display: block; flex: 0 1 23px; min-width: 0; height: 38px; }
+  .cap .r svg { width: 24px; height: 38px; }
+  .cap .r > i.new svg { transform: translateY(-4px); }
+  .foe { display: flex; align-items: center; gap: 6px; margin: 0 0 6px; font-size: 11px; font-weight: 700; color: #5c4733; }
+  .foe .bs { display: flex; gap: 2px; } .foe .bs svg { width: 14px; height: 22px; }
+  .mat { display: flex; gap: 8px; margin: 8px 0; padding: 9px; background: #dfe8cf; border: 3px solid #4a3524; border-radius: 16px; box-shadow: 4px 4px 0 #4a3524; }
+  .stock { width: 50px; flex: none; align-self: center; text-align: center; font-size: 11px; font-weight: 700; color: #4a3524; }
+  .field { flex: 1; display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; align-content: center; min-height: 156px; }
+  .fc { position: relative; padding: 0; border: 0; background: none; font: inherit; border-radius: 7px; cursor: default; }
+  .fc .on { position: absolute; left: 14%; top: 14%; width: 100%; }
+  .fc.can, .hc.sel { outline: 3px solid #a3243b; outline-offset: 1px; cursor: pointer; }
+  .fc.hid { visibility: hidden; }
+  .hand { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; margin-top: 8px; padding-top: 8px; min-height: 74px; }
+  .hc { position: relative; padding: 0; border: 0; background: none; font: inherit; border-radius: 6px; cursor: pointer; transition: transform .12s; }
+  .hc.sel { transform: translateY(-8px); }
+  .hc .dot { position: absolute; left: 50%; bottom: -9px; width: 7px; height: 7px; margin-left: -3.5px; border-radius: 50%; background: #a3243b; }
+  .mine-label { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-size: 11px; font-weight: 700; color: #5c4733; gap: 8px; }
+  .sbtn { font: inherit; font-size: 12px; font-weight: 700; color: #4a3524; background: #fffaf0; border: 2px solid #4a3524; border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+  .sbtn[disabled] { opacity: .45; cursor: default; }
+  .koi-box { background: #fffaf0; border: 3px solid #4a3524; border-radius: 16px; box-shadow: 4px 4px 0 #4a3524; padding: 12px 14px 14px; margin: 8px 0; text-align: center; }
+  .koi-box h2 { font-family: 'Zen Maru Gothic', sans-serif; font-size: 17px; font-weight: 900; color: #4a3524; }
+  .koi-box p { font-size: 12px; line-height: 1.7; margin-top: 4px; color: #5c4733; }
+  .koi-btns { display: flex; gap: 10px; margin-top: 10px; }
+  .koi-btns .r-btn { flex: 1; }
+  .yt { width: 100%; border-collapse: collapse; font-size: 12.5px; margin: 6px 0 4px; }
+  .yt td, .yt th { border-bottom: 1.5px solid rgba(74,53,36,.2); padding: 5px 4px; text-align: left; color: #4a3524; }
+  .yt th { font-size: 11px; } .yt td.n, .yt th.n { text-align: center; white-space: nowrap; }
+  .yt td.done { background: #ffd277; font-weight: 700; } .yt td.one { font-weight: 700; color: #a3243b; } .yt td.no { color: #6d5a48; text-decoration: line-through; }
+  .sheet { max-width: 420px; max-height: 88dvh; overflow: auto; text-align: left; padding: 18px 16px; background: #fffaf0 !important; border: 3px solid #4a3524 !important; box-shadow: 6px 6px 0 #4a3524 !important; }
+  .result-box { background: #fffaf0; border: 3px solid #4a3524; box-shadow: 6px 6px 0 #4a3524; }
+  .overlay { overscroll-behavior: contain; }
+  .nomn .mn { display: none; }
+  .rule-card + .rule-card { margin-top: 8px; }
+  @media (min-width: 480px) { .field { grid-template-columns: repeat(6, 1fr); } }
+</style>
+</head>
+<body>
+
+<div class="screen" id="menu">
+  <p class="menu-title-en"><span>Hanafuda Koi-Koi</span></p>
+  <h1 class="menu-title">花札 こいこい</h1>
+  <p class="menu-sub">同じ月の札を合わせて取り、役を作ろう。<br />役ができたら、上がるか、もっとねらうか。</p>
+
+  <p class="section-label" data-icon="gamepad">あそびかた</p>
+  <div class="opt-row" id="mode-row">
+    <button class="opt-btn sel" data-mode="cpu">CPUと対戦</button>
+    <button class="opt-btn" data-mode="online">オンライン対戦<br /><span style="font-size:10px;font-weight:400;">（離れた友達と）</span></button>
+  </div>
+
+  <div id="online-block" class="hidden">
+    <p class="section-label" data-icon="globe">オンライン対戦</p>
+    <div class="online-box">
+      <button class="join-btn" id="quick-btn" style="width:100%;padding:14px;" data-icon="dice">野良マッチで対戦相手を探す</button>
+      <input class="code-input" id="quick-pass" maxlength="12" placeholder="あいことば（任意）" autocomplete="off" style="letter-spacing:normal;font-size:13px;" />
+      <p class="online-note" style="margin:0;">あいことば無しなら誰とでも、入れると同じあいことばの人とだけマッチします。</p>
+      <div style="height:1px;background:rgba(74, 53, 36, 0.24);margin:4px 0;"></div>
+      <button class="join-btn" id="host-btn" style="width:100%;padding:14px;" data-icon="key">部屋を作って友達を招待する</button>
+      <div class="join-row">
+        <input class="code-input" id="join-code" maxlength="4" inputmode="numeric" pattern="[0-9]*" placeholder="数字4ケタ" autocomplete="off" />
+        <button class="join-btn" id="join-btn">参加する</button>
+      </div>
+      <div class="online-status hidden" id="online-status"></div>
+      <p class="online-note">
+        部屋を作ると数字4ケタの部屋コードが表示されます。友達に伝えて「参加する」に入力してもらえば対戦開始。
+        局の数とルールの設定は、部屋を作った側（野良マッチでは先に待っていた側）のものになります。
+        ※P2P通信のため、一部のネットワーク環境では接続できないことがあります。
+      </p>
+    </div>
+  </div>
+
+  <div id="level-block">
+    <p class="section-label" data-icon="brain">CPUの強さ</p>
+    <div class="opt-row" id="level-row">
+      <button class="opt-btn" data-level="0">よわい</button>
+      <button class="opt-btn sel" data-level="1">ふつう</button>
+      <button class="opt-btn" data-level="2">つよい</button>
+    </div>
+  </div>
+
+  <p class="section-label" data-icon="cards">局の数</p>
+  <div class="opt-row" id="len-row">
+    <button class="opt-btn sel" data-len="3">3局</button>
+    <button class="opt-btn" data-len="6">6局</button>
+    <button class="opt-btn" data-len="12">12局</button>
+  </div>
+
+  <p class="section-label" data-icon="star">ルール</p>
+  <div class="rule-card"><div class="rule-head"><span class="rule-name">花見で一杯・月見で一杯</span><button class="toggle on" id="t-sake" aria-label="花見で一杯・月見で一杯の有効・無効"></button></div>
+    <p class="rule-desc">「桜に幕」か「芒に月」と「菊に盃」の2枚でできる、5点の役です。</p></div>
+  <div class="rule-card"><div class="rule-head"><span class="rule-name">7点以上は2倍</span><button class="toggle on" id="t-seven2" aria-label="7点以上は2倍の有効・無効"></button></div>
+    <p class="rule-desc">役の合計が7点以上で上がると、点が2倍になります。</p></div>
+  <div class="rule-card"><div class="rule-head"><span class="rule-name">こいこい返し</span><button class="toggle on" id="t-koi2" aria-label="こいこい返しの有効・無効"></button></div>
+    <p class="rule-desc">相手が「こいこい」をしたあとに自分が上がると、点が2倍になります。</p></div>
+  <div class="rule-card"><div class="rule-head"><div><span class="rule-name">のぞき札</span> <span class="rule-tag">当サイトオリジナル</span></div><button class="toggle" id="t-peek" aria-label="のぞき札の有効・無効"></button></div>
+    <p class="rule-desc">1局に1回だけ、自分の番に山札のいちばん上をのぞけます。次にめくれる札を知ったうえで、手札から何を出すかを決められます。</p></div>
+
+  <button class="start-btn" id="start-btn" data-icon="play:17"><span>ゲームスタート</span></button>
+  <a class="home-link" href="/" target="_top">← ボドゲ広場へもどる</a>
+</div>
+
+<div class="screen hidden" id="game">
+  <div class="hud">
+    <div class="p-chip" id="chip-1"><p class="p-name" id="name-1"></p><p class="p-score"><span id="score-1">0</span><small>点</small></p></div>
+    <div class="hud-mid"><span class="hud-vs" id="hud-round"></span></div>
+    <div class="p-chip" id="chip-0"><p class="p-name" id="name-0"></p><p class="p-score"><span id="score-0">0</span><small>点</small></p></div>
+  </div>
+  <div class="foe"><span id="foe-label"></span><span class="bs" id="foe-hand"></span></div>
+  <div class="cap" id="cap-1"></div>
+  <div class="mat">
+    <div class="stock"><div id="stock"></div><span id="stock-n"></span></div>
+    <div class="field" id="field"></div>
+  </div>
+  <div class="banner" id="banner"></div>
+  <div class="koi-box hidden" id="koi-box">
+    <h2 id="koi-title"></h2><p id="koi-text"></p>
+    <div class="koi-btns"><button class="r-btn" id="koi-go">こいこい</button><button class="r-btn primary" id="koi-stop">勝負（上がる）</button></div>
+  </div>
+  <div class="hand" id="hand"></div>
+  <div class="mine-label"><span id="mine-label">あなたの取り札</span><span><button class="sbtn hidden" id="peek-btn">のぞき札</button> <button class="sbtn" id="yaku-btn">役と進みぐあい</button></span></div>
+  <div class="cap" id="cap-0" style="margin-top:5px"></div>
+  <div class="quit-row">
+    <button class="icon-btn" id="sfx-btn" title="音"></button>
+    <button class="quit-btn" id="quit-btn" data-icon="back:15"><span>メニューにもどる</span></button>
+  </div>
+</div>
+
+<div class="overlay hidden" id="yaku-ov"><div class="result-box sheet"><p class="result-title" style="text-align:center">役と進みぐあい</p><div id="yaku-body"></div>
+  <div class="result-btns" style="margin-top:12px"><button class="r-btn primary" id="yaku-close">とじる</button></div></div></div>
+
+<div class="overlay hidden" id="round-ov"><div class="result-box"><p class="result-title" id="round-title"></p><div class="result-detail" id="round-detail"></div>
+  <div class="result-btns"><button class="r-btn primary" id="next-btn">次の局へ</button></div></div></div>
+
+<div class="overlay hidden" id="overlay"><div class="result-box">
+  <p class="result-title" id="result-title"></p><div class="result-detail" id="result-detail"></div>
+  <div class="result-btns"><button class="r-btn primary" id="retry-btn">もう一度あそぶ</button><button class="r-btn ghost" id="menu-btn">メニューにもどる</button></div>
+</div></div>
+
+<template id="rules-body">
+  <p class="goal">手札と場の札を、同じ月どうしで合わせて取ります。取った札で役を作り、先に「勝負」と言って上がった人が、その局の点をもらえます。</p>
+  <h3>すすめかた</h3>
+  <ol>
+    <li>手札から1枚出します。場に<b>同じ月</b>の札があれば、合わせて2枚もらえます。無ければ、出した札は場に残ります。</li>
+    <li>山札を1枚めくります。これも同じ月の札が場にあれば、もらえます。</li>
+    <li>役ができたら、<b>勝負</b>（上がって点をもらう）か<b>こいこい</b>（続けて、もっと高い点をねらう）を選びます。</li>
+    <li>こいこいのあとは、新しい役ができるか枚数が増えるまで上がれません。先に相手が上がると、自分の点は0です。</li>
+    <li>2人とも手札が無くなったら流れ。だれにも点は入りません。</li>
+  </ol>
+  <h3>月の見かた</h3>
+  <p>札の左上の数字が月です。絵を覚えていなくても、同じ数字を合わせれば取れます。場に同じ月が2枚あるときは、どちらを取るか選びます。3枚あるときは、4枚まとめて取れます。</p>
+  <h3>おもな役</h3>
+  <ul class="keys">
+    <li><b>五光 10点・四光 8点・雨四光 7点・三光 5点</b>光札（鶴・幕・月・小野道風・鳳凰）。三光と四光に、11月の雨の札は入りません。</li>
+    <li><b>花見で一杯・月見で一杯 5点</b>「桜に幕」か「芒に月」と、「菊に盃」。</li>
+    <li><b>猪鹿蝶 5点</b>7月の猪、10月の鹿、6月の蝶。</li>
+    <li><b>赤短・青短 5点</b>「赤」の短冊3枚、「青」の短冊3枚。</li>
+    <li><b>タネ5枚・タン5枚・カス10枚 1点</b>1枚増えるごとに1点ずつ増えます。</li>
+    <li><b>手四・くっつき 6点</b>配られた8枚に同じ月が4枚、または同じ月の2枚組が4つ。すぐに上がりです。</li>
+  </ul>
+  <h3>この画面の見かた</h3>
+  <ul class="keys">
+    <li><b>手札の下の赤い丸</b>場の札と合わせられる札です。</li>
+    <li><b>手札を押す</b>取れる場札が赤い枠で囲まれます。枠の札か、同じ手札をもう一度押すと出せます。</li>
+    <li><b>役と進みぐあい</b>あと何枚でどの役になるかを、2人分見られます。</li>
+  </ul>
+  <p>親（先に出す人）は1局ごとに交代します。点数やルールは地方や家庭でちがうので、メニューで変えられます。</p>
+</template>
+
+<script src="/play/lib/icons.js"></script>
+<script src="/play/lib/sfx.js"></script>
+<script src="/play/lib/peerjs.min.js"></script>
+<script src="/play/lib/p2p.js"></script>
+<script src="/play/lib/resume.js"></script>
+<script src="/play/lib/timers.js"></script>
+<script>
+(() => {
+  'use strict';
+
+  /* ══════════════ 札の絵（48枚）══════════════
+     幅60×高さ96。植物は月ごと、主役（鳥・動物・幕など）は札ごとに描く。 */
+  const K = '#4a3524';
+  const P = (d, f, w) => '<path d="' + d + '" fill="' + (f || 'none') + '" stroke="' + K + '" stroke-width="' + (w === undefined ? 1.6 : w) + '" stroke-linejoin="round" stroke-linecap="round"/>';
+  const L = (d, s, w) => '<path d="' + d + '" fill="none" stroke="' + s + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round"/>';
+  const C = (x, y, r, f, w) => '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + f + '"' + (w === 0 ? '' : ' stroke="' + K + '" stroke-width="' + (w || 1.5) + '"') + '/>';
+  const G = (x, y, s, r, b) => '<g transform="translate(' + x + ' ' + y + ') rotate(' + (r || 0) + ') scale(' + s + ')">' + b + '</g>';
+  const petals = (n, r, pr, f, c, cr) => {
+    let o = '';
+    for (let i = 0; i < n; i++) { const a = i * 2 * Math.PI / n - Math.PI / 2; o += C((Math.cos(a) * r).toFixed(1), (Math.sin(a) * r).toFixed(1), pr, f, 1.3); }
+    return o + C(0, 0, cr, c, 1.1);
+  };
+  const pine = (x, y, s) => G(x, y, s, 0, P('M-15 6 A15 13 0 0 1 15 6 Z', '#3f7d4b') + L('M0 4 V-4 M-5 4 L-8 -2 M5 4 L8 -2', '#bfe0b0', 1.6));
+  const plum = (x, y, s) => G(x, y, s, 0, petals(5, 5, 4, '#d8424a', '#ffd277', 2.4));
+  const sakura = (x, y, s) => G(x, y, s, 0, petals(5, 5.2, 4.2, '#f6a8bd', '#c8395c', 2));
+  const wist = (x, y, s) => { let o = L('M0 -4 V32', K, 1.3); [[7, 0], [6, 7], [5, 14], [3.6, 21], [0, 28]].forEach((q) => { o += q[0] ? C(-q[0] / 1.5, q[1], 4.2, '#9a78cf', 1.1) + C(q[0] / 1.5, q[1] + 1.5, 4.2, '#b79be0', 1.1) : C(0, q[1], 3.2, '#9a78cf', 1.1); }); return G(x, y, s, 0, o); };
+  const iris = (x, y, s) => G(x, y, s, 0, P('M0 0 C-12 -2 -13 8 -8 12 C-3 9 -1 5 0 0 Z', '#6b57c0') + P('M0 0 C12 -2 13 8 8 12 C3 9 1 5 0 0 Z', '#6b57c0') + P('M0 2 C-8 -6 -4 -14 0 -16 C4 -14 8 -6 0 2 Z', '#8f7ddb') + C(0, 2, 2, '#ffd277', 1));
+  const sword = (x, h, b) => P('M' + (x - 2.5) + ' 94 Q' + (x + b) + ' ' + (94 - h / 2) + ' ' + (x + b) + ' ' + (94 - h) + ' Q' + (x + b + 3) + ' ' + (94 - h / 2) + ' ' + (x + 2.5) + ' 94 Z', '#5a9a5c', 1.3);
+  const peony = (x, y, s) => G(x, y, s, 0, petals(7, 8, 6, '#e0526b', '#f4a3b0', 7) + petals(5, 3, 2.6, '#e0526b', '#ffd277', 2.2));
+  const leaf = (x, y, s, r, f) => G(x, y, s, r, P('M0 0 C-8 -5 -7 -14 0 -19 C7 -14 8 -5 0 0 Z M0 0 V-13', f || '#4d8f57', 1.4));
+  const hagi = (x, y, r) => { let o = L('M0 0 Q-4 -24 -14 -42', K, 1.5); [[-1, -10], [-4, -20], [-8, -30], [-13, -40]].forEach((q, i) => { o += C(q[0] - 6, q[1], 4.2, '#6fae5f', 1.2) + C(q[0] + 5, q[1] - 2, 4.2, '#6fae5f', 1.2) + (i > 0 ? C(q[0] + 1, q[1] - 5, 2.7, '#d44f8e', 1) : ''); }); return G(x, y, 1, r, o); };
+  const hill = () => P('M1.5 94.5 V70 Q30 44 58.5 70 V94.5 Z', '#5b5146') + L('M12 78 Q14 68 20 62 M20 82 Q24 70 30 66 M31 84 Q36 72 43 68 M41 86 Q46 76 52 74', '#e9dcb8', 1.5);
+  const kiku = (x, y, s, f) => { let o = ''; for (let i = 0; i < 12; i++) o += G(0, 0, 1, i * 30, P('M0 0 C-3.4 -6 -3 -12 0 -13 C3 -12 3.4 -6 0 0 Z', f || '#f2b632', 1.1)); return G(x, y, s, 0, o + C(0, 0, 3.4, '#fff3d6', 1.2)); };
+  const kleaf = (x, y, s, r) => G(x, y, s, r, P('M0 6 C-10 7 -14 1 -11 -5 C-7 -4 -6 -6 -5 -10 C-1 -10 1 -10 5 -10 C6 -6 7 -4 11 -5 C14 1 10 7 0 6 Z', '#4d8f57', 1.4));
+  const momiji = (x, y, s, r, f) => G(x, y, s, r, P('M0 11 V5 L-7 8 L-5 3 L-13 2 L-8 -2 L-11 -8 L-5 -6 L0 -14 L5 -6 L11 -8 L8 -2 L13 2 L5 3 L7 8 L0 5', f || '#d9502f', 1.3));
+  const willow = (n) => { let o = ''; [[8, 62], [18, 44], [42, 38], [52, 58]].slice(0, n || 4).forEach((q) => { o += L('M' + q[0] + ' 1 Q' + (q[0] - 3) + ' ' + q[1] / 2 + ' ' + q[0] + ' ' + q[1], '#3f7d4b', 2); for (let y = 9; y < q[1]; y += 8) o += L('M' + (q[0] - 1) + ' ' + y + ' l-4 5 M' + (q[0] - 1) + ' ' + y + ' l4 5', '#5a9a5c', 2); }); return o; };
+  const kiri = (x, y, s) => { let o = P('M0 8 C-16 14 -20 4 -14 -2 C-9 -8 9 -8 14 -2 C20 4 16 14 0 8 Z', '#5a9a5c', 1.4) + L('M0 8 V-24 M-8 2 V-14 M8 2 V-14', K, 1.2); [[0, -26], [0, -19], [0, -12], [-8, -15], [-8, -8], [8, -15], [8, -8]].forEach((q) => { o += C(q[0], q[1], 3.2, '#8c6bc4', 1.1); }); return G(x, y, s, 0, o); };
+  const tan = (c, ch) => G(35, 46, 1, 8, P('M-7.5 -34 H7.5 V34 H-7.5 Z', c, 1.8) + (ch ? '<text x="0" y="5" text-anchor="middle" font-size="13" font-weight="900" fill="#fffaf0" font-family="\'Zen Maru Gothic\',sans-serif">' + ch + '</text>' : L('M0 -22 V20', '#fffaf0', 1.6)));
+  const RED = '#c7372f', BLUE = '#3a5fae';
+  const bird = (body, belly, x, y, s, r) => G(x, y, s, r || 0, P('M-14 3 C-10 -8 2 -11 9 -7 C14 -8 16 -3 14 0 L19 2 L13 3 C10 12 -4 14 -14 3 Z', body) + P('M-3 9 C2 10 8 8 11 4 C6 3 0 4 -3 9 Z', belly, 1) + P('M-14 3 L-23 -3 L-20 5 L-24 9 Z', body) + P('M-6 -1 C-2 -7 5 -4 5 1 C1 4 -4 4 -6 1 Z', belly, 1.2) + C(10, -2.5, 1.3, K, 0));
+  const butterfly = (x, y, s, r) => G(x, y, s, r, P('M0 0 C-4 -12 -17 -13 -16 -4 C-15 1 -8 2 0 0 Z M0 0 C4 -12 17 -13 16 -4 C15 1 8 2 0 0 Z', '#f2b632', 1.4) + P('M0 0 C-10 1 -12 10 -6 11 C-2 10 -1 5 0 0 Z M0 0 C10 1 12 10 6 11 C2 10 1 5 0 0 Z', '#e8842c', 1.4) + L('M0 -4 V8 M0 -4 L-4 -10 M0 -4 L4 -10', K, 1.6));
+  const RECT = (f) => '<rect width="60" height="96" fill="' + f + '"/>';
+
+  const ART = [
+    /* 1月 松 */
+    () => C(43, 19, 11, '#d8424a') + pine(14, 88, .9) + pine(44, 89, 1) + L('M26 72 V88 M33 72 V88', K, 2) + P('M14 56 C16 46 30 44 40 50 C46 56 44 70 32 73 C22 74 14 68 14 56 Z', '#fffdf8') + P('M14 56 L6 66 L14 66 L10 73 L22 70 Z', '#4a3524') + P('M37 50 C44 44 38 36 42 30 C46 26 50 30 48 34 C46 40 50 48 42 56 Z', '#fffdf8') + P('M47 31 L57 35 L47 35 Z', '#e9c46a', 1.2) + P('M40 30 C42 25 48 26 48 30 Z', '#d8424a', 1.2) + C(45, 32.5, 1.1, K, 0),
+    () => pine(14, 22, .9) + pine(14, 54, .9) + pine(16, 86, .95) + pine(46, 90, .8) + tan(RED, '赤'),
+    () => L('M30 94 C24 70 38 52 30 30', '#8a5a34', 4) + pine(20, 30, 1) + pine(42, 48, 1) + pine(18, 68, 1.05) + pine(42, 86, .9),
+    () => L('M30 94 C38 70 22 52 30 24', '#8a5a34', 4) + pine(40, 28, 1) + pine(17, 46, 1) + pine(43, 66, 1.05) + pine(18, 86, .95),
+    /* 2月 梅 */
+    () => L('M6 92 C18 70 12 48 30 34 M16 66 L44 52', '#8a5a34', 3.6) + bird('#7da53f', '#dbe6a0', 32, 40, 1.05, -8) + plum(14, 24, 1) + plum(46, 18, .85) + plum(45, 66, 1.05) + plum(18, 82, .95),
+    () => L('M8 92 C18 70 8 44 20 14 M14 60 L30 40', '#8a5a34', 3.4) + plum(16, 26, .95) + plum(12, 52, .9) + plum(20, 78, 1) + plum(48, 84, .8) + tan(RED, '赤'),
+    () => L('M10 94 C24 70 14 44 34 18 M20 62 L46 46', '#8a5a34', 3.6) + plum(33, 22, 1.05) + plum(15, 40, .95) + plum(45, 48, 1.1) + plum(24, 68, 1) + plum(46, 80, .85),
+    () => L('M50 94 C36 70 46 44 24 18 M40 62 L14 46', '#8a5a34', 3.6) + plum(26, 22, 1.05) + plum(46, 38, .95) + plum(15, 50, 1.1) + plum(38, 68, 1) + plum(14, 82, .85),
+    /* 3月 桜 */
+    () => sakura(12, 14, .95) + sakura(32, 10, 1.05) + sakura(50, 18, .9) + sakura(22, 28, .95) + sakura(42, 32, 1) + P('M2 48 Q30 40 58 48 V84 Q50 90 44 84 Q37 90 30 84 Q23 90 16 84 Q9 90 2 84 Z', '#fffdf8') + P('M2 48 Q9 46 16 45 V84 Q9 90 2 84 Z M30 44 Q37 44 44 45 V84 Q37 90 30 84 Z', '#c7372f', 1.3) + P('M2 45 Q30 36 58 45 V52 Q30 43 2 52 Z', '#6b57c0'),
+    () => L('M6 92 C16 66 8 40 16 10', '#8a5a34', 3) + sakura(15, 20, 1) + sakura(11, 44, .95) + sakura(17, 66, 1) + sakura(14, 86, .85) + sakura(48, 84, .85) + tan(RED, '赤'),
+    () => L('M8 94 C22 68 16 44 40 14 M24 60 L48 58', '#8a5a34', 3.2) + sakura(38, 20, 1.15) + sakura(16, 32, 1) + sakura(40, 46, 1.05) + sakura(18, 62, 1.1) + sakura(44, 74, 1) + sakura(20, 86, .85),
+    () => L('M52 94 C38 68 44 44 20 14 M36 60 L12 58', '#8a5a34', 3.2) + sakura(22, 20, 1.15) + sakura(44, 32, 1) + sakura(20, 46, 1.05) + sakura(42, 62, 1.1) + sakura(16, 74, 1) + sakura(40, 86, .85),
+    /* 4月 藤 */
+    () => P('M50 12 A13 13 0 1 0 50 34 A10 11 0 1 1 50 12 Z', '#ffd277') + L('M2 6 C16 2 26 10 30 6', '#8a5a34', 3) + wist(12, 12, .85) + wist(24, 10, .7) + bird('#5c6f8c', '#e9dcb8', 34, 62, 1.15, -18) + L('M8 88 H26', '#4d8f57', 2),
+    () => L('M2 8 C20 2 40 10 58 5', '#8a5a34', 3) + wist(12, 14, 1) + wist(14, 56, .9) + wist(50, 50, .9) + tan(RED),
+    () => L('M2 8 C20 2 40 12 58 6', '#8a5a34', 3.4) + leaf(20, 18, .7, 200) + leaf(42, 20, .7, 160) + wist(12, 16, 1.05) + wist(30, 24, 1.3) + wist(48, 16, 1.05) + wist(13, 60, .8),
+    () => L('M2 6 C20 12 40 2 58 8', '#8a5a34', 3.4) + leaf(18, 20, .7, 160) + leaf(40, 18, .7, 200) + wist(16, 20, 1.3) + wist(34, 14, 1.05) + wist(49, 24, 1.15) + wist(38, 58, .85),
+    /* 5月 菖蒲 */
+    () => sword(10, 58, -2) + sword(18, 66, 3) + sword(48, 60, 4) + iris(16, 34, .95) + iris(44, 30, 1.05) + P('M2 64 L34 56 V66 L2 74 Z', '#c99a5b') + P('M26 74 L58 66 V76 L26 84 Z', '#c99a5b') + L('M10 72 V90 M44 80 V92', K, 2.4),
+    () => sword(10, 66, -2) + sword(18, 74, 2) + sword(50, 40, 3) + iris(13, 30, 1) + iris(16, 58, .85) + iris(50, 80, .7) + tan(RED),
+    () => sword(12, 62, -4) + sword(24, 76, -2) + sword(36, 72, 3) + sword(48, 60, 4) + iris(18, 28, 1.15) + iris(42, 40, 1.15) + iris(24, 64, .85),
+    () => sword(12, 60, -4) + sword(24, 72, -2) + sword(36, 76, 3) + sword(48, 62, 4) + iris(42, 28, 1.15) + iris(18, 40, 1.15) + iris(38, 64, .85),
+    /* 6月 牡丹 */
+    () => leaf(12, 88, 1.1, -30) + leaf(48, 90, 1.1, 30) + peony(30, 72, 1.15) + butterfly(20, 24, .95, -18) + butterfly(43, 42, .8, 20),
+    () => leaf(8, 40, .9, -20) + leaf(20, 92, 1, -30) + peony(15, 26, .85) + peony(16, 72, 1) + leaf(50, 92, .9, 30) + tan(BLUE, '青'),
+    () => leaf(48, 38, 1.1, 40) + leaf(12, 66, 1.1, -40) + leaf(46, 94, 1, 20) + peony(23, 28, 1.25) + peony(38, 70, 1.2),
+    () => leaf(12, 38, 1.1, -40) + leaf(48, 66, 1.1, 40) + leaf(14, 94, 1, -20) + peony(37, 28, 1.25) + peony(22, 70, 1.2),
+    /* 7月 萩 */
+    () => hagi(20, 52, 0) + hagi(54, 50, -6) + P('M8 78 C6 62 20 56 34 58 C46 58 54 66 55 76 L58 80 L52 84 C48 88 16 90 12 86 Z', '#8b5e3c') + P('M22 58 L27 50 L31 58 M36 58 L41 51 L44 60', '#5e3d26', 1.4) + L('M16 88 V93 M26 89 V94 M40 88 V93', K, 3) + C(46, 71, 1.8, K, 0) + P('M52 78 L55 71 L57 79 Z', '#fffdf8', 1.1) + L('M14 68 H22 M13 74 H20', '#5e3d26', 1.4),
+    () => hagi(18, 48, 4) + hagi(20, 92, 4) + hagi(56, 94, 4) + tan(RED),
+    () => hagi(26, 52, 0) + hagi(52, 60, 0) + hagi(24, 94, 0) + hagi(50, 96, 2),
+    () => '<g transform="translate(60 0) scale(-1 1)">' + hagi(26, 52, 0) + hagi(52, 60, 0) + hagi(24, 94, 0) + hagi(50, 96, 2) + '</g>',
+    /* 8月 芒 */
+    () => RECT('#d9502f') + C(30, 32, 21, '#fffdf8', 1.8) + hill(),
+    () => RECT('#f3e4c0') + [[17, 18], [38, 28], [24, 42]].map((q) => G(q[0], q[1], 1, 0, P('M-13 -4 Q-6 -6 0 1 Q6 -6 13 -4 Q7 0 3 6 L-3 6 Q-7 0 -13 -4 Z', '#5c6f8c', 1.4))).join('') + hill(),
+    () => RECT('#fffaf0') + L('M10 72 Q16 40 6 22 M28 62 Q32 34 26 14 M46 68 Q50 44 56 26', '#a98a4c', 2) + L('M6 22 l6 8 M8 30 l6 8 M26 14 l7 8 M28 22 l6 8 M56 26 l-7 7 M54 34 l-7 7', '#d9b970', 2.6) + hill(),
+    () => RECT('#fffaf0') + L('M12 70 Q8 44 16 26 M30 62 Q26 34 34 12 M50 70 Q44 46 48 24', '#a98a4c', 2) + L('M16 26 l-7 7 M14 34 l-6 8 M34 12 l-7 8 M32 20 l-7 8 M48 24 l7 8 M48 32 l7 8', '#d9b970', 2.6) + hill(),
+    /* 9月 菊 */
+    () => kleaf(12, 40, .8, -10) + kleaf(50, 36, .8, 10) + kiku(18, 22, 1.05) + kiku(43, 20, .95, '#fffdf8') + P('M8 54 H52 C52 70 42 76 30 76 C18 76 8 70 8 54 Z', '#c7372f', 1.8) + P('M8 54 C14 49 46 49 52 54 C46 59 14 59 8 54 Z', '#ffd277') + P('M23 76 H37 L39 86 H21 Z', '#c7372f', 1.8) + '<text x="30" y="71.5" text-anchor="middle" font-size="12" font-weight="900" fill="#ffd277" font-family="\'Zen Maru Gothic\',sans-serif">寿</text>',
+    () => kleaf(12, 48, .9, 0) + kleaf(48, 88, .8, 10) + kiku(15, 24, 1) + kiku(16, 72, 1.05) + tan(BLUE, '青'),
+    () => kleaf(46, 28, .95, 10) + kleaf(12, 58, .95, -10) + kleaf(46, 90, .8, 0) + kiku(21, 26, 1.3) + kiku(38, 64, 1.35),
+    () => kleaf(14, 28, .95, -10) + kleaf(48, 58, .95, 10) + kleaf(14, 90, .8, 0) + kiku(39, 26, 1.3, '#fffdf8') + kiku(22, 64, 1.35),
+    /* 10月 紅葉 */
+    () => momiji(13, 18, .9, -10) + momiji(48, 14, .8, 15, '#eb9b2e') + momiji(50, 82, .85, 20) + L('M18 74 V92 M25 76 V93 M36 74 V92 M42 72 V91', K, 2.8) + P('M12 64 C14 54 30 56 38 54 C40 46 38 42 40 36 C44 32 52 36 55 42 L48 46 C48 58 48 70 42 76 C32 78 14 78 12 64 Z', '#c98a4b') + L('M42 35 C38 28 40 22 36 16 M40 26 L33 25 M46 35 C48 28 46 22 50 18 M47 27 L53 27', K, 2) + C(47, 40, 1.3, K, 0) + L('M20 62 h.1 M27 65 h.1 M33 61 h.1 M22 70 h.1 M36 69 h.1', '#fffdf8', 3.4),
+    () => momiji(14, 22, 1, -10) + momiji(13, 50, .95, 12, '#eb9b2e') + momiji(16, 78, 1, -6) + momiji(50, 88, .75, 10) + tan(BLUE, '青'),
+    () => L('M4 90 C24 70 30 40 56 14', '#8a5a34', 2.6) + momiji(42, 20, 1.15, 10) + momiji(17, 36, 1.1, -14, '#eb9b2e') + momiji(42, 56, 1.15, 8) + momiji(17, 74, 1.1, -10),
+    () => L('M56 90 C36 70 30 40 4 14', '#8a5a34', 2.6) + momiji(18, 20, 1.15, -10, '#eb9b2e') + momiji(43, 36, 1.1, 14) + momiji(18, 56, 1.15, -8) + momiji(43, 74, 1.1, 10, '#eb9b2e'),
+    /* 11月 柳 */
+    () => RECT('#dfe6ea') + willow(2) + L('M40 8 l-3 8 M52 10 l-3 8 M8 74 l-3 8 M54 62 l-3 8', '#5c6f8c', 1.6) + P('M12 40 C16 22 46 20 54 38 C48 35 45 36 42 40 C38 35 34 36 31 40 C27 36 22 36 19 41 C17 38 14 38 12 40 Z', '#6b57c0') + L('M32 28 V58', K, 2) + C(26, 48, 5.4, '#f3d2b0') + P('M21 46 C21 40 31 40 31 46 Z', K) + P('M18 82 C16 64 20 56 27 55 C35 56 38 66 39 82 Z', '#c7372f') + L('M27 60 L33 57', '#f3d2b0', 3) + L('M23 84 V91 M33 84 V91', K, 3.4) + L('M4 93 H56', '#5c6f8c', 2),
+    () => willow(3) + G(36, 62, 1, -14, P('M-4 2 L-20 -12 L2 -6 C10 -8 15 -4 16 1 L22 3 L15 5 C10 12 0 11 -4 6 L-22 14 L-12 5 L-24 6 Z', '#3b4a63') + P('M4 8 C9 8 13 6 14 3 C9 2 5 4 4 8 Z', '#fffdf8', 1) + P('M10 -4 C14 -4 16 -1 16 1 L11 1 Z', '#d8424a', 1) + C(12.5, -1, 1.1, '#fffdf8', 0)),
+    () => willow(2) + L('M52 1 Q49 40 52 84', '#3f7d4b', 2) + [12, 24, 36, 48, 60, 72].map((y) => L('M51 ' + y + ' l-4 5 M51 ' + y + ' l4 5', '#5a9a5c', 2)).join('') + tan(RED),
+    () => RECT('#c7372f') + willow(2) + P('M40 6 L28 34 L38 34 L24 62 L52 28 L41 28 L52 6 Z', '#ffd277') + C(28, 74, 14, '#4a3524') + C(28, 74, 9.5, '#e9c46a') + L('M23 70 C28 66 33 72 28 74 C23 77 28 82 33 78', K, 2.2),
+    /* 12月 桐 */
+    () => kiri(13, 84, .75) + kiri(46, 85, .8) + P('M22 40 C4 38 2 22 8 8 C12 20 20 22 30 28 Z', '#e8842c') + P('M34 40 C54 38 58 22 52 8 C48 20 40 22 30 28 Z', '#e8842c') + P('M26 44 C20 58 10 62 6 60 C12 56 16 50 20 42 Z M32 46 C36 60 46 62 52 58 C46 56 42 50 38 42 Z', '#3f7d4b', 1.4) + P('M20 38 C22 28 38 28 40 38 C40 50 34 56 29 56 C23 54 19 48 20 38 Z', '#f2b632') + P('M27 32 C24 22 28 14 34 16 C38 18 36 24 36 30 Z', '#f2b632') + P('M35 18 L43 21 L35 23 Z', '#fffdf8', 1.2) + P('M28 16 C26 9 30 8 31 12 C33 7 37 9 34 15 Z', '#c7372f', 1.2) + C(32.5, 20, 1.2, K, 0),
+    () => P('M1 66 H59 V95 H1 Z', '#f2b632', 0) + kiri(30, 40, 1.15) + kiri(15, 84, .72) + kiri(45, 84, .72),
+    () => kiri(30, 40, 1.15) + kiri(15, 84, .72) + kiri(45, 84, .72),
+    () => kiri(17, 38, .85) + kiri(43, 38, .85) + kiri(30, 82, 1.1),
+  ];
+  (function buildCards() {
+    let o = '<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true"><defs><clipPath id="kc"><rect x="1.5" y="1.5" width="57" height="93" rx="6"/></clipPath></defs>';
+    ART.forEach((f, i) => {
+      const m = (i >> 2) + 1;
+      o += '<symbol id="k' + i + '" viewBox="0 0 60 96"><rect x="1.5" y="1.5" width="57" height="93" rx="6" fill="#fffaf0"/><g clip-path="url(#kc)">' + f() + '</g>' +
+        '<g class="mn"><rect x="1.5" y="1.5" width="' + (m > 9 ? 19 : 15) + '" height="16" rx="5" fill="#fffaf0" stroke="' + K + '" stroke-width="1.6"/><text x="' + (m > 9 ? 11 : 9) + '" y="14.2" text-anchor="middle" font-size="13" font-weight="900" fill="' + K + '" font-family="\'Zen Maru Gothic\',sans-serif">' + m + '</text></g>' +
+        '<rect x="1.5" y="1.5" width="57" height="93" rx="6" fill="none" stroke="' + K + '" stroke-width="2.6"/></symbol>';
+    });
+    o += '<symbol id="kback" viewBox="0 0 60 96"><rect x="1.5" y="1.5" width="57" height="93" rx="6" fill="#a3243b" stroke="' + K + '" stroke-width="2.6"/><rect x="7" y="7" width="46" height="82" rx="3" fill="none" stroke="#f3d9dc" stroke-width="1.6"/>' + C(30, 48, 11, '#f3d9dc') + P('M22 48 H38 M30 40 V56', null, 1.6) + '</symbol></svg>';
+    document.body.insertAdjacentHTML('afterbegin', o);
+  })();
+
+  /*ENGINE-START*/
+  /* ══════════════ 決まりと CPU の頭 ══════════════
+     札は 0..47（月 = c>>2）。24枚ずつ2つの整数で持つ。
+     解析プログラム analysis/koikoi/koikoi.c と同じ計算をする（crosscheck.cjs で突き合わせ済み）。 */
+  const Eng = (() => {
+    const KIND = 'HSKKTSKKHSKKTSKKTSKKTSKKTSKKHTKKTSKKTSKKHTSKHKKK';
+    const rule = { sake: true, koi2: true, seven2: true };
+    const mk = (list) => { const m = [0, 0]; list.forEach((c) => { m[c < 24 ? 0 : 1] |= 1 << (c % 24); }); return m; };
+    const of = (k) => mk([...KIND].map((x, i) => (x === k ? i : -1)).filter((i) => i >= 0));
+    const HI = of('H'), TA = of('T'), TN = of('S'), KA = of('K');
+    const AKA = mk([1, 5, 9]), AO = mk([21, 33, 37]), ISC = mk([24, 36, 20]), HI4 = mk([0, 8, 28, 44]);
+    const CURT = 1 << 8, MOON = 1 << 4, CUP = 1 << 8, RAIN = 1 << 16;   // 幕は前半、月・盃・雨は後半の24枚
+    const pc = (x) => { x -= (x >> 1) & 0x55555555; x = (x & 0x33333333) + ((x >> 2) & 0x33333333); return (((x + (x >> 4)) & 0x0f0f0f0f) * 0x01010101) >> 24; };
+    const n2 = (l, h, m) => pc(l & m[0]) + pc(h & m[1]);
+    const ctz = (x) => 31 - Math.clz32(x & -x);
+    const NAMES = ['五光', '四光', '雨四光', '三光', '猪鹿蝶', '赤短', '青短', '花見で一杯', '月見で一杯', 'タネ', 'タン', 'カス'];
+
+    /** できている役の一覧 [名前, 点] */
+    function yaku(l, h) {
+      const o = [], hh = n2(l, h, HI), h4 = n2(l, h, HI4);
+      const add = (i, p) => o.push([NAMES[i], p]);
+      if (hh === 5) add(0, 10); else if (h4 === 4) add(1, 8); else if (hh === 4) add(2, 7); else if (h4 === 3) add(3, 5);
+      if (n2(l, h, ISC) === 3) add(4, 5);
+      if (n2(l, h, AKA) === 3) add(5, 5);
+      if (n2(l, h, AO) === 3) add(6, 5);
+      if (rule.sake && (h & CUP)) { if (l & CURT) add(7, 5); if (h & MOON) add(8, 5); }
+      const t = n2(l, h, TA), s = n2(l, h, TN), k = n2(l, h, KA);
+      if (t >= 5) add(9, t - 4);
+      if (s >= 5) add(10, s - 4);
+      if (k >= 10) add(11, k - 9);
+      return o;
+    }
+    function raw(l, h) {
+      let r = 0; const hh = n2(l, h, HI);
+      if (hh >= 3) { const h4 = n2(l, h, HI4); r = hh === 5 ? 10 : h4 === 4 ? 8 : hh === 4 ? 7 : h4 === 3 ? 5 : 0; }
+      if (n2(l, h, ISC) === 3) r += 5;
+      if (n2(l, h, AKA) === 3) r += 5;
+      if (n2(l, h, AO) === 3) r += 5;
+      if (rule.sake && (h & CUP)) { if (l & CURT) r += 5; if (h & MOON) r += 5; }
+      const t = n2(l, h, TA), s = n2(l, h, TN), k = n2(l, h, KA);
+      if (t >= 5) r += t - 4;
+      if (s >= 5) r += s - 4;
+      if (k >= 10) r += k - 9;
+      return r;
+    }
+    const payoff = (r, oppKoi) => { let p = r; if (rule.seven2 && r >= 7) p *= 2; if (rule.koi2 && oppKoi) p *= 2; return p; };
+
+    /* 局面 g: [手0下,手0上,手1下,手1上,取0下,取0上,取1下,取1上,場下,場上,手番,基準0,基準1,こい0,こい1,山の位置]、山札 st は24枚 */
+    const H0 = 0, C0 = 4, F = 8, T = 10, BS = 11, KO = 13, SP = 15;
+    const bit = (c) => 1 << (c % 24), side = (c) => (c < 24 ? 0 : 1), monm = (c) => 15 << ((c % 24) & ~3);
+    const fieldOf = (g, c) => { const s = side(c), m = g[F + s] & monm(c), o = []; for (let x = m; x; x &= x - 1) o.push(ctz(x) + 24 * s); return o; };
+
+    /* ── ふつうの CPU の物差し ── */
+    const W1 = .30, W2 = .10, W3 = .03, LAM = .4, PD = .55, SELF = .1;
+    const prog = (m) => (m <= 0 ? 1 : m === 1 ? W1 : m === 2 ? W2 : m === 3 ? W3 : 0);
+    const set3 = (l, h, ol, oh, m) => (((ol & m[0]) | (oh & m[1])) ? 0 : 5 * prog(3 - n2(l, h, m)));
+    const cnt = (h, o, total, need) => {
+      if (total - o < need) return 0;
+      const m = need - h; if (m <= 0) return 1.0 - m;
+      return m === 1 ? .5 : m === 2 ? .3 : m === 3 ? .17 : m === 4 ? .09 : m === 5 ? .05 : .05 - .008 * (m - 5);
+    };
+    function ev(l, h, ol, oh) {
+      let v = 0; const h4 = n2(l, h, HI4), o4 = n2(ol, oh, HI4), rm = h & RAIN;
+      if (h4 >= 3) v += h4 === 4 ? (rm ? 10 : 8 + ((oh & RAIN) ? 0 : .6)) : (rm ? 7 : 5) + (o4 ? 0 : 1.0) + (((h | oh) & RAIN) ? 0 : .7);
+      else if (4 - o4 >= 3) v += 5 * prog(3 - h4) + (rm ? .3 : 0);
+      v += set3(l, h, ol, oh, ISC) + set3(l, h, ol, oh, AKA) + set3(l, h, ol, oh, AO);
+      if (rule.sake && !(oh & CUP)) {
+        const c = (h & CUP) ? 1 : 0;
+        if (!(ol & CURT)) v += 5 * prog(2 - c - ((l & CURT) ? 1 : 0));
+        if (!(oh & MOON)) v += 5 * prog(2 - c - ((h & MOON) ? 1 : 0));
+      }
+      v += cnt(n2(l, h, TA), n2(ol, oh, TA), 9, 5) + cnt(n2(l, h, TN), n2(ol, oh, TN), 10, 5) + cnt(n2(l, h, KA), n2(ol, oh, KA), 24, 10);
+      return v;
+    }
+    let ml = 0, mh = 0, ol = 0, oh = 0, em = 0, eo = 0;
+    const look = (g) => { const p = g[T], q = p ^ 1; ml = g[C0 + p * 2]; mh = g[C0 + p * 2 + 1]; ol = g[C0 + q * 2]; oh = g[C0 + q * 2 + 1]; em = ev(ml, mh, ol, oh); eo = ev(ol, oh, ml, mh); };
+    const gain = (tl, th) => ev(ml | tl, mh | th, ol, oh) - em + LAM * (eo - ev(ol, oh, ml | tl, mh | th));
+    const gainO = (tl, th) => ev(ol | tl, oh | th, ml, mh) - eo + LAM * (em - ev(ml, mh, ol | tl, oh | th));
+    const gs = (s, b) => (s ? gain(0, b) : gain(b, 0));
+
+    let pf = -1;   // 2枚と合うときに選ぶ場札
+    function pickN(g) {
+      look(g); const p = g[T]; let best = -1e9, bc = -1, bf = -1;
+      for (let s = 0; s < 2; s++) {
+        const H = g[H0 + p * 2 + s], f = g[F + s], seen = (s ? mh | oh : ml | ol) | f | H;
+        for (let x = H; x; x &= x - 1) {
+          const i = ctz(x), b = 1 << i, mm = 15 << (i & ~3), m = f & mm, k = pc(m); let v, ff = -1;
+          if (k === 0) {
+            const un = 4 - pc(seen & mm), pd = un ? PD : 0; let dg = 0;
+            if (un) dg = s ? gainO(0, b) : gainO(b, 0);
+            v = -.15 - pd * dg;
+            const mate = H & mm & ~b;
+            if (mate) v += SELF * gs(s, b | (mate & -mate));
+          } else if (k === 2) {
+            const a = ctz(m), d = ctz(m & (m - 1)), va = gs(s, b | (1 << a)), vb = gs(s, b | (1 << d));
+            if (va >= vb) { v = va; ff = a; } else { v = vb; ff = d; }
+            ff += 24 * s;
+          } else v = gs(s, b | m);
+          if (v > best) { best = v; bc = i + 24 * s; bf = ff; }
+        }
+      }
+      pf = bf; return bc;
+    }
+    function pickD(g, c) {
+      look(g); const s = side(c), m = g[F + s] & monm(c), a = ctz(m), b = ctz(m & (m - 1));
+      return (gs(s, bit(c) | (1 << a)) >= gs(s, bit(c) | (1 << b)) ? a : b) + 24 * s;
+    }
+    function koiN(g) {
+      const p = g[T], q = p ^ 1, l = g[C0 + p * 2], h = g[C0 + p * 2 + 1];
+      if (!(g[H0 + p * 2] | g[H0 + p * 2 + 1]) || payoff(raw(l, h), g[KO + q]) > 6) return false;
+      return ev(g[C0 + q * 2], g[C0 + q * 2 + 1], l, h) <= 1.5;
+    }
+    /** 札 c を場に出す。合えば取る。f は場に2枚あるときに選ぶほう */
+    function put(g, c, f) {
+      const s = side(c), b = bit(c); let m = g[F + s] & monm(c); const k = pc(m);
+      if (!k) { g[F + s] |= b; return; }
+      if (k === 2) m = bit(f);
+      g[F + s] &= ~m; g[C0 + g[T] * 2 + s] |= m | b;
+    }
+    const drop = (g, c) => { g[H0 + g[T] * 2 + side(c)] &= ~bit(c); };
+    /** 手番の終わり。役が増えて勝負なら点、そうでなければ 0 で手番を渡す */
+    function endTurn(g) {
+      const p = g[T], r = raw(g[C0 + p * 2], g[C0 + p * 2 + 1]);
+      if (r > g[BS + p]) { if (!koiN(g)) return payoff(r, g[KO + (p ^ 1)]); g[KO + p] = 1; g[BS + p] = r; }
+      g[T] ^= 1; return 0;
+    }
+    function drawN(g, st) { const d = st[g[SP]++]; put(g, d, pc(g[F + side(d)] & monm(d)) === 2 ? pickD(g, d) : -1); }
+    function run(g, st) {
+      while (g[H0 + g[T] * 2] | g[H0 + g[T] * 2 + 1]) {
+        const p = g[T], c = pickN(g), f = pf; drop(g, c); put(g, c, f); drawN(g, st);
+        const v = endTurn(g); if (v) return p ? -v : v;
+      }
+      return 0;
+    }
+
+    /* ── 先読み（つよい）── 見えない札を配り直して、最後まで打ってみる */
+    const u = new Uint8Array(48), s0 = new Int32Array(16), t0 = new Int32Array(16), st0 = new Uint8Array(24);
+    function redeal(g, known, top) {
+      const p = g[T], o = p ^ 1; let n = 0;
+      const sl = g[H0 + p * 2] | g[4] | g[6] | g[8], sh = g[H0 + p * 2 + 1] | g[5] | g[7] | g[9];
+      for (let c = 0; c < 48; c++) if (!((c < 24 ? sl : sh) & bit(c)) && c !== known && c !== top) u[n++] = c;
+      for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)), t = u[i]; u[i] = u[j]; u[j] = t; }
+      s0.set(g); const k = pc(g[H0 + o * 2]) + pc(g[H0 + o * 2 + 1]); let a = 0, b = 0;
+      for (let i = 0; i < k; i++) { if (u[i] < 24) a |= bit(u[i]); else b |= bit(u[i]); }
+      s0[H0 + o * 2] = a; s0[H0 + o * 2 + 1] = b;
+      let sp = 24 - (n - k); if (top >= 0) sp--;
+      s0[SP] = sp; if (top >= 0) st0[sp++] = top;
+      for (let i = k; i < n; i++) st0[sp++] = u[i];
+    }
+    /** 出す札を選ぶ。top が 0 以上なら、次にめくれる札を知っている */
+    function pickMC(g, n, top) {
+      const p = g[T], opt = [];
+      for (let c = 0; c < 48; c++) if (g[H0 + p * 2 + side(c)] & bit(c)) { const m = fieldOf(g, c); if (m.length === 2) opt.push([c, m[0], 0], [c, m[1], 0]); else opt.push([c, -1, 0]); }
+      if (opt.length > 1) for (let i = 0; i < n; i++) {
+        redeal(g, -1, top);
+        for (const o of opt) { t0.set(s0); drop(t0, o[0]); put(t0, o[0], o[1]); drawN(t0, st0); const v = endTurn(t0); o[2] += v || (p ? -1 : 1) * run(t0, st0); }
+      }
+      let b = opt[0]; for (const o of opt) if (o[2] > b[2]) b = o;
+      pf = b[1]; return b[0];
+    }
+    function drawMC(g, c, n) {
+      const p = g[T], a = fieldOf(g, c), s = [0, 0];
+      for (let i = 0; i < n; i++) { redeal(g, c, -1); for (let j = 0; j < 2; j++) { t0.set(s0); put(t0, c, a[j]); const v = endTurn(t0); s[j] += v || (p ? -1 : 1) * run(t0, st0); } }
+      return s[0] >= s[1] ? a[0] : a[1];
+    }
+    function koiMC(g, n) {
+      const p = g[T], r = raw(g[C0 + p * 2], g[C0 + p * 2 + 1]), now = payoff(r, g[KO + (p ^ 1)]); let s = 0;
+      if (!(g[H0 + p * 2] | g[H0 + p * 2 + 1])) return false;
+      for (let i = 0; i < n; i++) { redeal(g, -1, -1); t0.set(s0); t0[KO + p] = 1; t0[BS + p] = r; t0[T] ^= 1; s += (p ? -1 : 1) * run(t0, st0); }
+      return s / n > now;
+    }
+    /** あと1枚でできる役の名前（me が集めている側、op がじゃましている側） */
+    function reach(l, h, bl, bh) {
+      const o = [], no = (m) => !((bl & m[0]) | (bh & m[1]));
+      const h4 = n2(l, h, HI4), all = n2(l, h, HI);
+      if (h4 === 2 && n2(bl, bh, HI4) <= 1) o.push('三光');
+      if (h4 === 3 && all === 3 && (!(bh & RAIN) || !n2(bl, bh, HI4))) o.push('四光');
+      if (all === 4 && !n2(bl, bh, HI)) o.push('五光');
+      for (const [n, m] of [['猪鹿蝶', ISC], ['赤短', AKA], ['青短', AO]]) if (no(m) && n2(l, h, m) === 2) o.push(n);
+      if (rule.sake && !(bh & CUP)) {
+        const c = (h & CUP) ? 1 : 0;
+        if (!(bl & CURT) && c + ((l & CURT) ? 1 : 0) === 1) o.push('花見で一杯');
+        if (!(bh & MOON) && c + ((h & MOON) ? 1 : 0) === 1) o.push('月見で一杯');
+      }
+      if (n2(l, h, TA) === 4) o.push('タネ');
+      if (n2(l, h, TN) === 4) o.push('タン');
+      if (n2(l, h, KA) === 9) o.push('カス');
+      return o;
+    }
+    const four = (l, h) => { for (let m = 0; m < 24; m += 4) if (((l >> m) & 15) === 15 || ((h >> m) & 15) === 15) return true; return false; };
+    const pairs4 = (l, h) => { let n = 0; for (let m = 0; m < 24; m += 4) { if (pc((l >> m) & 15) === 2) n++; if (pc((h >> m) & 15) === 2) n++; } return n === 4; };
+    return { KIND, rule, mk, yaku, raw, payoff, fieldOf, ev, pickN, pickD, koiN, put, drop, endTurn, drawN, run, pickMC, drawMC, koiMC, reach, four, pairs4, n2,
+      sets: { HI, HI4, TA, TN, KA, AKA, AO, ISC }, pf: () => pf, H0, C0, F, T, BS, KO, SP };
+  })();
+  /*ENGINE-END*/
+
+  /* ══════════════ 進行 ══════════════ */
+  // 進行中の予約（CPUの手・演出の続き）は、メニューへ戻るとき全部捨てる
+  const timers = BodogeTimers();
+  const setTimeout = timers.set;
+  const $ = (id) => document.getElementById(id);
+  const sfx = (n) => { try { bgSfx.play(n); } catch (e) { /* 音が出ないだけ */ } };
+  const show = (id, on) => $(id).classList.toggle('hidden', !on);
+
+  const cfg = { mode: 'cpu', level: 1, len: 3, sake: true, seven2: true, koi2: true, peek: false };
+  const RULES = ['sake', 'seven2', 'koi2', 'peek'];
+  /* 席は 0=部屋を作った人（CPU戦ではあなた）、1=相手。
+     phase: menu / play=手札を選ぶ / pick=めくった札で取るほうを選ぶ / koi=勝負かこいこいか /
+            busy=演出中や相手の番 / round=局の終わり / over=全部終わり */
+  let S = null, phase = 'menu', me = 0, net = null, queue = [], sel = -1, stable = null, fresh = [];
+  let onRemote = null;    // 相手の知らせを待っているときの受け取り口
+  const NAME = (p) => (p === me ? 'あなた' : cfg.mode === 'cpu' ? 'CPU' : '相手');
+  const svg = (id) => '<svg class="k"><use href="#k' + id + '"/></svg>';
+  const month = (c) => (c >> 2) + 1;
+  const PLANT = ['松', '梅', '桜', '藤', '菖蒲', '牡丹', '萩', '芒', '菊', '紅葉', '柳', '桐'];
+
+  /* 画面の状態（配列）から計算用の形を作る */
+  function toG() {
+    const g = new Int32Array(16);
+    [[0, S.hand[0]], [2, S.hand[1]], [4, S.cap[0]], [6, S.cap[1]], [8, S.field.filter((c) => c >= 0)]].forEach(([o, l]) => { const m = Eng.mk(l); g[o] = m[0]; g[o + 1] = m[1]; });
+    g[Eng.T] = S.turn; g[Eng.BS] = S.base[0]; g[Eng.BS + 1] = S.base[1]; g[Eng.KO] = S.koi[0]; g[Eng.KO + 1] = S.koi[1]; g[Eng.SP] = S.sp;
+    return g;
+  }
+  const capM = (p) => Eng.mk(S.cap[p]);
+  const yakuOf = (p) => { const m = capM(p); return Eng.yaku(m[0], m[1]); };
+  const reachOf = (p) => { const m = capM(p), o = capM(p ^ 1); return Eng.reach(m[0], m[1], o[0], o[1]); };
+  const matches = (c) => S.field.filter((x) => x >= 0 && x >> 2 === c >> 2);
+
+  function newDeck() {
+    for (;;) {
+      const d = [...Array(48).keys()];
+      for (let i = 47; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; }
+      const f = Eng.mk(d.slice(16, 24));
+      if (!Eng.four(f[0], f[1])) return d;      // 場に同じ月が4枚あると誰も取れない。配り直す
+    }
+  }
+  function startMatch() {
+    S = { score: [0, 0], round: 0, first: Math.floor(Math.random() * 2) };
+    if (net) net.send({ t: 'cfg', len: cfg.len, sake: cfg.sake, seven2: cfg.seven2, koi2: cfg.koi2, peek: cfg.peek, first: S.first });
+    nextRound();
+  }
+  /** 局を始める。札を混ぜるのは席0（部屋を作った人）だけ */
+  function nextRound(deck) {
+    if (!deck) { deck = newDeck(); if (net) net.send({ t: 'deal', deck: deck, round: S.round + 1 }); }
+    RULES.slice(0, 3).forEach((k) => { Eng.rule[k] = cfg[k]; });
+    const srt = (a) => a.sort((x, y) => x - y);
+    S = { score: S.score, first: S.first, round: S.round + 1, deck: deck,
+      hand: [srt(deck.slice(0, 8)), srt(deck.slice(8, 16))], field: deck.slice(16, 24).concat([-1, -1]), cap: [[], []],
+      sp: 0, turn: 0, base: [0, 0], koi: [0, 0], peeked: [false, false], known: -1, drawn: -1 };
+    S.dealer = S.turn = (S.first + S.round - 1) & 1;
+    fresh = []; sel = -1; onRemote = null;
+    show('menu', false); show('game', true); show('overlay', false); show('round-ov', false); show('koi-box', false); show('yaku-ov', false);
+    phase = 'busy'; sfx('deal');
+    say((S.dealer === me ? 'あなた' : NAME(S.dealer)) + 'が親です');
+    render();
+    const inst = [0, 1].map((p) => { const m = Eng.mk(S.hand[p]); return Eng.four(m[0], m[1]) ? '手四' : Eng.pairs4(m[0], m[1]) ? 'くっつき' : ''; });
+    if (inst[0] || inst[1]) {
+      const w = inst[S.dealer] ? S.dealer : S.dealer ^ 1;      // 2人ともなら親の上がり
+      setTimeout(() => endRound(w, 6, [[inst[w], 6]], ''), 1100);
+    } else setTimeout(beginTurn, 1000);
+  }
+
+  function say(text, tone) { const b = $('banner'); b.textContent = text; b.className = 'banner' + (tone ? ' ' + tone : ''); }
+
+  function beginTurn() {
+    S.known = -1; S.drawn = -1; sel = -1;
+    if (!S.hand[S.turn].length) { endRound(-1, 0, [], ''); return; }
+    if (S.turn === me) {
+      phase = 'play'; keep();
+      say('あなたの番です。手札を1枚選んでください', 'good'); render();
+    } else {
+      phase = 'busy'; say(NAME(S.turn) + 'の番です…'); render();
+      if (cfg.mode === 'cpu') setTimeout(cpuPlay, 650); else waitFor('mv', (d) => {
+        const m = S.hand[S.turn].includes(d.c) ? matches(d.c) : null;
+        if (!m || (m.length === 2 && !m.includes(d.f))) return false;
+        play(d.c, m.length === 2 ? d.f : -1); return true;
+      });
+    }
+  }
+  function waitFor(t, fn) { onRemote = { t: t, fn: fn }; pump(); }
+  function pump() {
+    while (queue.length && S) {
+      const d = queue[0];
+      if (d.t === 'deal') { if (phase !== 'round') return; queue.shift(); nextRound(d.deck); return; }
+      if (d.t === 'peek') { queue.shift(); if (!cfg.peek || S.turn === me || S.peeked[S.turn]) { desync(); return; } S.peeked[S.turn] = true; say('相手が「のぞき札」を使いました'); render(); continue; }
+      if (!onRemote) return;
+      queue.shift(); const w = onRemote; onRemote = null;
+      if (d.t !== w.t || !w.fn(d)) { desync(); return; }
+    }
+  }
+
+  /* 手札 c を出す（f は場に2枚あるときに取るほう）→ 山札をめくる → 役を見る */
+  function play(c, f) {
+    phase = 'busy'; sel = -1; fresh = [];
+    const p = S.turn; S.hand[p] = S.hand[p].filter((x) => x !== c);
+    if (p === me && net) net.send({ t: 'mv', c: c, f: f });
+    lay(c, f, () => {
+      S.drawn = S.deck[24 + S.sp++]; const d = S.drawn; sfx('flip'); render();
+      say(NAME(p) + 'が山札をめくりました。' + month(d) + '月の' + PLANT[d >> 2]);
+      setTimeout(() => {
+        const m = matches(d);
+        if (m.length !== 2) { drawDone(d, -1); return; }
+        if (p === me) { phase = 'pick'; keep(); say('めくった札で、どちらを取りますか？', 'good'); render(); }
+        else if (cfg.mode === 'cpu') setTimeout(() => drawDone(d, cfg.level === 0 ? m[Math.floor(Math.random() * 2)] : cfg.level === 1 ? Eng.pickD(toG(), d) : Eng.drawMC(toG(), d, 150)), 60);
+        else waitFor('dr', (x) => { if (!m.includes(x.f)) return false; drawDone(d, x.f); return true; });
+      }, 650);
+    });
+  }
+  function drawDone(d, f) {
+    phase = 'busy';
+    if (S.turn === me && net && matches(d).length === 2) net.send({ t: 'dr', f: f });
+    lay(d, f, afterDraw);
+  }
+  /* 札 c を場に置いて見せ、合えば少し待ってから取る */
+  function lay(c, f, next) {
+    const m = matches(c), take = m.length === 2 ? [f] : m;
+    if (!m.length) {
+      let i = S.field.indexOf(-1); if (i < 0) { i = S.field.length; S.field.push(-1); }
+      S.field[i] = c; S.drawn = -1; sfx('place'); render(); setTimeout(next, 420); return;
+    }
+    const at = S.field.indexOf(take[0]); S.on = { at: at, c: c }; S.drawn = -1; sfx('place'); render();
+    setTimeout(() => {
+      take.forEach((x) => { S.field[S.field.indexOf(x)] = -1; });
+      S.on = null; S.cap[S.turn].push(c, ...take); fresh.push(c, ...take); sfx('collect'); render();
+      setTimeout(next, 380);
+    }, 480);
+  }
+  function afterDraw() {
+    const p = S.turn, m = capM(p), r = Eng.raw(m[0], m[1]);
+    if (r <= S.base[p]) { pass(); return; }
+    if (!S.hand[p].length) { win(p); return; }         // 最後の札なら続けられない
+    if (p === me) { phase = 'koi'; keep(); sfx('special'); say('役ができました！', 'good'); render(); }
+    else if (cfg.mode === 'cpu') setTimeout(() => {
+      const g = toG(); decide(cfg.level === 0 ? Math.random() < .3 : cfg.level === 1 ? Eng.koiN(g) : Eng.koiMC(g, 500));
+    }, 500);
+    else waitFor('koi', (d) => { decide(!!d.v); return true; });
+  }
+  function decide(go) {
+    const p = S.turn; phase = 'busy'; show('koi-box', false);
+    if (p === me && net) net.send({ t: 'koi', v: go ? 1 : 0 });
+    if (!go) { win(p); return; }
+    const m = capM(p); S.koi[p] = 1; S.base[p] = Eng.raw(m[0], m[1]);
+    sfx('special'); say(NAME(p) + '「こいこい！」' + (p === me ? '' : '（' + yakuOf(p).map((y) => y[0]).join('・') + '）'), 'good'); render();
+    setTimeout(pass, 1100);
+  }
+  function pass() { S.turn ^= 1; beginTurn(); }
+  function win(p) {
+    const y = yakuOf(p), r = y.reduce((s, x) => s + x[1], 0), pt = Eng.payoff(r, S.koi[p ^ 1]), why = [];
+    if (cfg.seven2 && r >= 7) why.push('7点以上で2倍');
+    if (cfg.koi2 && S.koi[p ^ 1]) why.push('こいこい返しで2倍');
+    endRound(p, pt, y, why.join('、'));
+  }
+  function endRound(p, pt, y, why) {
+    phase = 'round'; if (p >= 0) S.score[p] += pt;
+    S.end = { p: p, pt: pt, y: y, why: why };
+    if (S.round >= cfg.len) phase = 'over';
+    render(); showEnd(); keep(); if (net) pump();
+    sfx(p === me ? 'win' : p < 0 ? 'undo' : 'bad');
+  }
+  function showEnd() {
+    const e = S.end;
+    const t = e.p < 0 ? '流れました' : NAME(e.p) + 'の上がり！';
+    const body = (e.p < 0 ? '<p>2人とも手札が無くなりました。点は入りません。</p>' :
+      '<table class="yt">' + e.y.map((x) => '<tr><td>' + x[0] + '</td><td class="n">' + x[1] + '点</td></tr>').join('') + '</table>' + (e.why ? '<p>' + e.why + '</p>' : '') + '<p style="font-size:17px;font-weight:700">' + e.pt + '点</p>') +
+      '<p>あなた ' + S.score[me] + '点 ／ ' + NAME(me ^ 1) + ' ' + S.score[me ^ 1] + '点</p>';
+    const host = !net || net.isHost;
+    if (phase === 'round') {
+      $('round-title').textContent = '第' + S.round + '局 ' + t; $('round-detail').innerHTML = body + (host ? '' : '<p>相手が次の局を始めるのを待っています…</p>');
+      show('next-btn', host); show('round-ov', true);
+    } else {
+      const d = S.score[me] - S.score[me ^ 1];
+      $('result-title').textContent = d > 0 ? 'あなたの勝ち！' : d < 0 ? NAME(me ^ 1) + 'の勝ち…' : '引き分け！';
+      $('result-detail').innerHTML = '<p>最後の局: ' + t + '</p>' + body + (host ? '' : '<p>部屋を作った人が「もう一度」を押すと、もう一回遊べます。</p>');
+      show('retry-btn', host); show('overlay', true);
+    }
+  }
+
+  /* ══════════════ CPU ══════════════ */
+  function cpuPlay() {
+    const g = toG(), H = S.hand[S.turn]; let c, f = -1;
+    if (cfg.peek && !S.peeked[S.turn] && cfg.level > 0 && H.length <= 6 && (H.length <= 3 || Math.random() < .4)) {
+      S.peeked[S.turn] = true; say('CPUが「のぞき札」を使いました'); render();
+      c = Eng.pickMC(g, cfg.level === 1 ? 40 : 150, S.deck[24 + S.sp]); f = Eng.pf(); setTimeout(() => play(c, f), 900); return;
+    }
+    if (cfg.level === 0) {
+      const ok = H.filter((x) => matches(x).length), h = ok.length ? ok : H; c = h[Math.floor(Math.random() * h.length)];
+      const m = matches(c); f = m.length === 2 ? m[Math.floor(Math.random() * 2)] : -1;
+    } else { c = cfg.level === 1 ? Eng.pickN(g) : Eng.pickMC(g, 150, -1); f = Eng.pf(); }
+    play(c, f);
+  }
+
+  /* ══════════════ 画面 ══════════════ */
+  const GROUP = [['H', '光'], ['T', 'タネ'], ['S', '短冊'], ['K', 'カス']];
+  function capHtml(p) {
+    return GROUP.map(([k, n]) => {
+      const l = S.cap[p].filter((c) => Eng.KIND[c] === k).sort((a, b) => a - b);
+      return '<div><div class="t">' + n + ' ' + l.length + '</div><div class="r">' + l.map((c) => '<i' + (fresh.includes(c) ? ' class="new"' : '') + '>' + svg(c) + '</i>').join('') + '</div></div>';
+    }).join('');
+  }
+  function render() {
+    if (!S || !S.hand) return;
+    const foe = me ^ 1;
+    [[0, me], [1, foe]].forEach(([i, p]) => {
+      $('name-' + i).innerHTML = NAME(p) + (S.dealer === p ? '<span class="oya">親</span>' : '') + (S.koi[p] ? '<span class="kk">こいこい中</span>' : '');
+      $('score-' + i).textContent = S.score[p];
+      $('chip-' + i).classList.toggle('active', S.turn === p && phase !== 'round' && phase !== 'over');
+      $('cap-' + i).innerHTML = capHtml(p);
+    });
+    $('hud-round').textContent = S.round + '/' + cfg.len + '局';
+    $('foe-label').textContent = NAME(foe) + 'の手札 ' + S.hand[foe].length + '枚';
+    $('foe-hand').innerHTML = S.hand[foe].map(() => '<svg><use href="#kback"/></svg>').join('');
+    const left = 24 - S.sp;
+    $('stock').innerHTML = S.drawn >= 0 ? svg(S.drawn) : S.known >= 0 ? svg(S.known) : left > 0 ? svg('back') : '';
+    $('stock-n').textContent = S.drawn >= 0 ? 'めくった札' : S.known >= 0 ? '次の札' : '残り' + left;
+    const want = phase === 'pick' ? matches(S.drawn) : phase === 'play' && sel >= 0 ? matches(sel) : [];
+    while (S.field.length > 10 && S.field[S.field.length - 1] < 0) S.field.pop();
+    $('field').innerHTML = S.field.map((c, i) => c < 0 ? '<div class="fc hid">' + svg('back') + '</div>' :
+      '<button type="button" class="fc' + (want.includes(c) ? ' can' : '') + '" data-f="' + c + '" aria-label="場の' + label(c) + '">' + svg(c) + (S.on && S.on.at === i ? '<span class="on">' + svg(S.on.c) + '</span>' : '') + '</button>').join('');
+    const mine = S.hand[me], my = phase === 'play';
+    $('hand').innerHTML = mine.map((c) => '<button type="button" class="hc' + (c === sel ? ' sel' : '') + '" data-h="' + c + '" aria-label="手札の' + label(c) + '">' + svg(c) + (my && matches(c).length ? '<span class="dot"></span>' : '') + '</button>').join('');
+    show('peek-btn', cfg.peek); $('peek-btn').disabled = !(my && !S.peeked[me]);
+    if (phase === 'koi') {
+      const y = yakuOf(me), r = y.reduce((s, x) => s + x[1], 0), now = Eng.payoff(r, S.koi[foe]), rc = reachOf(foe);
+      $('koi-title').textContent = y.map((x) => x[0]).join('・') + '　いま上がると' + now + '点';
+      $('koi-text').innerHTML = (rc.length ? NAME(foe) + 'があと1枚でできる役: <b>' + rc.join('・') + '</b>' : NAME(foe) + 'は、あと1枚でできる役がありません') + '<br>こいこいをして先に上がられると、この点はもらえません。';
+    }
+    show('koi-box', phase === 'koi'); show('banner', phase !== 'koi');
+  }
+  const TNAME = { H: '光札', T: 'タネ', S: '短冊', K: 'カス' };
+  const label = (c) => month(c) + '月 ' + PLANT[c >> 2] + 'の' + TNAME[Eng.KIND[c]];
+
+  function yakuTable() {
+    const row = (name, pt, need, set, cap) => {
+      const cell = (p) => {
+        const a = S.cap[p].filter((c) => set.includes(c)).length, b = S.cap[p ^ 1].filter((c) => set.includes(c)).length;
+        if (a >= need) return '<td class="n done">' + a + '/' + need + '</td>';
+        if (set.length - b < need) return '<td class="n no">' + a + '/' + need + '</td>';
+        return '<td class="n' + (need - a === 1 ? ' one' : '') + '">' + a + '/' + need + '</td>';
+      };
+      return '<tr><td>' + name + '</td><td class="n">' + pt + '</td>' + cell(me) + cell(me ^ 1) + '</tr>';
+    };
+    const by = (k) => [...Eng.KIND].map((x, i) => (x === k ? i : -1)).filter((i) => i >= 0);
+    let h = '<table class="yt"><tr><th>役</th><th class="n">点</th><th class="n">あなた</th><th class="n">' + NAME(me ^ 1) + '</th></tr>';
+    h += row('三光（雨を除く光3枚）', '5', 3, [0, 8, 28, 44]) + row('四光（雨を除く光4枚）', '8', 4, [0, 8, 28, 44]) + row('五光（雨入り4枚は雨四光7点）', '10', 5, by('H'));
+    if (cfg.sake) h += row('花見で一杯（幕・盃）', '5', 2, [8, 32]) + row('月見で一杯（月・盃）', '5', 2, [28, 32]);
+    h += row('猪鹿蝶', '5', 3, [24, 36, 20]) + row('赤短', '5', 3, [1, 5, 9]) + row('青短', '5', 3, [21, 33, 37]) + row('タネ', '1〜', 5, by('T')) + row('タン', '1〜', 5, by('S')) + row('カス', '1〜', 10, by('K'));
+    return h + '</table><p style="font-size:11.5px;line-height:1.7">黄色はできた役、赤い字はあと1枚、線を引いた役は相手に札を取られてもう作れません。</p>';
+  }
+
+  $('hand').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-h]'); if (!b || phase !== 'play') return;
+    const c = +b.dataset.h, m = matches(c);
+    if (sel !== c) {
+      sel = c; sfx('pick'); render();
+      say(!m.length ? '取れる札がありません。もう一度押すと場に出します' : m.length === 2 ? '取るほうの場札を押してください' : '赤い枠の場札を押すと取れます', 'good'); return;
+    }
+    if (m.length === 2) { say('赤い枠の2枚から、取るほうを押してください', 'good'); sfx('tap'); return; }
+    play(c, -1);
+  });
+  $('field').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-f]'); if (!b) return; const f = +b.dataset.f;
+    if (phase === 'pick' && matches(S.drawn).includes(f)) { drawDone(S.drawn, f); return; }
+    if (phase !== 'play') return;
+    if (sel >= 0 && f >> 2 === sel >> 2) { play(sel, matches(sel).length === 2 ? f : -1); return; }
+    // 場札から先に押したときは、合う手札を選んだことにする
+    const h = S.hand[me].filter((c) => c >> 2 === f >> 2);
+    if (h.length) { sel = h[0]; sfx('pick'); say(h.length > 1 ? '手札のどれを出すか選んでください' : 'もう一度押すと取れます', 'good'); render(); } else { say('手札に' + month(f) + '月の札がありません'); }
+  });
+  $('koi-go').addEventListener('click', () => { if (phase === 'koi') decide(true); });
+  $('koi-stop').addEventListener('click', () => { if (phase === 'koi') decide(false); });
+  $('peek-btn').addEventListener('click', () => {
+    if (phase !== 'play' || !cfg.peek || S.peeked[me]) return;
+    S.peeked[me] = true; S.known = S.deck[24 + S.sp]; if (net) net.send({ t: 'peek' });
+    keep(); sfx('found'); say('次にめくれるのは ' + label(S.known) + ' です', 'good'); render();
+  });
+  $('yaku-btn').addEventListener('click', () => { if (S) { $('yaku-body').innerHTML = yakuTable(); show('yaku-ov', true); sfx('tap'); } });
+  $('yaku-close').addEventListener('click', () => show('yaku-ov', false));
+  $('yaku-ov').addEventListener('click', (e) => { if (e.target === $('yaku-ov')) show('yaku-ov', false); });
+  $('next-btn').addEventListener('click', () => { if (phase === 'round') nextRound(); });
+
+  /* ══════════════ メニュー ══════════════ */
+  function syncMenu() {
+    for (const [r, k] of [['mode-row', 'mode'], ['level-row', 'level'], ['len-row', 'len']]) [...$(r).children].forEach((b) => b.classList.toggle('sel', b.dataset[k] === String(cfg[k])));
+    RULES.forEach((k) => $('t-' + k).classList.toggle('on', cfg[k]));
+    show('online-block', cfg.mode === 'online'); show('level-block', cfg.mode === 'cpu'); show('start-btn', cfg.mode === 'cpu');
+  }
+  for (const [r, k] of [['mode-row', 'mode'], ['level-row', 'level'], ['len-row', 'len']]) $(r).addEventListener('click', (e) => {
+    const b = e.target.closest('[data-' + k + ']'); if (!b) return;
+    if (k === 'mode' && net) dropNet();
+    cfg[k] = k === 'mode' ? b.dataset[k] : +b.dataset[k]; syncMenu(); sfx('pick');
+  });
+  RULES.forEach((k) => $('t-' + k).addEventListener('click', () => { cfg[k] = !cfg[k]; syncMenu(); sfx('pick'); }));
+  $('start-btn').addEventListener('click', () => { me = 0; startMatch(); });
+  $('retry-btn').addEventListener('click', () => { if (phase === 'over') startMatch(); });
+  function dropNet() { if (net) { const n = net; net = null; try { n.close(); } catch (e) { /* もう切れている */ } } show('online-status', false); }
+  function backToMenu() {
+    timers.stop(); resume.clear(); dropNet(); phase = 'menu'; S = null; stable = null; queue = []; onRemote = null; me = 0;
+    for (const i of ['game', 'overlay', 'round-ov', 'yaku-ov', 'koi-box']) show(i, false);
+    show('menu', true); syncMenu();
+  }
+  $('menu-btn').addEventListener('click', backToMenu);
+  $('quit-btn').addEventListener('click', backToMenu);
+
+  /* ══════════════ オンライン対戦 ══════════════ */
+  const showStatus = (html) => { show('online-status', true); $('online-status').innerHTML = html; };
+  function broken(title, detail) {
+    if (phase === 'over' && !$('overlay').classList.contains('hidden')) { show('retry-btn', false); return; }
+    timers.stop(); phase = 'over'; queue = []; onRemote = null; show('round-ov', false); show('koi-box', false);
+    $('result-title').textContent = title; $('result-detail').textContent = detail; show('retry-btn', false); show('overlay', true);
+  }
+  function desync() { broken('通信がずれました', 'おたがいの場が食いちがったため、ここで終わりにします。'); dropNet(); }
+  const okDeck = (d) => Array.isArray(d) && d.length === 48 && new Set(d).size === 48 && d.every((c) => Number.isInteger(c) && c >= 0 && c < 48);
+  function netHandlers() {
+    return {
+      onSearch(text) { showStatus(text + '<br /><button class="copy-btn" id="cancel-btn">さがすのをやめる</button>'); $('cancel-btn').addEventListener('click', dropNet); },
+      onMatched(isHost) { me = isHost ? 0 : 1; },
+      onReady(code) {
+        const url = new URL(location.href); url.searchParams.set('room', code);
+        showStatus('部屋コード <span class="room-code">' + code + '</span><br />友達はこの数字4ケタを「参加する」に入力してね。<br />' +
+          '<button class="copy-btn" id="copy-btn">招待URLをコピー</button>（URLから直接入ることもできます）<br />友達が来るのを待っています…');
+        $('copy-btn').addEventListener('click', () => navigator.clipboard?.writeText(url.toString()).then(() => { $('copy-btn').textContent = 'コピーしました！'; }, () => { /* 手でコピーしてもらう */ }));
+      },
+      onConnect() { if (net && net.isHost) { me = 0; startMatch(); } else { me = 1; showStatus('接続しました！まもなく対戦が始まります…'); } },
+      onData(d) {
+        if (!d || typeof d !== 'object') return;
+        if (d.t === 'cfg' && me === 1) {
+          if (phase !== 'menu' && phase !== 'over') { desync(); return; }
+          cfg.len = [3, 6, 12].includes(d.len) ? d.len : 3; RULES.forEach((k) => { cfg[k] = !!d[k]; });
+          S = { score: [0, 0], round: 0, first: d.first ? 1 : 0 }; return;
+        }
+        if (d.t === 'deal' && me === 1) {
+          if (!S || !okDeck(d.deck) || d.round !== S.round + 1 || (S.hand && phase !== 'round')) {
+            // 自分の画面がまだ前の局の演出中なら、終わるまで待ってから配る
+            if (S && okDeck(d.deck) && d.round === S.round + 1) { queue.push(d); return; }
+            desync(); return;
+          }
+          nextRound(d.deck); return;
+        }
+        if (queue.length < 50) queue.push(d); pump();
+      },
+      onClose() {
+        if (cfg.mode !== 'online' || !net) return;
+        if (phase === 'menu') { showStatus('相手との接続が切れました。もう一度部屋を作り直してください。'); return; }
+        broken('接続が切れました', 'あいてとの通信が切れてしまいました。メニューから入り直してください。');
+      },
+      onError(e) { showStatus('' + BGP2P.errorText(e)); },
+    };
+  }
+  function openNet(f) { dropNet(); queue = []; net = f(); }
+  $('host-btn').addEventListener('click', () => { showStatus('部屋を作っています…'); openNet(() => BGP2P.host('koikoi', netHandlers())); show('online-status', true); });
+  function join(code) {
+    if (!/^\d{4}$/.test(code)) { showStatus('数字4ケタを入れてください。'); return; }
+    openNet(() => BGP2P.join('koikoi', code, netHandlers())); showStatus('つないでいます…');
+  }
+  $('join-btn').addEventListener('click', () => join($('join-code').value.trim()));
+  $('quick-btn').addEventListener('click', () => { openNet(() => BGP2P.quickMatch('koikoi', $('quick-pass').value.trim(), netHandlers())); });
+
+  /* ══════════════ 途中から再開する ══════════════
+     自分が選ぶ場面ごとに控えを取る。CPUの番や演出の途中で閉じても、直前の自分の番から続けられる。 */
+  function keep() { stable = net || cfg.mode === 'online' || phase === 'over' ? null : JSON.parse(JSON.stringify({ S: S, phase: phase, cfg: cfg })); }
+  const resume = BodogeResume('koikoi', {
+    snapshot() { return phase === 'menu' || net ? null : stable; },
+    restore(s) {
+      if (!s.S || !s.S.hand || !okDeck(s.S.deck) || !s.cfg || s.cfg.mode !== 'cpu' || !['play', 'pick', 'koi', 'round'].includes(s.phase)) return false;
+      Object.assign(cfg, s.cfg); RULES.slice(0, 3).forEach((k) => { Eng.rule[k] = cfg[k]; });
+      S = s.S; S.on = null; phase = s.phase; me = 0; fresh = []; sel = -1; syncMenu(); keep();
+      show('menu', false); show('game', true);
+      say(phase === 'pick' ? 'めくった札で、どちらを取りますか？' : 'あなたの番です。手札を1枚選んでください', 'good');
+      if (S.known >= 0) say('次にめくれるのは ' + label(S.known) + ' です', 'good');
+      render(); if (phase === 'round') showEnd();
+      return true;
+    },
+  });
+  resume.watch();
+
+  /* ── 音 ── */
+  function renderSfxBtn() { const off = bgSfx.muted(), b = $('sfx-btn'); bgSetIcon(b, off ? 'mute' : 'sound', 17); b.title = off ? '音を出す' : '音を消す'; b.classList.toggle('off', off); }
+  $('sfx-btn').addEventListener('click', () => { bgSfx.toggle(); renderSfxBtn(); });
+  renderSfxBtn();
+  document.addEventListener('pointerdown', () => { try { bgSfx.arm(); } catch (e) { /* 音が出ないだけ */ } }, { once: true });
+
+  syncMenu();
+  const room = new URLSearchParams(location.search).get('room');
+  if (room) { cfg.mode = 'online'; syncMenu(); $('join-code').value = room; join(room); } else resume.restore();
+
+  // 自動テスト用（analysis/online/online-test.cjs）
+  window.__koikoi = { state: () => ({ S: S, phase: phase, me: me }), play: play, matches: matches, drawDone: drawDone, decide: decide };
+
+})();
+</script>
+<!-- 駄菓子屋レトロ: もとの指定を後ろから塗り替える -->
+<style>:root{--g-strong:#a3243b;--g-on:#fff;--g-pale:#f3d9dc}</style>
+<link rel="stylesheet" href="/play/lib/theme-b.css">
+<script src="/play/lib/fit.js"></script>
+<script src="/play/lib/icons-auto.js"></script>
+<script src="/play/lib/rules.js"></script>
+</body>
+</html>

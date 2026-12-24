@@ -1,4 +1,4 @@
-// トップページの並べ方。34本を一目で見渡せるよう、種類ごとに分けて置く。
+// トップページの並べ方。全部を一目で見渡せるよう、種類ごとに分けて置く。
 // 新しいゲームを足したら、必ずどこか1つの棚に id を書くこと
 // （書き忘れは scripts/check-home.mjs がビルドで止める）。
 import type { Game } from './games'
@@ -6,7 +6,7 @@ import { maxPlayers } from './gameLists'
 
 export const GROUPS: { label: string; ids: string[] }[] = [
   { label: 'ボードゲーム', ids: ['reversi', 'gomoku', 'connect4', 'marubatsu', 'hex', 'blokus', 'mancala', 'morris', 'obake', 'sugoroku'] },
-  { label: 'みんなでトランプ', ids: ['daifugo', 'babanuki', 'sevens', 'shinkei', 'page-one', 'pig-tail'] },
+  { label: 'トランプ・花札', ids: ['daifugo', 'babanuki', 'sevens', 'shinkei', 'page-one', 'pig-tail', 'koikoi'] },
   { label: 'だまし合い・予想', ids: ['bomb', 'coup', 'keiba'] },
   { label: 'パズル', ids: ['sudoku', 'mine', '2048', 'picross', '15puzzle', 'neko', 'poko-light', 'hitblow'] },
   { label: 'ひとりでトランプ・サイコロ', ids: ['solitaire', 'spider', 'freecell', 'pyramid', 'tripeaks', 'blackjack', 'yacht'] },
@@ -36,6 +36,7 @@ export const NAME_BREAKS: Record<string, string[]> = {
   morris: ['ナインメンズ', 'モリス'],
   keiba: ['バーチャル', '競馬'],
   'pig-tail': ['ぶたの', 'しっぽ'],
+  koikoi: ['花札', 'こいこい'],
   obake: ['おばけ', '合戦'],
   mine: ['マイン', 'スイーパ'],
   picross: ['お絵かき', 'ロジック'],
