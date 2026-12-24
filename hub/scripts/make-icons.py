@@ -55,6 +55,7 @@ THEME = {
     'hex':        ('#d0dcda', '#1d6660'),
     'obake':      ('#cfdfe4', '#4f93cf'),
     'blokus':     ('#ded6ef', '#4a3a85'),
+    'kabe':  ('#ecdcc6', '#7a4b2a'),
     'kaisen':  ('#cddff0', '#1d4e79'),
     'shimabiraki':  ('#cfe6ea', '#1f6680'),
     'machinami':  ('#f3dcc8', '#9c4a1f'),
@@ -506,6 +507,13 @@ def draw(gid, accent):
             out += suit(SPADE, x + 13, top + n * 13 + 1, 1.25, A)
         return out
 
+    if gid == 'kabe':
+        # 3×3のマスに、かべが2枚と、赤と青のコマ
+        out = ''.join(f'<rect x="{25 + i % 3 * 25}" y="{25 + i // 3 * 25}" width="20" height="20" rx="3" fill="{CARD}" stroke="{INK}" stroke-width="2.4"/>' for i in range(9))
+        out += f'<rect x="24" y="44" width="47" height="7.4" rx="2" fill="#f0a93a" stroke="{INK}" stroke-width="2.4"/><rect x="69" y="49" width="7.4" height="47" rx="2" fill="#8a5a34" stroke="{INK}" stroke-width="2.4"/>'
+        for x, y, c in ((60, 86, '#c8452f'), (60, 36, '#2b6cb0')):
+            out += f'<path d="M{x - 8} {y + 8}Q{x - 7} {y} {x - 3.4} {y - 2}A5.6 5.6 0 1 1 {x + 3.4} {y - 2}Q{x + 7} {y} {x + 8} {y + 8}Z" fill="{c}" stroke="{INK}" stroke-width="2.6" stroke-linejoin="round"/>'
+        return out
     if gid == 'kaisen':
         # マス目の海に、船が1せき。はずれの丸と、当たりのバツ
         out = f'<rect x="27" y="27" width="66" height="66" rx="6" fill="#8fc3cc" stroke="{INK}" stroke-width="3.4"/>'

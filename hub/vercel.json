@@ -117,7 +117,7 @@
   ],
   "rewrites": [
     {
-      "source": "/games/:id(kaisen|shimabiraki|machinami|minishogi|koikoi|obake|blokus|hex|bomb|pig-tail|keiba|page-one|coup|poko-light|shinkei|reversi|mancala|morris|connect4|gomoku|marubatsu|sugoroku|daifugo|babanuki|sevens|sudoku|mine|2048|15puzzle|picross|pyramid|tripeaks|blackjack|yacht|hitblow|solitaire|freecell|spider|neko)",
+      "source": "/games/:id(kabe|kaisen|shimabiraki|machinami|minishogi|koikoi|obake|blokus|hex|bomb|pig-tail|keiba|page-one|coup|poko-light|shinkei|reversi|mancala|morris|connect4|gomoku|marubatsu|sugoroku|daifugo|babanuki|sevens|sudoku|mine|2048|15puzzle|picross|pyramid|tripeaks|blackjack|yacht|hitblow|solitaire|freecell|spider|neko)",
       "destination": "/games/:id.html"
     },
     {
