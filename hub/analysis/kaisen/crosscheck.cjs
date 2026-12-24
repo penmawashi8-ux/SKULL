@@ -1,0 +1,5 @@
+// ゲーム本体の「置ける場所の数えかた」と、C版が同じかを見る。CPUの強さの順（当て切るまでの発数）も出す
+require('../../public/play/kaisen/engine.js'); const K = globalThis.Kaisen, { execFileSync } = require('child_process'); execFileSync('gcc', ['-O2', '-o', __dirname + '/dump', __dirname + '/dump.c', '-lm']); let n = 0, c = 0, ng = 0;
+for (const l of execFileSync(__dirname + '/dump', { maxBuffer: 1 << 27 }).toString().trim().split('\n')) { const v = l.split(' ').map(Number), N = v[0], F = K.SIZE[N], q = 2 + N * N, s = { view: v.slice(2, q), alive: v.slice(q, q + F.length), marks: [] }, h = K.heat(N, F, s, !!v[1]).map((x, i) => (s.view[i] ? 0 : x)); n++; h.forEach((x, i) => { c++; if (Math.round(x) !== v[q + F.length + i]) ng++; }); }
+console.log(`盤 ${n} マス ${c} 食い違い ${ng}`);
+for (const N of [8, 10]) console.log(`${N}×${N} ` + [0, 1, 2].map((lv) => { let t = 0, g = 0; const T = Date.now(), F = K.SIZE[N]; while (Date.now() - T < 2500) { const s = K.newSide(N, F, K.randomFleet(N, F, false)); while (K.left(s)) { K.shoot(N, F, s, K.aim(N, F, s, lv, false)); t++; } g++; } return `強さ${lv} ${(t / g).toFixed(1)}発`; }).join(' ')); process.exit(ng ? 1 : 0);

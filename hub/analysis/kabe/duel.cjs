@@ -1,0 +1,4 @@
+// CPUどうしの対局。引数: 強さA 強さB 広さ 秒 [1手の上限ミリ秒A B]
+require('../../public/play/kabe/engine.js'); const K = globalThis.Kabe; const [, , a, b, n, sec, ma, mb] = process.argv.map(Number); let G = 0, w = 0, f = 0, dr = 0, pl = 0, wl = 0, dep = 0, dn = 0; const T = Date.now();
+while (Date.now() - T < sec * 1000) { const g = K.make(n, K.WALLS[n]), sd = G & 1, seen = [], cnt = {}; let k = 0; for (;; k++) { const A = g.turn === sd, r = K.think(g, A ? a : b, seen, A ? ma : mb); if (!K.legal(g, r.m)) throw new Error('違反 ' + r.m); if (A) { dep += r.d; dn++; } const p = g.turn; K.play(g, r.m); if (r.m > 99) wl++; if (K.goal(g, p)) { if ((p === sd)) w++; if (!p) f++; break; } const z = K.key(g); seen.push(z); if ((cnt[z] = (cnt[z] || 0) + 1) >= 3 || k > 400) { dr++; break; } } G++; pl += k + 1; }
+console.log(`duel:${n}:${a}/${b} ${G} ${w} ${f} ${dr} ${pl} ${wl} 深さ${(dep / dn).toFixed(1)}`);

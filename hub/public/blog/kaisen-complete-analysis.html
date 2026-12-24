@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>海戦ゲームの必勝法｜何発で全部見つかるかを計算した - ボドゲ広場</title>
+  <meta name="description" content="海戦ゲームの撃ちかた4種類を、計算でくらべました。船がいやすいマスの地図、当たったあとの撃ちかた、船のかくしかた、ソナーを使うころ合い、先に撃つ人の有利を、数字で説明します。" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://boardgamecat.com/blog/kaisen-complete-analysis.html" />
+  <meta property="og:title" content="海戦ゲームの必勝法｜何発で全部見つかるかを計算した - ボドゲ広場" />
+  <meta property="og:description" content="海戦ゲームの撃ちかた4種類を、計算でくらべました。船がいやすいマスの地図、当たったあとの撃ちかた、船のかくしかた、ソナーを使うころ合い、先に撃つ人の有利を、数字で説明します。" />
+  <meta property="og:image" content="https://boardgamecat.com/og-image.png" />
+  <meta property="og:locale" content="ja_JP" />
+  <link rel="canonical" href="https://boardgamecat.com/blog/kaisen-complete-analysis.html" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5436923510883200" crossorigin="anonymous"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "海戦ゲームの必勝法｜何発で全部見つかるかを計算した",
+  "description": "海戦ゲームの撃ちかた4種類を、計算でくらべました。船がいやすいマスの地図、当たったあとの撃ちかた、船のかくしかた、ソナーを使うころ合い、先に撃つ人の有利を、数字で説明します。",
+  "url": "https://boardgamecat.com/blog/kaisen-complete-analysis.html",
+  "datePublished": "2026-12-24",
+  "dateModified": "2026-12-24",
+  "inLanguage": "ja",
+  "author": {
+    "@type": "Person",
+    "name": "ねこまる",
+    "url": "https://boardgamecat.com/about"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "ボドゲ広場",
+    "url": "https://boardgamecat.com"
+  },
+  "about": {
+    "@type": "Game",
+    "name": "海戦ゲーム",
+    "url": "https://boardgamecat.com/games/kaisen"
+  }
+}
+  </script>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #fffaf0; color: #4a3524; font-family: 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif; line-height: 1.8; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    header { background: #fffaf0; border-bottom: 2px solid rgba(74,53,36,0.17); padding: 14px 20px; position: sticky; top: 0; z-index: 10;  }
+    .header-inner { max-width: 720px; margin: 0 auto; display: flex; align-items: center; gap: 8px; }
+    .breadcrumb-link { font-size: 12px; color: #543f2b; }
+    .breadcrumb-link:hover { color: #633a18; }
+    .sep { color: #4c4235; font-size: 12px; }
+    .current-bc { font-size: 12px; color: #543f2b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .container { max-width: 720px; margin: 0 auto; padding: 0 20px 80px; }
+    .article-header { padding: 36px 0 28px; }
+    .tag { display: inline-block; font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: #633a18; background: #fb923c1a; border: 1px solid #fb923c4d; padding: 3px 10px; border-radius: 20px; margin-bottom: 14px; }
+    h1 { font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; font-size: 24px; font-weight: 900; color: #4a3524; line-height: 1.55; margin-bottom: 14px; }
+    .meta { font-size: 11px; color: #543f2b; }
+    .divider { height: 1px; background: linear-gradient(to right, transparent, rgba(74,53,36,0.24), transparent); margin: 0 0 28px; }
+    .lead { font-size: 14px; color: #856d42; background: #fffaf0; border-left: 3px solid #c6732f; padding: 14px 16px; border-radius: 0 8px 8px 0; margin-bottom: 32px; line-height: 1.8; }
+    .toc { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin-bottom: 32px; }
+    .toc-title { font-size: 11px; letter-spacing: 0.15em; color: #633a18; margin-bottom: 10px; font-weight: 700; }
+    .toc ol { padding-left: 20px; margin: 0; }
+    .toc li { font-size: 13px; color: #514328; margin-bottom: 5px; }
+    .toc a:hover { color: #4a3524; }
+    h2 { font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; font-size: 18px; font-weight: 700; color: #4a3524; margin: 36px 0 12px; padding-left: 12px; border-left: 3px solid #c6732f; line-height: 1.5; scroll-margin-top: 70px; }
+    h3 { font-size: 15px; font-weight: 700; color: #514328; margin: 24px 0 8px; }
+    p { font-size: 14px; color: #514328; margin-bottom: 16px; line-height: 1.85; }
+    ul, ol { padding-left: 22px; margin-bottom: 16px; }
+    li { font-size: 14px; color: #514328; margin-bottom: 6px; line-height: 1.8; }
+    strong { color: #514328; }
+    .info-box { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin: 20px 0; }
+    .info-box-title { font-size: 11px; letter-spacing: 0.15em; color: #633a18; margin-bottom: 10px; font-weight: 700; }
+    .table-wrap { overflow-x: auto; margin: 20px 0 28px; }
+    .card-table { width: 100%; border-collapse: collapse; min-width: 460px; }
+    .card-table th { font-size: 11px; letter-spacing: 0.1em; color: #633a18; font-weight: 700; padding: 8px 12px; border-bottom: 1px solid #fb923c40; text-align: left; white-space: nowrap; }
+    .card-table td { font-size: 13px; color: #514328; padding: 10px 12px; border-bottom: 1px solid rgba(74,53,36,0.14); line-height: 1.6; vertical-align: top; white-space: nowrap; }
+    .card-table tr:last-child td { border-bottom: none; }
+    .card-num { font-weight: 700; color: #633a18; font-size: 14px; white-space: nowrap; }
+    .hi { color: #633a18; font-weight: 700; }
+    .tip-box { background: #fb923c12; border: 1px solid #fb923c33; border-radius: 14px; padding: 16px 18px; margin: 24px 0; }
+    .tip-label { font-size: 10px; letter-spacing: 0.2em; color: #633a18; font-weight: 700; margin-bottom: 8px; }
+    .tip-box p { font-size: 13px; color: #514328; margin: 0; }
+    .warn-box { background: #fffaf0; border: 1px solid rgba(198, 161, 47, 0.2); border-radius: 14px; padding: 16px 18px; margin: 20px 0; }
+    .warn-label { font-size: 10px; letter-spacing: 0.2em; color: #534314; font-weight: 700; margin-bottom: 8px; }
+    .warn-box p { font-size: 13px; color: #514328; margin: 0; }
+    .diagram { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 12px; padding: 16px 18px; margin: 18px 0; font-size: 14px; line-height: 1.7; color: #856d42; overflow-x: auto; white-space: pre; }
+    .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 5px; font-size: 12px; }
+    .bar-label { width: 58px; text-align: right; color: #543f2b; flex-shrink: 0; }
+    .bar-track { flex: 1; background: #fffaf0; border-radius: 4px; height: 14px; overflow: hidden; }
+    .bar-fill { background: #2f5f8f; height: 100%; border-radius: 4px; }
+    .bar-val { width: 92px; color: #543f2b; font-size: 11px; flex-shrink: 0; }
+    .cta { display: block; background: #ad5a29; color: #fffaf0; text-align: center; padding: 18px 24px; border-radius: 999px; font-weight: 700; font-size: 16px; margin: 36px 0 20px; box-shadow: 3px 3px 0 #4a3524; transition: opacity 0.2s; font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; }
+    .cta:hover { opacity: 0.9; }
+    .cta-sub { font-size: 11px; font-weight: 400; opacity: 0.8; display: block; margin-top: 4px; }
+    .author-box { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin: 32px 0; }
+    .author-label { font-size: 9px; letter-spacing: 0.2em; color: #543f2b; font-weight: 700; margin-bottom: 6px; }
+    .author-name { font-size: 14px; font-weight: 700; color: #4a3524; margin-bottom: 6px; }
+    .author-bio { font-size: 13px; color: #543f2b; line-height: 1.75; margin: 0; }
+    .related { margin-top: 48px; padding-top: 28px; border-top: 1px solid rgba(74,53,36,0.19); }
+    .related-title { font-size: 11px; letter-spacing: 0.2em; color: #543f2b; margin-bottom: 14px; }
+    .related-list { display: flex; flex-direction: column; gap: 10px; }
+    .related-link { background: #fffaf0; border: 1px solid rgba(74,53,36,0.19); border-radius: 14px; padding: 12px 16px; font-size: 13px; color: #856d42; transition: border-color 0.2s; }
+    .related-link:hover { border-color: #fb923c4d; color: #4a3524; }
+    footer { border-top: 2px solid rgba(74,53,36,0.14); padding: 32px 20px; text-align: center; }
+    .footer-logo { font-size: 11px; color: #4e4113; letter-spacing: 0.2em; margin-bottom: 10px; }
+    .footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 20px; margin-bottom: 14px; }
+    .footer-links a { font-size: 11px; color: #543f2b; white-space: nowrap; }
+    .footer-links a:hover { color: #514328; }
+    .footer-copy { font-size: 11px; color: #4f4335; }
+    .site-nav { max-width: 900px; margin: 0 auto 28px; display: flex; flex-wrap: wrap;
+      gap: 24px 40px; text-align: left; }
+    .site-nav-col { min-width: 140px; }
+    .site-nav-col p { font-size: 11px; letter-spacing: 0.12em; color: #543f2b;
+      font-weight: 700; margin-bottom: 8px; }
+    .site-nav-col a { display: block; font-size: 12px; color: #543f2b;
+      line-height: 1.9; white-space: nowrap; }
+    .site-nav-col a:hover { color: #514328; }
+  </style>
+  <!-- retro-theme -->
+  <link rel="stylesheet" href="/blog/article.css" />
+  <style>:root { --accent: #2f5f8f; }</style>
+  <!-- retro-theme -->
+
+  
+  
+  
+  
+  
+  
+  <!-- breadcrumb-jsonld -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ボドゲ広場","item":"https://boardgamecat.com/"},{"@type":"ListItem","position":2,"name":"ブログ","item":"https://boardgamecat.com/blog/"},{"@type":"ListItem","position":3,"name":"海戦ゲームの必勝法｜何発で全部見つかるかを計算した","item":"https://boardgamecat.com/blog/kaisen-complete-analysis.html"}]}</script>
+  <!-- /breadcrumb-jsonld -->
+</head>
+<body>
+  <style>
+    /* この記事の表は列が多いので、せまい画面でも横に出さずに収める */
+    .card-table { min-width: 0; }
+    .card-table th, .card-table td { padding-left: 7px; padding-right: 7px; }
+    .card-table th { letter-spacing: 0.04em; }
+    .card-table td.card-num { white-space: nowrap; }
+    .card-table th, .card-table td { white-space: normal; }
+    .obfig { padding: 14px 8px; }
+    .kgrid td, .kgrid th { padding: 7px 2px; text-align: center; font-size: 12px; }
+    .card-table.kgrid { min-width: 0; }
+    .knote { font-size: 13px; }
+    .obfig text { font-size: 12px; fill: #514328; }
+  </style>
+
+  <header>
+    <div class="header-inner">
+      <a href="/" class="breadcrumb-link">ボドゲ広場</a>
+      <span class="sep">/</span>
+      <a href="/blog/" class="breadcrumb-link">ブログ</a>
+      <span class="sep">/</span>
+      <span class="current-bc">海戦ゲームの必勝法</span>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="article-header">
+      <span class="tag">データ解析</span>
+      <h1>海戦ゲームの必勝法<br>何発で全部見つかるかを計算した</h1>
+      <p class="meta">2026.12.24 ｜ ボドゲ広場</p>
+    </div>
+    <div class="divider"></div>
+
+    <div class="lead">海にかくれた船を、少ない発数で全部見つけるには、どう撃てばよいのでしょう。4つの撃ちかたを、合わせて数百万回ためしました。8×8の海では、くじだけなら平均60.0発。<strong>「船が置ける場所の数」をかぞえて撃つと、29.5発で終わります。</strong>船のかくしかたと、ソナーを使うころ合いも調べました。</div>
+<div class="toc"><p class="toc-title">この記事の内容</p><ol><li><a href="#kotae">先に答え</a></li><li><a href="#senko">これまでの研究で分かっていたこと</a></li><li><a href="#uchi">4つの撃ちかたをくらべる</a></li><li><a href="#doko">最初は、まん中を撃つ</a></li><li><a href="#kazoe">「かぞえる」を手でまねする</a></li><li><a href="#kakushi">船は、どこにかくすか</a></li><li><a href="#sonar">ソナーは、10発ほど撃ってから</a></li><li><a href="#saki">先に撃つ人は有利か</a></li><li><a href="#data">計算の方法と検算</a></li></ol></div>
+
+<h2 id="kotae">先に答え</h2>
+<div class="info-box"><p class="info-box-title">この記事で分かること</p><ul>
+<li><strong>はじめは、まん中の近くを1つおきに撃つ。</strong>船がいる確率は、角の9.8%に対して、まん中は23.6%です。</li>
+<li><strong>当たったら、となりを撃つ。2つ並んだら、その先へのばす。</strong>これだけで、発数はくじの6割弱まで減ります。</li>
+<li><strong>船をかくすなら、ふちが見つかりにくい。</strong>まん中を先に撃つ相手には、平均3.7発ぶん長く逃げられました。</li>
+<li><strong>ソナーは、10発ほど撃ってから使うのが得です。</strong></li></ul></div>
+
+<h2 id="senko">これまでの研究で分かっていたこと</h2>
+<p>紙とえんぴつで遊ばれてきた海戦ゲームは、数学の題材としても人気があります。</p>
+<ul><li>アメリカの学会誌の<a href="https://pubsonline.informs.org/do/10.1287/LYTX.2015.01.14/full/">2015年の記事</a>は、最初の当たりを見つける撃ちかたを調べ、2マスとばしの模様がよさそうだとしています。ただし、2マスの船を見のがすことがあります。</li>
+<li><a href="https://arxiv.org/abs/2004.07354">2020年の論文</a>は、船の形が分かっているとき、最悪でも何回のはずれでしずめられるかを、数学として調べたものです。</li></ul>
+<p>どちらも、船が何せきもある対戦そのものを解いたわけではありません。そこで、このサイトのルール（8×8に4せき、10×10に5せき）で計算しました。</p>
+
+<h2 id="uchi">4つの撃ちかたをくらべる</h2>
+<ul><li><b>ぜんぶくじ</b> … 撃っていないマスから、でたらめに選ぶ</li><li><b>当たったら、となりを撃つ</b> … 当たるまではくじ</li><li><b>1つおき＋のばす</b> … 市松もようの片方の色だけを撃ち、当たりが2つ並んだら、その先を撃つ</li><li><b>置ける数をかぞえる</b> … 残っている船の置きかたを全部ならべ、いちばん多く重なるマスを撃つ</li></ul>
+<h3>8×8（船は12マス）</h3>
+<div class="table-wrap"><table class="card-table"><thead><tr><th>撃ちかた</th><th>平均</th><th>早い1割</th><th>まん中</th><th>遅い1割</th></tr></thead><tbody><tr><td>ぜんぶくじ</td><td class="card-num">60.0発</td><td class="card-num">54発</td><td class="card-num">61発</td><td class="card-num">64発</td></tr><tr><td>当たったら、となりを撃つ</td><td class="card-num">39.8発</td><td class="card-num">28発</td><td class="card-num">39発</td><td class="card-num">53発</td></tr><tr><td>1つおき＋のばす</td><td class="card-num">33.8発</td><td class="card-num">25発</td><td class="card-num">35発</td><td class="card-num">41発</td></tr><tr><td>置ける数をかぞえる</td><td class="card-num">29.5発</td><td class="card-num">22発</td><td class="card-num">29発</td><td class="card-num">38発</td></tr></tbody></table></div>
+<h3>10×10（船は17マス）</h3>
+<div class="table-wrap"><table class="card-table"><thead><tr><th>撃ちかた</th><th>平均</th><th>早い1割</th><th>まん中</th><th>遅い1割</th></tr></thead><tbody><tr><td>ぜんぶくじ</td><td class="card-num">95.4発</td><td class="card-num">89発</td><td class="card-num">97発</td><td class="card-num">100発</td></tr><tr><td>当たったら、となりを撃つ</td><td class="card-num">62.2発</td><td class="card-num">44発</td><td class="card-num">62発</td><td class="card-num">81発</td></tr><tr><td>1つおき＋のばす</td><td class="card-num">51.4発</td><td class="card-num">39発</td><td class="card-num">53発</td><td class="card-num">62発</td></tr><tr><td>置ける数をかぞえる</td><td class="card-num">44.8発</td><td class="card-num">33発</td><td class="card-num">44発</td><td class="card-num">58発</td></tr></tbody></table></div>
+<p>いちばん大きく減るのは、<strong>当たったあとに、となりを撃つ</strong>ところです。2マスの船でも、市松もようのどちらかの色には必ずかかるので、1つおきに撃っても見のがしはありません。</p>
+<p>もっと細かい方法もためしました。いままでの当たりとはずれに合う船のならびを、くじで300通り作り、重なりを数えるやりかたです。結果は29.6発で、「置ける数をかぞえる」と変わりません。1せきずつ数える簡単な方法で、十分ということです。</p>
+<p>交代で1発ずつ撃つ対戦でも確かめました。「かぞえる」は「1つおき」に70.0%（216,762局）、「1つおき」は「となりを撃つ」に69.1%（792,285局）勝ちます。発数の差のわりに、勝率の差は小さめです。運の大きいゲームだと分かります。</p>
+
+<h2 id="doko">最初は、まん中を撃つ</h2>
+<p>船をくじでならべたとき、それぞれのマスに船がいる確率です。</p>
+<div class="info-box obfig"><p class="info-box-title">船がいる確率（8×8・4せき、単位は%）</p><svg viewBox="0 0 320 320" role="img" aria-label="マスごとの、船がいる確率。まん中ほど高い" style="width:100%;max-width:360px;height:auto;display:block;margin:0 auto"><rect x="1" y="1" width="38" height="38" rx="4" fill="rgb(232,241,247)"/><text x="20" y="25" text-anchor="middle" font-weight="700" style="fill:#4a3524">10</text><rect x="41" y="1" width="38" height="38" rx="4" fill="rgb(169,191,208)"/><text x="60" y="25" text-anchor="middle" font-weight="700" style="fill:#4a3524">14</text><rect x="81" y="1" width="38" height="38" rx="4" fill="rgb(121,152,178)"/><text x="100" y="25" text-anchor="middle" font-weight="700" style="fill:#fff">17</text><rect x="121" y="1" width="38" height="38" rx="4" fill="rgb(105,139,168)"/><text x="140" y="25" text-anchor="middle" font-weight="700" style="fill:#fff">18</text><rect x="161" y="1" width="38" height="38" rx="4" fill="rgb(105,139,168)"/><text x="180" y="25" text-anchor="middle" font-weight="700" style="fill:#fff">18</text><rect x="201" y="1" width="38" height="38" rx="4" fill="rgb(122,152,178)"/><text x="220" y="25" text-anchor="middle" font-weight="700" style="fill:#fff">17</text><rect x="241" y="1" width="38" height="38" rx="4" fill="rgb(170,191,208)"/><text x="260" y="25" text-anchor="middle" font-weight="700" style="fill:#4a3524">14</text><rect x="281" y="1" width="38" height="38" rx="4" fill="rgb(232,241,247)"/><text x="300" y="25" text-anchor="middle" font-weight="700" style="fill:#4a3524">10</text><rect x="1" y="41" width="38" height="38" rx="4" fill="rgb(169,191,208)"/><text x="20" y="65" text-anchor="middle" font-weight="700" style="fill:#4a3524">14</text><rect x="41" y="41" width="38" height="38" rx="4" fill="rgb(120,151,178)"/><text x="60" y="65" text-anchor="middle" font-weight="700" style="fill:#fff">17</text><rect x="81" y="41" width="38" height="38" rx="4" fill="rgb(82,121,154)"/><text x="100" y="65" text-anchor="middle" font-weight="700" style="fill:#fff">20</text><rect x="121" y="41" width="38" height="38" rx="4" fill="rgb(69,110,146)"/><text x="140" y="65" text-anchor="middle" font-weight="700" style="fill:#fff">21</text><rect x="161" y="41" width="38" height="38" rx="4" fill="rgb(69,110,146)"/><text x="180" y="65" text-anchor="middle" font-weight="700" style="fill:#fff">21</text><rect x="201" y="41" width="38" height="38" rx="4" fill="rgb(82,121,154)"/><text x="220" y="65" text-anchor="middle" font-weight="700" style="fill:#fff">20</text><rect x="241" y="41" width="38" height="38" rx="4" fill="rgb(120,151,178)"/><text x="260" y="65" text-anchor="middle" font-weight="700" style="fill:#fff">17</text><rect x="281" y="41" width="38" height="38" rx="4" fill="rgb(169,191,208)"/><text x="300" y="65" text-anchor="middle" font-weight="700" style="fill:#4a3524">14</text><rect x="1" y="81" width="38" height="38" rx="4" fill="rgb(121,152,178)"/><text x="20" y="105" text-anchor="middle" font-weight="700" style="fill:#fff">17</text><rect x="41" y="81" width="38" height="38" rx="4" fill="rgb(82,121,154)"/><text x="60" y="105" text-anchor="middle" font-weight="700" style="fill:#fff">20</text><rect x="81" y="81" width="38" height="38" rx="4" fill="rgb(51,96,135)"/><text x="100" y="105" text-anchor="middle" font-weight="700" style="fill:#fff">22</text><rect x="121" y="81" width="38" height="38" rx="4" fill="rgb(40,87,128)"/><text x="140" y="105" text-anchor="middle" font-weight="700" style="fill:#fff">23</text><rect x="161" y="81" width="38" height="38" rx="4" fill="rgb(40,87,128)"/><text x="180" y="105" text-anchor="middle" font-weight="700" style="fill:#fff">23</text><rect x="201" y="81" width="38" height="38" rx="4" fill="rgb(51,96,135)"/><text x="220" y="105" text-anchor="middle" font-weight="700" style="fill:#fff">22</text><rect x="241" y="81" width="38" height="38" rx="4" fill="rgb(83,121,154)"/><text x="260" y="105" text-anchor="middle" font-weight="700" style="fill:#fff">20</text><rect x="281" y="81" width="38" height="38" rx="4" fill="rgb(121,152,178)"/><text x="300" y="105" text-anchor="middle" font-weight="700" style="fill:#fff">17</text><rect x="1" y="121" width="38" height="38" rx="4" fill="rgb(105,139,168)"/><text x="20" y="145" text-anchor="middle" font-weight="700" style="fill:#fff">18</text><rect x="41" y="121" width="38" height="38" rx="4" fill="rgb(69,110,146)"/><text x="60" y="145" text-anchor="middle" font-weight="700" style="fill:#fff">21</text><rect x="81" y="121" width="38" height="38" rx="4" fill="rgb(40,87,128)"/><text x="100" y="145" text-anchor="middle" font-weight="700" style="fill:#fff">23</text><rect x="121" y="121" width="38" height="38" rx="4" fill="rgb(29,78,121)"/><text x="140" y="145" text-anchor="middle" font-weight="700" style="fill:#fff">24</text><rect x="161" y="121" width="38" height="38" rx="4" fill="rgb(29,78,121)"/><text x="180" y="145" text-anchor="middle" font-weight="700" style="fill:#fff">24</text><rect x="201" y="121" width="38" height="38" rx="4" fill="rgb(41,87,128)"/><text x="220" y="145" text-anchor="middle" font-weight="700" style="fill:#fff">23</text><rect x="241" y="121" width="38" height="38" rx="4" fill="rgb(69,110,146)"/><text x="260" y="145" text-anchor="middle" font-weight="700" style="fill:#fff">21</text><rect x="281" y="121" width="38" height="38" rx="4" fill="rgb(105,139,168)"/><text x="300" y="145" text-anchor="middle" font-weight="700" style="fill:#fff">18</text><rect x="1" y="161" width="38" height="38" rx="4" fill="rgb(105,139,168)"/><text x="20" y="185" text-anchor="middle" font-weight="700" style="fill:#fff">18</text><rect x="41" y="161" width="38" height="38" rx="4" fill="rgb(69,110,146)"/><text x="60" y="185" text-anchor="middle" font-weight="700" style="fill:#fff">21</text><rect x="81" y="161" width="38" height="38" rx="4" fill="rgb(40,87,128)"/><text x="100" y="185" text-anchor="middle" font-weight="700" style="fill:#fff">23</text><rect x="121" y="161" width="38" height="38" rx="4" fill="rgb(29,78,121)"/><text x="140" y="185" text-anchor="middle" font-weight="700" style="fill:#fff">24</text><rect x="161" y="161" width="38" height="38" rx="4" fill="rgb(29,78,121)"/><text x="180" y="185" text-anchor="middle" font-weight="700" style="fill:#fff">24</text><rect x="201" y="161" width="38" height="38" rx="4" fill="rgb(41,87,128)"/><text x="220" y="185" text-anchor="middle" font-weight="700" style="fill:#fff">23</text><rect x="241" y="161" width="38" height="38" rx="4" fill="rgb(69,110,146)"/><text x="260" y="185" text-anchor="middle" font-weight="700" style="fill:#fff">21</text><rect x="281" y="161" width="38" height="38" rx="4" fill="rgb(105,139,168)"/><text x="300" y="185" text-anchor="middle" font-weight="700" style="fill:#fff">18</text><rect x="1" y="201" width="38" height="38" rx="4" fill="rgb(121,152,178)"/><text x="20" y="225" text-anchor="middle" font-weight="700" style="fill:#fff">17</text><rect x="41" y="201" width="38" height="38" rx="4" fill="rgb(82,121,154)"/><text x="60" y="225" text-anchor="middle" font-weight="700" style="fill:#fff">20</text><rect x="81" y="201" width="38" height="38" rx="4" fill="rgb(52,96,135)"/><text x="100" y="225" text-anchor="middle" font-weight="700" style="fill:#fff">22</text><rect x="121" y="201" width="38" height="38" rx="4" fill="rgb(41,87,128)"/><text x="140" y="225" text-anchor="middle" font-weight="700" style="fill:#fff">23</text><rect x="161" y="201" width="38" height="38" rx="4" fill="rgb(41,87,128)"/><text x="180" y="225" text-anchor="middle" font-weight="700" style="fill:#fff">23</text><rect x="201" y="201" width="38" height="38" rx="4" fill="rgb(52,96,135)"/><text x="220" y="225" text-anchor="middle" font-weight="700" style="fill:#fff">22</text><rect x="241" y="201" width="38" height="38" rx="4" fill="rgb(83,121,154)"/><text x="260" y="225" text-anchor="middle" font-weight="700" style="fill:#fff">20</text><rect x="281" y="201" width="38" height="38" rx="4" fill="rgb(122,152,178)"/><text x="300" y="225" text-anchor="middle" font-weight="700" style="fill:#fff">17</text><rect x="1" y="241" width="38" height="38" rx="4" fill="rgb(169,191,208)"/><text x="20" y="265" text-anchor="middle" font-weight="700" style="fill:#4a3524">14</text><rect x="41" y="241" width="38" height="38" rx="4" fill="rgb(120,151,178)"/><text x="60" y="265" text-anchor="middle" font-weight="700" style="fill:#fff">17</text><rect x="81" y="241" width="38" height="38" rx="4" fill="rgb(82,121,154)"/><text x="100" y="265" text-anchor="middle" font-weight="700" style="fill:#fff">20</text><rect x="121" y="241" width="38" height="38" rx="4" fill="rgb(69,110,146)"/><text x="140" y="265" text-anchor="middle" font-weight="700" style="fill:#fff">21</text><rect x="161" y="241" width="38" height="38" rx="4" fill="rgb(69,110,146)"/><text x="180" y="265" text-anchor="middle" font-weight="700" style="fill:#fff">21</text><rect x="201" y="241" width="38" height="38" rx="4" fill="rgb(83,121,154)"/><text x="220" y="265" text-anchor="middle" font-weight="700" style="fill:#fff">20</text><rect x="241" y="241" width="38" height="38" rx="4" fill="rgb(120,151,178)"/><text x="260" y="265" text-anchor="middle" font-weight="700" style="fill:#fff">17</text><rect x="281" y="241" width="38" height="38" rx="4" fill="rgb(169,191,208)"/><text x="300" y="265" text-anchor="middle" font-weight="700" style="fill:#4a3524">14</text><rect x="1" y="281" width="38" height="38" rx="4" fill="rgb(232,241,247)"/><text x="20" y="305" text-anchor="middle" font-weight="700" style="fill:#4a3524">10</text><rect x="41" y="281" width="38" height="38" rx="4" fill="rgb(169,191,208)"/><text x="60" y="305" text-anchor="middle" font-weight="700" style="fill:#4a3524">14</text><rect x="81" y="281" width="38" height="38" rx="4" fill="rgb(121,152,178)"/><text x="100" y="305" text-anchor="middle" font-weight="700" style="fill:#fff">17</text><rect x="121" y="281" width="38" height="38" rx="4" fill="rgb(105,139,168)"/><text x="140" y="305" text-anchor="middle" font-weight="700" style="fill:#fff">18</text><rect x="161" y="281" width="38" height="38" rx="4" fill="rgb(105,139,168)"/><text x="180" y="305" text-anchor="middle" font-weight="700" style="fill:#fff">18</text><rect x="201" y="281" width="38" height="38" rx="4" fill="rgb(121,152,178)"/><text x="220" y="305" text-anchor="middle" font-weight="700" style="fill:#fff">17</text><rect x="241" y="281" width="38" height="38" rx="4" fill="rgb(169,191,208)"/><text x="260" y="305" text-anchor="middle" font-weight="700" style="fill:#4a3524">14</text><rect x="281" y="281" width="38" height="38" rx="4" fill="rgb(232,241,247)"/><text x="300" y="305" text-anchor="middle" font-weight="700" style="fill:#4a3524">10</text></svg></div>
+<p>角に置ける向きは、たてとよこの1通りずつしかありません。まん中のマスには、左右にも上下にもずらした置きかたがあります。だから、まん中ほど船がいやすくなります。</p>
+
+<h2 id="kazoe">「かぞえる」を手でまねする</h2>
+<p>人が全部を数えるのは大変ですが、考えかたはまねできます。</p>
+<ol><li>残っている船のうち、いちばん長いものを考えます。</li><li>はずれのあいだに、その船が入るすき間があるかを見ます。</li><li>入らないすき間は、あとまわし。広く空いたところの、まん中を撃ちます。</li></ol>
+<p>たとえば4マスの船が残っているなら、よこにもたてにも3マスしか空いていない場所に、その船はいません。はずれは「いない場所」を教えてくれる、大事な手がかりです。</p>
+
+<h2 id="kakushi">船は、どこにかくすか</h2>
+<p>「かぞえる」相手に、かくしかたを変えて、何発もちこたえるかを比べました。</p>
+<div class="table-wrap"><table class="card-table"><thead><tr><th>かくしかた（8×8）</th><th>見つかるまで</th></tr></thead><tbody><tr><td>くじ</td><td class="card-num">29.5発</td></tr><tr><td>全部の船を、ふちにそわせる</td><td class="card-num">33.2発</td></tr><tr><td>船を、まん中に集める</td><td class="card-num">25.9発</td></tr><tr><td>船どうしを、くっつけない</td><td class="card-num">30.0発</td></tr></tbody></table></div>
+<p>ふちにそわせると長もちします。10×10でも、44.8発が51.3発にのびました。ただし、これは<strong>相手が、あなたのくせを知らないとき</strong>の話です。毎回ふちに置けば、相手もふちから撃ってきます。ふちに多めに置きつつ、1せきは内がわに混ぜるくらいがよさそうです。どう混ぜるのが最善かは、計算していません。</p>
+<p>設定の「船どうしを離す」を入れると、見つける側が楽になり、平均27.2発で終わります。しずめた船のまわりを、撃たなくてすむからです。</p>
+
+<h2 id="sonar">ソナーは、10発ほど撃ってから</h2>
+<p>ソナーは、このサイトで足したルールです。1回だけ、撃つかわりに、3×3の中に船のマスがいくつあるかを聞けます。使わない相手と、1発ずつの交代で対戦させました。どちらも撃ちかたは同じです。</p>
+<div class="table-wrap"><table class="card-table"><thead><tr><th>使うころ合い</th><th>対局数</th><th>使った側の勝率</th><th>誤差</th></tr></thead><tbody><tr><td>1発目のかわりに</td><td class="card-num">5,518</td><td class="card-num">52.9%</td><td class="card-num">±1.3</td></tr><tr><td>5発撃ったあと</td><td class="card-num">5,454</td><td class="card-num">55.3%</td><td class="card-num">±1.3</td></tr><tr><td>10発撃ったあと</td><td class="card-num">6,068</td><td class="card-num">56.5%</td><td class="card-num">±1.3</td></tr><tr><td>15発撃ったあと</td><td class="card-num">5,584</td><td class="card-num">56.3%</td><td class="card-num">±1.3</td></tr></tbody></table></div>
+<p>いつ使っても、1番ぶんの損より、得のほうが上でした。いちばん最初に使うより、<strong>はずれがたまって、候補がしぼれてきたころ</strong>のほうが役に立ちます。10発と15発の差は、誤差のうちです。</p>
+<p class="knote">当たりが途中の船があるときは、ソナーよりも、続きを撃つほうを先にしています。</p>
+
+<h2 id="saki">先に撃つ人は有利か</h2>
+<div class="table-wrap"><table class="card-table"><thead><tr><th>撃ちかたとルール</th><th>先に撃つ人の勝率</th></tr></thead><tbody><tr><td>2人ともくじ・1発ずつ</td><td class="card-num">55.2%</td></tr><tr><td>2人ともかぞえる・1発ずつ</td><td class="card-num">52.5%</td></tr><tr><td>2人ともかぞえる・当たったらもう1発</td><td class="card-num">52.4%</td></tr></tbody></table></div>
+<p>先に撃つ人が少し有利です。1発ぶん早いだけなので、大きな差にはなりません。「当たったらもう1発」のルールを入れても、ほとんど同じでした。</p>
+
+<h2 id="data">計算の方法と検算</h2>
+<div class="info-box"><p class="info-box-title">確かめたこと</p><ul>
+<li><b>式との一致。</b>「ぜんぶくじ」の平均は、式でも出せます。8×8なら65×12÷13で60.0発、10×10なら101×17÷18で95.4発。ためした平均も、60.0発と95.4発でした。</li>
+<li><b>数えかたの一致。</b>計算用のプログラムと、ゲーム本体のCPUで、途中の盤1,500枚の全部のマスについて、かぞえた値をくらべました。123,000マスで、食いちがいは0です。</li>
+<li><b>ためした回数。</b>8×8の「かぞえる」は491,476回、10×10は252,104回です。</li></ul></div>
+<p>「かぞえる」が、いちばん良い撃ちかただと証明できたわけではありません。CPU「つよい」は、この方法で撃ちます。</p>
+<h3>計算に使ったもの</h3>
+<ul><li><code>hub/analysis/kaisen/ks.h</code>・<code>main.c</code> — 撃ちかたとかくしかたの比較</li><li><code>hub/analysis/kaisen/sonar.cjs</code> — ソナーの対戦（ゲーム本体のルールを使用）</li><li><code>hub/analysis/kaisen/crosscheck.cjs</code> — ゲーム本体との照合</li></ul>
+<a href="/games/kaisen" class="cta">海戦ゲームであそぶ<span class="cta-sub">無料・登録不要。CPU3段階とオンライン対戦</span></a>
+
+
+
+
+
+
+
+    <div class="author-box">
+      <p class="author-label">この記事について</p>
+      <p class="author-name">ボドゲ広場</p>
+      <p class="author-bio">このサイトで遊べるゲームを、自分たちで解析して書いています。計算結果の数字は、すべて公開しているプログラムの出力です。先行研究は、本文に出どころを書いています。読み切れなかったものは、読み切れなかったと書いています。</p>
+    </div>
+
+    <div class="related">
+      <p class="related-title">関連記事</p>
+      <div class="related-list">
+        <a class="related-link" href="/blog/minesweeper-complete-analysis.html">マインスイーパを計算で調べた</a>
+        <a class="related-link" href="/blog/shimabiraki-complete-analysis.html">しまびらきを計算した</a>
+        <a class="related-link" href="/blog/obake-complete-analysis.html">おばけ合戦を計算した</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- site-nav -->
+  <nav class="site-nav">
+      <div class="site-nav-col">
+        <p>収録ゲーム</p>
+        <a href="/games/bomb">BOMB</a>
+        <a href="/games/pig-tail">ぶたのしっぽ</a>
+        <a href="/games/keiba">バーチャル競馬</a>
+        <a href="/games/page-one">ページワン</a>
+        <a href="/games/coup">謀略</a>
+        <a href="/games/shinkei">神経衰弱</a>
+        <a href="/games/koikoi">花札 こいこい</a>
+        <a href="/games/reversi">リバーシ</a>
+        <a href="/games/mancala">マンカラ</a>
+        <a href="/games/morris">ナインメンズモリス</a>
+        <a href="/games/kaisen">海戦ゲーム</a>
+        <a href="/games/shimabiraki">しまびらき</a>
+        <a href="/games/machinami">まちなみタイル</a>
+        <a href="/games/minishogi">ミニ将棋</a>
+        <a href="/games/obake">おばけ合戦</a>
+        <a href="/games/blokus">かどつなぎ</a>
+        <a href="/games/hex">ヘックス</a>
+        <a href="/games/connect4">四目並べ</a>
+        <a href="/games/gomoku">五目並べ</a>
+        <a href="/games/marubatsu">まるばつ</a>
+        <a href="/games/daifugo">大富豪</a>
+        <a href="/games/babanuki">ババ抜き</a>
+        <a href="/games/sevens">7並べ</a>
+        <a href="/games/sugoroku">すごろく</a>
+        <a href="/games/poko-light">ポコっとライト</a>
+        <a href="/games/solitaire">ソリティア</a>
+        <a href="/games/hitblow">ヒットアンドブロー</a>
+        <a href="/games/yacht">ヤッツィー</a>
+        <a href="/games/blackjack">ブラックジャック</a>
+        <a href="/games/tripeaks">トライピークス</a>
+        <a href="/games/pyramid">ピラミッド</a>
+        <a href="/games/picross">お絵かきロジック</a>
+        <a href="/games/15puzzle">15パズル</a>
+        <a href="/games/2048">2048</a>
+        <a href="/games/mine">マインスイーパ</a>
+        <a href="/games/sudoku">ナンプレ</a>
+        <a href="/games/freecell">フリーセル</a>
+        <a href="/games/spider">スパイダーソリティア</a>
+        <a href="/games/neko">ねこさがし</a>
+      </div>
+      <div class="site-nav-col">
+        <p>ゲームを探す</p>
+        <a href="/list/">収録ゲーム一覧</a>
+        <a href="/list/hitori">ひとりで遊べる</a>
+        <a href="/list/minna">みんなで遊べる</a>
+        <a href="/list/online">オンライン対戦</a>
+        <a href="/list/trump">トランプゲーム</a>
+        <a href="/list/party">ブラフ・パーティー</a>
+      </div>
+      <div class="site-nav-col">
+        <p>ルール・攻略</p>
+        <a href="/blog/daifugo-rules.html">大富豪のルール完全ガイド</a>
+        <a href="/blog/sevens-rules.html">7並べのルールと勝ち方</a>
+        <a href="/blog/babanuki-rules.html">ババ抜きのルールとコツ</a>
+        <a href="/blog/pageone-rules.html">ページワンのルール</a>
+        <a href="/blog/trump-games-guide.html">トランプゲームの選び方</a>
+        <a href="/blog/friends-online-boardgame.html">友達と遊ぶ方法</a>
+        <a href="/blog/hitori-himatsubushi-game.html">ひとりの暇つぶしゲーム14選</a>
+      </div>
+      <div class="site-nav-col">
+        <p>サイト情報</p>
+        <a href="/research">研究室</a>
+        <a href="/blog/">ブログ</a>
+        <a href="/about">企業情報</a>
+        <a href="/privacy-policy">プライバシーポリシー</a>
+        <a href="/terms">利用規約</a>
+        <a href="/contact">お問い合わせ</a>
+      </div>
+  </nav>
+  <!-- /site-nav -->
+  <footer>
+    <p class="footer-logo">ボドゲ広場</p>
+    <div class="footer-links">
+      <a href="/">トップ</a>
+      <a href="/blog/">ブログ</a>
+      <a href="/about">運営者情報</a>
+      <a href="/privacy-policy">プライバシーポリシー</a>
+      <a href="/terms">利用規約</a>
+      <a href="/contact">お問い合わせ</a>
+    </div>
+    <p class="footer-copy">© 2026 ボドゲ広場</p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,4 @@
+// ソナーを使う人と使わない人の対局。撃ちかたは、どちらもゲーム本体の「つよい」。引数: 秒 使いはじめる発数 当たったらもう1発(0/1)
+require('../../public/play/kaisen/engine.js'); const K = globalThis.Kaisen, [, , sec, at, again] = process.argv.map(Number), N = 8, F = K.SIZE[8]; let n = 0, w = 0; const T = Date.now();
+while (Date.now() - T < sec * 1000) { const S = [0, 1].map(() => K.newSide(N, F, K.randomFleet(N, F, false))); let p = n & 1, k = 0; for (;;) { const foe = S[1 - p]; if (p === 0 && S[0].sonar && k >= at && !foe.view.includes(2)) { const c = K.aimSonar(N, F, foe, false); const v = K.sonar(N, F, foe, c); S[0].sonar = 0; foe.marks.push({ s: c, k: v, at: K.area(N, c).filter((x) => foe.view[x] > 1) }); p = 1; continue; } const r = K.shoot(N, F, foe, K.aim(N, F, foe, 2, false)); if (p === 0) k++; if (!K.left(foe)) break; if (!(r.hit && again)) p = 1 - p; } n++; if (p === 0) w++; }
+console.log(`sonar:${at}:${again} ${n} ${w}`);

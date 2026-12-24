@@ -54,3 +54,6 @@ analysis/machinami/machinami
 analysis/backgammon/train
 analysis/backgammon/dump
 analysis/backgammon/backgammon
+analysis/kaisen/kaisen
+analysis/kaisen/dump
+analysis/kabe/solve

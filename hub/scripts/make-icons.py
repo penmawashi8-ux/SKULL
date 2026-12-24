@@ -55,6 +55,7 @@ THEME = {
     'hex':        ('#d0dcda', '#1d6660'),
     'obake':      ('#cfdfe4', '#4f93cf'),
     'blokus':     ('#ded6ef', '#4a3a85'),
+    'kaisen':  ('#cddff0', '#1d4e79'),
     'shimabiraki':  ('#cfe6ea', '#1f6680'),
     'machinami':  ('#f3dcc8', '#9c4a1f'),
     'minishogi':  ('#f0dfb8', '#7a4a12'),
@@ -505,6 +506,15 @@ def draw(gid, accent):
             out += suit(SPADE, x + 13, top + n * 13 + 1, 1.25, A)
         return out
 
+    if gid == 'kaisen':
+        # マス目の海に、船が1せき。はずれの丸と、当たりのバツ
+        out = f'<rect x="27" y="27" width="66" height="66" rx="6" fill="#8fc3cc" stroke="{INK}" stroke-width="3.4"/>'
+        for i in (1, 2): out += f'<path d="M{27 + i * 22} 27V93M27 {27 + i * 22}H93" stroke="{INK}" stroke-width="1.8" opacity=".55"/>'
+        out += f'<path d="M30 60Q31 51.5 38 51H79Q88 53.5 90.5 60Q88 66.5 79 69H38Q31 68.5 30 60Z" fill="#c98b4f" stroke="{INK}" stroke-width="3"/>'
+        out += ''.join(f'<circle cx="{x}" cy="60" r="4.4" fill="{CARD}" stroke="{INK}" stroke-width="2.2"/>' for x in (38, 60))
+        out += f'<circle cx="80" cy="60" r="8" fill="#c8452f" stroke="{INK}" stroke-width="2.6"/><path d="M76.6 56.6l6.8 6.8m0-6.8l-6.8 6.8" stroke="{CARD}" stroke-width="2.8" stroke-linecap="round"/>'
+        out += ''.join(f'<circle cx="{x}" cy="{y}" r="4.6" fill="{CARD}" stroke="{INK}" stroke-width="2.4"/>' for x, y in ((60, 38), (38, 82)))
+        return out
     if gid == 'shimabiraki':
         # 六角の島に、小屋が1軒。海の波
         import math
