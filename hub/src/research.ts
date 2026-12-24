@@ -74,7 +74,7 @@ export const RESEARCH: Record<string, Research> = {
 
   gomoku: { level: 'part', finding: '先手必勝が証明されているのは15×15の盤。11×11では、白の2手目20通りのうち5通りで黒の必勝を確かめました。残りは分かっていません。', href: a('gomoku-complete-analysis') },
   sevens: { level: 'measured', finding: '止めは3回とも使ってよいと分かりました。「ふつう」3人が相手だと、止めない人の1位は22.5%、3回止める人は51.7%です。', href: a('sevens-complete-analysis') },
-  daifugo: { level: 'todo', finding: '強いカードを先に使うのと残すのとで、勝つ割合はどれだけ変わるか。' },
+  daifugo: { level: 'measured', finding: '強いカードを最後まで残すと、「ふつう」3人が相手のときの1位は40.9%から35.5%に減りました。弱いペアを崩さないことのほうが大事です。', href: a('daifugo-complete-analysis') },
   'page-one': { level: 'todo', finding: 'どのカードから出すと、早くあがりやすいか。' },
   coup: { level: 'todo', finding: 'うそは、どのくらいの割合でつくのがいちばん得か。' },
   bomb: { level: 'todo', finding: '爆弾を伏せる割合と、宣言する枚数のつり合い。' },
