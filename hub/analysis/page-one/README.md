@@ -11,4 +11,5 @@
 - `luck.cpp` … 手札の運とラウンドの長さ
 - `draw.cpp` … 出せない確率と引く枚数の式を、実際に配って確かめる
 - `site.cpp` `crosscheck.cjs` … 公開しているゲームのコードを動かして、勝つ割合と点を照合
+- `strong.cjs` … CPU「つよい」の強さを、ゲームのコードで測る
 - `make-article.py` … 出力から記事を作る。`--check` で食いちがいを見る。全部やり直すなら `sh run-all.sh`

@@ -175,7 +175,7 @@
 <li><strong>親になったら、手札にいちばん多いマークを出す。</strong>その中では、いちばん強い札を選びます。</li>
 <li><strong>だれかが山札を引いたら、そのマークをおぼえる。</strong>親になったら、もう一度そのマークを出します。</li>
 <li><strong>AやKを残すかどうかは、どちらでもほぼ同じ。</strong></li>
-<li><strong>この出しかたで、CPU2人を相手に47.9%勝てます。</strong>同じ強さなら33.3%です。</li></ul></div>
+<li><strong>この出しかたで、CPU「ふつう」2人を相手に47.9%勝てます。</strong>同じ強さなら33.3%です。</li></ul></div>
 
 <h2 id="senko">これまでに分かっていたこと</h2>
 <p>ページワンの勝ち方を計算した研究は、探しても見つかりませんでした。いちばん近いのは、手札をなくす速さを競う「UNO」の研究です。</p>
@@ -185,7 +185,7 @@
 
 <h2 id="oya">いちばん大事なのは、親のときに出すマーク</h2>
 <p>ほかの打ちかたは同じにして、親のときの出しかただけを変えました。</p>
-<div class="info-box obfig"><p class="info-box-title">CPU2人を相手に、勝った割合</p><svg viewBox="0 0 340 280" role="img" aria-label="親のときの出しかたと勝つ割合" style="width:100%;height:auto;display:block"><text x="0" y="13">多いマーク＋引いた人を見る</text><path d="M0 19h266.0q4 0 4 4v10q0 4 -4 4H0z" fill="#0b7ab8"/><text x="278.0" y="33" font-weight="700">47.9%</text><text x="0" y="59">多いマークだけを見る</text><path d="M0 65h245.7q4 0 4 4v10q0 4 -4 4H0z" fill="#b9a58c"/><text x="257.7" y="79" font-weight="700">44.3%</text><text x="0" y="105">いちばん強い札</text><path d="M0 111h214.7q4 0 4 4v10q0 4 -4 4H0z" fill="#b9a58c"/><text x="226.7" y="125" font-weight="700">38.8%</text><text x="0" y="151">いちばん弱い札</text><path d="M0 157h210.2q4 0 4 4v10q0 4 -4 4H0z" fill="#b9a58c"/><text x="222.2" y="171" font-weight="700">38.0%</text><text x="0" y="197">でたらめ（全部の番で）</text><path d="M0 203h198.4q4 0 4 4v10q0 4 -4 4H0z" fill="#b9a58c"/><text x="210.4" y="217" font-weight="700">35.9%</text><text x="0" y="243">少ないマークから</text><path d="M0 249h192.7q4 0 4 4v10q0 4 -4 4H0z" fill="#b9a58c"/><text x="204.7" y="263" font-weight="700">34.9%</text></svg></div>
+<div class="info-box obfig"><p class="info-box-title">CPU「ふつう」2人を相手に、勝った割合</p><svg viewBox="0 0 340 280" role="img" aria-label="親のときの出しかたと勝つ割合" style="width:100%;height:auto;display:block"><text x="0" y="13">多いマーク＋引いた人を見る</text><path d="M0 19h266.0q4 0 4 4v10q0 4 -4 4H0z" fill="#0b7ab8"/><text x="278.0" y="33" font-weight="700">47.9%</text><text x="0" y="59">多いマークだけを見る</text><path d="M0 65h245.7q4 0 4 4v10q0 4 -4 4H0z" fill="#b9a58c"/><text x="257.7" y="79" font-weight="700">44.3%</text><text x="0" y="105">いちばん強い札</text><path d="M0 111h214.7q4 0 4 4v10q0 4 -4 4H0z" fill="#b9a58c"/><text x="226.7" y="125" font-weight="700">38.8%</text><text x="0" y="151">いちばん弱い札</text><path d="M0 157h210.2q4 0 4 4v10q0 4 -4 4H0z" fill="#b9a58c"/><text x="222.2" y="171" font-weight="700">38.0%</text><text x="0" y="197">でたらめ（全部の番で）</text><path d="M0 203h198.4q4 0 4 4v10q0 4 -4 4H0z" fill="#b9a58c"/><text x="210.4" y="217" font-weight="700">35.9%</text><text x="0" y="243">少ないマークから</text><path d="M0 249h192.7q4 0 4 4v10q0 4 -4 4H0z" fill="#b9a58c"/><text x="204.7" y="263" font-weight="700">34.9%</text></svg></div>
 <p class="knote">3人で32万ラウンドずつ。3人が同じ強さなら33.3%です。「でたらめ」だけは、追いかける番もでたらめに出します。</p>
 <p>いちばん悪いのは、<strong>少ないマークから片づける</strong>出しかたでした。1枚しかないマークを出すと、手札からそのマークが消えます。次にだれかがそのマークを出すと、山札を引くことになります。</p>
 <p>強い札から順に出すのも、よくありませんでした。場には勝てても、手札のマークがかたよりやすいからだと考えられます。</p>
@@ -201,10 +201,11 @@
 <h2 id="tsuyoi">強い札は、残しても残さなくても同じ</h2>
 <p>「おすすめ」の打ちかたは、次の4つだけです。</p>
 <ol><li>親のときは、上の数え方でマークを選び、その中のいちばん強い札を出す。</li><li>追いかけるときは、勝てる札の中でいちばん弱い札を出す。</li><li>勝てないなら、いちばん弱い札を出す。</li><li>ジョーカーは、手札が2枚になるか、ほかに出せる札がなくなるまで使わない。</li></ol>
-<p>ここから1つずつ変えて、CPUと戦わせました。</p>
-<div class="table-wrap"><table class="card-table"><thead><tr><th>打ちかた</th><th>3人で遊ぶ</th><th>4人で遊ぶ</th></tr></thead><tbody><tr><td><strong>おすすめ</strong></td><td class="card-num">47.9%</td><td class="card-num">32.8%</td></tr><tr><td>AとKを手札3枚まで残す</td><td class="card-num">47.9%</td><td class="card-num">32.7%</td></tr><tr><td>AとKを最後の1枚まで残す</td><td class="card-num">47.3%</td><td class="card-num">32.0%</td></tr><tr><td>追うとき、いつも弱い札</td><td class="card-num">45.5%</td><td class="card-num">31.3%</td></tr><tr><td>追うとき、いつも強い札</td><td class="card-num">45.4%</td><td class="card-num">31.4%</td></tr><tr><td>ジョーカーをすぐ使う</td><td class="card-num">46.6%</td><td class="card-num">30.8%</td></tr><tr><td>親で残り2枚のとき、弱い札から</td><td class="card-num">44.4%</td><td class="card-num">30.2%</td></tr><tr><td>CPUの打ちかた</td><td class="card-num">33.4%</td><td class="card-num">25.1%</td></tr></tbody></table></div>
+<p>ここから1つずつ変えて、CPU「ふつう」と戦わせました。</p>
+<div class="table-wrap"><table class="card-table"><thead><tr><th>打ちかた</th><th>3人で遊ぶ</th><th>4人で遊ぶ</th></tr></thead><tbody><tr><td><strong>おすすめ</strong></td><td class="card-num">47.9%</td><td class="card-num">32.8%</td></tr><tr><td>AとKを手札3枚まで残す</td><td class="card-num">47.9%</td><td class="card-num">32.7%</td></tr><tr><td>AとKを最後の1枚まで残す</td><td class="card-num">47.3%</td><td class="card-num">32.0%</td></tr><tr><td>追うとき、いつも弱い札</td><td class="card-num">45.5%</td><td class="card-num">31.3%</td></tr><tr><td>追うとき、いつも強い札</td><td class="card-num">45.4%</td><td class="card-num">31.4%</td></tr><tr><td>ジョーカーをすぐ使う</td><td class="card-num">46.6%</td><td class="card-num">30.8%</td></tr><tr><td>親で残り2枚のとき、弱い札から</td><td class="card-num">44.4%</td><td class="card-num">30.2%</td></tr><tr><td>CPU「ふつう」の打ちかた</td><td class="card-num">33.4%</td><td class="card-num">25.1%</td></tr></tbody></table></div>
 <p class="knote">勝った割合。32万ラウンドずつ。同じ強さなら、3人で33.3%、4人で25%です。「残す」は、追いかける番にほかの札を出せるときの話です。</p>
 <p>AとKを残しても、勝つ割合は1%分も変わりません。追いかけるときに出せるのは、同じマークの札だけ。選べる場面が少ないので、差がつきにくいのです。</p>
+<p>この「おすすめ」は、ページワンのCPU「つよい」としてそのまま遊べます。設定で選んでみてください。</p>
 <h3>残り2枚で親なら、強いほうから</h3>
 <p>強い札を先に出して場に勝てば、また親です。<strong>親なら最後の1枚は何でも出せるので、そのままあがれます</strong>。弱い札から出すと、最後の1枚のマークが合うのを待つことになります。</p>
 
@@ -214,7 +215,7 @@
 <p class="knote">マークの種類は、ジョーカーがない手札だけで数えました。</p>
 <p><strong>ジョーカーの力は圧倒的</strong>で、3人なら74.1%勝てます。どのマークにも出せて、必ず次の親になれます。マークは、散らばっているほど有利でした。</p>
 <h3>すぐ終わるか、泥沼になるか</h3>
-<p>CPU2人との対戦では、半分のラウンドが5周以内に終わりました。ところが、<strong>11.9%は50周をこえています</strong>。みんなの手札が増えると、どのマークも出せるようになり、だれも一気には減らせなくなるためと考えられます。最初の数周で引かないことが、とても大切です。</p>
+<p>CPU「ふつう」2人との対戦では、半分のラウンドが5周以内に終わりました。ところが、<strong>11.9%は50周をこえています</strong>。みんなの手札が増えると、どのマークも出せるようになり、だれも一気には減らせなくなるためと考えられます。最初の数周で引かないことが、とても大切です。</p>
 
 <h2 id="rule">ルールを変えても同じか</h2>
 <div class="table-wrap"><table class="card-table"><thead><tr><th>ルール（3人）</th><th>おすすめ</th><th>引いた人を見ない</th><th>強い札から</th><th>少ないマークから</th></tr></thead><tbody><tr><td>初期設定</td><td class="card-num">47.9%</td><td class="card-num">44.3%</td><td class="card-num">38.8%</td><td class="card-num">34.9%</td></tr><tr><td>ジョーカー上がり禁止</td><td class="card-num">48.2%</td><td class="card-num">44.6%</td><td class="card-num">39.0%</td><td class="card-num">35.1%</td></tr><tr><td>7枚ずつ配る</td><td class="card-num">53.0%</td><td class="card-num">48.4%</td><td class="card-num">38.4%</td><td class="card-num">32.2%</td></tr><tr><td>出せないとき引くのは1枚だけ</td><td class="card-num">45.1%</td><td class="card-num">41.0%</td><td class="card-num">39.8%</td><td class="card-num">39.4%</td></tr></tbody></table></div>
@@ -224,11 +225,11 @@
 <div class="info-box"><p class="info-box-title">確かめたこと</p><ul>
 <li><b>本物のゲームとの照合。</b>公開しているゲームのプログラムを直接動かし、4通りの組み合わせで15,000ラウンドずつ遊ばせました。勝つ割合と点数の差は、どれも偶然のゆれで説明できる大きさでした。</li>
 <li><b>引く枚数の照合。</b>式で出した平均3.5枚は、実際に配って数えた結果と合いました。</li></ul></div>
-<p>「おすすめ」は、いちばん強い打ちかたではありません。相手の手札を何通りも想像して先まで打ってみるプログラムは、CPU2人を相手に51.9%勝ちました。「おすすめ」は47.9%なので、差は大きくありません。</p>
+<p>「おすすめ」は、いちばん強い打ちかたではありません。相手の手札を何通りも想像して先まで打ってみるプログラムは、CPU「ふつう」2人を相手に51.9%勝ちました。「おすすめ」は47.9%なので、差は大きくありません。</p>
 <p>対戦の数字は、プログラムどうしのものです。人が相手なら割合は変わります。「ページワン！」の宣言忘れは、ないものとして計算しました。</p>
 <h3>計算に使ったもの</h3>
 <ul><li><code>hub/analysis/page-one/po.hpp</code> — ルールと打ちかた</li><li><code>hub/analysis/page-one/match.cpp</code> — 打ちかたとルールの比較</li><li><code>hub/analysis/page-one/luck.cpp</code> — 手札の運とラウンドの長さ</li><li><code>hub/analysis/page-one/draw.cpp</code> — 引く枚数の式と照合</li><li><code>hub/analysis/page-one/crosscheck.cjs</code> — 本物のゲームとの照合</li></ul>
-<a href="/games/page-one" class="cta">ページワンであそぶ<span class="cta-sub">無料・登録不要。CPU対戦つき</span></a>
+<a href="/games/page-one" class="cta">ページワンであそぶ<span class="cta-sub">無料・登録不要。CPUの強さは2段階</span></a>
 
 
 

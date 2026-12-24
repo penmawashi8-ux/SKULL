@@ -75,7 +75,7 @@ export const RESEARCH: Record<string, Research> = {
   gomoku: { level: 'part', finding: '先手必勝が証明されているのは15×15の盤。11×11では、白の2手目20通りのうち5通りで黒の必勝を確かめました。残りは分かっていません。', href: a('gomoku-complete-analysis') },
   sevens: { level: 'measured', finding: '止めは3回とも使ってよいと分かりました。「ふつう」3人が相手だと、止めない人の1位は22.5%、3回止める人は51.7%です。', href: a('sevens-complete-analysis') },
   daifugo: { level: 'measured', finding: '強いカードを最後まで残すと、「ふつう」3人が相手のときの1位は40.9%から35.5%に減りました。弱いペアを崩さないことのほうが大事です。', href: a('daifugo-complete-analysis') },
-  'page-one': { level: 'measured', finding: '手札に多いマークから出すのが基本です。山札を引いた人のマークもねらうと、CPU2人を相手に勝つ割合が44.3%から47.9%に上がりました。', href: a('pageone-complete-analysis') },
+  'page-one': { level: 'measured', finding: '手札に多いマークから出すのが基本です。山札を引いた人のマークもねらうと、CPU「ふつう」2人を相手に勝つ割合が44.3%から47.9%に上がりました。', href: a('pageone-complete-analysis') },
   coup: { level: 'todo', finding: 'うそは、どのくらいの割合でつくのがいちばん得か。' },
   bomb: { level: 'todo', finding: '爆弾を伏せる割合と、宣言する枚数のつり合い。' },
   'pig-tail': { level: 'todo', finding: '順番だけで、どれだけ有利不利が出るか。' },
