@@ -45,8 +45,10 @@ int main(int ac, char **av) {
   R[mx + 1] = NULL; for (int t = mx; t >= 0; t--) { R[t] = calloc(CN[t] * (A + 1), sizeof(Rec)); if (!R[t]) { puts("メモリ不足"); return 1; } long n = 0;
     #pragma omp parallel for schedule(dynamic, 256) reduction(+:n)
     for (long i = 0; i < CN[t]; i++) for (int a = 0; a <= A; a++) { int b = T - t - a; if (b < 0 || b > B) continue; solve(t, CF[t][i], a, &R[t][i * (A + 1) + a]); n++; }
-    tot += n; if (!keep && t < mx) { free(R[t + 1]); R[t + 1] = NULL; } }
+    tot += n; if (!keep && t < mx && t > 0) { free(R[t + 1]); R[t + 1] = NULL; } }
   int s0 = NC - 1 - (N >> 1), s1 = N >> 1; printf("solve:%d:%d:%d %d %ld %ld\n", N, A, B, value(0, 0, A, s0, s1, 0), all, tot * NC * NC * 2);
+  /* 最初の1手ごとの値（先手から見て 1勝ち -1負け） */
+  { u8 W[16] = { 0 }, o[MC]; mkopen(W, o); int L[8], n = steps(o, s0, s1, L); printf("root:%d:%d:%d", N, A, B); for (int i = 0; i < n; i++) printf(" %d %d", L[i], -value(0, 0, A, L[i], s1, 1)); if (A) for (int s = 0; s < NS; s++) for (int v = 1; v < 3; v++) printf(" %d %d", 100 + s * 2 + v - 1, -value(1, v * P3[s], A - 1, s0, s1, 1)); putchar('\n'); }
   /* でたらめに進めた局面と、その値・勝てる手（値がいちばん良い手）を書く: 盤 番 x y a b かべ… | 値 手… */
   unsigned rs = 12345; for (int k = 0; k < keep; k++) { int x = s0, y = s1, a = A, b = B, p = 0, code = 0, t = 0, len = 1 + rand_r(&rs) % 14; for (int z = 0;; z++) { u8 W[16], o[MC]; unpack(code, W); mkopen(W, o); int L[8], n = steps(o, p ? y : x, p ? x : y, L), mv[80], vl[80], nm = 0; for (int i = 0; i < n; i++) { int X = p ? x : L[i], Y = p ? L[i] : y; mv[nm] = L[i]; vl[nm++] = (p ? Y >= NC - N : X < N) ? 1 : -value(t, code, a, X, Y, 1 - p); }
       if (p ? b : a) for (int s = 0; s < NS; s++) for (int v = 1; v < 3; v++) if (fits(W, s, v)) { u8 W2[16], o2[MC]; memcpy(W2, W, 16); W2[s] = v; mkopen(W2, o2); if (!(reach(o2, 0) >> x & 1) || !(reach(o2, 1) >> y & 1)) continue; mv[nm] = 100 + s * 2 + v - 1; vl[nm++] = -value(t + 1, code + v * P3[s], a - !p, x, y, 1 - p); }

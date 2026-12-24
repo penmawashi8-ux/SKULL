@@ -1,0 +1,6 @@
+// 「かべの使いかた」にくせのある人と、ふつうに考える人の対局。どちらも1手 MS ミリ秒の読み。はじめの4手だけ、ゆらぎのある手で散らす
+// 引数: くせA くせB 広さ 秒 MS   くせ -なし n置かない f先に全部置く h相手が半分進むまで置かない k最後の2枚を残す r自分の歩数だけ見て進む
+require('../../public/play/kabe/engine.js'); const K = globalThis.Kabe; const [, , a, b, n_, sec, ms] = process.argv, n = +n_; let G = 0, w = 0, f = 0, dr = 0, pl = 0, wl = 0; const T = Date.now();
+const rule = { '-': null, n: () => (m) => m < 100, f: (g) => (g.left[g.turn] ? (m) => m > 99 : null), h: (g) => (K.dist(g, 1 - g.turn)[g.pos[1 - g.turn]] > (n - 1) / 2 ? (m) => m < 100 : null), k: (g) => (g.left[g.turn] <= 2 && K.dist(g, 1 - g.turn)[g.pos[1 - g.turn]] > 3 ? (m) => m < 100 : null) };
+while (Date.now() - T < sec * 1000) { const g = K.make(n, K.WALLS[n]), sd = G & 1, seen = [], cnt = {}; let k = 0; for (;; k++) { const c = g.turn === sd ? a : b, r = rule[c] && rule[c](g), m = K.think(g, k < 4 && !r ? 1 : 2, seen, +ms, r || undefined).m; const p = g.turn; K.play(g, m); if (m > 99) wl++; if (K.goal(g, p)) { if (p === sd) w++; if (!p) f++; break; } const z = K.key(g); seen.push(z); if ((cnt[z] = (cnt[z] || 0) + 1) >= 3 || k > 400) { dr++; break; } } G++; pl += k + 1; }
+console.log(`plan:${n}:${a}/${b} ${G} ${w} ${f} ${dr} ${pl} ${wl}`);

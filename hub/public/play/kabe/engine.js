@@ -68,12 +68,15 @@
     if (TT.size > 400000) TT.clear(); TT.set(h, { d: dep, v: best, m: bm, f: best >= be ? 1 : best <= a0 ? 2 : 0 }); return best;
   }
   /* 手を選ぶ。seen は、これまでに出た局面（くり返しを避ける） lv 0よわい 1ふつう 2つよい 3最強 */
-  function think(g, lv, seen, ms) {
-    g = copy(g); const L = moves(g), p = g.turn; if (L.length === 1) return { m: L[0], d: 0 }; const S = new Set(seen || []);
+  function think(g, lv, seen, ms, only) { // only は解析用。使ってよい手だけを残す
+    g = copy(g); let L = moves(g); if (only) { const F = L.filter(only); if (F.length) L = F; } const p = g.turn; if (L.length === 1) return { m: L[0], d: 0 }; const S = new Set(seen || []);
     const one = (m, noise) => { const h = play(copy(g), m); if (goal(h, p)) return 1e6; const d0 = dist(h, 0), d1 = dist(h, 1); return -val(h, d0, d1) - (S.has(key(h)) ? 25 : 0) + Math.random() * noise; };
-    if (lv < 2) { const W = lv ? L : L.filter((m) => m < 100 || Math.random() < .12); let b = null, bv = -1e9; for (const m of W) { const v = one(m, lv ? 6 : 34); if (v > bv) { bv = v; b = m; } } return { m: b, d: 1 }; }
+    if (lv < 2) { // よわいは1手先だけ。ふつうは相手の返しまで。どちらも見積もりに、ゆらぎを混ぜる
+      const W = lv ? L : L.filter((m) => m < 100 || Math.random() < .12); let b = null, bv = -1e9; stop = Date.now() + 2000; nodes = 0; TT.clear();
+      for (const m of W) { let v; if (lv) { const h = play(copy(g), m); try { v = goal(h, p) ? 1e6 : -search(h, 1, -1e9, 1e9, 1, false) - (S.has(key(h)) ? 25 : 0) + Math.random() * 22; } catch (e) { if (e !== 0) throw e; v = one(m, 22); } } else v = one(m, 34); if (v > bv) { bv = v; b = m; } } return { m: b, d: 1 };
+    }
     ms = ms || (lv === 2 ? 250 : 1300); stop = Date.now() + ms; nodes = 0; TT.clear(); const wide = lv === 3; let R = L.map((m) => ({ m: m, v: one(m, 1) })).sort((x, y) => y.v - x.v), done = 0; if (R[0].v > 1e5) return { m: R[0].m, d: 1 };
-    const cand = new Set(L.filter((m) => m < 100)); { const d = dist(g, 1 - p); for (const w of wallList(g, d, true)) cand.add(100 + w); } R = R.filter((x, i) => cand.has(x.m) || i < 12);
+    const cand = new Set(L.filter((m) => m < 100)); { const d = dist(g, 1 - p); for (const w of wallList(g, d, true)) cand.add(100 + w); } R = R.filter((x, i) => cand.has(x.m) && (!only || only(x.m)) || i < 12);
     try { for (let dep = 1; dep < (lv === 2 ? 4 : 30); dep++) { let al = -1e9; const N = []; for (const r of R) { const h = play(copy(g), r.m), rep = S.has(key(h)) ? 25 : 0; let v = -search(h, dep, -1e9, -al + rep, 1, wide) - rep; if (v < -1e8) v = -1e9; N.push({ m: r.m, v: v > al ? v : al - 1 - N.length * 1e-3 }); if (v > al) al = v; } R = N.sort((x, y) => y.v - x.v); done = dep + 1; if (Math.abs(R[0].v) > WIN - 100) break; } } catch (e) { if (e !== 0) throw e; }
     return { m: R[0].m, d: done, v: R[0].v, n: nodes };
   }

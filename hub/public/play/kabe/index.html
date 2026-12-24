@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<!-- ゲーム本体（iframe埋め込み用）。SEO上の正規ページは /games/kabe 側。 -->
+<meta name="robots" content="noindex" />
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+<title>かべで通せんぼ｜ボドゲ広場</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    font-family: 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
+    background: #cfdfe4;
+    color: #1f323b;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .screen { width: 100%; max-width: 520px; padding: 20px 16px 32px; }
+  .hidden { display: none !important; }
+
+  /* ── メニュー ── */
+  .menu-title-en { font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase; color: #1f323b; font-weight: 700; text-align: center; margin-bottom: 6px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+  .menu-title-en::before, .menu-title-en::after { content: ''; width: 22px; height: 1px; background: currentColor; opacity: 0.5; }
+  .menu-title { font-size: 25px; font-weight: 900; text-align: center; letter-spacing: 0.08em; margin-bottom: 4px; }
+  .menu-sub { font-size: 12px; color: #1f323b; text-align: center; margin-bottom: 26px; line-height: 1.7; }
+  .section-label { font-size: 11px; font-weight: 700; color: #1f323b; letter-spacing: 0.15em; margin: 18px 0 10px; }
+  .opt-row { display: flex; gap: 8px; }
+  .opt-btn {
+    flex: 1; padding: 13px 6px; border-radius: 14px; border: 2px solid rgba(31, 50, 59, 0.34);
+    background: rgba(31, 50, 59, 0.12); color: #1f323b;
+    font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.15s; font-family: inherit;
+  }
+  .opt-btn.sel { background: rgba(47, 93, 115, 0.26); border-color: #1f323b; color: #1f323b; }
+  .opt-btn:active { transform: scale(0.96); }
+  .opt-btn small { display: block; font-size: 10px; font-weight: 400; margin-top: 2px; }
+
+  .rule-card {
+    margin-top: 6px; border-radius: 16px; padding: 14px 16px;
+    background: rgba(47, 93, 115, 0.09);
+    border: 1.5px solid rgba(47, 93, 115, 0.38);
+  }
+  .rule-card + .rule-card { margin-top: 10px; }
+  .rule-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .rule-name { font-size: 14px; font-weight: 800; color: #1f323b; }
+  .rule-tag { font-size: 9px; font-weight: 700; color: #fff; background: #2f5d73; border-radius: 999px; padding: 2px 8px; letter-spacing: 0.08em; }
+  .rule-tag.std { color: #1f323b; background: rgba(31, 50, 59, 0.18); }
+  .rule-desc { font-size: 11.5px; color: #1f323b; line-height: 1.75; margin-top: 8px; }
+  .toggle {
+    position: relative; width: 52px; height: 28px; border-radius: 999px; border: none; cursor: pointer;
+    background: rgba(31, 50, 59, 0.36); transition: background 0.2s; flex-shrink: 0;
+  }
+  .toggle::after {
+    content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%;
+    background: #fff; transition: transform 0.2s;
+  }
+  .toggle.on { background: #2f5d73; }
+  .toggle.on::after { transform: translateX(24px); background: #eaf2f4; }
+
+  .start-btn {
+    display: block; width: 100%; margin-top: 26px; padding: 16px; border: none; border-radius: 999px;
+    background: #2f5d73; color: #fff; font-size: 16px; font-weight: 900;
+    letter-spacing: 0.1em; cursor: pointer; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.26); font-family: inherit;
+    transition: transform 0.15s;
+  }
+  .start-btn:active { transform: scale(0.97); }
+  .start-btn:disabled { opacity: 0.4; cursor: default; }
+
+  /* ── オンライン対戦 ── */
+  .online-box { margin-top: 6px; display: flex; flex-direction: column; gap: 10px; }
+  .online-note { font-size: 11px; color: #1f323b; line-height: 1.7; }
+  .join-row { display: flex; gap: 8px; }
+  .code-input {
+    flex: 1; min-width: 0; padding: 12px 14px; border-radius: 14px; border: 2px solid rgba(31, 50, 59, 0.38);
+    background: rgba(31, 50, 59, 0.14); color: #1f323b; font-size: 16px; font-weight: 800; letter-spacing: 0.25em;
+    text-transform: uppercase; font-family: inherit; outline: none;
+  }
+  .code-input:focus { border-color: #1f323b; }
+  .join-btn {
+    padding: 12px 20px; border-radius: 14px; border: 2px solid rgba(47, 93, 115, 0.55);
+    background: rgba(47, 93, 115, 0.16); color: #1f323b; font-size: 13px; font-weight: 800;
+    cursor: pointer; font-family: inherit; flex-shrink: 0;
+  }
+  .online-status {
+    border-radius: 14px; padding: 14px 16px; background: rgba(31, 50, 59, 0.12);
+    border: 1.5px solid rgba(31, 50, 59, 0.29); font-size: 12px; line-height: 1.8;
+    color: #1f323b; word-break: break-all;
+  }
+  .online-status .room-code { font-size: 26px; font-weight: 900; letter-spacing: 0.3em; color: #1f323b; }
+  .copy-btn {
+    margin-top: 8px; padding: 9px 16px; border-radius: 999px; border: 1.5px solid rgba(47, 93, 115, 0.55);
+    background: rgba(47, 93, 115, 0.14); color: #1f323b; font-size: 12px; font-weight: 800;
+    cursor: pointer; font-family: inherit;
+  }
+
+  /* ── ゲーム画面 ── */
+  .hud { display: flex; align-items: stretch; gap: 8px; margin-bottom: 10px; }
+  .p-chip {
+    flex: 1; border-radius: 14px; padding: 8px 12px; border: 2px solid rgba(31, 50, 59, 0.24);
+    background: rgba(31, 50, 59, 0.10); transition: all 0.25s; display: flex; align-items: center; gap: 10px;
+  }
+  .p-chip.active { border-color: #1f323b; background: rgba(47, 93, 115, 0.18); }
+  .p-chip.done { opacity: 0.5; }
+  .p-chip svg { width: 26px; height: 26px; flex-shrink: 0; }
+  .p-chip .p-name { font-size: 10px; font-weight: 700; color: #1f323b; }
+  .p-chip .p-goal { font-size: 13px; font-weight: 900; line-height: 1.2; }
+  .hud-mid { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 46px; }
+  .hud-vs { font-size: 11px; font-weight: 900; color: #1f323b; letter-spacing: 0.1em; }
+  .hud-rule { font-size: 9px; font-weight: 700; color: #1f323b; margin-top: 2px; white-space: nowrap; }
+
+  .banner {
+    min-height: 34px; display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 800; margin-bottom: 10px; border-radius: 12px;
+    color: #1f323b; background: rgba(31, 50, 59, 0.10);
+    padding: 6px 12px; text-align: center; line-height: 1.5; transition: all 0.2s;
+  }
+  .banner.good { color: #1f323b; background: rgba(47, 93, 115, 0.20); }
+  .banner.bonus { color: #fff; background: #2f5d73; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.3); }
+
+  .chips { display: flex; gap: 6px; margin-bottom: 8px; }
+  .chip { flex: 1; min-width: 0; display: flex; align-items: center; gap: 5px; padding: 7px 8px; border: 2px solid #4a3524; border-radius: 11px; background: #fffaf0; font-size: 11px; font-weight: 700; }
+  .chip.active { background: #ffd277; }
+  .chip .cn { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; }
+  .chip b { font-size: 17px; font-weight: 900; }
+  .cdot { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid #4a3524; flex-shrink: 0; }
+  .chip .cn small { display: block; font-size: 10px; font-weight: 500; }
+  .chip i { font-style: normal; font-size: 11px; }
+  .board-wrap { background: #d9b98c; border: 4px solid #4a3524; border-radius: 10px; padding: 3px; }
+  .board-wrap svg { display: block; width: 100%; height: auto; touch-action: manipulation; }
+  .hit { fill: transparent; cursor: pointer; } svg .ghost { animation: gh 1s ease-in-out infinite alternate; } @keyframes gh { from { opacity: 1; } to { opacity: .55; } }
+  .dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #4a3524; flex-shrink: 0; }
+  .ctl-row .ctl-btn { flex: 1; }
+
+  /* ── 操作まわり ── */
+  .ctl-row { display: flex; gap: 8px; margin-top: 10px; }
+  .ctl-btn {
+    flex: 1; padding: 11px 4px; border-radius: 13px; border: 2px solid rgba(47, 93, 115, 0.5);
+    background: rgba(47, 93, 115, 0.15); color: #1f323b; font-size: 12.5px; font-weight: 800;
+    cursor: pointer; font-family: inherit;
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  }
+  .ctl-btn:disabled { opacity: 0.35; cursor: default; }
+  .ctl-btn.warn { border-color: rgba(176, 58, 58, 0.55); background: rgba(176, 58, 58, 0.14); }
+  .ctl-btn:active:not(:disabled) { transform: scale(0.96); }
+
+  .side-note { font-size: 10px; text-align: center; margin-top: 10px; color: #1f323b; opacity: 0.85; line-height: 1.6; }
+
+  .quit-row { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 16px; }
+  .icon-btn {
+    width: 36px; height: 36px; border-radius: 50%; display: inline-flex; align-items: center;
+    justify-content: center; cursor: pointer; font-family: inherit;
+    background: rgba(31, 50, 59, 0.14); border: 1px solid rgba(31, 50, 59, 0.29); color: #1f323b;
+  }
+  .icon-btn.off { opacity: 0.55; }
+  .quit-btn {
+    background: rgba(31, 50, 59, 0.14); border: 1px solid rgba(31, 50, 59, 0.29); color: #1f323b;
+    font-size: 11px; font-weight: 700; border-radius: 999px; padding: 8px 20px; cursor: pointer; font-family: inherit;
+  }
+
+  /* ── 結果オーバーレイ ── */
+  .overlay {
+    position: fixed; inset: 0; background: rgba(207, 223, 228, 0.86); z-index: 50;
+    display: flex; align-items: center; justify-content: center; padding: 24px;
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  }
+  .result-box {
+    width: 100%; max-width: 340px; border-radius: 22px; padding: 30px 24px; text-align: center;
+    background: #eaf2f4; border: 2px solid rgba(47, 93, 115, 0.45);
+    box-shadow: 0 12px 40px rgba(90, 120, 135, 0.4);
+  }
+  .result-title { font-size: 22px; font-weight: 900; margin-bottom: 6px; }
+  .result-detail { font-size: 13px; color: #1f323b; margin-bottom: 22px; line-height: 1.7; }
+  .result-btns { display: flex; flex-direction: column; gap: 10px; }
+  .r-btn { padding: 13px; border-radius: 999px; border: none; font-size: 14px; font-weight: 800; cursor: pointer; font-family: inherit; }
+  .r-btn.primary { background: #2f5d73; color: #fff; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.24); }
+  .r-btn.ghost { background: rgba(31, 50, 59, 0.17); color: #1f323b; border: 1px solid rgba(31, 50, 59, 0.34); }
+  .home-link {
+    display: block; margin: 20px auto 0; text-align: center;
+    font-size: 12px; color: #1f323b; text-decoration: underline;
+    text-underline-offset: 3px; padding: 8px;
+  }
+  .home-link:active { opacity: 0.6; }
+</style>
+</head>
+<body>
+
+<!-- ── メニュー画面 ── -->
+<div class="screen" id="menu">
+  <p class="menu-title-en"><span>Wall Maze</span></p>
+  <h1 class="menu-title">かべで通せんぼ</h1>
+  <p class="menu-sub">1歩進むか、かべを1枚置くか。<br />先に反対がわの列に着いたほうの勝ち。</p>
+
+  <p class="section-label" data-icon="gamepad">あそびかた</p>
+  <div class="opt-row" id="mode-row">
+    <button class="opt-btn sel" data-mode="cpu">CPUと対戦</button>
+    <button class="opt-btn" data-mode="pvp">2人で<small>（1台で交互に）</small></button>
+    <button class="opt-btn" data-mode="online">オンライン対戦<small>（2人）</small></button>
+  </div>
+
+  <div id="online-block" class="hidden">
+    <p class="section-label" data-icon="globe">オンライン対戦</p>
+    <div class="online-box">
+      <button class="join-btn" id="quick-btn" style="width:100%;padding:14px;" data-icon="dice">野良マッチで対戦相手を探す</button>
+      <input class="code-input" id="quick-pass" maxlength="12" placeholder="あいことば（任意）" autocomplete="off" style="letter-spacing:normal;font-size:13px;" />
+      <p class="online-note" style="margin:0;">あいことば無しなら誰とでも、入れると同じあいことばの人とだけマッチします。</p>
+      <div style="height:1px;background:rgba(43, 35, 64, 0.24);margin:4px 0;"></div>
+      <button class="join-btn" id="host-btn" style="width:100%;padding:14px;" data-icon="key">部屋を作って友達を招待する</button>
+      <div class="join-row">
+        <input class="code-input" id="join-code" maxlength="4" inputmode="numeric" pattern="[0-9]*" placeholder="数字4ケタ" autocomplete="off" />
+        <button class="join-btn" id="join-btn">参加する</button>
+      </div>
+      <div class="online-status hidden" id="online-status"></div>
+      <p class="online-note">
+        部屋を作ると数字4ケタの部屋コードが表示されます。友達に伝えて「参加する」に入力してもらえば対戦開始。
+        盤の広さは部屋を作った側（野良マッチでは先に待っていた側）のものが適用されます。
+        ※P2P通信のため、一部のネットワーク環境では接続できないことがあります。
+      </p>
+    </div>
+  </div>
+
+  <div id="level-block">
+    <p class="section-label" data-icon="cpu">CPUの強さ</p>
+    <div class="opt-row" id="level-row">
+      <button class="opt-btn" data-level="0">よわい</button>
+      <button class="opt-btn sel" data-level="1">ふつう</button>
+      <button class="opt-btn" data-level="2">つよい</button>
+      <button class="opt-btn" data-level="3">最強</button>
+    </div>
+    <p class="section-label" data-icon="flag">順番</p>
+    <div class="opt-row" id="order-row">
+      <button class="opt-btn sel" data-order="random">おまかせ</button>
+      <button class="opt-btn" data-order="first">先手</button>
+      <button class="opt-btn" data-order="second">後手</button>
+    </div>
+  </div>
+
+  <p class="section-label" data-icon="target">盤の広さ</p>
+  <div class="opt-row" id="size-row">
+    <button class="opt-btn" data-size="5">小さい<small>5×5・かべ3枚</small></button>
+    <button class="opt-btn sel" data-size="7">ふつう<small>7×7・かべ6枚</small></button>
+    <button class="opt-btn" data-size="9">広い<small>9×9・かべ10枚</small></button>
+  </div>
+
+  <button class="start-btn" id="start-btn" data-icon="play:17"><span>ゲームスタート</span></button>
+
+  <a class="home-link" href="/" target="_top">← ボドゲ広場へもどる</a>
+</div>
+
+<!-- ── ゲーム画面 ── -->
+<div class="screen hidden" id="game">
+  <div class="chips" id="chips"></div>
+  <div class="banner" id="banner"></div>
+  <div class="board-wrap"><svg id="board" aria-label="盤"></svg></div>
+  <div class="ctl-row hidden" id="wall-tools">
+    <button class="ctl-btn" id="stop-btn"><span>やめる</span></button>
+    <button class="ctl-btn" id="turn-btn" data-icon="refresh:14"><span>向きを変える</span></button>
+    <button class="ctl-btn" id="put-btn" data-icon="check:14"><span>かべを置く</span></button>
+  </div>
+  <div class="ctl-row" id="play-tools"><button class="ctl-btn" id="undo-btn" data-icon="undo:14"><span>1手もどす</span></button></div>
+  <p class="side-note" id="side-note"></p>
+  <div class="quit-row">
+    <button class="icon-btn" id="sfx-btn" title="音"></button>
+    <button class="quit-btn" id="quit-btn" data-icon="back:15"><span>メニューにもどる</span></button>
+  </div>
+</div>
+
+<!-- ── 結果 ── -->
+<div class="overlay hidden" id="overlay">
+  <div class="result-box">
+    <p class="result-title" id="result-title"></p>
+    <p class="result-detail" id="result-detail"></p>
+    <div class="result-btns">
+      <button class="r-btn primary" id="retry-btn">もう一度あそぶ</button>
+      <button class="r-btn ghost" id="look-btn">盤を見る</button>
+      <button class="r-btn ghost" id="menu-btn">メニューにもどる</button>
+    </div>
+  </div>
+</div>
+
+<!-- あそびかた（/play/lib/rules.js が読む） -->
+<template id="rules-body">
+  <p class="goal">自分のコマを、<b>反対がわの列のどれかのマス</b>まで先に進めた人の勝ちです。</p>
+  <h3>番が来たら、どちらか1つ</h3>
+  <ul>
+    <li><b>進む</b>：点線の丸がついたマスをタップします。たてとよこに1マスです。</li>
+    <li><b>かべを置く</b>：マスとマスのすき間の、角をタップします。もう一度タップすると向きが変わります。「かべを置く」で決まりです。</li>
+  </ul>
+  <h3>かべのきまり</h3>
+  <ul>
+    <li>かべは2マスぶんの長さで、コマは通れません。</li>
+    <li>かべどうしは、重なったり交わったりできません。</li>
+    <li><b>ゴールへの道を、全部ふさぐことはできません。</b>遠回りでも、道が1本残っていれば置けます。</li>
+    <li>置いたかべは、動かせません。</li>
+  </ul>
+  <h3>コマどうしがぶつかったら</h3>
+  <p>となりに相手がいるときは、まっすぐ跳びこせます。相手の後ろがかべか盤の外なら、相手の左右へ進めます。</p>
+  <h3>引き分け</h3>
+  <p>同じ形が3回あらわれたら、引き分けです。</p>
+</template>
+
+<script src="/play/lib/icons.js"></script>
+<script src="/play/lib/sfx.js"></script>
+<script src="/play/lib/peerjs.min.js"></script>
+<script src="/play/lib/p2p.js"></script>
+<script src="/play/lib/resume.js"></script>
+<script src="/play/kabe/engine.js"></script>
+<script>
+(() => {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const sfx = (n, a) => { try { bgSfx.play(n, a); } catch (e) { /* 音が出ないだけ */ } };
+  const K = window.Kabe, INK = '#4a3524', COL = ['#c8452f', '#2b6cb0'], PALE = ['#f7d9cf', '#d3e2f2'], P = 26;
+
+  /* ══════════════ 状態 ══════════════ log は、始めからの手の並び。盤はいつでも log から作り直せる */
+  let g = null, log = [], seen = [], mode = 'cpu', level = 1, size = 7, order = 'random', mySide = 0, phase = 'menu', busy = false, epoch = 0, net = null, ghost = null, lastV = 1, note = '', worker = null, wid = 0;
+  const nameOf = (p) => (mode === 'pvp' ? (p ? '青' : '赤') : p === mySide ? 'あなた' : mode === 'online' ? '相手' : 'CPU');
+  const canAct = () => phase === 'play' && !busy && (mode === 'pvp' || g.turn === mySide);
+  const flip = () => mode !== 'pvp' && mySide === 1;      // いつも、自分が手前から進むように見せる
+  const vc = (c) => (flip() ? g.n * g.n - 1 - c : c), vs = (s) => (flip() ? g.walls.length - 1 - s : s);
+  const steps = (h, p) => K.dist(h, p)[h.pos[p]];
+
+  /* ══════════════ 絵 ══════════════ */
+  const wallRect = (s, v, fill, extra) => { const m = g.n - 1, z = vs(s), x = z % m * P, y = Math.floor(z / m) * P; return '<rect ' + (v === 1 ? 'x="' + (x + .6) + '" y="' + (y + 21.4) + '" width="46.8" height="5.2"' : 'x="' + (x + 21.4) + '" y="' + (y + .6) + '" width="5.2" height="46.8"') + ' rx="1.6" fill="' + fill + '" stroke="' + INK + '" stroke-width="1" ' + (extra || '') + '/>'; };
+  function pawn(p) { const z = vc(g.pos[p]), x = z % g.n * P + 11, y = Math.floor(z / g.n) * P + 11; return '<g transform="translate(' + x + ' ' + y + ')"><ellipse cx="0" cy="7.4" rx="6.6" ry="2" fill="' + INK + '" opacity=".25"/><path d="M-6.4 7Q-5.6 .6 -2.6 -.6A4.3 4.3 0 1 1 2.6 -.6Q5.6 .6 6.4 7Z" fill="' + COL[p] + '" stroke="' + INK + '" stroke-width="1.3" stroke-linejoin="round"/><circle cx="-1.4" cy="-5" r="1.1" fill="#fff" opacity=".8"/></g>'; }
+  function board() {
+    const n = g.n, m = n - 1, act = canAct(), go = act ? K.steps(g) : [], lm = log[log.length - 1]; let h = '';
+    for (let c = 0; c < n * n; c++) { const z = vc(c), r = Math.floor(c / n), f = r === 0 ? PALE[0] : r === n - 1 ? PALE[1] : '#fffaf0'; h += '<rect x="' + z % n * P + '" y="' + Math.floor(z / n) * P + '" width="22" height="22" rx="3" fill="' + f + '" stroke="' + INK + '" stroke-width=".8"/>'; }
+    for (let s = 0; s < m * m; s++) if (g.walls[s]) h += wallRect(s, g.walls[s], lm === 100 + s * 2 + g.walls[s] - 1 ? '#f0a93a' : '#8a5a34');
+    if (ghost) h += wallRect(ghost.s, ghost.v, '#f0a93a', 'class="ghost"');
+    for (const c of go) { const z = vc(c); h += '<circle cx="' + (z % n * P + 11) + '" cy="' + (Math.floor(z / n) * P + 11) + '" r="7.4" fill="' + COL[g.turn] + '" fill-opacity=".16" stroke="' + COL[g.turn] + '" stroke-width="1.5" stroke-dasharray="3 2.4"/>'; }
+    h += pawn(0) + pawn(1);
+    if (act) { if (g.left[g.turn]) for (let s = 0; s < m * m; s++) { const z = vs(s); h += '<rect class="hit" data-s="' + s + '" x="' + (z % m * P + 11) + '" y="' + (Math.floor(z / m) * P + 11) + '" width="26" height="26"/>'; } for (const c of go) { const z = vc(c); h += '<circle class="hit" data-c="' + c + '" cx="' + (z % n * P + 11) + '" cy="' + (Math.floor(z / n) * P + 11) + '" r="9.4"/>'; } }
+    return h;
+  }
+  function update() {
+    const act = canAct(), W = g.n * P - 4, ps = flip() ? [1, 0] : [0, 1];
+    $('chips').innerHTML = ps.map((q) => '<div class="chip' + (phase === 'play' && g.turn === q ? ' active' : '') + '"><span class="dot" style="background:' + COL[q] + '"></span><span class="cn">' + nameOf(q) + '<small>かべ ' + g.left[q] + '枚</small></span><b><i>あと</i>' + steps(g, q) + '<i>歩</i></b></div>').join('');
+    $('board').setAttribute('viewBox', '-2 -2 ' + (W + 4) + ' ' + (W + 4)); $('board').innerHTML = board();
+    const b = $('banner'); let t = '', k = act ? 'good' : '';
+    if (phase === 'over') { t = $('result-title').textContent; k = 'bonus'; }
+    else if (ghost) { const h = K.copy(g), p = g.turn, a = [steps(g, p), steps(g, 1 - p)]; K.setWall(h, ghost.s, ghost.v, true); t = '相手 ' + a[1] + '→' + steps(h, 1 - p) + '歩　自分 ' + a[0] + '→' + steps(h, p) + '歩'; }
+    else if (note) t = note;
+    else if (act) t = (mode === 'pvp' ? nameOf(g.turn) + 'の番。' : '') + (g.left[g.turn] ? '進むか、すき間の角をタップ' : 'かべは使い切りました。進もう');
+    else t = nameOf(g.turn) + (mode === 'cpu' ? 'が考えています…' : 'の番です');
+    b.textContent = t; b.className = 'banner ' + k;
+    $('wall-tools').classList.toggle('hidden', !ghost); $('play-tools').classList.toggle('hidden', !!ghost || mode === 'online'); $('undo-btn').disabled = !canUndo();
+    $('side-note').textContent = '「あと」は、相手のコマが無いときの、ゴールまでの最短の歩数です。';
+  }
+
+  /* ══════════════ 操作 ══════════════ */
+  $('board').addEventListener('click', (ev) => {
+    if (!canAct()) return; const c = ev.target.closest('[data-c]'), s = ev.target.closest('[data-s]'); note = '';
+    if (c) { ghost = null; send(+c.dataset.c); return; } if (s) pickSlot(+s.dataset.s);
+  });
+  function pickSlot(s) {
+    if (ghost && ghost.s === s) { turnGhost(); return; }
+    const v = [lastV, 3 - lastV].find((x) => K.okWall(g, s, x)); if (!v) { ghost = null; note = [1, 2].some((x) => K.fits(g, s, x)) ? 'ゴールへの道を全部ふさぐので、置けません' : 'そこには、もう入りません'; sfx('bounce'); update(); return; }
+    ghost = { s: s, v: v }; sfx('pick'); update();
+  }
+  function turnGhost() { const v = 3 - ghost.v; if (K.okWall(g, ghost.s, v)) { ghost.v = lastV = v; sfx('flip'); update(); } else { sfx('bounce'); $('banner').textContent = 'この向きには置けません'; } }
+  $('turn-btn').addEventListener('click', () => { if (ghost && canAct()) turnGhost(); });
+  $('put-btn').addEventListener('click', () => { if (!ghost || !canAct()) return; const m = 100 + ghost.s * 2 + ghost.v - 1; lastV = ghost.v; ghost = null; send(m); });
+  $('stop-btn').addEventListener('click', () => { ghost = null; sfx('pick'); update(); });
+  const send = (m) => { if (mode === 'online') net.send({ t: 'mv', n: log.length, m: m }); play(m); };
+  function play(m) {
+    const p = g.turn; K.play(g, m); log.push(m); ghost = null; note = ''; const k = K.key(g); seen.push(k); sfx(m < 100 ? 'tap' : 'place');
+    if (K.goal(g, p)) { finish(p); return; } if (seen.filter((x) => x === k).length >= 3) { finish(-1); return; } update(); cpuTurn();
+  }
+  const canUndo = () => phase === 'play' && !busy && mode !== 'online' && (mode === 'pvp' ? log.length > 0 : g.turn === mySide && log.length >= 2);
+  $('undo-btn').addEventListener('click', () => { if (!canUndo()) return; const L = log.slice(0, mode === 'pvp' ? -1 : -2); rebuild(size, L); sfx('undo'); update(); cpuTurn(); });
+  function rebuild(n, L) { const h = K.make(n, K.WALLS[n]), S = [K.key(h)]; for (const m of L) { if (!Number.isInteger(m) || !K.legal(h, m)) return false; const p = h.turn; K.play(h, m); if (K.goal(h, p)) return false; S.push(K.key(h)); } g = h; log = L.slice(); seen = S; ghost = null; note = ''; return true; }
+  function cpuTurn() {
+    if (phase !== 'play' || mode !== 'cpu' || g.turn === mySide) return; const e = epoch, t0 = Date.now(), id = ++wid; busy = true; update();
+    const done = (m) => { if (e !== epoch || id !== wid) return; setTimeout(() => { if (e !== epoch || id !== wid) return; busy = false; play(m); }, Math.max(0, 550 - (Date.now() - t0))); }, own = () => setTimeout(() => { if (e === epoch && id === wid) done(K.think(g, level, seen, level === 3 ? 500 : 0).m); }, 60);
+    try { if (!worker) worker = new Worker('engine.js'); worker.onmessage = (ev) => { if (ev.data.id === id) done(ev.data.m); }; worker.onerror = () => { worker = { postMessage() { throw new Error('使えない'); } }; own(); }; worker.postMessage({ id: id, g: g, lv: level, seen: seen }); } catch (err) { own(); }
+  }
+  function finish(w) {
+    phase = 'over'; busy = false; const me = w >= 0 && (mode === 'pvp' || w === mySide);
+    $('result-title').textContent = w < 0 ? '引き分け' : mode === 'pvp' ? nameOf(w) + 'の勝ち！' : me ? 'あなたの勝ち！' : 'あなたの負け…';
+    $('result-detail').textContent = w < 0 ? '同じ形が3回あらわれました。' : log.length + '手で、' + nameOf(w) + 'がゴール。' + nameOf(1 - w) + 'は、あと' + steps(g, 1 - w) + '歩でした。'; update();
+    const e = epoch; setTimeout(() => { if (e !== epoch) return; $('overlay').classList.remove('hidden'); sfx(me || w < 0 ? 'win' : 'bad'); }, 800);
+  }
+
+  /* ══════════════ 開始 ══════════════ */
+  function show() { $('overlay').classList.add('hidden'); $('menu').classList.add('hidden'); $('game').classList.remove('hidden'); }
+  function newGame() { epoch++; phase = 'play'; busy = false; rebuild(size, []); show(); sfx('deal'); note = mode === 'pvp' ? '' : nameOf(0) + 'から始めます'; update(); cpuTurn(); }
+  let backToMenu = function () {
+    epoch++; phase = 'menu'; busy = false; ghost = null;
+    if (net) { try { net.close(); } catch (e) { /* noop */ } net = null; }
+    for (const i of ['overlay', 'game', 'online-status']) $(i).classList.add('hidden');
+    $('menu').classList.remove('hidden');
+  };
+
+  /* ══════════════ メニュー ══════════════ */
+  function pickRow(rowId, attr, onPick) { $(rowId).addEventListener('click', (e) => { const b = e.target.closest('[data-' + attr + ']'); if (b) { onPick(b.dataset[attr]); syncMenu(); sfx('pick'); } }); }
+  function syncMenu() {
+    for (const [r, a, v] of [['mode-row', 'mode', mode], ['level-row', 'level', String(level)], ['size-row', 'size', String(size)], ['order-row', 'order', order]])
+      [...$(r).children].forEach((x) => x.classList.toggle('sel', x.dataset[a] === v));
+    $('online-block').classList.toggle('hidden', mode !== 'online'); $('level-block').classList.toggle('hidden', mode !== 'cpu'); $('start-btn').classList.toggle('hidden', mode === 'online');
+  }
+  pickRow('mode-row', 'mode', (v) => { mode = v; }); pickRow('level-row', 'level', (v) => { level = +v; }); pickRow('size-row', 'size', (v) => { size = +v; }); pickRow('order-row', 'order', (v) => { order = v; });
+  const localStart = () => { mySide = mode === 'pvp' ? 0 : order === 'first' ? 0 : order === 'second' ? 1 : Math.floor(Math.random() * 2); newGame(); };
+  $('start-btn').addEventListener('click', localStart);
+  $('retry-btn').addEventListener('click', () => { if (net || mode === 'online') { backToMenu(); return; } localStart(); });
+  $('look-btn').addEventListener('click', () => $('overlay').classList.add('hidden'));
+  $('menu-btn').addEventListener('click', () => backToMenu()); $('quit-btn').addEventListener('click', () => backToMenu());
+
+  /* ══════════════ オンライン対戦（2人） ══════════════ */
+  function showStatus(html) { const s = $('online-status'); s.classList.remove('hidden'); s.innerHTML = html; }
+  function broken(title, detail) { if (phase === 'over') return; epoch++; phase = 'over'; busy = false; ghost = null; $('result-title').textContent = title; $('result-detail').textContent = detail; update(); $('overlay').classList.remove('hidden'); }
+  const desync = () => { broken('通信がずれました', 'おたがいの盤が食いちがったため、ここで終わりにします。'); if (net) net.close(); };
+  function netHandlers() {
+    return {
+      onSearch(text) {
+        showStatus(text + '<br /><button class="copy-btn" id="cancel-btn">さがすのをやめる</button>');
+        $('cancel-btn').addEventListener('click', () => { if (net) { net.close(); net = null; } $('online-status').classList.add('hidden'); });
+      },
+      onMatched() { /* 順番は、つながってから部屋を作った側が決める */ },
+      onReady(code) {
+        const url = new URL(location.href); url.searchParams.set('room', code);
+        showStatus('部屋コード <span class="room-code">' + code + '</span><br />友達はこの数字4ケタを「参加する」に入力してね。<br /><button class="copy-btn" id="copy-btn">招待URLをコピー</button>（URLから直接入ることもできます）<br />友達が来るのを待っています…');
+        $('copy-btn').addEventListener('click', () => navigator.clipboard?.writeText(url.toString()).then(() => { $('copy-btn').textContent = 'コピーしました！'; }, () => { /* 手でコピーしてもらう */ }));
+      },
+      onConnect() {
+        if (net && net.isHost) { const f = Math.random() < 0.5 ? 0 : 1; net.send({ t: 'cfg', size: size, first: f }); mySide = f; newGame(); }
+        else showStatus('接続しました！まもなく対戦が始まります…');
+      },
+      onData(d) {
+        if (!d || typeof d !== 'object') return;
+        if (d.t === 'cfg' && phase === 'menu' && net && !net.isHost) {
+          if (![5, 7, 9].includes(d.size)) return; size = d.size; mySide = d.first ? 0 : 1; syncMenu(); newGame(); return;
+        }
+        if (phase !== 'play' || d.t !== 'mv') return;
+        if (g.turn === mySide || d.n !== log.length || !Number.isInteger(d.m) || d.m < 0 || !K.legal(g, d.m)) { desync(); return; }
+        play(d.m);
+      },
+      onClose() {
+        if (mode !== 'online' || phase === 'over') return;
+        if (phase === 'menu') { showStatus('相手との接続が切れました。もう一度部屋を作り直してください。'); return; }
+        broken('接続が切れました', 'あいてとの通信が切れてしまいました。メニューから入り直してください。');
+      },
+      onError(e) { showStatus('' + BGP2P.errorText(e)); },
+    };
+  }
+  function openNet(f) { if (net) { try { net.close(); } catch (e) { /* noop */ } } net = f(); }
+  $('host-btn').addEventListener('click', () => { openNet(() => BGP2P.host('kabe', netHandlers())); showStatus('部屋を作っています…'); });
+  function join(code) { if (!/^\d{4}$/.test(code)) { showStatus('数字4ケタを入れてください。'); return; } openNet(() => BGP2P.join('kabe', code, netHandlers())); showStatus('つないでいます…'); }
+  $('join-btn').addEventListener('click', () => join($('join-code').value.trim()));
+  $('quick-btn').addEventListener('click', () => { openNet(() => BGP2P.quickMatch('kabe', $('quick-pass').value.trim(), netHandlers())); });
+
+  /* ══════════════ 途中から再開する ══════════════ */
+  const resume = BodogeResume('kabe', {
+    snapshot() { return !g || net || mode === 'online' || phase !== 'play' ? null : { log: log, mode: mode, level: level, size: size, order: order, mySide: mySide }; },
+    restore(s) {
+      if (!s || ![5, 7, 9].includes(s.size) || !Array.isArray(s.log) || !rebuild(s.size, s.log)) return false;
+      epoch++; ({ mode, level, size, order, mySide } = s); phase = 'play'; busy = false; syncMenu(); show(); update(); cpuTurn(); return true;
+    },
+  });
+  resume.watch();
+  const menuOnly = backToMenu; backToMenu = function () { menuOnly(); resume.clear(); };
+  const roomParam = new URLSearchParams(location.search).get('room');
+  if (roomParam && /^\d{4}$/.test(roomParam)) { mode = 'online'; syncMenu(); $('join-code').value = roomParam; join(roomParam); } else { syncMenu(); resume.restore(); }
+
+  /* ══════════════ 音 ══════════════ */
+  function paintSfx() { const off = bgSfx.muted(), b = $('sfx-btn'); bgSetIcon(b, off ? 'mute' : 'sound', 17); b.title = off ? '音を出す' : '音を消す'; b.classList.toggle('off', off); }
+  $('sfx-btn').addEventListener('click', () => { bgSfx.toggle(); paintSfx(); });
+  document.addEventListener('pointerdown', () => { try { bgSfx.arm(); } catch (e) { /* noop */ } }, { once: true });
+  paintSfx();
+
+  /* 自動テスト用の窓口 */
+  window.__kabe = { state: () => ({ log: log.slice(), turn: g && g.turn, phase: phase, mySide: mySide, busy: busy, ghost: ghost, key: g && K.key(g) }), g: () => g, can: canAct };
+})();
+</script>
+<!-- 駄菓子屋レトロ: もとの指定を後ろから塗り替える -->
+<style>:root{--g-strong:#7a4b2a;--g-on:#ffffff;--g-pale:#ecdcc6}</style>
+<link rel="stylesheet" href="/play/lib/theme-b.css">
+<script src="/play/lib/fit.js"></script>
+<script src="/play/lib/icons-auto.js"></script>
+<script src="/play/lib/rules.js"></script>
+</body>
+</html>
