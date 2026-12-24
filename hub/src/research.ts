@@ -80,7 +80,7 @@ export const RESEARCH: Record<string, Research> = {
   bomb: { level: 'todo', finding: '爆弾を伏せる割合と、宣言する枚数のつり合い。' },
   'pig-tail': { level: 'measured', finding: '手札がいちばん少ないときは、あえてめくるのが得。出すマークの選びかたと合わせると、3人で遊んだときの1位が33.5%から52.0%に上がりました。', href: a('pigtail-complete-analysis') },
   sugoroku: { level: 'measured', finding: '2人なら、先に振る人が53.4%勝ちます。「ドッスン」を入れても、遅れている人が勝つ割合は31.1%から32.8%になるだけでした。', href: a('sugoroku-complete-analysis') },
-  keiba: { level: 'todo', finding: '人気と実際の勝ちやすさは、どれだけ合っているか。' },
+  keiba: { level: 'measured', finding: '1番人気が勝つのは33.8%で、人気の順番は正しく当たっていました。見落とされているのは脚質です。「追い込み」は18.5%勝つのに、「差し」は8.3%でした。', href: a('virtual-keiba-complete-analysis') },
 }
 
 const playable = games.filter(g => g.status === 'available')

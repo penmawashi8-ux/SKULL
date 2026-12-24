@@ -178,11 +178,11 @@
 
     <h2>単勝オッズの計算方法</h2>
 
-    <p>単勝オッズは、そのレースの<strong>単勝全体の購入総額</strong>を<strong>その馬への単勝購入額</strong>で割ることで求められます。バーチャル競馬では、現実の競馬と異なり<strong>控除率なし（100%還元）</strong>で計算されます。</p>
+    <p>単勝オッズは、そのレースの<strong>単勝全体の購入総額</strong>を<strong>その馬への単勝購入額</strong>で割り、0.8を掛けて求めます。売り上げの<strong>80%を当たった人で分ける</strong>しくみで、これは実際の競馬の単勝・複勝と同じ割合です。</p>
 
     <div class="formula-box">
-      <p class="formula">単勝オッズ ＝ 単勝の購入総額 ÷ 対象馬への購入額</p>
-      <p class="formula-note">小数点第2位以下は切り捨て（最低オッズ 1.0）</p>
+      <p class="formula">単勝オッズ ＝ 単勝の購入総額 × 0.8 ÷ 対象馬への購入額</p>
+      <p class="formula-note">小数第1位まで（四捨五入）。最低オッズは1.0</p>
     </div>
 
     <h3>具体例：8頭立てレースで計算してみる</h3>
@@ -203,56 +203,56 @@
           <td class="num">1</td>
           <td>サンダーボルト</td>
           <td class="num">¥4,000</td>
-          <td class="odds-val">2.5</td>
+          <td class="odds-val">2.0</td>
         </tr>
         <tr>
           <td class="num">2</td>
           <td>クイックシルバー</td>
           <td class="num">¥2,000</td>
-          <td class="odds-val">5.0</td>
+          <td class="odds-val">4.0</td>
         </tr>
         <tr>
           <td class="num">3</td>
           <td>ムーンライダー</td>
           <td class="num">¥1,000</td>
-          <td class="odds-val">10.0</td>
+          <td class="odds-val">8.0</td>
         </tr>
         <tr>
           <td class="num">4</td>
           <td>スターダスト</td>
           <td class="num">¥500</td>
-          <td class="odds-val">20.0</td>
+          <td class="odds-val">16.0</td>
         </tr>
         <tr>
           <td class="num">5</td>
           <td>ファイヤーストーム</td>
           <td class="num">¥1,500</td>
-          <td class="odds-val">6.6</td>
+          <td class="odds-val">5.3</td>
         </tr>
         <tr>
           <td class="num">6</td>
           <td>アイスブレイカー</td>
           <td class="num">¥500</td>
-          <td class="odds-val">20.0</td>
+          <td class="odds-val">16.0</td>
         </tr>
         <tr>
           <td class="num">7</td>
           <td>ゴールドラッシュ</td>
           <td class="num">¥300</td>
-          <td class="odds-val">33.3</td>
+          <td class="odds-val">26.7</td>
         </tr>
         <tr>
           <td class="num">8</td>
           <td>シルバーアロー</td>
           <td class="num">¥200</td>
-          <td class="odds-val">50.0</td>
+          <td class="odds-val">40.0</td>
         </tr>
       </tbody>
     </table>
 
     <p>単勝の購入総額：¥4,000 + ¥2,000 + ¥1,000 + ¥500 + ¥1,500 + ¥500 + ¥300 + ¥200 ＝ <strong>¥10,000</strong></p>
 
-    <p>1番・サンダーボルトのオッズは ¥10,000 ÷ ¥4,000 ＝ <strong>2.5倍</strong>。8番・シルバーアローは ¥10,000 ÷ ¥200 ＝ <strong>50.0倍</strong>です。</p>
+    <p>1番・サンダーボルトのオッズは ¥10,000 × 0.8 ÷ ¥4,000 ＝ <strong>2.0倍</strong>。8番・シルバーアローは ¥10,000 × 0.8 ÷ ¥200 ＝ <strong>40.0倍</strong>です。</p>
 
     <h3>払い戻し額の計算</h3>
 
@@ -270,22 +270,22 @@
       </div>
       <div class="calc-row">
         <span class="calc-label">単勝オッズ</span>
-        <span class="calc-value">2.5倍</span>
+        <span class="calc-value">2.0倍</span>
       </div>
       <div class="calc-row">
         <span class="calc-label">払い戻し額</span>
-        <span class="calc-value highlight">¥2,500</span>
+        <span class="calc-value highlight">¥2,000</span>
       </div>
     </div>
 
-    <p>穴馬の8番・シルバーアローに¥500賭けて1着なら：¥500 × 50.0 ＝ <strong>¥25,000</strong>。少額でも大きなリターンになります。</p>
+    <p>穴馬の8番・シルバーアローに¥500賭けて1着なら：¥500 × 40.0 ＝ <strong>¥20,000</strong>。少額でも大きなリターンになります。</p>
 
     <h2>複勝オッズの計算方法</h2>
 
     <p>複勝の払い戻しは、<strong>「外れ馬券のプールを3等分して各入賞グループへ配る」</strong>仕組みで計算されます。式は次のとおりです。</p>
 
     <div class="formula-box">
-      <p class="formula">複勝オッズ ＝ （W ＋ D ÷ 3） ÷ W</p>
+      <p class="formula">複勝オッズ ＝ （W ＋ D ÷ 3） × 0.8 ÷ W</p>
       <p class="formula-note">W＝自分の馬への投票総額　D＝外れ馬券（入賞しなかった馬への投票）の合計　3＝入賞頭数</p>
     </div>
 
@@ -309,49 +309,49 @@
           <td class="num">1</td>
           <td>サンダーボルト</td>
           <td class="num">¥3,000</td>
-          <td class="odds-val">1.3〜1.5</td>
+          <td class="odds-val">1.1〜1.3</td>
         </tr>
         <tr>
           <td class="num">2</td>
           <td>クイックシルバー</td>
           <td class="num">¥1,500</td>
-          <td class="odds-val">1.6〜2.4</td>
+          <td class="odds-val">1.3〜2.0</td>
         </tr>
         <tr>
           <td class="num">3</td>
           <td>ムーンライダー</td>
           <td class="num">¥600</td>
-          <td class="odds-val">3.1〜5.1</td>
+          <td class="odds-val">2.5〜4.1</td>
         </tr>
         <tr>
           <td class="num">4</td>
           <td>スターダスト</td>
           <td class="num">¥300</td>
-          <td class="odds-val">5.6〜9.3</td>
+          <td class="odds-val">4.5〜7.5</td>
         </tr>
         <tr>
           <td class="num">5</td>
           <td>ファイヤーストーム</td>
           <td class="num">¥1,500</td>
-          <td class="odds-val">1.6〜2.4</td>
+          <td class="odds-val">1.3〜2.0</td>
         </tr>
         <tr>
           <td class="num">6</td>
           <td>アイスブレイカー</td>
           <td class="num">¥800</td>
-          <td class="odds-val">2.5〜4.0</td>
+          <td class="odds-val">2.0〜3.2</td>
         </tr>
         <tr>
           <td class="num">7</td>
           <td>ゴールドラッシュ</td>
           <td class="num">¥600</td>
-          <td class="odds-val">3.1〜5.1</td>
+          <td class="odds-val">2.5〜4.1</td>
         </tr>
         <tr>
           <td class="num">8</td>
           <td>シルバーアロー</td>
           <td class="num">¥700</td>
-          <td class="odds-val">2.8〜4.5</td>
+          <td class="odds-val">2.2〜3.6</td>
         </tr>
       </tbody>
     </table>
@@ -368,21 +368,21 @@
       <p class="calc-title">確定オッズ：1番・3番・5番それぞれの計算</p>
       <div class="calc-row">
         <span class="calc-label">1番（W＝¥3,000）</span>
-        <span class="calc-value">（¥3,000 ＋ ¥1,300）÷ ¥3,000 ＝ <span style="color: #354a12">1.4倍</span></span>
+        <span class="calc-value">（¥3,000 ＋ ¥1,300）× 0.8 ÷ ¥3,000 ＝ <span style="color: #354a12">1.1倍</span></span>
       </div>
       <div class="calc-row">
         <span class="calc-label">3番（W＝¥600）</span>
-        <span class="calc-value">（¥600 ＋ ¥1,300）÷ ¥600 ＝ <span style="color: #354a12">3.1倍</span></span>
+        <span class="calc-value">（¥600 ＋ ¥1,300）× 0.8 ÷ ¥600 ＝ <span style="color: #354a12">2.5倍</span></span>
       </div>
       <div class="calc-row">
         <span class="calc-label">5番（W＝¥1,500）</span>
-        <span class="calc-value">（¥1,500 ＋ ¥1,300）÷ ¥1,500 ＝ <span style="color: #354a12">1.8倍</span></span>
+        <span class="calc-value">（¥1,500 ＋ ¥1,300）× 0.8 ÷ ¥1,500 ＝ <span style="color: #354a12">1.5倍</span></span>
       </div>
     </div>
 
-    <p>同じレースでも馬によって確定オッズが異なります。1番（大人気）への票が¥3,000と多かったため恩恵が薄まり1.4倍止まり。3番（穴馬）は票が¥600と少なかったため同じ¥1,300の上乗せが3.1倍という高い倍率に変換されています。</p>
+    <p>同じレースでも馬によって確定オッズが異なります。1番（大人気）への票が¥3,000と多かったため恩恵が薄まり1.1倍止まり。3番（穴馬）は票が¥600と少なかったため同じ¥1,300の上乗せが2.5倍という高い倍率に変換されています。</p>
 
-    <p>3番に¥1,000を複勝で買っていた場合の払い戻しは <strong>¥1,000 × 3.1倍 ＝ ¥3,100</strong> です。</p>
+    <p>3番に¥1,000を複勝で買っていた場合の払い戻しは <strong>¥1,000 × 2.5倍 ＝ ¥2,500</strong> です。</p>
 
     <h2>オッズがリアルタイムで動く理由</h2>
 
@@ -421,7 +421,7 @@
 
     <h2>最低オッズと払い戻しの保証</h2>
 
-    <p>バーチャル競馬では、オッズの最低値は<strong>1.0倍</strong>です。つまり購入額と同額が最低限戻ってくる計算になります。ただし実際にオッズがちょうど1.0倍になることは稀で、人気馬の複勝でも1.3〜1.5倍程度になるのが一般的です。</p>
+    <p>バーチャル競馬では、オッズの最低値は<strong>1.0倍</strong>です。つまり購入額と同額が最低限戻ってくる計算になります。ただし実際にオッズがちょうど1.0倍になることは稀で、人気馬の複勝なら1.1〜1.5倍くらいになるのが一般的です。</p>
 
     <p>的中した場合の払い戻しは購入額の分も含んだ金額（購入額 × オッズ）が所持金に加算される仕様です。例えばオッズ2.5倍で¥1,000購入して的中すると、¥1,000が消費されたあとに¥2,500が戻り、差し引き<strong>+¥1,500の利益</strong>となります。</p>
 
@@ -430,7 +430,7 @@
     <p>バーチャル競馬の馬券払い戻しは、シンプルな原則で動いています。</p>
 
     <ul>
-      <li>購入総額をみんなで山分けするパリミュチュエル方式</li>
+      <li>購入総額の80%を当たった人で山分けするパリミュチュエル方式</li>
       <li>人気が集まるほどオッズが下がる（穴馬ほどオッズが上がる）</li>
       <li>単勝は1着のみ、複勝は3着以内で的中</li>
       <li>払い戻し額 ＝ 自分の購入額 × 最終オッズ</li>
@@ -453,6 +453,7 @@
     <div class="related">
       <p class="related-title">関連記事</p>
       <div class="related-list">
+        <a href="/blog/virtual-keiba-complete-analysis.html" class="related-link">バーチャル競馬の人気は当たっている？｜120万レースで分かった狙い目</a>
         <a href="/blog/virtual-keiba-guide.html" class="related-link">バーチャル競馬の遊び方ガイド｜予想・観戦を無料で楽しむオンラインゲーム</a>
         <a href="/blog/friends-online-boardgame.html" class="related-link">友達とオンラインボードゲームを楽しむ方法｜準備ゼロで始める完全ガイド</a>
         <a href="/blog/free-online-boardgames.html" class="related-link">無料で遊べるオンラインボードゲームおすすめ5選【ブラウザ完結・登録不要】</a>
