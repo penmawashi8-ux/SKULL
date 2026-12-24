@@ -969,6 +969,10 @@
     const deadline = Date.now() + (N <= 5 ? 900 : N <= 7 ? 1200 : 1500);
     const root = scored.slice(0, N <= 5 ? 14 : 12);
     let best = root[0][1];
+    // 読みは本物の盤 B に仮の石を置いて進める。時間切れは途中から抜けてくるので、
+    // 仮の石が残る（盤に知らない石が現れたり、そのマスを選んで固まったりする）。
+    // 抜けたあとは必ずこの控えに戻す。
+    const before = B.slice();
     for (let depth = 2; depth <= 7; depth++) {
       let bv = -99999, bi = -1, alpha = -99999;
       try {
@@ -980,6 +984,7 @@
           if (bv > alpha) alpha = bv;
         }
       } catch (e) {
+        B.set(before);
         break;   // 時間切れ。この深さは捨てて、ひとつ浅い答えを使う
       }
       best = bi;
@@ -1221,7 +1226,7 @@
   const resume = BodogeResume('hex', {
     snapshot: () => {
       const playing = !$('game').classList.contains('hidden');
-      if (!playing || isOnline() || busy || swapPhase || isCpuTurn()) return null;
+      if (!playing || over || isOnline() || busy || swapPhase || isCpuTurn()) return null;
       if (!$('overlay').classList.contains('hidden')) return null;
       return { mode: settings.mode, level: settings.level, size: settings.size,
         swapRule: settings.swapRule, wallRule: settings.wallRule,

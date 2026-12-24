@@ -133,7 +133,9 @@
   .pcard .s { font-size: 14px; line-height: 1.2; }
   .pcard.red { color: #5c4733; }
   .pcard.black { color: #5c4733; }
-  .pcard.joker-face { color: #7b59a6; font-size: 10px; }
+  .pcard.joker-face { color: #7b59a6; }
+  /* 文字の大きさは .r が決めるので、こちらで指定しないと「JOKER」が札からはみ出す */
+  .pcard.joker-face .r { font-size: 11px; }
   .pcard.back {
     background: #dfd1b6;
     border: 2px solid rgba(136, 118, 97, 0.4); color: #5c4733;
@@ -257,7 +259,7 @@
 <div class="screen hidden" id="game">
   <div class="hud" id="hud"></div>
   <div class="banner" id="banner"></div>
-  <p class="table-label" id="victim-label" data-icon="hand">引く相手の手札</p>
+  <p class="table-label" id="victim-label" data-icon="hand"><span id="victim-text">引く相手の手札</span></p>
   <div class="victim-hand" id="victim-hand"></div>
   <p class="table-label" data-icon="hand">あなたの手札</p>
   <div class="my-hand" id="my-hand"></div>
@@ -306,9 +308,14 @@
 <script src="/play/lib/peerjs.min.js"></script>
 <script src="/play/lib/p2p.js"></script>
 <script src="/play/lib/resume.js"></script>
+<script src="/play/lib/timers.js"></script>
 <script>
 (() => {
   'use strict';
+
+  // 進行中の予約（CPUの手・演出の続き）は、メニューへ戻るとき全部捨てる
+  const timers = BodogeTimers();
+  const setTimeout = timers.set, clearTimeout = timers.clear;
 
   // カード: 0..51 = 通常札（rank = id % 13）、52,53 = ジョーカー
   const JOKER1 = 52, JOKER2 = 53;
@@ -533,7 +540,8 @@
     vh.innerHTML = '';
     vh.classList.toggle('disabled', !(awaitingDraw && isMe(current)) || gameOver);
     if (victim >= 0 && !gameOver) {
-      $('victim-label').textContent = '' + names[victim] + 'の手札から1枚引く';
+      $('victim-text').textContent = names[victim] + 'の手札から1枚引く';
+      $('victim-label').style.visibility = '';
       hands[victim].forEach((c, i) => {
         const el = document.createElement('div');
         el.className = 'pcard back';
@@ -542,7 +550,7 @@
         vh.appendChild(el);
       });
     } else {
-      $('victim-label').textContent = '';
+      $('victim-label').style.visibility = 'hidden';
     }
 
     // 自分の手札
@@ -999,7 +1007,7 @@
 
   // メニューに戻ったら続きは捨てる（やめたはずの対戦に引き戻さないため）
   const backToMenuOnly = backToMenu;
-  backToMenu = function () { resume.clear(); backToMenuOnly.apply(null, arguments); };
+  backToMenu = function () { timers.stop(); resume.clear(); backToMenuOnly.apply(null, arguments); };
 
   $('start-btn').addEventListener('click', () => startGame());
   $('retry-btn').addEventListener('click', () => {

@@ -432,9 +432,14 @@
 <script src="/play/lib/peerjs.min.js"></script>
 <script src="/play/lib/p2p.js"></script>
 <script src="/play/lib/resume.js"></script>
+<script src="/play/lib/timers.js"></script>
 <script>
 (() => {
   'use strict';
+
+  // 進行中の予約（CPUの手・演出の続き）は、メニューへ戻るとき全部捨てる
+  const timers = BodogeTimers();
+  const setTimeout = timers.set, clearTimeout = timers.clear;
 
   // カード: 0..51 = 通常札（強さ順 3<4<…<K<A<2）、52,53 = ジョーカー
   // rank = id % 13（0=3 … 12=2）、suit = floor(id / 13)（0♠ 1♥ 2♦ 3♣）
@@ -2592,7 +2597,7 @@
         field: field, current: current, lastPlayer: lastPlayer,
         revolution: revolution, direction: direction, elevenBack: elevenBack,
         bindSuits: bindSuits ? [...bindSuits] : null, rankLock: rankLock,
-        roundStarted: roundStarted,
+        roundStarted: roundStarted, passed: [...passedNow], seenRank: seenRank,
         finishedOrder: finishedOrder, foulOrder: foulOrder, demotedOrder: demotedOrder,
         session: session,
       };
@@ -2628,6 +2633,11 @@
       rankLock = RANK_LOCKS[s.rankLock] ? s.rankLock : null;
       // 古い保存には無い。場に札が出ているなら、1手目はもう済んでいる
       roundStarted = s.roundStarted !== undefined ? !!s.roundStarted : !!s.field;
+      // パスした人の記録は「全員パスしたら場が流れる」の判定に使う。
+      // 戻さないと、パス済みの人がもう1回ずつパスするまで場が流れない
+      passedNow = new Set(Array.isArray(s.passed) ? s.passed : []);
+      // CPU が残り札を数えるのに使う。古い保存には無い
+      seenRank = Array.isArray(s.seenRank) ? s.seenRank.slice() : new Array(13).fill(0);
       finishedOrder = (s.finishedOrder || []).slice();
       foulOrder = (s.foulOrder || []).slice();
       demotedOrder = (s.demotedOrder || []).slice();
@@ -2665,7 +2675,7 @@
 
   // メニューに戻ったら続きは捨てる（やめたはずの対戦に引き戻さないため）
   const backToMenuOnly = backToMenu;
-  backToMenu = function () { resume.clear(); backToMenuOnly.apply(null, arguments); };
+  backToMenu = function () { timers.stop(); resume.clear(); backToMenuOnly.apply(null, arguments); };
 
   $('start-btn').addEventListener('click', () => startGame());
   $('retry-btn').addEventListener('click', () => {

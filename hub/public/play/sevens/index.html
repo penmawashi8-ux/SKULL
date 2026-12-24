@@ -163,7 +163,9 @@
   .pcard .s { font-size: 13px; line-height: 1.2; }
   .pcard.red { color: #5c4733; }
   .pcard.black { color: #5c4733; }
-  .pcard.joker { color: #7b59a6; font-size: 10px; }
+  .pcard.joker { color: #7b59a6; }
+  /* 文字の大きさは .r が決めるので、こちらで指定しないと「JOKER」が札からはみ出す */
+  .pcard.joker .r { font-size: 11px; }
 
   .act-row { display: flex; gap: 10px; margin-top: 10px; }
   .act-btn {
@@ -283,7 +285,7 @@
   <div class="banner" id="banner"></div>
   <div class="board" id="board"></div>
   <div class="hand-wrap">
-    <p class="hand-label" id="hand-label" data-icon="hand">あなたの手札（光っているカードを置ける）</p>
+    <p class="hand-label" id="hand-label" data-icon="hand"><span id="hand-text">あなたの手札（光っているカードを置ける）</span></p>
     <div class="hand" id="hand"></div>
   </div>
   <div class="act-row">
@@ -335,9 +337,14 @@
 <script src="/play/lib/peerjs.min.js"></script>
 <script src="/play/lib/p2p.js"></script>
 <script src="/play/lib/resume.js"></script>
+<script src="/play/lib/timers.js"></script>
 <script>
 (() => {
   'use strict';
+
+  // 進行中の予約（CPUの手・演出の続き）は、メニューへ戻るとき全部捨てる
+  const timers = BodogeTimers();
+  const setTimeout = timers.set, clearTimeout = timers.clear;
 
   // カード: id = suit*13 + rank（rank 0=A … 6=7 … 12=K）、52,53 = ジョーカー
   const JOKER1 = 52;
@@ -641,7 +648,7 @@
       handEl.innerHTML = '<p style="font-size:12px;color:#5c4733;font-weight:700;padding:20px 4px;">あがり！みんなの結末を見届けよう</p>';
     }
 
-    $('hand-label').textContent = selJoker >= 0 ? 'ジョーカーの置き場所を盤面からタップ'
+    $('hand-text').textContent = selJoker >= 0 ? 'ジョーカーの置き場所を盤面からタップ'
       : 'あなたの手札（光っているカードを置ける）';
 
     $('pass-btn').textContent = 'パス（残り' + Math.max(0, MAX_PASS - passes[myIndex]) + '回）';
@@ -1481,7 +1488,7 @@
 
   // メニューに戻ったら続きは捨てる（やめたはずの対戦に引き戻さないため）
   const backToMenuOnly = backToMenu;
-  backToMenu = function () { resume.clear(); backToMenuOnly.apply(null, arguments); };
+  backToMenu = function () { timers.stop(); resume.clear(); backToMenuOnly.apply(null, arguments); };
 
   $('start-btn').addEventListener('click', () => startGame());
   $('retry-btn').addEventListener('click', () => {

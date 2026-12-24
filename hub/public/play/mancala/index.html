@@ -362,9 +362,14 @@
 <script src="/play/lib/peerjs.min.js"></script>
 <script src="/play/lib/p2p.js"></script>
 <script src="/play/lib/resume.js"></script>
+<script src="/play/lib/timers.js"></script>
 <script>
 (() => {
   'use strict';
+
+  // 進行中の予約（CPUの手・演出の続き）は、メニューへ戻るとき全部捨てる
+  const timers = BodogeTimers();
+  const setTimeout = timers.set, clearTimeout = timers.clear;
 
   // 盤の位置の番号。穴がP個のとき
   //   0 .. P-1      先手（下の列）の穴
@@ -1010,7 +1015,7 @@
 
   // メニューに戻ったら続きは捨てる（やめたはずの対戦に引き戻さないため）
   const backToMenuOnly = backToMenu;
-  backToMenu = function () { resume.clear(); backToMenuOnly.apply(null, arguments); };
+  backToMenu = function () { timers.stop(); resume.clear(); backToMenuOnly.apply(null, arguments); };
 
   $('start-btn').addEventListener('click', () => startGame());
   $('retry-btn').addEventListener('click', () => startGame());
