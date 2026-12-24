@@ -48,3 +48,5 @@ analysis/minishogi/minishogi
 analysis/minishogi/perft
 analysis/minishogi/out_feat.txt
 analysis/minishogi/part_*.txt
+analysis/machinami/pilot
+analysis/machinami/dump

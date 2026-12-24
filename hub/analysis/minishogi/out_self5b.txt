@@ -1,0 +1,3 @@
+self d5-5 REP0 n 87 w 42 l 41 dr 4 rep 4 ply 3677
+self d5-5 REP0 n 92 w 46 l 44 dr 2 rep 2 ply 3671
+self d5-5 REP0 n 93 w 56 l 36 dr 1 rep 2 ply 3719

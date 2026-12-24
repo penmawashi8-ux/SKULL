@@ -316,7 +316,7 @@
 
   <div class="banner" id="banner">あなたの番です</div>
   <div class="board" id="board"></div>
-  <p class="side-note" id="side-note">下の列があなたの穴。石をまく向きは右まわり（→）です。</p>
+  <p class="side-note" id="side-note">下の列があなたの穴。石は反時計回り（下の列では左から右）にまきます。</p>
 
   <div class="quit-row">
     <button class="icon-btn" id="sfx-btn" title="音"></button>
@@ -343,7 +343,7 @@
   <ol>
     <li>下の列があなたの穴、上の列が相手の穴です。右はしがあなたのゴール、左はしが相手のゴール。</li>
     <li>自分の番は、<b>自分の穴のうち石が入っているものを1つ</b>えらびます。</li>
-    <li>その穴の石を全部手に取り、<b>右まわりに、となりの穴からひとつずつ</b>置いていきます。</li>
+    <li>その穴の石を全部手に取り、<b>反時計回りに、となりの穴からひとつずつ</b>置いていきます。</li>
     <li>自分のゴールは通ります。<b>相手のゴールは飛ばします</b>（相手のゴールには1個も入りません）。</li>
     <li>最後の1個が<b>自分のゴール</b>に入ったら、続けてもう1手打てます。</li>
   </ol>
@@ -639,7 +639,7 @@
     $('hud-rule').classList.toggle('hidden', star < 0);
     $('side-note').textContent = (settings.rule === 'kalah'
       ? 'カラハ（取りあり）。' : 'ベーシック（取りなし・先に空にしたら勝ち）。')
-      + '石をまく向きは右まわりです。';
+      + '石は反時計回りにまきます。';
 
     buildBoard();
     $('menu').classList.add('hidden');

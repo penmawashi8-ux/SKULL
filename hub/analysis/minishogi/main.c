@@ -40,7 +40,7 @@ int main(int ac, char **av) {
     int d[2] = { A(4, 4), A(4, 4) }; REP = A(5, 1); static int w[120][4]; for (int i = rn(120); time(0) - t0 < lim; i = (i + 1) % 120) { setup(&p, ORD[i]); w[i][game(p, d, 40, 0, 0).w]++; }
     for (int i = 0; i < 120; i++) { printf("setup d%d REP%d ", d[0], REP); for (int j = 0; j < 5; j++) printf("%.3s", PN + 1 + 3 * (ORD[i][j] - 1)); printf(" w %d l %d dr %d\n", w[i][1], w[i][2], w[i][3]); }
   } else if (!strcmp(c, "pick")) {   /* 秒 深さ 千日手: picks.txt の並べ方だけを、別の種でやり直す */
-    int id[32], n = 0; static int w[32][4]; FILE *f = fopen("picks.txt", "r"); while (n < 32 && fscanf(f, "%d", &id[n]) == 1) n++; fclose(f);
+    int id[64], n = 0; static int w[64][4]; FILE *f = fopen(ac > 6 ? av[6] : "picks.txt", "r"); while (n < 64 && fscanf(f, "%d", &id[n]) == 1) n++; fclose(f);
     int d[2] = { A(4, 4), A(4, 4) }; REP = A(5, 1); for (int i = rn(n); time(0) - t0 < lim; i = (i + 1) % n) { setup(&p, ORD[id[i]]); w[i][game(p, d, 40, 0, 0).w]++; }
     for (int i = 0; i < n; i++) { printf("pick d%d REP%d ", d[0], REP); for (int j = 0; j < 5; j++) printf("%.3s", PN + 1 + 3 * (ORD[id[i]][j] - 1)); printf(" w %d l %d dr %d\n", w[i][1], w[i][2], w[i][3]); }
   } else if (!strcmp(c, "feat")) {   /* 秒 深さ: 局面の駒の差と勝敗（value.py が駒の値打ちを出す） */

@@ -1,0 +1,4 @@
+#include "machi.h"
+int main(void) { init(); printf("種類 %d\n", NK);
+  for (N = 5; N <= 7; N++) for (int k = 0; k < 6; k++) { int lv[6][2] = { {0,0},{1,0},{1,1},{2,1},{3,2},{3,3} }; double w[2] = { 0 }, sc[2] = { 0 }, hole = 0, big = 0; int n = 0, tl = 0; clock_t t = clock(); double brk = 0, mvn = 0; while (clock() - t < CLOCKS_PER_SEC * 1.2) { St S; deal(&S, 2); int f = n & 1; S.turn = f; while (ready(&S)) { Mv m[600]; brk += moves(&S, m); mvn++; int a = S.turn; int g = put(&S, pick(&S, lv[k][a], 1)); if (g > big) big = g; } n++; hole += S.left; sc[0] += S.score[0]; sc[1] += S.score[1]; if (S.score[0] > S.score[1]) w[0]++; else if (S.score[0] < S.score[1]) w[1]++; else tl++; }
+    printf("%d×%d 強さ%d-%d 局%d 勝%.1f%% 負%.1f%% 点%.1f-%.1f 空き%.2f 最大%g 手の数%.0f\n", N, N, lv[k][0], lv[k][1], n, 100 * w[0] / n, 100 * w[1] / n, sc[0] / n, sc[1] / n, hole / n, big, brk / mvn); } }
