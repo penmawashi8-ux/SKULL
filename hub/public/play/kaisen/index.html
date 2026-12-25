@@ -441,7 +441,7 @@
     $('result-title').textContent = mode === 'pvp' ? nameOf(w) + 'の勝ち！' : me ? 'あなたの勝ち！' : 'あなたの負け…';
     $('result-detail').textContent = shots[w] + '発で、相手の船を全部見つけました。';
     if (mode === 'online' && net) net.send({ t: 'reveal', ships: S.sides[mySide].ships }); update();
-    const e = epoch; setTimeout(() => { if (e !== epoch) return; $('overlay').classList.remove('hidden'); sfx(me ? 'win' : 'bad'); }, 900);
+    const e = epoch; setTimeout(() => { if (e !== epoch) return; BGP2P.result(net, mode === 'online'); flushLater(); $('overlay').classList.remove('hidden'); sfx(me ? 'win' : 'bad'); }, 900);
   }
   /* オンラインの終わりに届く、相手の船の場所。いままでの返事と合うかを確かめる */
   function reveal(ships) {
@@ -474,15 +474,22 @@
   $('t-sonar').addEventListener('click', () => { sonar = !sonar; syncMenu(); sfx('pick'); }); $('t-again').addEventListener('click', () => { again = !again; syncMenu(); sfx('pick'); }); $('t-apart').addEventListener('click', () => { apart = !apart; syncMenu(); sfx('pick'); });
   const localStart = () => { mySide = 0; newGame(); };
   $('start-btn').addEventListener('click', localStart);
-  $('retry-btn').addEventListener('click', () => { if (net || mode === 'online') { backToMenu(); return; } localStart(); });
+  $('retry-btn').addEventListener('click', () => { if (mode === 'online') { if (net && net.isHost && BGP2P.alive(net)) hostStart(); else backToMenu(); return; } localStart(); });
   $('look-btn').addEventListener('click', () => $('overlay').classList.add('hidden'));
   $('menu-btn').addEventListener('click', () => backToMenu()); $('quit-btn').addEventListener('click', () => backToMenu());
 
   /* ══════════════ オンライン対戦（2人） ══════════════ */
   function showStatus(html) { const s = $('online-status'); s.classList.remove('hidden'); s.innerHTML = html; }
-  function broken(title, detail) { if (phase === 'over') return; epoch++; phase = 'over'; busy = false; ghost = null; $('result-title').textContent = title; $('result-detail').textContent = detail; update(); $('overlay').classList.remove('hidden'); }
+  function broken(title, detail) { if (phase === 'over') return; epoch++; phase = 'over'; busy = false; $('result-title').textContent = title; $('result-detail').textContent = detail; update(); BGP2P.result(null, true); $('overlay').classList.remove('hidden'); }
   const desync = () => { broken('通信がずれました', 'おたがいの盤が食いちがったため、ここで終わりにします。'); if (net) net.close(); };
-  function netHandlers() {
+  /** 部屋を作った側が設定を送って始める。「もう一度」でも同じものを使う */
+  function hostStart() { mySide = 0; const f = Math.random() < 0.5 ? 0 : 1; net.send({ t: 'cfg', size: size, apart: apart, again: again, sonar: sonar, first: f }); newGame(f); }
+  /* 自分の画面がまだ前の対局の動きの途中なら、次の開始の知らせと、それに続く手をためておく */
+  let later = null;
+  function flushLater() { if (later) setTimeout(() => { const q = later; later = null; if (q && net) q.forEach((d) => handlers.onData(d)); }, 1200); }
+  let handlers = null;
+  function netHandlers() { later = null; handlers = makeHandlers(); return handlers; }
+  function makeHandlers() {
     return {
       onSearch(text) {
         showStatus(text + '<br /><button class="copy-btn" id="cancel-btn">さがすのをやめる</button>');
@@ -494,13 +501,12 @@
         showStatus('部屋コード <span class="room-code">' + code + '</span><br />友達はこの数字4ケタを「参加する」に入力してね。<br /><button class="copy-btn" id="copy-btn">招待URLをコピー</button>（URLから直接入ることもできます）<br />友達が来るのを待っています…');
         $('copy-btn').addEventListener('click', () => navigator.clipboard?.writeText(url.toString()).then(() => { $('copy-btn').textContent = 'コピーしました！'; }, () => { /* 手でコピーしてもらう */ }));
       },
-      onConnect() {
-        if (net && net.isHost) { mySide = 0; const f = Math.random() < 0.5 ? 0 : 1; net.send({ t: 'cfg', size: size, apart: apart, again: again, sonar: sonar, first: f }); newGame(f); }
-        else showStatus('接続しました！まもなく対戦が始まります…');
-      },
+      onConnect() { if (net && net.isHost) hostStart(); else showStatus('接続しました！まもなく対戦が始まります…'); },
       onData(d) {
         if (!d || typeof d !== 'object') return;
-        if (d.t === 'cfg' && phase === 'menu' && net && !net.isHost) {
+        if (later) { if (later.length < 50) later.push(d); return; }
+        if (d.t === 'cfg' && net && !net.isHost && phase !== 'menu' && phase !== 'over') { later = [d]; return; }
+        if (d.t === 'cfg' && net && !net.isHost) {
           if (![8, 10].includes(d.size)) return;
           size = d.size; apart = !!d.apart; again = !!d.again; sonar = !!d.sonar; mySide = 1; syncMenu(); newGame(d.first ? 1 : 0); return;
         }
@@ -509,7 +515,7 @@
         if (phase !== 'play') return;
         const N2 = S.n * S.n, foe = S.sides[1 - mySide], okCell = (x) => Number.isInteger(x) && x >= 0 && x < N2;
         if (d.t === 'shot') { if (S.turn === mySide || wait || !okCell(d.s) || S.sides[mySide].view[d.s]) { desync(); return; } const res = K.shoot(S.n, F(), S.sides[mySide], d.s); res.cells = res.sunk >= 0 ? K.cells(S.n, F()[res.sunk], S.sides[mySide].ships[res.sunk].s, S.sides[mySide].ships[res.sunk].v) : []; net.send({ t: 'res', s: d.s, r: res }); after(d.s, res); }
-        else if (d.t === 'ping') { if (S.turn === mySide || wait || !sonar || !S.sides[mySide].sonar || !okCell(d.s)) { desync(); return; } const k = K.sonar(S.n, F(), S.sides[mySide], d.s); net.send({ t: 'pong', s: d.s, k: k }); pinged(d.s, k); }
+        else if (d.t === 'ping') { if (S.turn === mySide || wait || !sonar || !S.sides[1 - mySide].sonar || !okCell(d.s)) { desync(); return; } const k = K.sonar(S.n, F(), S.sides[mySide], d.s); net.send({ t: 'pong', s: d.s, k: k }); pinged(d.s, k); }
         else if (d.t === 'res' && wait && wait.a === 'shot' && d.s === wait.s && d.r && typeof d.r.hit === 'boolean') {
           const q = d.r; if (q.hit) { foe.view[d.s] = 2; if (q.sunk >= 0) { if (!Array.isArray(q.cells) || q.cells.length !== F()[q.sunk] || !q.cells.every((x) => okCell(x) && foe.view[x] === 2)) { desync(); return; } q.cells.forEach((x) => { foe.view[x] = 3; }); foe.alive[q.sunk] = 0; foe.found[q.sunk] = q.cells; } } else foe.view[d.s] = 1;
           wait = null; after(d.s, q);
@@ -517,7 +523,9 @@
         else desync();
       },
       onClose() {
-        if (mode !== 'online' || phase === 'over') return;
+        if (mode !== 'online') return;
+        later = null;
+        if (phase === 'over') { BGP2P.result(net, true); return; }
         if (phase === 'menu') { showStatus('相手との接続が切れました。もう一度部屋を作り直してください。'); return; }
         broken('接続が切れました', 'あいてとの通信が切れてしまいました。メニューから入り直してください。');
       },
@@ -534,7 +542,7 @@
   const resume = BodogeResume('kaisen', {
     snapshot() { return !S || net || mode === 'online' || (phase !== 'play' && phase !== 'place') ? null : { S: S, mode: mode, level: level, size: size, apart: apart, again: again, sonar: sonar, phase: phase, placing: placing, shots: shots, last: last, cover: mode === 'pvp', turn: busy && mode === 'pvp' ? 1 - S.turn : S.turn }; },
     restore(s) {
-      if (!s || !s.S || ![8, 10].includes(s.size) || !Array.isArray(s.S.sides) || !s.S.sides.every((d) => d && K.okFleet(s.size, K.SIZE[s.size], d.ships, s.apart) && d.view.length === s.size * s.size)) return false;
+      if (!s || !s.S || ![8, 10].includes(s.size) || ![0, 1].includes(s.placing) || !Array.isArray(s.shots) || !Array.isArray(s.last) || !Array.isArray(s.S.sides) || !s.S.sides.every((d) => d && K.okFleet(s.size, K.SIZE[s.size], d.ships, s.apart) && d.view.length === s.size * s.size)) return false;
       epoch++; ({ S, mode, level, size, apart, again, sonar, phase, placing, shots, last, cover } = s); S.turn = s.turn; mySide = 0; note = ''; busy = false; wait = null; pinging = false; meReady = foeReady = false; sel = -1; syncMenu(); show(); update(); cpuTurn(); return true;
     },
   });

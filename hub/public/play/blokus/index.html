@@ -902,6 +902,7 @@
       if (leftAll(0) === 0 || leftAll(1) === 0) detail += '（全部置き切り！）';
       $('result-title').textContent = title;
       $('result-detail').textContent = detail;
+      BGP2P.result(net, mode === 'online');
       $('overlay').classList.remove('hidden');
       if (d === 0) sfx('collect');
       else if (mode === 'pvp' || (d > 0 ? 0 : 1) === mySide) sfx('win');
@@ -1157,7 +1158,7 @@
     doPass(cur, true);
   });
   $('retry-btn').addEventListener('click', () => {
-    if (net) { backToMenu(); return; }
+    if (mode === 'online') { if (net && net.isHost && BGP2P.alive(net)) hostStart(); else backToMenu(); return; }
     startGame(null);
   });
   $('menu-btn').addEventListener('click', () => backToMenu());
@@ -1168,6 +1169,11 @@
     const s = $('online-status');
     s.classList.remove('hidden');
     s.innerHTML = html;
+  }
+  /** 部屋を作った側が設定を送って始める。「もう一度」でも同じものを使う */
+  function hostStart() {
+    net.send({ t: 'cfg', size: sizeKey, small: useSmall, token: useToken });
+    startGame({ size: sizeKey, small: useSmall, token: useToken });
   }
   function netHandlers() {
     return {
@@ -1194,15 +1200,14 @@
       },
       onConnect() {
         if (net && net.isHost) {
-          net.send({ t: 'cfg', size: sizeKey, small: useSmall, token: useToken });
-          startGame({ size: sizeKey, small: useSmall, token: useToken });
+          hostStart();
         } else showStatus('接続しました！まもなく対戦が始まります…');
       },
       onData(d) {
         if (!d || typeof d !== 'object') return;
-        if (d.t === 'cfg') { mySide = 1; startGame({ size: d.size, small: !!d.small, token: !!d.token }); return; }
+        if (d.t === 'cfg') { mySide = 1; startGame({ size: SIZES[d.size] ? d.size : sizeKey, small: !!d.small, token: !!d.token }); return; }
         if (over) return;
-        if (d.t === 'ps') { doPass(cur, false); return; }
+        if (d.t === 'ps') { if (cur !== mySide && !hasAnyMove(cur)) doPass(cur, false); return; }
         if (d.t === 'mv') {
           const who = cur;
           if (who === mySide) return;        // 自分の手は自分で打つ
@@ -1221,10 +1226,11 @@
           showStatus('相手との接続が切れました。もう一度部屋を作り直してください。');
           return;
         }
-        if (over) return;           // 決着のあとに相手が抜けただけ
+        if (over) { BGP2P.result(net, true); return; } // 決着のあとに相手が抜けただけ
         over = true;
         $('result-title').textContent = '接続が切れました';
         $('result-detail').textContent = 'あいてとの通信が切れてしまいました。メニューから入り直してください。';
+        BGP2P.result(null, true);
         $('overlay').classList.remove('hidden');
       },
       onError(e) { showStatus('' + BGP2P.errorText(e)); }
@@ -1261,7 +1267,7 @@
       };
     },
     restore(s) {
-      if (!s || !s.B) return false;
+      if (!s || !Array.isArray(s.B) || SIZES[s.sizeKey] !== s.n || s.B.length !== s.n * s.n || ![0, 1].includes(s.cur)) return false;
       mode = s.mode; level = s.level; sizeKey = s.sizeKey;
       useSmall = !!s.small; useToken = !!s.token;
       n = s.n; PSET = useSmall ? PIECES_SMALL : PIECES;

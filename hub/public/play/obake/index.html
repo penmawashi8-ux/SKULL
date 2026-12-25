@@ -591,7 +591,7 @@
     const e = epoch;
     setTimeout(() => {
       if (e !== epoch) return;
-      $('overlay').classList.remove('hidden');
+      BGP2P.result(net, mode === 'online'); flushLater(); $('overlay').classList.remove('hidden');
       if (w < 0) sfx('collect'); else sfx(mode === 'pvp' || w === mySide ? 'win' : 'bad');
     }, 900);
   }
@@ -662,7 +662,7 @@
   pickRow('size-row', 'size', (v) => { sizeKey = v; });
   $('peek-toggle').addEventListener('click', () => { usePeek = !usePeek; syncMenu(); sfx('pick'); });
   $('start-btn').addEventListener('click', () => { mySide = 0; newGame(); });
-  $('retry-btn').addEventListener('click', () => { if (net || mode === 'online') { backToMenu(); return; } newGame(); });
+  $('retry-btn').addEventListener('click', () => { if (mode === 'online') { if (net && net.isHost && BGP2P.alive(net)) hostStart(); else backToMenu(); return; } newGame(); });
   $('look-btn').addEventListener('click', () => $('overlay').classList.add('hidden'));
   $('menu-btn').addEventListener('click', () => backToMenu());
   $('quit-btn').addEventListener('click', () => backToMenu());
@@ -673,11 +673,18 @@
     if (phase === 'over') return;
     epoch++; phase = 'over'; waiting = null; busy = false;
     $('result-title').textContent = title; $('result-detail').textContent = detail;
-    update(); $('overlay').classList.remove('hidden');
+    update(); BGP2P.result(null, true); $('overlay').classList.remove('hidden');
   }
   const desync = () => { broken('通信がずれました', 'おたがいの盤が食いちがったため、ここで終わりにします。'); if (net) net.close(); };
   function sendCfg() { net.send({ t: 'cfg', size: sizeKey, peek: usePeek }); }
-  function netHandlers() {
+  /** 部屋を作った側が設定を送って始める。「もう一度」でも同じものを使う */
+  function hostStart() { sendCfg(); newGame(); }
+  /* 自分の画面がまだ前の対局の動きの途中なら、次の開始の知らせと、それに続く手をためておく */
+  let later = null;
+  function flushLater() { if (later) setTimeout(() => { const q = later; later = null; if (q && net) q.forEach((d) => handlers.onData(d)); }, 1200); }
+  let handlers = null;
+  function netHandlers() { later = null; handlers = makeHandlers(); return handlers; }
+  function makeHandlers() {
     return {
       onSearch(text) {
         showStatus(text + '<br /><button class="copy-btn" id="cancel-btn">さがすのをやめる</button>');
@@ -691,10 +698,12 @@
         $('copy-btn').addEventListener('click', () => navigator.clipboard?.writeText(url.toString()).then(
           () => { $('copy-btn').textContent = 'コピーしました！'; }, () => { /* 手でコピーしてもらう */ }));
       },
-      onConnect() { if (net && net.isHost) { sendCfg(); newGame(); } else showStatus('接続しました！まもなく対戦が始まります…'); },
+      onConnect() { if (net && net.isHost) hostStart(); else showStatus('接続しました！まもなく対戦が始まります…'); },
       onData(d) {
         if (!d || typeof d !== 'object') return;
-        if (d.t === 'cfg' && mySide === 1 && phase === 'menu') { sizeKey = SIZES[d.size] ? d.size : 'l'; usePeek = !!d.peek; syncMenu(); newGame(); return; }
+        if (later) { if (later.length < 50) later.push(d); return; }
+        if (d.t === 'cfg' && net && !net.isHost && phase !== 'menu' && phase !== 'over') { later = [d]; return; }
+        if (d.t === 'cfg' && mySide === 1) { sizeKey = SIZES[d.size] ? d.size : 'l'; usePeek = !!d.peek; syncMenu(); newGame(); return; }
         if (d.t === 'ready' && phase === 'setup') { oppReady = true; oppHash = d.h || null; if (iReady && myProof) begin(); return; }
         if (d.t === 'open') { checkOpen(d); return; }
         if (phase !== 'play') return;
@@ -719,7 +728,9 @@
         }
       },
       onClose() {
-        if (mode !== 'online' || phase === 'over') return;
+        if (mode !== 'online') return;
+        later = null;
+        if (phase === 'over') { BGP2P.result(net, true); return; }
         if (phase === 'menu') { showStatus('相手との接続が切れました。もう一度部屋を作り直してください。'); return; }
         broken('接続が切れました', 'あいてとの通信が切れてしまいました。メニューから入り直してください。');
       },
@@ -759,7 +770,7 @@
                setupSide: setupSide, memo: memo, last: last, note: note, brain: brain ? brain.save() : null };
     },
     restore(s) {
-      if (!s || !s.S || !SIZES[s.sizeKey] || !Array.isArray(s.S.g)) return false;
+      if (!s || !s.S || !SIZES[s.sizeKey] || !Array.isArray(s.S.g) || !Array.isArray(s.last)) return false;
       epoch++;
       ({ S, mode, level, sizeKey, usePeek, mySide, phase, setupSide, memo, last, note } = s);
       brain = mode === 'cpu' ? new ObakeCpu(mySide ^ 1, s.brain) : null;

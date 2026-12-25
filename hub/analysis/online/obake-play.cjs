@@ -23,7 +23,7 @@ module.exports = async (pages, cheat) => {
     for (let k = 0; ; k++) {
       s = await st(); const f = x => q([x.S.g.map(g => g.c), x.S.cur, x.S.quiet, x.S.capd, x.phase === 'over']);
       if (!s[0].waiting && !s[1].waiting && f(s[0]) === f(s[1])) break;
-      if (k > 60) throw new Error('盤がずれた ' + f(s[0]) + ' ' + f(s[1]));
+      if (k > (process.env.LAG ? 400 : 60)) throw new Error('盤がずれた ' + f(s[0]) + ' ' + f(s[1]));
       await t.waitForTimeout(25);
     }
   }

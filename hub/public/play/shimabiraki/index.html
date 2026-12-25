@@ -455,7 +455,7 @@
     $('result-title').textContent = mode === 'pvp' ? nameOf(w) + 'の勝ち！' : w === mySide ? 'あなたの勝ち！' : people > 2 ? nameOf(w) + 'の勝ち' : 'あなたの負け…';
     const v = S.hand.map((_, p) => G.score(S, p));
     $('result-detail').textContent = v.map((x, p) => [x, p]).sort((a, b) => b[0] - a[0] || (a[1] === w ? -1 : 1)).map(([x, p]) => nameOf(p) + ' ' + x + '点').join(' ／ ') + (v.filter((x) => x === v[w]).length > 1 ? '（同点は、あとの番の人の勝ち）' : '');
-    update(); const e = epoch; setTimeout(() => { if (e !== epoch) return; $('overlay').classList.remove('hidden'); sfx(mode === 'pvp' || w === mySide ? 'win' : 'bad'); }, 900);
+    update(); const e = epoch; setTimeout(() => { if (e !== epoch) return; BGP2P.result(net, mode === 'online'); flushLater(); $('overlay').classList.remove('hidden'); sfx(mode === 'pvp' || w === mySide ? 'win' : 'bad'); }, 900);
   }
 
   /* ══════════════ 開始 ══════════════ */
@@ -481,15 +481,22 @@
   pickRow('people-row', 'people', (v) => { people = +v; }); pickRow('size-row', 'target', (v) => { target = +v; });
   const localStart = () => { mySide = 0; newGame(); };
   $('start-btn').addEventListener('click', localStart);
-  $('retry-btn').addEventListener('click', () => { if (net || mode === 'online') { backToMenu(); return; } localStart(); });
+  $('retry-btn').addEventListener('click', () => { if (mode === 'online') { if (net && net.isHost && BGP2P.alive(net)) hostStart(); else backToMenu(); return; } localStart(); });
   $('look-btn').addEventListener('click', () => $('overlay').classList.add('hidden'));
   $('menu-btn').addEventListener('click', () => backToMenu()); $('quit-btn').addEventListener('click', () => backToMenu());
 
   /* ══════════════ オンライン対戦（2人） ══════════════ */
   function showStatus(html) { const s = $('online-status'); s.classList.remove('hidden'); s.innerHTML = html; }
-  function broken(title, detail) { if (phase === 'over') return; epoch++; phase = 'over'; busy = false; ghost = null; $('result-title').textContent = title; $('result-detail').textContent = detail; update(); $('overlay').classList.remove('hidden'); }
+  function broken(title, detail) { if (phase === 'over') return; epoch++; phase = 'over'; busy = false; ghost = null; $('result-title').textContent = title; $('result-detail').textContent = detail; update(); BGP2P.result(null, true); $('overlay').classList.remove('hidden'); }
   const desync = () => { broken('通信がずれました', 'おたがいの盤が食いちがったため、ここで終わりにします。'); if (net) net.close(); };
-  function netHandlers() {
+  /** 部屋を作った側が設定を送って始める。「もう一度」でも同じものを使う */
+  function hostStart() { people = 2; mySide = 0; const d = G.setup(), f = Math.random() < 0.5 ? 0 : 1; net.send({ t: 'cfg', target: target, set: d, first: f }); newGame(d, f); }
+  /* 自分の画面がまだ前の対局の動きの途中なら、次の開始の知らせと、それに続く手をためておく */
+  let later = null;
+  function flushLater() { if (later) setTimeout(() => { const q = later; later = null; if (q && net) q.forEach((d) => handlers.onData(d)); }, 1200); }
+  let handlers = null;
+  function netHandlers() { later = null; handlers = makeHandlers(); return handlers; }
+  function makeHandlers() {
     return {
       onSearch(text) {
         showStatus(text + '<br /><button class="copy-btn" id="cancel-btn">さがすのをやめる</button>');
@@ -501,13 +508,12 @@
         showStatus('部屋コード <span class="room-code">' + code + '</span><br />友達はこの数字4ケタを「参加する」に入力してね。<br /><button class="copy-btn" id="copy-btn">招待URLをコピー</button>（URLから直接入ることもできます）<br />友達が来るのを待っています…');
         $('copy-btn').addEventListener('click', () => navigator.clipboard?.writeText(url.toString()).then(() => { $('copy-btn').textContent = 'コピーしました！'; }, () => { /* 手でコピーしてもらう */ }));
       },
-      onConnect() {
-        if (net && net.isHost) { people = 2; mySide = 0; const d = G.setup(), f = Math.random() < 0.5 ? 0 : 1; net.send({ t: 'cfg', target: target, set: d, first: f }); newGame(d, f); }
-        else showStatus('接続しました！まもなく対戦が始まります…');
-      },
+      onConnect() { if (net && net.isHost) hostStart(); else showStatus('接続しました！まもなく対戦が始まります…'); },
       onData(d) {
         if (!d || typeof d !== 'object') return;
-        if (d.t === 'cfg' && phase === 'menu' && net && !net.isHost) {
+        if (later) { if (later.length < 50) later.push(d); return; }
+        if (d.t === 'cfg' && net && !net.isHost && phase !== 'menu' && phase !== 'over') { later = [d]; return; }
+        if (d.t === 'cfg' && net && !net.isHost) {
           if (![15, 20, 25].includes(d.target) || !goodSet(d.set)) return;
           target = d.target; people = 2; mySide = 1; syncMenu(); newGame(d.set, d.first ? 1 : 0); return;
         }
@@ -516,7 +522,9 @@
         play(d.mv, d.d);
       },
       onClose() {
-        if (mode !== 'online' || phase === 'over') return;
+        if (mode !== 'online') return;
+        later = null;
+        if (phase === 'over') { BGP2P.result(net, true); return; }
         if (phase === 'menu') { showStatus('相手との接続が切れました。もう一度部屋を作り直してください。'); return; }
         broken('接続が切れました', 'あいてとの通信が切れてしまいました。メニューから入り直してください。');
       },
@@ -533,6 +541,7 @@
   const resume = BodogeResume('shimabiraki', {
     snapshot() { return !S || net || mode === 'online' || phase !== 'play' ? null : { set0: set0, log: log, first: first, mode: mode, level: level, people: people, target: target }; },
     restore(s) {
+      if (!s || ![2, 3, 4].includes(s.people)) return false;
       if (!s || !goodSet(s.set0) || !Array.isArray(s.log)) return false;
       epoch++; ({ set0, log, first, mode, level, people, target } = s); mySide = 0; note = '';
       if (!rebuild()) return false;

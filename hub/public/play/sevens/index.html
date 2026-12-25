@@ -516,6 +516,8 @@
   };
   // ── 開始 ──
   function startGame(opts) {
+    leftCount = 0;
+    timers.stop(); // 前の対局の「結果を出す」などの予約が、新しい盤に出てこないように
     const seed = opts && opts.seed !== undefined ? opts.seed
       : parseInt(urlParams.get('seed') || '', 10) || Math.floor(Math.random() * 2 ** 31);
     rng = mulberry32(seed);
@@ -1203,7 +1205,9 @@
 
   function handleGameData(d, fromPlayer) {
     if (!d || typeof d !== 'object') return;
-    if (d.t === 'init') { startGame({ seed: d.seed, count: d.count, you: d.you, rules: d.rules }); return; }
+    if (d.t === 'init') {
+      if (!Number.isInteger(d.count) || d.count < 2 || d.count > MAX_ONLINE || !Number.isInteger(d.you) || d.you < 1 || d.you >= d.count || !Number.isFinite(d.seed)) return;
+      startGame({ seed: d.seed, count: d.count, you: d.you, rules: d.rules }); return; }
     const p = d.p !== undefined ? d.p : fromPlayer;
     if (p === myIndex) return;
     if (d.t === 'move') remoteQueue.push({ t: 'move', p, c: d.c, cell: d.cell });
@@ -1211,6 +1215,7 @@
     if (d.t === 'left' && typeof d.p === 'number') remoteQueue.push({ t: 'left', p: d.p });
   }
 
+  let leftCount = 0; // 退出した人の数（startGame で0に戻す）
   function markLeft(p) {
     if (gameOver || p < 0 || p >= playerCount || busted[p]) return;
     busted[p] = true;
@@ -1227,6 +1232,8 @@
     renderAll();
     const playing = [];
     for (let i = 0; i < playerCount; i++) if (inPlay(i)) playing.push(i);
+    // ほかの人がみんな退出したら、1人で最後まで並べさせずに終わりにする
+    if (++leftCount >= playerCount - 1) { showDisconnected('ほかの人がみんな退出しました。'); return; }
     if (playing.length === 0) { checkEnd(true); return; }
     if (current === p && !busy) advance(p);
   }
@@ -1445,7 +1452,7 @@
       };
     },
     restore: s => {
-      if (!Array.isArray(s.hands) || s.hands.length < 2) return false;
+      if (!Array.isArray(s.hands) || s.hands.length < 2 || s.hands.length !== s.playerCount || !(s.current in s.hands)) return false;
       if (!Array.isArray(s.placed) || s.placed.length !== 4) return false;
       if (s.mode === 'online') return false;
       settings.mode = s.mode;
@@ -1494,17 +1501,9 @@
   $('retry-btn').addEventListener('click', () => {
     if (isOnline()) {
       if (!(net && net.isHost)) return;
-      const seed = Math.floor(Math.random() * 2 ** 31);
-      if (onlineKind === 'room') {
-        const gis = Object.keys(playerOfGuest).map(Number).filter(gi => net.guests[gi] && net.guests[gi].open);
-        gis.forEach(gi => {
-          net.sendToGuest(gi, { t: 'init', seed, rules: { ...rules }, count: playerCount, you: playerOfGuest[gi] });
-        });
-        startGame({ seed, count: playerCount, you: 0 });
-      } else {
-        net.send({ t: 'init', seed, rules: { ...rules }, count: 2, you: 1 });
-        startGame({ seed, count: 2, you: 0 });
-      }
+      // いま残っている人だけで数え直して始める（抜けた人の番で止まらないように）
+      if (!net.activeGuests().length) { showDisconnected('ほかの人がみんな抜けました。続けるときは、メニューから入り直してください。'); return; }
+      startRoomGame();
       return;
     }
     startGame();

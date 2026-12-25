@@ -532,6 +532,8 @@
   function doMove(c, fromRemote) {
     if (hgt[c] >= V.h) return false;
     const who = cur;
+    // 勝ちを決めた手や、盤を埋めた手も相手に届くように、判定より先に送る
+    if (isOnline() && !fromRemote && net) net.send({ t: 'move', col: c });
     const r = applyDrop(c, who);
     lastDrop = c;
     const line = linesAt(V, B, c, r, who + 1);
@@ -557,7 +559,6 @@
     render({ born: [c, r] });
     updateHud();
     setBanner(turnText(), '');
-    if (isOnline() && !fromRemote && net) net.send({ t: 'move', col: c });
     if (isCpuTurn()) cpuTurn();
     return true;
   }
@@ -744,6 +745,7 @@
     }
     $('result-title').textContent = title;
     $('result-detail').textContent = detail;
+    BGP2P.result(net, isOnline());
     o.classList.remove('hidden');
     updateHud();
   }
@@ -752,6 +754,7 @@
     over = true;
     $('result-title').textContent = '接続が切れました';
     $('result-detail').textContent = '相手との通信が途切れました。メニューからやり直してください。';
+    BGP2P.result(null, true);
     $('overlay').classList.remove('hidden');
   }
 
@@ -786,12 +789,13 @@
   });
 
   function startGame(init) {
+    timers.stop(); // 前の対局の「結果を出す」などの予約が、新しい盤に出てこないように
     if (init) {
       // ホストの設定に合わせる
-      settings.size = init.size;
+      settings.size = SIZES[init.size] ? init.size : 'm';
       settings.rockRule = !!init.rockRule;
       V = SIZES[settings.size] || SIZES.m;
-      rock = typeof init.rock === 'number' ? init.rock : -1;
+      rock = Number.isInteger(init.rock) && init.rock < V.w ? init.rock : -1;
     } else {
       V = SIZES[settings.size] || SIZES.m;
       rock = settings.rockRule ? Math.floor(Math.random() * V.w) : -1;
@@ -1022,7 +1026,7 @@
   backToMenu = function () { timers.stop(); resume.clear(); backToMenuOnly.apply(null, arguments); };
 
   $('start-btn').addEventListener('click', () => startGame());
-  $('retry-btn').addEventListener('click', () => startGame());
+  $('retry-btn').addEventListener('click', () => { if (isOnline() && !(net && net.isHost && BGP2P.alive(net))) return; startGame(); });
   $('menu-btn').addEventListener('click', () => backToMenu());
   $('quit-btn').addEventListener('click', () => backToMenu());
 

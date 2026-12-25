@@ -510,7 +510,7 @@
     },
     restore: s => {
       if (!Array.isArray(s.b) || !s.size) return false;
-      if (s.b.length !== s.size * s.size) return false;
+      if (s.b.length !== s.size * s.size || s.b[s.blank] !== 0) return false;
       settings.size = s.size;
       settings.slide = s.slide !== false;
       settings.mark = s.mark !== false;

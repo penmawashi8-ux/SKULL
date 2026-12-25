@@ -404,6 +404,7 @@
   }
 
   function startGame(initData) {
+    timers.stop(); // 前の対局の「結果を出す」などの予約が、新しい盤に出てこないように
     board = new Array(N).fill(0);
     current = BLACK;
     crushPending = false;
@@ -560,6 +561,7 @@
       sfx('special');
       setBanner('クラッシュマス！…でも相手の石がまだ無い', 'good');
       render();
+      busy = true; // 番が替わるまで、続けて置けないように
       setTimeout(switchTurn, 900);
       return;
     }
@@ -573,6 +575,7 @@
     sfx('undo');
     setBanner('石を1つ取り除いた！', 'crush');
     render();
+    busy = true; // 番が替わるまで、続けて置けないように
     setTimeout(switchTurn, 700);
   }
 
@@ -867,7 +870,7 @@
   backToMenu = function () { timers.stop(); resume.clear(); backToMenuOnly.apply(null, arguments); };
 
   $('start-btn').addEventListener('click', () => startGame());
-  $('retry-btn').addEventListener('click', () => startGame());
+  $('retry-btn').addEventListener('click', () => { if (isOnline() && !BGP2P.alive(net)) { showDisconnected(); return; } startGame(); });
   $('menu-btn').addEventListener('click', backToMenu);
   $('quit-btn').addEventListener('click', backToMenu);
 

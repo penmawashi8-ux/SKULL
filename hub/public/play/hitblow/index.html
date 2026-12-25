@@ -534,7 +534,7 @@
       };
     },
     restore: s => {
-      if (!Array.isArray(s.answer) || !s.answer.length) return false;
+      if (!Array.isArray(s.answer) || ![3, 4, 5].includes(s.len) || s.answer.length !== s.len) return false;
       settings.len = s.len || 4;
       settings.uniq = s.uniq !== false;
       settings.limit = s.limit !== false;

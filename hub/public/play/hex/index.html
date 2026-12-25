@@ -715,6 +715,7 @@
       }
       $('result-title').textContent = title;
       $('result-detail').textContent = detail;
+      BGP2P.result(net, isOnline());
       $('overlay').classList.remove('hidden');
       if (youWon === true) sfx('win');
       else if (youWon === false) sfx('bad');
@@ -1116,6 +1117,7 @@
     over = true;
     $('result-title').textContent = '接続が切れました';
     $('result-detail').textContent = 'あいてとの通信が切れてしまいました。メニューから入り直してください。';
+    BGP2P.result(null, true);
     $('overlay').classList.remove('hidden');
   }
 
@@ -1268,7 +1270,7 @@
   backToMenu = function () { resume.clear(); backToMenuOnly.apply(null, arguments); };
 
   $('start-btn').addEventListener('click', () => startGame());
-  $('retry-btn').addEventListener('click', () => startGame());
+  $('retry-btn').addEventListener('click', () => { if (isOnline() && !(net && net.isHost && BGP2P.alive(net))) return; startGame(); });
   $('menu-btn').addEventListener('click', () => backToMenu());
   $('quit-btn').addEventListener('click', () => backToMenu());
 

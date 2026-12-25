@@ -381,6 +381,7 @@
   const isMyTurn = () => !isOnline() || current === myIndex;
 
   function startGame(initData) {
+    timers.stop(); // 前の対局の「結果を出す」などの予約が、新しい盤に出てこないように
     board = new Array(N).fill(0);
     marks = [[], []];
     current = 0;
@@ -722,7 +723,7 @@
     },
     restore: s => {
       if (!Array.isArray(s.board) || s.board.length !== N) return false;
-      if (!Array.isArray(s.marks) || s.marks.length !== 2) return false;
+      if (!Array.isArray(s.marks) || s.marks.length !== 2 || !s.marks.every(Array.isArray) || ![0, 1].includes(s.current)) return false;
       if (s.mode === 'online') return false;
       settings.mode = s.mode;
       settings.level = s.level;
@@ -748,7 +749,7 @@
   backToMenu = function () { timers.stop(); resume.clear(); backToMenuOnly.apply(null, arguments); };
 
   $('start-btn').addEventListener('click', () => startGame());
-  $('retry-btn').addEventListener('click', () => startGame());
+  $('retry-btn').addEventListener('click', () => { if (isOnline() && !BGP2P.alive(net)) { showDisconnected(); return; } startGame(); });
   $('menu-btn').addEventListener('click', backToMenu);
   $('quit-btn').addEventListener('click', backToMenu);
 

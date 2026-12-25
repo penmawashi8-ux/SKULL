@@ -989,6 +989,7 @@
 
   // ── 開始 ──
   function startGame(opts) {
+    timers.stop(); // 前の対局の「結果を出す」などの予約が、新しい盤に出てこないように
     const seed = opts && opts.seed !== undefined ? opts.seed
       : parseInt(urlParams.get('seed') || '', 10) || Math.floor(Math.random() * 2 ** 31);
     rng = mulberry32(seed);
@@ -997,7 +998,7 @@
       for (const def of RULE_DEFS) rules[def.key] = !!opts.rules[def.key];
       syncRuleToggles();
     }
-    if (opts && Array.isArray(opts.custom)) customRules = opts.custom; // オンライン: ホストの自作ルール
+    if (opts && Array.isArray(opts.custom)) customRules = opts.custom.slice(0, 13).map(normalizeCustom).filter(Boolean); // オンライン: ホストの自作ルール
     // ジョーカーの枚数。オンラインでは部屋を作った人の設定にそろえる
     if (opts && typeof opts.jokers === 'number') {
       settings.jokers = Math.max(0, Math.min(2, opts.jokers));
@@ -2272,6 +2273,7 @@
     $('result-title').textContent = meWon ? 'あなたが大富豪！' : names[winner] + 'が大富豪！';
     $('result-detail').textContent = lines.join('\n') +
       '\n採用ルール: ' + (ruleTxt || 'なし') +
+      (disconnected.some(Boolean) ? '\n※途中で抜けた人は、順位に入れていません' : '') +
       (isOnline() && net && !net.isHost ? '\n※部屋を作った人が「もう一度」を押すと再戦できます' : '');
     $('retry-btn').classList.toggle('hidden', isOnline() && !(net && net.isHost));
     $('overlay').classList.remove('hidden');
@@ -2339,14 +2341,16 @@
 
   function handleGameData(d, fromPlayer) {
     if (!d || typeof d !== 'object') return;
-    if (d.t === 'init') { startGame({ seed: d.seed, count: d.count, you: d.you, rules: d.rules, custom: d.custom, jokers: d.jokers }); return; }
+    if (d.t === 'init') {
+      if (!Number.isInteger(d.count) || d.count < 2 || d.count > MAX_ONLINE || !Number.isInteger(d.you) || d.you < 1 || d.you >= d.count || !Number.isFinite(d.seed)) return;
+      startGame({ seed: d.seed, count: d.count, you: d.you, rules: d.rules, custom: d.custom, jokers: d.jokers }); return; }
     const p = d.p !== undefined ? d.p : fromPlayer;
     if (p === myIndex) return; // 自分の手のエコーは捨てる
     if (d.t === 'play' && Array.isArray(d.cards)) remoteQueue.push({ t: 'play', p, cards: d.cards });
     if (d.t === 'pass') remoteQueue.push({ t: 'pass', p });
     if (d.t === 'steal' && typeof d.target === 'number') remoteQueue.push({ t: 'steal', p, target: d.target });
     if (d.t === 'bomb' && Array.isArray(d.ranks)) remoteQueue.push({ t: 'bomb', p, ranks: d.ranks });
-    if ((d.t === 'give' || d.t === 'drop') && Array.isArray(d.cards)) remoteQueue.push({ t: d.t, p, cards: d.cards });
+    if (GIVE_KINDS.includes(d.t) && Array.isArray(d.cards)) remoteQueue.push({ t: d.t, p, cards: d.cards });
     if (d.t === 'left' && typeof d.p === 'number') remoteQueue.push({ t: 'left', p: d.p });
   }
 
@@ -2681,17 +2685,9 @@
   $('retry-btn').addEventListener('click', () => {
     if (isOnline()) {
       if (!(net && net.isHost)) return;
-      const seed = Math.floor(Math.random() * 2 ** 31);
-      if (onlineKind === 'room') {
-        const gis = Object.keys(playerOfGuest).map(Number).filter(gi => net.guests[gi] && net.guests[gi].open);
-        gis.forEach(gi => {
-          net.sendToGuest(gi, { t: 'init', seed, rules: { ...rules }, custom: customRules, count: playerCount, you: playerOfGuest[gi] });
-        });
-        startGame({ seed, count: playerCount, you: 0 });
-      } else {
-        net.send({ t: 'init', seed, rules: { ...rules }, custom: customRules, count: 2, you: 1 });
-        startGame({ seed, count: 2, you: 0 });
-      }
+      // いま残っている人だけで数え直して始める（抜けた人の番で止まらないように）
+      if (!net.activeGuests().length) { showDisconnected('ほかの人がみんな抜けました。続けるときは、メニューから入り直してください。'); return; }
+      startRoomGame();
       return;
     }
     startGame();

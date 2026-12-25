@@ -67,12 +67,65 @@ window.BGP2P = (() => {
     };
   }
 
+  // ── 相手がまだいるかの見張り ──
+  // 電波が切れた・画面が落ちたときは、相手から「抜けた」の知らせが来ない。
+  // 片方だけ待ち続けることがあるので、おたがいに短い合図を送り、
+  // しばらく何も届かなければ切れたことにする。
+  const BEAT_MS = 4000;          // 合図の間隔
+  const SILENT_MS = 30000;       // これだけ何も届かなければ切れたとみなす
+  function watch(conn) {
+    let heard = Date.now(), tick = Date.now();
+    conn.on('data', () => { heard = Date.now(); });
+    const id = setInterval(() => {
+      if (!conn.open) return;
+      const now = Date.now();
+      // 自分の画面が眠っていた間は数えない（ほかのアプリを見て戻ったときなど）
+      if (now - tick > BEAT_MS * 3) heard = now;
+      tick = now;
+      try { conn.send({ __p2p: 'beat' }); } catch { /* noop */ }
+      if (now - heard > SILENT_MS) { clearInterval(id); try { conn.close(); } catch { /* noop */ } }
+    }, BEAT_MS);
+    conn.on('close', () => clearInterval(id));
+  }
+  // つながりかけのまま固まった相手が、席をふさぎ続けないようにする
+  const OPEN_MS = 20000;
+  function dropIfStuck(conn, drop) { setTimeout(() => { if (!conn.open) { try { conn.close(); } catch { /* noop */ } drop(); } }, OPEN_MS); }
+
+  // 開始の合図や「抜けた」の知らせは、部屋を作った側だけが出すもの。
+  // 入った側から届いたら捨てる（勝手に盤を最初に戻されないように）。
+  const HOST_ONLY = ['init', 'cfg', 'deal', 'next', 'left'];
+  const fine = (d, fromGuest) => !!d && typeof d === 'object' && !Array.isArray(d) && !d.__p2p
+    && !(fromGuest && HOST_ONLY.includes(d.t));
+
   function bindConn(session, conn, h) {
     session.conn = conn;
+    watch(conn);
+    let gone = false;
+    const close = () => { if (gone) return; gone = true; if (session.conn === conn) session.conn = null; if (!session.closed && h.onClose) h.onClose(); };
     conn.on('open', () => h.onConnect && h.onConnect());
-    conn.on('data', d => { if (d && d.__p2p) return; h.onData && h.onData(d); });
-    conn.on('close', () => { session.conn = null; h.onClose && h.onClose(); });
+    conn.on('data', d => { if (fine(d, session.isHost)) h.onData && h.onData(d); });
+    conn.on('close', close);
     conn.on('error', e => h.onError && h.onError(e));
+    if (session.isHost) dropIfStuck(conn, () => { if (session.conn === conn) session.conn = null; });
+  }
+
+  // ── 終わりの画面 ──
+  /** 相手とまだつながっているか */
+  const alive = net => !!net && (net.activeGuests ? net.activeGuests().length > 0 : !!(net.conn && net.conn.open));
+  /**
+   * 「もう一度あそぶ」を出してよい人にだけ出し、出さない人にはわけを書く。
+   * 部屋を作った人が押すと、そのまま次の対局が始まる。
+   */
+  function result(net, online) {
+    const b = document.getElementById('retry-btn'), t = document.getElementById('result-detail');
+    if (!b || !t) return;
+    let n = document.getElementById('again-note');
+    if (!n) { n = document.createElement('p'); n.id = 'again-note'; n.className = t.className; t.after(n); }
+    const ok = alive(net);
+    b.classList.toggle('hidden', !!online && !(ok && net.isHost));
+    n.textContent = !online ? '' : !ok ? '相手はもういません。続けるときは、メニューから入り直してください。'
+      : net.isHost ? '' : '部屋を作った人が「もう一度」を押すと、続けて対戦できます。';
+    n.classList.toggle('hidden', !n.textContent);
   }
 
   // ── 部屋を作って相手を待つ（コード衝突時は自動で作り直し） ──
@@ -130,19 +183,24 @@ window.BGP2P = (() => {
     };
     session.lock = () => { session.locked = true; };
     return conn => {
-      if (session.locked || session.activeGuests().length >= maxGuests) {
+      // つながりかけの人も席に数える（同時に来たとき、定員を超えないように）
+      if (session.locked || session.guests.filter(Boolean).length >= maxGuests) {
         try { conn.close(); } catch { /* 満室 */ }
         return;
       }
       const gi = session.guests.length;
       session.guests.push(conn);
+      watch(conn);
+      dropIfStuck(conn, () => { if (session.guests[gi] === conn) session.guests[gi] = null; });
       conn.on('open', () => {
         try { conn.send({ __p2p: 'hello' }); } catch { /* noop */ }
         h.onGuestJoin && h.onGuestJoin(gi, session.activeGuests().length);
       });
-      conn.on('data', d => { if (d && d.__p2p) return; h.onGuestData && h.onGuestData(gi, d); });
+      conn.on('data', d => { if (fine(d, true)) h.onGuestData && h.onGuestData(gi, d); });
       conn.on('close', () => {
+        if (!session.guests[gi]) return;
         session.guests[gi] = null;
+        if (session.closed) return;
         h.onGuestLeave && h.onGuestLeave(gi, session.activeGuests().length);
       });
       conn.on('error', () => { /* close 側で処理 */ });
@@ -239,11 +297,12 @@ window.BGP2P = (() => {
             clearTimeout(giveUp);
             session.conn = conn;
             session.isHost = false;
+            watch(conn);
             h.onMatched && h.onMatched(false);
             h.onConnect && h.onConnect();
-            conn.on('close', () => { session.conn = null; h.onClose && h.onClose(); });
+            conn.on('close', () => { session.conn = null; if (!session.closed && h.onClose) h.onClose(); });
           }
-          h.onData && h.onData(d);
+          if (fine(d)) h.onData && h.onData(d);
         });
         conn.on('close', () => {
           if (gotData) return; // 対戦成立後の切断は上のハンドラが対応
@@ -273,7 +332,7 @@ window.BGP2P = (() => {
       session.peer = peer;
       peer.on('open', () => {
         h.onSearch && h.onSearch(passphrase
-          ? 'あいことば「' + passphrase + '」で相手を待っています…'
+          ? 'あいことば「' + esc(passphrase) + '」で相手を待っています…'
           : '対戦相手を待っています…（このままお待ちください）');
       });
       peer.on('connection', conn => {
@@ -347,11 +406,12 @@ window.BGP2P = (() => {
             clearTimeout(giveUp);
             session.conn = conn;
             session.isHost = false;
+            watch(conn);
             h.onMatched && h.onMatched(false);
             h.onConnect && h.onConnect();
-            conn.on('close', () => { session.conn = null; h.onClose && h.onClose(); });
+            conn.on('close', () => { session.conn = null; if (!session.closed && h.onClose) h.onClose(); });
           }
-          if (!(d && d.__p2p)) h.onData && h.onData(d);
+          if (fine(d)) h.onData && h.onData(d);
         });
         conn.on('close', () => {
           if (gotData) return;
@@ -403,6 +463,9 @@ window.BGP2P = (() => {
     return session;
   }
 
+  // 入力された文字を画面に出すとき、記号をただの文字として扱う
+  const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+
   // エラー種別を日本語メッセージに変換
   function errorText(e) {
     switch (e && e.type) {
@@ -414,5 +477,5 @@ window.BGP2P = (() => {
     }
   }
 
-  return { host, hostMulti, join, quickMatch, quickMatchMulti, errorText };
+  return { host, hostMulti, join, quickMatch, quickMatchMulti, errorText, alive, result };
 })();

@@ -528,6 +528,7 @@
 
   // ── 開始 ──
   function startGame(opts) {
+    timers.stop(); // 前の対局の「結果を出す」などの予約が、新しい盤に出てこないように
     // opts: { seed, count, you, dossun } … オンライン時
     const seed = opts && opts.seed !== undefined ? opts.seed
       : parseInt(urlParams.get('seed') || '', 10) || Math.floor(Math.random() * 2 ** 31);
@@ -879,7 +880,9 @@
 
   function handleGameData(d, fromPlayer) {
     if (!d || typeof d !== 'object') return;
-    if (d.t === 'init') { onlineStartFromInit(d); return; }
+    if (d.t === 'init') {
+      if (!Number.isInteger(d.count) || d.count < 2 || d.count > MAX_ONLINE || !Number.isInteger(d.you) || d.you < 1 || d.you >= d.count || !Number.isFinite(d.seed)) return;
+      onlineStartFromInit(d); return; }
     if (d.t === 'roll') {
       const p = d.p !== undefined ? d.p : fromPlayer;
       // ホストの中継は送信者自身にも届くため、自分の手のエコーは捨てる
@@ -1173,18 +1176,9 @@
   $('retry-btn').addEventListener('click', () => {
     if (isOnline()) {
       if (!(net && net.isHost)) return;
-      if (onlineKind === 'room') {
-        const seed = Math.floor(Math.random() * 2 ** 31);
-        const gis = Object.keys(playerOfGuest).map(Number).filter(gi => net.guests[gi] && net.guests[gi].open);
-        gis.forEach(gi => {
-          net.sendToGuest(gi, { t: 'init', seed, dossun: settings.dossun, count: playerCount, you: playerOfGuest[gi] });
-        });
-        startGame({ seed, count: playerCount, you: 0, dossun: settings.dossun });
-      } else {
-        const seed = Math.floor(Math.random() * 2 ** 31);
-        net.send({ t: 'init', seed, dossun: settings.dossun, count: 2, you: 1 });
-        startGame({ seed, count: 2, you: 0, dossun: settings.dossun });
-      }
+      // いま残っている人だけで数え直して始める（抜けた人の番で止まらないように）
+      if (!net.activeGuests().length) { showDisconnected('ほかの人がみんな抜けました。続けるときは、メニューから入り直してください。'); return; }
+      startRoomGame();
       return;
     }
     startGame();

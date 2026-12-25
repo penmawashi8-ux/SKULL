@@ -455,6 +455,7 @@
 
   // ── 開始 ──
   function startGame(opts) {
+    timers.stop(); // 前の対局の「結果を出す」などの予約が、新しい盤に出てこないように
     const seed = opts && opts.seed !== undefined ? opts.seed
       : parseInt(urlParams.get('seed') || '', 10) || Math.floor(Math.random() * 2 ** 31);
     rng = mulberry32(seed);
@@ -758,7 +759,9 @@
 
   function handleGameData(d, fromPlayer) {
     if (!d || typeof d !== 'object') return;
-    if (d.t === 'init') { startGame({ seed: d.seed, count: d.count, you: d.you, fake: d.fake }); return; }
+    if (d.t === 'init') {
+      if (!Number.isInteger(d.count) || d.count < 2 || d.count > MAX_ONLINE || !Number.isInteger(d.you) || d.you < 1 || d.you >= d.count || !Number.isFinite(d.seed)) return;
+      startGame({ seed: d.seed, count: d.count, you: d.you, fake: d.fake }); return; }
     const p = d.p !== undefined ? d.p : fromPlayer;
     if (p === myIndex) return;
     if (d.t === 'draw' && typeof d.i === 'number') remoteQueue.push({ t: 'draw', p, i: d.i });
@@ -973,7 +976,7 @@
       };
     },
     restore: s => {
-      if (!Array.isArray(s.hands) || s.hands.length < 2) return false;
+      if (!Array.isArray(s.hands) || s.hands.length < 2 || s.hands.length !== s.playerCount || !(s.current in s.hands)) return false;
       if (s.mode === 'online') return false;
       settings.mode = s.mode;
       settings.cpus = s.cpus;
@@ -1013,17 +1016,9 @@
   $('retry-btn').addEventListener('click', () => {
     if (isOnline()) {
       if (!(net && net.isHost)) return;
-      const seed = Math.floor(Math.random() * 2 ** 31);
-      if (onlineKind === 'room') {
-        const gis = Object.keys(playerOfGuest).map(Number).filter(gi => net.guests[gi] && net.guests[gi].open);
-        gis.forEach(gi => {
-          net.sendToGuest(gi, { t: 'init', seed, fake: settings.fake, count: playerCount, you: playerOfGuest[gi] });
-        });
-        startGame({ seed, count: playerCount, you: 0, fake: settings.fake });
-      } else {
-        net.send({ t: 'init', seed, fake: settings.fake, count: 2, you: 1 });
-        startGame({ seed, count: 2, you: 0, fake: settings.fake });
-      }
+      // いま残っている人だけで数え直して始める（抜けた人の番で止まらないように）
+      if (!net.activeGuests().length) { showDisconnected('ほかの人がみんな抜けました。続けるときは、メニューから入り直してください。'); return; }
+      startRoomGame();
       return;
     }
     startGame();

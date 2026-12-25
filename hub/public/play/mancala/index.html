@@ -601,6 +601,7 @@
 
   // ── 進行 ──
   function startGame(initData) {
+    timers.stop(); // 前の対局の「結果を出す」などの予約が、新しい盤に出てこないように
     P = settings.pits;
     NPOS = 2 * P + 2; STORE0 = P; STORE1 = 2 * P + 1;
     cells = new Array(NPOS).fill(0);
@@ -612,7 +613,7 @@
 
     if (initData) {
       // オンラインのゲスト側: ホストの設定を受け取る
-      settings.pits = initData.pits; settings.seeds = initData.seeds;
+      settings.pits = initData.pits === 4 ? 4 : 6; settings.seeds = [3, 4, 6].includes(initData.seeds) ? initData.seeds : 4;
       settings.rule = initData.rule === 'basic' ? 'basic' : 'kalah';
       settings.starRule = !!initData.starRule;
       P = settings.pits; NPOS = 2 * P + 2; STORE0 = P; STORE1 = 2 * P + 1;
@@ -1018,7 +1019,7 @@
   backToMenu = function () { timers.stop(); resume.clear(); backToMenuOnly.apply(null, arguments); };
 
   $('start-btn').addEventListener('click', () => startGame());
-  $('retry-btn').addEventListener('click', () => startGame());
+  $('retry-btn').addEventListener('click', () => { if (isOnline() && !BGP2P.alive(net)) { showDisconnected(); return; } startGame(); });
   $('menu-btn').addEventListener('click', backToMenu);
   $('quit-btn').addEventListener('click', backToMenu);
 

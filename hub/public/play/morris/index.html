@@ -945,8 +945,9 @@
 
   // ── 画面の切り替え ──
   function startGame(initFromHost) {
+    timers.stop(); // 前の対局の「結果を出す」などの予約が、新しい盤に出てこないように
     if (initFromHost) {
-      settings.size = initFromHost.size;
+      settings.size = VARIANTS[initFromHost.size] ? initFromHost.size : settings.size;
       settings.starRule = initFromHost.starRule;
     }
     V = VARIANTS[settings.size] || V9;
@@ -1006,6 +1007,7 @@
     }
     $('result-title').textContent = title;
     $('result-detail').textContent = detail;
+    BGP2P.result(net, isOnline());
     $('overlay').classList.remove('hidden');
   }
 
@@ -1013,6 +1015,7 @@
     over = true;
     $('result-title').textContent = '接続が切れました';
     $('result-detail').textContent = '相手との通信が途切れました。メニューからやり直してください。';
+    BGP2P.result(null, true);
     $('overlay').classList.remove('hidden');
   }
 
@@ -1186,7 +1189,7 @@
       hand = s.hand.slice();
       cur = s.cur;
       quiet = s.quiet || 0;
-      star = typeof s.star === 'number' ? s.star : -1;
+      star = Number.isInteger(s.star) && s.star < vv.n ? s.star : -1;
       sel = -1;
       pending = null;
       seen = new Map();
@@ -1209,7 +1212,7 @@
   backToMenu = function () { timers.stop(); resume.clear(); backToMenuOnly.apply(null, arguments); };
 
   $('start-btn').addEventListener('click', () => startGame());
-  $('retry-btn').addEventListener('click', () => startGame());
+  $('retry-btn').addEventListener('click', () => { if (isOnline() && !(net && net.isHost && BGP2P.alive(net))) return; startGame(); });
   $('menu-btn').addEventListener('click', backToMenu);
   $('quit-btn').addEventListener('click', backToMenu);
 

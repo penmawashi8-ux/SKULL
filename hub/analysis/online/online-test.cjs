@@ -4,7 +4,8 @@
 //         3) node online-test.cjs blokus [room|quick]
 //            obake は3つめに cheat と書くと、色をごまかす相手を演じる
 const { chromium } = require('playwright');
-const Q = '?peerhost=127.0.0.1&peerport=9000&peerpath=/&peersecure=0';
+const LIVE = process.env.LIVE;                       // LIVE=1 で公開中のサイトと本物の中継サーバーを使う
+const Q = LIVE ? '?v=' + Math.random() : '?peerhost=127.0.0.1&peerport=9000&peerpath=/&peersecure=0', BASE = process.env.BASE || (LIVE ? 'https://boardgamecat.com/play/' : 'http://127.0.0.1:8807/play/');
 const [game = 'blokus', way = 'room'] = process.argv.slice(2);
 (async () => {
   const b = await chromium.launch({ args: ['--disable-features=WebRtcHideLocalIpsWithMdns'] });
@@ -16,7 +17,14 @@ const [game = 'blokus', way = 'room'] = process.argv.slice(2);
     if (game === 'koikoi') await p.addInitScript(() => {
       Object.defineProperty(window, 'BodogeTimers', { configurable: true, set(v) { Object.defineProperty(window, 'BodogeTimers', { value: () => { const t = v(), s = t.set; t.set = (f, d, ...a) => s(f, (d || 0) / 8, ...a); return t; }, writable: true, configurable: true }); }, get() { return undefined; } });
     });
-    await p.goto(`http://127.0.0.1:8807/play/${game}/${Q}`);
+    // LAG=2500 とすると、電波の悪い相手を演じる。届いた知らせをためて、その間隔でまとめて渡す
+    if (process.env.LAG) await p.addInitScript((lag) => {
+      let B; Object.defineProperty(window, 'BGP2P', { configurable: true, get: () => B, set(v) {
+        const wrap = (h) => { const q = []; setInterval(() => { while (q.length) h.onData(q.shift()); }, lag); return { ...h, onData: (d) => q.push(d) }; };
+        B = { ...v, host: (g, h) => v.host(g, wrap(h)), join: (g, c, h) => v.join(g, c, wrap(h)) };
+      } });
+    }, +process.env.LAG);
+    await p.goto(`${BASE}${game}/${Q}`);
     await p.click('#mode-row [data-mode="online"]');
     pages.push(p);
   }
@@ -55,6 +63,15 @@ const [game = 'blokus', way = 'room'] = process.argv.slice(2);
   if (game === 'kaisen') await require('./kaisen-play.cjs')(pages);
   if (game === 'machinami') await require('./machinami-play.cjs')(pages);
   if (game === 'minishogi') await require('./minishogi-play.cjs')(pages);
+  // 決着のあと、部屋を作った人が「もう一度」を押すと、2人ともすぐ次の対局に入るか
+  if (process.argv[4] !== 'cheat') {
+    await h.waitForSelector('#retry-btn', { state: 'visible', timeout: 15000 });
+    const guestBtn = await g.locator('#retry-btn').isVisible();
+    await h.click('#retry-btn'); await h.waitForTimeout(3000);
+    const v = await Promise.all(pages.map(p => p.evaluate(() => !document.getElementById('game').classList.contains('hidden') && document.getElementById('overlay').classList.contains('hidden'))));
+    console.log('  再戦', v.join('/'), '入った人の「もう一度」', guestBtn ? 'あり（おかしい）' : 'なし');
+    if (!v.every(Boolean) || guestBtn) process.exitCode = 1;
+  }
   console.log('  JSエラー', errs.length, errs.slice(0, 3).join(' / '));
   await b.close(); if (errs.length) process.exit(1);
 })().catch(e => { console.error('失敗:', e.message.split('\n')[0]); process.exit(1); });

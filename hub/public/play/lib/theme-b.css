@@ -272,3 +272,8 @@ body {
  * 単独で開いたときは in-frame が付かないので、見た目は変わらない。 */
 html.in-frame body { min-height: 0; }
 html.in-frame .screen { padding-top: 10px; padding-bottom: 16px; }
+
+/* 結果の画面が出た瞬間は、ボタンをまだ押せないようにする。
+   盤をつづけて押していた指が「メニューにもどる」に当たって、結果を見ないまま消えてしまうため */
+@keyframes bg-tapguard { from, 99% { pointer-events: none; } to { pointer-events: auto; } }
+#overlay:not(.hidden) > * { animation: bg-tapguard .4s linear; }

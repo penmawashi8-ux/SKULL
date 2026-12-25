@@ -74,9 +74,17 @@
 
       /** 保存があれば戻す。戻せたら true。 */
       restore: function () {
+        // 前に開いたとき、続きを戻している最中に固まって閉じられていたら、その続きは捨てる。
+        // 残すと、開くたびに同じところで固まって二度と遊べなくなる。
+        var TRY = KEY + '_try';
+        var done = function () { try { localStorage.removeItem(TRY); } catch (e) { /* noop */ } };
         try {
           var raw = localStorage.getItem(KEY);
           if (!raw) return false;
+          if (localStorage.getItem(TRY)) { localStorage.removeItem(KEY); done(); return false; }
+          localStorage.setItem(TRY, '1');
+          setTimeout(done, 300);
+          window.addEventListener('pagehide', done);
           var parsed = JSON.parse(raw);
           if (!parsed || typeof parsed.savedAt !== 'number' || !parsed.data) return false;
           if (Date.now() - parsed.savedAt > MAX_AGE_MS) { localStorage.removeItem(KEY); return false; }
