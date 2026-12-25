@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<!-- ゲーム本体（iframe埋め込み用）。SEO上の正規ページは /games/spades 側。 -->
+<meta name="robots" content="noindex" />
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+<title>スペード｜ボドゲ広場</title>
+<link rel="stylesheet" href="/play/lib/cardtable.css">
+<style>
+.ct-act .ctl-btn { flex: 0 0 auto; min-width: 17%; } #board .sumtable th, #board .sumtable td { padding: 2px 4px; font-size: 12px; } .trick { height: 136px; } .trick .p1, .trick .p3 { top: 37px; }
+</style>
+</head>
+<body>
+<!-- 画面は /play/lib/cardtable.js が組み立てる。ルールとCPUは engine.js -->
+<!-- あそびかた（/play/lib/rules.js が読む） -->
+<template id="rules-body">
+<p class="goal">向かいの人と組んで、<b>宣言した回数だけ</b>札を取るゲームです。先に200点になった組が勝ちです。</p>
+  <h3>すすめかた</h3>
+  <ol>
+    <li>4人に13枚ずつ配ります。向かいに座った2人が味方です。</li>
+    <li>手札を見て、自分が何回取れそうかを順番に宣言します。組の宣言は、2人の合計です。</li>
+    <li>1人1枚ずつ出します。最初の人と同じマークがあれば、必ず出します。</li>
+    <li>最初のマークでいちばん強い札が勝ちます。ただし<b>スペードは切り札</b>で、どのマークにも勝ちます。</li>
+    <li>13回くり返したら、点を数えます。</li>
+  </ol>
+  <h3>点の数え方</h3>
+  <ul>
+    <li>宣言どおり取れたら、宣言1回につき<b>10点</b>。取れなければ、同じだけ引かれます。</li>
+    <li>多く取ったぶん（バッグ）は1回1点。ただし、10回たまるごとに<b>100点</b>引かれます。</li>
+    <li><b>0回</b>の宣言（ニル）は、1回も取らなければ100点、1回でも取ると100点引かれます。味方の宣言は、別に数えます。</li>
+    <li>片方がマイナス200点になったときも終わりです。「500点まで」にもできます。</li>
+  </ul>
+  <h3>だいじなきまり</h3>
+  <ul>
+    <li>だれかがスペードを出すまで、1枚目にスペードは出せません。</li>
+    <li>オンラインで2人だけのときは、となり（敵どうし）に座ります。「2人なら味方」にすると、組んでCPUと戦えます。</li>
+  </ul>
+</template>
+
+<script src="/play/lib/icons.js"></script>
+<script src="/play/lib/sfx.js"></script>
+<script src="/play/lib/peerjs.min.js"></script>
+<script src="/play/lib/p2p.js"></script>
+<script src="/play/lib/resume.js"></script>
+<script src="/play/lib/trick.js"></script>
+<script src="/play/lib/cardtable.js"></script>
+<script src="/play/spades/engine.js"></script>
+<script>
+(() => {
+  'use strict';
+  const E = window.Spades;
+
+  // 4人の席と、まん中に出た札
+  const cross = (x, info, mid) => { const S = x.S, seat = (p) => '<div class="seat' + (x.phase === 'play' && !x.holding && E.actors(S).includes(p) ? ' on' : '') + '">' + esc(x.names[p]) + '<small>' + info(p) + '</small></div>', at = (r) => [0, 1, 2, 3].find((p) => x.rel(p) === r);
+    const t = S.last ? S.last.t : S.t, w = S.last ? S.last.w : -1;
+    return '<div class="cross"><div style="grid-area:t">' + seat(at(2)) + '</div><div style="grid-area:l">' + seat(at(1)) + '</div><div style="grid-area:c" class="trick">' + (mid || t.map(([p, c]) => x.card(c, { cls: 'p' + x.rel(p) + (p === w ? ' hot' : '') })).join('')) + '</div><div style="grid-area:r">' + seat(at(3)) + '</div><div style="grid-area:b">' + seat(at(0)) + '</div></div>'; };
+  const esc = (t) => String(t).replace(/[&<>"]/g, '');
+
+  const team = (x, p) => (p % 2 === x.me % 2 ? 'あなたの組' : '相手の組'), nm = (b) => (b === 0 ? 'ニル' : b + '回');
+  BGCards({
+    id: 'spades', en: 'Spades', title: 'スペード', sub: '何回取れるかを先に宣言して、2人組で戦うトランプ。<br />足りない席にはCPUが入ります。',
+    engine: E, levels: ['よわい', 'ふつう', 'つよい'], unit: '点',
+    options: [{ key: 'ally', name: '2人なら味方', tag: 'オンライン', def: false, desc: 'オンラインに2人だけで集まったとき、向かい合わせに座って、2人組でCPUの組と戦います。' }, { key: 'long', name: '500点まで', tag: '長めの勝負', def: false, desc: '200点ではなく、500点まで続けます。' }],
+    seatsFor: (n, o) => (n === 2 && o.ally ? [0, 2] : [0, 1, 2, 3].slice(0, n)),
+    board: (x) => cross(x, (p) => (x.S.bid[p] === null ? '宣言まえ' : '宣言 ' + nm(x.S.bid[p])) + '<br>取った ' + x.S.won[p] + '回') + '<table class="sumtable" style="margin:8px 0 0"><tr><th></th><th>宣言</th><th>取った</th><th>バッグ</th><th>点</th></tr>' + [x.me % 2, 1 - x.me % 2].map((a) => '<tr' + (a === x.me % 2 ? ' class="me"' : '') + '><td>' + team(x, a) + '</td><td>' + ((x.S.bid[a] || 0) + (x.S.bid[a + 2] || 0)) + '</td><td>' + (x.S.won[a] + x.S.won[a + 2]) + '</td><td>' + x.S.bag[a] + '</td><td>' + x.S.sc[a] + '</td></tr>').join('') + '</table>',
+    hand(x) { const S = x.S, h = S.h[x.me], L = S.ph === 'play' && x.can ? E.plays(h, S.t, S.br, S.k) : null; return h.map((c) => x.card(c, { key: c, cls: L ? (L.includes(c) ? 'ok' : 'dim') : '' })).join(''); },
+    acts: (x) => (x.S.ph === 'bid' && x.can ? Array.from({ length: 10 }, (_, i) => ({ k: 'b' + i, t: i ? String(i) : 'ニル', go: i === E.bidding(x.S, x.me, 3) })) : []),
+    press(x, k) { if (x.S.ph === 'bid') return k[0] === 'b' ? { move: +k.slice(1) } : { bad: '先に、何回取れそうかを選んでください' }; const c = +k; if (E.ok(x.S, x.me, c)) return { move: c }; const t = x.S.t; return { bad: t.length ? '最初の札と同じマークを出してください' : 'スペードは、だれかが出したあとでないと、1枚目に出せません' }; },
+    say(x) { const S = x.S; if (S.ph === 'bid') return x.can ? '何回取れそうですか？（色つきが目安）' : x.names[S.turn] + 'が考えています…'; if (S.last) return x.names[S.last.w] + 'が取りました'; return x.can ? (S.t.length ? 'あなたの番です' : 'あなたから出します') : x.names[S.turn] + 'の番です'; },
+    hold: (S) => (S.ph === 'end' ? 1500 : S.last ? 1100 : 0), sound: (a, S, p) => (p < 0 ? 'deal' : a.ph === 'bid' ? 'pick' : S.last ? 'collect' : 'place'),
+    summary(x) { const S = x.S; if (S.ph !== 'end') return null; return { title: S.deal + 1 + '回目の点', html: '<table class="sumtable"><tr><th></th><th>宣言</th><th>取った</th><th>この回</th><th>合計</th></tr>' + [x.me % 2, 1 - x.me % 2].map((a) => '<tr' + (a === x.me % 2 ? ' class="me"' : '') + '><td>' + team(x, a) + '</td><td>' + nm(S.bid[a]) + '＋' + nm(S.bid[a + 2]) + '</td><td>' + (S.won[a] + S.won[a + 2]) + '回</td><td>' + (S.sum.add[a] > 0 ? '+' : '') + S.sum.add[a] + '</td><td>' + S.sc[a] + '</td></tr>').join('') + '</table>' + (S.sum.pen[0] || S.sum.pen[1] ? '<p style="font-size:13px">バッグが10回たまって、' + [0, 1].filter((a) => S.sum.pen[a]).map((a) => team(x, a)).join('と') + 'から100点引かれました。</p>' : '') }; },
+    title2: (r, me) => (r.team === me % 2 ? 'あなたの組の勝ち！' : 'あなたの組の負け…'),
+    finalHtml: (r, x) => '<table class="sumtable"><tr><th></th><th>点</th></tr>' + [x.me % 2, 1 - x.me % 2].map((a) => '<tr' + (a === x.me % 2 ? ' class="me"' : '') + '><td>' + team(x, a) + '</td><td>' + r.score[a] + '</td></tr>').join('') + '</table>',
+    note: (x) => '向かいの' + x.names[(x.me + 2) % 4] + 'が味方です。先に' + (x.opt.long ? 500 : 200) + '点で勝ち。',
+  });
+})();
+</script>
+<!-- 駄菓子屋レトロ: もとの指定を後ろから塗り替える -->
+<style>:root{--g-strong:#2f4f7f;--g-on:#ffffff;--g-pale:#d3deee}</style>
+<link rel="stylesheet" href="/play/lib/theme-b.css">
+<script src="/play/lib/fit.js"></script>
+<script src="/play/lib/icons-auto.js"></script>
+<script src="/play/lib/rules.js"></script>
+</body>
+</html>

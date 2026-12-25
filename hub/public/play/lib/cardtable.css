@@ -1,0 +1,33 @@
+/* トランプの共通の見た目（cardtable.js と組で使う）。メニューや結果の画面は table.css と同じもの */
+@import url('/play/lib/table.css');
+
+.ct { position: relative; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; width: 48px; aspect-ratio: 5 / 7; border-radius: 6px; background: #fffdf8; border: 2px solid #4a3524; color: #2b1d12; font-family: 'Zen Maru Gothic', sans-serif; font-weight: 900; font-size: 19px; line-height: 1; padding: 0; box-sizing: border-box; flex: none; -webkit-tap-highlight-color: transparent; }
+.ct.red { color: #c1352f; }
+.ct svg { width: 46%; height: auto; margin-top: 3px; fill: currentColor; }
+.ct.back { background: repeating-linear-gradient(45deg, var(--g-strong) 0 4px, var(--g-pale) 4px 8px); }
+.ct.back.sm { width: 22px; border-width: 1.5px; border-radius: 3px; }
+.ct.none { background: transparent; border-style: dashed; opacity: 0.45; }
+button.ct { cursor: pointer; touch-action: manipulation; }
+.ct.ok { box-shadow: 0 0 0 2px #1f6b4f; }
+.ct.dim { background: #e9dfca; color: #8a7a66; }
+.ct.dim.red { color: #c58a80; }
+.ct.sel { transform: translateY(-7px); box-shadow: 0 0 0 3px #f0b429; }
+.ct.hot { box-shadow: 0 0 0 3px #f0b429; }
+.hand { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px 4px; padding: 10px 2px 2px; width: 100%; box-sizing: border-box; }
+.hand .ct { width: 100%; max-width: 54px; justify-self: center; }
+.ctable { width: 100%; background: var(--g-pale); border: 3px solid #4a3524; border-radius: 14px; padding: 10px 8px; box-sizing: border-box; color: #4a3524; }
+.cross { display: grid; grid-template-columns: 1fr 1.25fr 1fr; grid-template-areas: '. t .' 'l c r' '. b .'; gap: 4px; align-items: center; justify-items: center; }
+.seat { background: #fffaf0; border: 2px solid #4a3524; border-radius: 9px; padding: 4px 8px; font-size: 12px; font-weight: 700; text-align: center; min-width: 74px; line-height: 1.45; box-sizing: border-box; }
+.seat.on { background: #ffd273; }
+.seat small { display: block; font-size: 11px; font-weight: 500; }
+.trick { position: relative; width: 150px; height: 150px; }
+.trick .ct { position: absolute; width: 44px; }
+.trick .p0 { left: 53px; bottom: 0; } .trick .p1 { left: 2px; top: 44px; } .trick .p2 { left: 53px; top: 0; } .trick .p3 { right: 2px; top: 44px; }
+.ct-act { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 8px; min-height: 46px; align-items: center; width: 100%; }
+.ct-act .ctl-btn { flex: 1 1 auto; }
+.ct-act .ctl-btn.go { background: var(--g-strong); color: var(--g-on); }
+.sumtable { width: 100%; border-collapse: collapse; font-size: 13px; margin: 6px 0 12px; }
+.sumtable th, .sumtable td { border-bottom: 1.5px solid #c9ab72; padding: 6px 4px; text-align: center; }
+.sumtable td:first-child, .sumtable th:first-child { text-align: left; }
+.sumtable tr.me { background: #fff0c4; }
+.ct-act:empty { display: none; }

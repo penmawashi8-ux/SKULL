@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<!-- ゲーム本体（iframe埋め込み用）。SEO上の正規ページは /games/ginrummy 側。 -->
+<meta name="robots" content="noindex" />
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+<title>ジンラミー｜ボドゲ広場</title>
+<link rel="stylesheet" href="/play/lib/cardtable.css">
+<style>
+.opp { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.backs { display: flex; } .backs .ct { margin-left: -8px; }
+.mid { display: flex; justify-content: center; gap: 26px; margin: 12px 0; text-align: center; } .mid small { display: block; font-size: 11px; margin-top: 4px; } .mid .ct { width: 58px; font-size: 23px; }
+.dead { font-size: 13px; font-weight: 700; } .dead b { font-size: 18px; }
+.ct.m0 { border-bottom: 6px solid #1f6b52; } .ct.m1 { border-bottom: 6px solid #2f6fb0; } .ct.m2 { border-bottom: 6px solid #b0672f; }
+.lay { text-align: left; font-size: 13px; } .lay p { margin: 6px 0 3px; } .ct.mini { width: 27px; font-size: 12px; border-width: 1.5px; border-radius: 4px; margin: 1px; } .ct.mini svg { margin-top: 1px; }
+.mg { display: inline-block; background: #cde6da; border-radius: 6px; padding: 2px; margin: 0 5px 4px 0; } .mg.off { background: #f3d9cf; }
+</style>
+</head>
+<body>
+<!-- 画面は /play/lib/cardtable.js が組み立てる。ルールとCPUは engine.js -->
+<!-- あそびかた（/play/lib/rules.js が読む） -->
+<template id="rules-body">
+<p class="goal">手札10枚で<b>組</b>を作り、余った札の点を相手より小さくします。先に100点取ったら勝ちです。</p>
+  <h3>組になる形</h3>
+  <ul>
+    <li>同じ数を3枚か4枚（例：7・7・7）。</li>
+    <li>同じマークの続いた数を3枚以上（例：ハートの4・5・6）。Aは、2の下だけにつながります。</li>
+  </ul>
+  <h3>すすめかた</h3>
+  <ol>
+    <li>自分の番に、山から1枚引くか、捨て札のいちばん上を取ります。</li>
+    <li>いらない札を1枚捨てます。捨て札から取った札は、その番には捨てられません。</li>
+    <li>組にならない札の点が<b>10点以下</b>になったら、捨てるときに「ノック」できます。Aは1点、2〜10は数のとおり、J・Q・Kは10点です。</li>
+    <li>ノックされた側は、余った札を相手の組につなげて減らせます。自動で、いちばん得な形にします。</li>
+  </ol>
+  <h3>点の数え方</h3>
+  <ul>
+    <li>ノックした側の余りが小さければ、その<b>差</b>が点になります。</li>
+    <li>余りが0の「ジン」なら、相手の余り＋<b>25点</b>。相手は、つなげて減らせません。</li>
+    <li>ノックされた側の余りが、同じか小さければ「アンダーカット」。ノックされた側に、差＋<b>25点</b>が入ります。</li>
+    <li>山の残りが2枚になったら、その回は引き分けで、配り直します。</li>
+  </ul>
+</template>
+
+<script src="/play/lib/icons.js"></script>
+<script src="/play/lib/sfx.js"></script>
+<script src="/play/lib/peerjs.min.js"></script>
+<script src="/play/lib/p2p.js"></script>
+<script src="/play/lib/resume.js"></script>
+<script src="/play/lib/cardtable.js"></script>
+<script src="/play/ginrummy/engine.js"></script>
+<script>
+(() => {
+  'use strict';
+  const E = window.GinRummy, esc = (t) => String(t).replace(/[&<>"]/g, '');
+  const group = (x, k) => k.melds.map((m) => '<span class="mg">' + m.map((c) => x.card(c, { cls: 'mini' })).join('') + '</span>').join('') + (k.rest.length ? '<span class="mg off">' + k.rest.map((c) => x.card(c, { cls: 'mini' })).join('') + '</span>' : '');
+  const show = (x) => { const e = x.S.end, q = e.p ^ 1; return '<div class="lay"><p><b>' + esc(x.names[e.p]) + '</b>（' + (e.gin ? 'ジン' : '余り ' + e.k.dead + '点') + '）</p>' + group(x, e.k) + '<p><b>' + esc(x.names[q]) + '</b>（余り ' + e.d.dead + '点）</p>' + group(x, e.d) + (e.d.off && e.d.off.length ? '<p>つなげた札</p><span class="mg">' + e.d.off.map((c) => x.card(c, { cls: 'mini' })).join('') + '</span>' : '') + '</div>'; };
+  const res = (x) => { const e = x.S.end; return e.w < 0 ? '山が無くなりました。この回は引き分けです。' : x.names[e.w] + 'に' + e.add + '点（' + (e.gin ? 'ジン' : e.under ? 'アンダーカット' : 'ノック') + '）'; };
+  BGCards({
+    id: 'ginrummy', en: 'Gin Rummy', title: 'ジンラミー', sub: '10枚の手札で組を作る、2人用トランプの名作。<br />組にならない札の点は、いつも画面に出ます。',
+    engine: E, levels: ['よわい', 'ふつう', 'つよい'], unit: '点',
+    options: [{ key: 'one', name: '1回勝負', tag: '短め', def: false, desc: '100点まで続けず、1回の勝ち負けで終わります。' }],
+    board(x) {
+      const S = x.S, o = x.me ^ 1, on = x.can && S.ph !== 'disc', top = S.disc[S.disc.length - 1];
+      return '<div class="opp"><div class="seat' + (!x.can && x.phase === 'play' && S.turn === o ? ' on' : '') + '">' + esc(x.names[o]) + '<small>' + S.sc[o] + '点</small></div><div class="backs">' + S.h[o].map(() => x.card(-1, { cls: 'sm' })).join('') + '</div></div>'
+        + '<div class="mid"><div>' + (on && S.ph === 'draw' ? '<button class="ct back hot" data-k="st" aria-label="山から引く"></button>' : x.card(-1)) + '<small>山 ' + S.stock.length + '枚</small></div><div>' + (top === undefined ? x.card(-2) : x.card(top, on && !S.only ? { key: 'up', cls: 'hot' } : {})) + '<small>捨て札</small></div></div>'
+        + '<div class="opp"><div class="seat' + (x.can ? ' on' : '') + '">あなた<small>' + S.sc[x.me] + '点</small></div><span class="dead">組にならない札 <b>' + E.best(S.h[x.me]).dead + '点</b></span></div>';
+    },
+    hand(x) { const S = x.S, h = S.h[x.me], k = E.best(h), col = new Map(); k.melds.forEach((m, i) => m.forEach((c) => col.set(c, i % 3))); return k.melds.flat().concat(k.rest).map((c) => x.card(c, { key: c, cls: (x.sel[0] === c ? 'sel' : '') + (col.has(c) ? ' m' + col.get(c) : '') + (c === S.new && x.can ? ' hot' : '') + (c === S.got && x.can ? ' dim' : '') })).join(''); },
+    acts(x) {
+      const S = x.S; if (!x.can) return []; if (S.ph === 'first') return [{ k: 'up', t: '捨て札を取る', go: true }, { k: 'no', t: '取らない' }]; if (S.ph === 'draw') return [{ k: 'st', t: '山から引く', go: true }].concat(S.only ? [] : [{ k: 'up', t: '捨て札を取る' }]);
+      const c = x.sel[0], kn = c !== undefined && E.ok(S, x.me, 'k' + c), d = kn ? E.best(S.h[x.me].filter((y) => y !== c)).dead : 0; return [{ k: 'd', t: 'これを捨てる', go: c !== undefined && !kn, off: c === undefined }, { k: 'k', t: kn ? (d ? '捨ててノック（余り' + d + '点）' : 'ジン！') : 'ノック', go: kn, off: !kn }];
+    },
+    press(x, k) { const S = x.S; if (k === 'd' || k === 'k') return x.sel.length ? { move: k + x.sel[0] } : null; if (/^\d+$/.test(k)) { if (S.ph !== 'disc') return { bad: S.ph === 'first' ? '捨て札を取るか、選んでください' : '先に、山か捨て札から1枚取ってください' }; if (+k === S.got) return { bad: 'いま取った札は、この番には捨てられません' }; return { sel: x.sel[0] === +k ? [] : [+k] }; } return E.ok(S, x.me, k) ? { move: k } : null; },
+    say(x) { const S = x.S; if (S.ph === 'end') return res(x); if (x.can) return S.ph === 'first' ? '最初の1枚を取りますか？' : S.ph === 'draw' ? '1枚取ってください' : '捨てる札を選んでください'; const a = S.act; return (a && a[0] !== x.me ? x.names[a[0]] + (a[1] === 'up' ? 'が捨て札を取りました' : a[1] === 'st' ? 'が山から引きました' : '') : x.names[S.turn] + 'の番です'); },
+    hold: (S) => (S.ph === 'end' ? 900 : 0), sound: (a, S, p, m) => (p < 0 ? 'deal' : S.ph === 'end' ? 'collect' : m === 'no' ? 'pick' : m === 'up' || m === 'st' ? 'pick' : 'place'),
+    summary: (x) => (x.S.ph === 'end' ? { title: x.S.end.w < 0 ? '引き分け' : res(x), html: (x.S.end.w < 0 ? '<p>山が残り2枚になりました。配り直します。</p>' : show(x)) + '<table class="sumtable"><tr><td>あなた</td><td>' + x.S.sc[x.me] + '点</td></tr><tr><td>' + esc(x.names[x.me ^ 1]) + '</td><td>' + x.S.sc[x.me ^ 1] + '点</td></tr></table>' } : null),
+    finalHtml: (r, x, table) => '<p>' + res(x) + '</p>' + show(x) + table(r),
+    note: (x) => '色の線が付いた札は、組になっています。' + (x.opt.one ? '1回勝負です。' : '先に100点で勝ち。'), wait: () => 900,
+  });
+})();
+</script>
+<!-- 駄菓子屋レトロ: もとの指定を後ろから塗り替える -->
+<style>:root{--g-strong:#1f6b52;--g-on:#ffffff;--g-pale:#cde6da}</style>
+<link rel="stylesheet" href="/play/lib/theme-b.css">
+<script src="/play/lib/fit.js"></script>
+<script src="/play/lib/icons-auto.js"></script>
+<script src="/play/lib/rules.js"></script>
+</body>
+</html>

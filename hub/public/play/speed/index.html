@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<!-- ゲーム本体（iframe埋め込み用）。SEO上の正規ページは /games/speed 側。 -->
+<meta name="robots" content="noindex" />
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+<title>スピード｜ボドゲ広場</title>
+<link rel="stylesheet" href="/play/lib/cardtable.css">
+<style>
+.sp { display: flex; align-items: center; justify-content: space-between; gap: 8px; } .r4 { display: flex; gap: 4px; } .r4 .ct { width: 46px; }
+.mid { display: flex; justify-content: center; gap: 28px; margin: 18px 0; } .mid .ct { width: 84px; font-size: 34px; } .pil { font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+.hand { grid-template-columns: repeat(4, 1fr); gap: 8px; } .hand .ct { max-width: 86px; font-size: 31px; }
+.ct-act { display: none; }
+</style>
+</head>
+<body>
+<!-- 画面は /play/lib/cardtable.js が組み立てる。ルールとCPUは engine.js -->
+<!-- あそびかた（/play/lib/rules.js が読む） -->
+<template id="rules-body">
+<p class="goal">自分の札を<b>先に全部</b>出した人が勝ちです。順番はありません。出せる人から、どんどん出します。</p>
+  <h3>すすめかた</h3>
+  <ol>
+    <li>赤い札と黒い札に分けて、26枚ずつ持ちます。手前に4枚、表向きに並べます。</li>
+    <li>合図で、まん中の台に1枚ずつめくります。</li>
+    <li>台の札より<b>1つ大きいか、1つ小さい</b>札を、手前から出せます。マークは関係ありません。KとAもつながります。</li>
+    <li>出したら、あいた所に山から自動で1枚入ります。</li>
+    <li>2人とも出せなくなったら、自動で、台にもう1枚ずつめくります。山が無い人は、手前の札が1枚、台に出ます。</li>
+  </ol>
+  <h3>そうさ</h3>
+  <ul>
+    <li>手前の札を押すと、出せる台へ飛んでいきます。両方に出せるときは、次につながりやすいほうへ出ます。</li>
+    <li>2人が同じ台に出そうとしたときは、早かったほうだけが出せます。</li>
+  </ul>
+</template>
+
+<script src="/play/lib/icons.js"></script>
+<script src="/play/lib/sfx.js"></script>
+<script src="/play/lib/peerjs.min.js"></script>
+<script src="/play/lib/p2p.js"></script>
+<script src="/play/lib/resume.js"></script>
+<script src="/play/lib/cardtable.js"></script>
+<script src="/play/speed/engine.js"></script>
+<script>
+(() => {
+  'use strict';
+  const E = window.Speed, esc = (t) => String(t).replace(/[&<>"]/g, ''), W = [0, 3000, 1900, 1200, 750];
+  BGCards({
+    id: 'speed', en: 'Speed', title: 'スピード', sub: '順番なしの早い者勝ち。<br />台の札と1つちがいの数を、どんどん重ねます。',
+    engine: E, levels: ['よわい', 'ふつう', 'つよい', '最強'], unit: '残り', live: true, wait: (l) => W[l] * (0.7 + Math.random() * 0.6),
+    options: [{ key: 'hint', name: '出せる札を光らせる', tag: 'はじめての人向け', def: true, desc: '出せる札に緑の枠を付けます。慣れたら切ると、目の速さの勝負になります。' }],
+    board(x) {
+      const S = x.S, o = x.me ^ 1, row = (p) => S.f[p].map((c) => x.card(c < 0 ? -2 : c)).join('');
+      return '<div class="sp"><div class="seat">' + esc(x.names[o]) + '<small>残り ' + E.left(S, o) + '枚</small></div><div class="r4">' + row(o) + '</div></div><div class="mid">' + [0, 1].map((k) => { const i = x.me ? 1 - k : k; return x.card(S.c[i] < 0 ? -1 : S.c[i], { cls: S.by[i] === x.me ? 'ok' : S.by[i] === o ? 'hot' : '' }); }).join('') + '</div><div class="sp"><div class="seat on">あなた<small>残り ' + E.left(S, x.me) + '枚</small></div><div class="pil">' + (S.pile[x.me].length ? x.card(-1, { cls: 'sm' }) + ' 山 ' + S.pile[x.me].length + '枚' : '山は、もうありません') + '</div></div>';
+    },
+    hand(x) { const L = new Set(x.phase === 'play' ? E.list(x.S, x.me).map((m) => m >> 1) : []); return x.S.f[x.me].map((c, i) => (c < 0 ? x.card(-2) : x.card(c, { key: i, cls: x.opt.hint && L.has(i) ? 'ok' : '' }))).join(''); },
+    acts: () => [],
+    press(x, k) { const L = E.list(x.S, x.me).filter((m) => m >> 1 === +k); if (!L.length) return { bad: '台の札と、1つちがいの数だけ出せます' }; if (L.length === 1) return { move: L[0] }; const v = (m) => { const T = E.apply(x.S, x.me, m); return E.chain(T.f[x.me], T.c, 3); }; return { move: v(L[0]) >= v(L[1]) ? L[0] : L[1] }; },
+    say: (x) => (x.S.c[0] < 0 ? '用意…' : x.can ? '出せる札があります！' : E.auto(x.S) ? '2人とも出せません。せーの…' : '台が変わるのを待っています…'),
+    hold: () => 0, sound: (a, S, p, m, me) => (p < 0 ? 'deal' : p === me ? 'place' : 'pick'),
+    note: () => '緑の枠はあなた、黄色の枠は相手が出した札です。',
+  });
+})();
+</script>
+<!-- 駄菓子屋レトロ: もとの指定を後ろから塗り替える -->
+<style>:root{--g-strong:#c4541d;--g-on:#ffffff;--g-pale:#fbdcc4}</style>
+<link rel="stylesheet" href="/play/lib/theme-b.css">
+<script src="/play/lib/fit.js"></script>
+<script src="/play/lib/icons-auto.js"></script>
+<script src="/play/lib/rules.js"></script>
+</body>
+</html>

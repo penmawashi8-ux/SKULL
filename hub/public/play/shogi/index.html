@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<!-- ゲーム本体（iframe埋め込み用）。SEO上の正規ページは /games/shogi 側。 -->
+<meta name="robots" content="noindex" />
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+<title>将棋｜ボドゲ広場</title>
+<link rel="stylesheet" href="/play/lib/table.css">
+<style>
+
+</style>
+</head>
+<body>
+<!-- 画面は /play/lib/table.js が組み立てる。ルールとCPUは engine.js -->
+<!-- あそびかた（/play/lib/rules.js が読む） -->
+<template id="rules-body">
+<p class="goal">相手の<b>王</b>を、どこにも逃げられなくしたら（詰み）勝ちです。</p>
+  <h3>すすめかた</h3>
+  <ol>
+    <li>先手から、交互に1手ずつ指します。盤の駒を動かすか、持ち駒を打つか、どちらかです。</li>
+    <li>相手の駒がいるマスへ動くと、その駒を取れます。取った駒は、自分の持ち駒になります。</li>
+    <li>持ち駒は、自分の番に、空いているマスへ打てます。</li>
+    <li>相手の陣地（奥の3段）に入る・中で動く・出るとき、駒を裏返して強くできます（成る）。</li>
+    <li>次に王を取れる手が「王手」です。王手されたら、必ず防ぎます。</li>
+  </ol>
+  <h3>駒の動き</h3>
+  <ul>
+    <li><b>王</b>：まわり8マスに1歩。<b>金</b>：ななめ後ろ以外の6マスに1歩。</li>
+    <li><b>銀</b>：前の3マスと、ななめ後ろの2マスに1歩。</li>
+    <li><b>桂</b>：前に2つ進んで左右に1つ。間の駒を飛びこえます。</li>
+    <li><b>香</b>：前へどこまでも。<b>歩</b>：前に1歩。</li>
+    <li><b>飛</b>：たてと横へどこまでも。<b>角</b>：ななめへどこまでも。</li>
+    <li>成ると、歩・香・桂・銀は金と同じ動きに、飛は「龍」、角は「馬」になって、まわり1歩の動きが増えます。</li>
+  </ul>
+  <h3>してはいけない手（指せないようになっています）</h3>
+  <ul>
+    <li><b>二歩</b>：自分の歩がある列に、もう1枚の歩を打つこと。</li>
+    <li><b>打ち歩詰め</b>：持ち駒の歩を打って詰ませること。盤の歩を進めて詰ませるのは大丈夫です。</li>
+    <li><b>行き所のない駒</b>：もう動けないマスに、歩・香・桂を置くこと。</li>
+  </ul>
+  <h3>引き分けなど</h3>
+  <ul>
+    <li>同じ局面が4回出たら千日手で引き分け。ただし、ずっと王手をかけ続けていた側は負けです。</li>
+    <li>500手をこえたときは、引き分けにします。</li>
+  </ul>
+</template>
+
+<script src="/play/lib/icons.js"></script>
+<script src="/play/lib/sfx.js"></script>
+<script src="/play/lib/peerjs.min.js"></script>
+<script src="/play/lib/p2p.js"></script>
+<script src="/play/lib/resume.js"></script>
+<script src="/play/lib/search.js"></script>
+<script src="/play/lib/shogi-core.js"></script>
+<script src="/play/shogi/engine.js"></script>
+<script src="/play/lib/table.js"></script>
+<script>
+(() => {
+  'use strict';
+  const E = window.Shogi, V = BGShogiView(E);
+  BGTable(Object.assign(V, {
+    id: 'shogi', en: 'Shogi', title: '将棋', sub: '9×9の盤で指す、本格的な将棋。<br />動けるマスが光るので、はじめてでも指せます。',
+    engine: E, engineUrl: '/play/shogi/engine.js', cols: 9, rows: 9, sides: ['先手', '後手'], levels: ['よわい', 'ふつう', 'つよい', '最強'],
+    options: [{ key: 'hint', name: '駒の動きを印で見せる', tag: 'はじめての人向け', local: true, def: false, desc: '駒の文字のまわりに、動ける向きの印をつけます。丸は1マス、線はどこまでも、という意味です。' }],
+    above: (x, xy) => [30, 33, 57, 60].map((c) => { const p = xy(c); return '<circle class="star" cx="' + (p[0] + (x.view ? 20 : 0)) + '" cy="' + (p[1] + (x.view ? 20 : 0)) + '" r="1.1"/>'; }).join(''),
+    note: ({ S, mode, mySide }) => (mode === 'pvp' ? '' : 'あなたは' + (mySide ? '後手' : '先手') + 'です。下から上へ攻めます。'),
+  }));
+})();
+</script>
+<!-- 駄菓子屋レトロ: もとの指定を後ろから塗り替える -->
+<style>:root{--g-strong:#8a5a1f;--g-on:#ffffff;--g-pale:#f3e2c4}</style>
+<link rel="stylesheet" href="/play/lib/theme-b.css">
+<script src="/play/lib/fit.js"></script>
+<script src="/play/lib/icons-auto.js"></script>
+<script src="/play/lib/rules.js"></script>
+</body>
+</html>

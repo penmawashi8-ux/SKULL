@@ -4,7 +4,7 @@
 //  mash 部屋を作るボタンを連打 / same 2人が同時に野良 / cancel さがすのをやめてもう一度
 const { chromium, devices } = require('playwright'), path = require('path');
 const [, , gs, scs] = process.argv, BASE = process.env.BASE || 'https://boardgamecat.com/play/', Q = process.env.Q || '';
-const MULTI = ['babanuki', 'daifugo', 'sevens', 'sugoroku'], I = { ...devices['iPhone 13'] }; delete I.defaultBrowserType;
+const MULTI = ['hearts', 'spades', 'babanuki', 'daifugo', 'sevens', 'sugoroku'], I = { ...devices['iPhone 13'] }; delete I.defaultBrowserType;
 const w = (ms) => new Promise((r) => setTimeout(r, ms));
 const FUZZ = [0, 'x', [], {}, { t: null }, { t: '__proto__' }, ...['move', 'mv', 'flip', 'roll', 'draw', 'play', 'pass', 'ps', 'remove', 'sw', 'swap', 'left', 'steal', 'bomb', 'give', 'drop', 'shot', 'fire', 'place', 'again', 'cap', 'koi', 'stop', 'ok', 'set', 'ready', 'commit', 'open', 'dice', 'r', 'a'].flatMap((t) => [{ t }, { t, i: 9999 }, { t, i: -1 }, { t, i: 1.5 }, { t, i: NaN }, { t, i: 'constructor' }, { t, p: 99, cards: [{}, null, 999], c: 1e9, cell: -3 }, { t, m: { x: 1 }, mv: { m: -1, s: 99, t: 9 }, n: 0, col: 77, pit: 42, from: -5, to: 500, cards: 'zz', ranks: [99], target: -1 }])];
 async function one(b, g, sc) {

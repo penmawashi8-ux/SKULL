@@ -62,6 +62,16 @@ THEME = {
     'machinami':  ('#f3dcc8', '#9c4a1f'),
     'minishogi':  ('#f0dfb8', '#7a4a12'),
     'koikoi':     ('#f3d9dc', '#a3243b'),
+    'chess': ('#e2ebcf', '#4f6b3a'),
+    'shogi': ('#f3e2c4', '#8a5a1f'),
+    'checkers': ('#f4d6c8', '#a5402f'),
+    'go9': ('#d5dced', '#3b4a6b'),
+    'hasami': ('#cfe6e2', '#2f6f73'),
+    'tenohira': ('#f6d7e1', '#a13d63'),
+    'hearts': ('#f7d5da', '#b3324a'),
+    'spades': ('#d3deee', '#2f4f7f'),
+    'ginrummy': ('#cde6da', '#1f6b52'),
+    'speed': ('#fbdcc4', '#c4541d'),
 }
 
 
@@ -572,6 +582,54 @@ def draw(gid, accent):
                 f'<circle cx="17" cy="18" r="10.5" fill="{CARD}" stroke="{INK}" stroke-width="2.6"/>'
                 f'<path d="M1.7 38Q17 24 32.3 38V46a2.3 2.3 0 0 1-2.3 2.3H4A2.3 2.3 0 0 1 1.7 46Z" fill="#5b5146" stroke="{INK}" stroke-width="2.6"/>')
         return card(25, 34, 34, 50, -10, body=sakura) + card(58, 32, 34, 50, 9, body=moon)
+
+    def koma_big(x, y, k, rot, fill, marks=''):
+        return (f'<g transform="rotate({rot} {x} {y}) translate({x} {y}) scale({k})">'
+                f'<path d="M0-26 17-17 21 25H-21L-17-17Z" fill="{fill}" stroke="{INK}" stroke-width="{4/k:.1f}" stroke-linejoin="round"/>{marks}</g>')
+    if gid == 'chess':
+        # ナイト（馬の頭）。チェスだとひと目で分かる駒
+        return (f'<path d="M41 80C41 63 55 58 54 47L41 55C35 58 30 52 33 47L46 31 50 22 57 28C74 29 83 45 80 80Z" fill="{CARD}" stroke="{INK}" stroke-width="4.5" stroke-linejoin="round"/>'
+                f'<path d="M66 37C74 47 74 60 71 72" fill="none" stroke="{A}" stroke-width="5" stroke-linecap="round"/><circle cx="51" cy="40" r="3" fill="{INK}"/>'
+                f'<rect x="33" y="80" width="54" height="13" rx="4" fill="{A}" stroke="{INK}" stroke-width="4.5"/>')
+    if gid == 'shogi':
+        # 「飛」にあたる十字の印の駒と、うしろに2枚
+        cross = f'<path d="M0-13V17M-11 2H11" stroke="{A}" stroke-width="5.5" stroke-linecap="round"/>'
+        return koma_big(38, 52, .82, -14, '#e9c98a') + koma_big(82, 52, .82, 14, '#e9c98a') + koma_big(60, 63, 1.2, 0, CARD, cross)
+    if gid == 'checkers':
+        # 盤の上を、赤い駒が黒い駒を飛びこえる
+        out = ''.join(f'<rect x="{27 + 22 * c}" y="{27 + 22 * r}" width="22" height="22" fill="{"#8a5a3a" if (r + c) % 2 else CARD}"/>' for r in range(3) for c in range(3))
+        out += f'<rect x="27" y="27" width="66" height="66" fill="none" stroke="{INK}" stroke-width="4"/>'
+        out += f'<circle cx="60" cy="60" r="10.5" fill="#3a3330" stroke="{INK}" stroke-width="3.5"/><circle cx="60" cy="60" r="5" fill="none" stroke="{CARD}" stroke-width="2"/>'
+        return out + f'<circle cx="38" cy="82" r="10.5" fill="{A}" stroke="{INK}" stroke-width="3.5"/><circle cx="38" cy="82" r="5" fill="none" stroke="{CARD}" stroke-width="2"/><path d="M41 67C44 42 64 30 82 34M75 26 83 34 74 41" fill="none" stroke="{INK}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'
+    if gid == 'go9':
+        # 線の交わる所に置いた石
+        out = '<rect x="27" y="27" width="66" height="66" rx="5" fill="#e6bd72" stroke="{0}" stroke-width="4"/>'.format(INK)
+        out += f'<path d="M41 27V93M60 27V93M79 27V93M27 41H93M27 60H93M27 79H93" stroke="{INK}" stroke-width="2.6"/>'
+        for x, y, b in ((60, 41, 1), (41, 60, 1), (60, 60, 0), (79, 60, 1), (79, 79, 0)):
+            out += f'<circle cx="{x}" cy="{y}" r="9.2" fill="{INK if b else CARD}" stroke="{INK}" stroke-width="3"/>'
+        return out
+    if gid == 'hasami':
+        # まん中の1枚を、両側からはさむ
+        return (koma_big(32, 60, .68, 0, CARD) + koma_big(88, 60, .68, 0, CARD) + koma_big(60, 60, .68, 180, A)
+                + f'<path d="M22 88H44M37 81 45 88 37 95M98 88H76M83 81 75 88 83 95" fill="none" stroke="{INK}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>')
+    if gid == 'tenohira':
+        # 3×4の盤に、小さな駒が向かい合う
+        out = f'<rect x="35" y="24" width="50" height="72" rx="5" fill="#f0cf96" stroke="{INK}" stroke-width="4"/><path d="M51.7 24V96M68.3 24V96M35 42H85M35 60H85M35 78H85" stroke="{INK}" stroke-width="2.4"/>'
+        for x, y, rot, f in ((60, 33, 180, A), (43, 51, 180, A), (76, 69, 0, CARD), (60, 87, 0, CARD), (43, 87, 0, CARD)):
+            out += koma_big(x, y, .3, rot, f).replace('stroke-width="13.3"', 'stroke-width="9"')
+        return out
+    if gid == 'hearts':
+        # ハートの札に、スペードのQが混じる
+        return card(28, 33, 34, 50, -12, body=suit(HEART, 6, 26, 1.75, A)) + card(57, 34, 34, 50, 10, body=suit(SPADE, 8.5, 34, 1.35, INK) + txt(17, 20, 'Q', 17))
+    if gid == 'spades':
+        return card(27, 38, 30, 44, -16, body=suit(HEART, 6, 24, 1.45, '#b3324a')) + card(63, 38, 30, 44, 16, body=suit(HEART, 6, 24, 1.45, '#b3324a')) + card(42, 28, 36, 54, 0, body=suit(SPADE, 5, 27, 2.1, A))
+    if gid == 'ginrummy':
+        # 続き番号の3枚
+        return card(22, 41, 30, 44, -14, body=txt(15, 29, '6', 21, A)) + card(45, 35, 30, 44, 0, body=txt(15, 29, '7', 21, A)) + card(68, 41, 30, 44, 14, body=txt(15, 29, '8', 21, A))
+    if gid == 'speed':
+        # 飛んでいく札と、勢いの線
+        return (card(58, 38, 34, 50, 0, body=txt(17, 33, '5', 25)) + card(39, 26, 34, 50, -16, body=txt(17, 33, '4', 25, A))
+                + f'<path d="M20 53H33M17 66H36M23 79H40" stroke="{INK}" stroke-width="4.5" stroke-linecap="round"/>')
 
     raise SystemExit('知らないゲーム: ' + gid)
 

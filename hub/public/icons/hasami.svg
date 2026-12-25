@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs><clipPath id="c-hasami"><circle cx="60" cy="60" r="49.8"/></clipPath></defs>
+  <circle cx="62" cy="63" r="52" fill="#4a3524" opacity="0.26"/>
+  <circle cx="60" cy="60" r="52" fill="#cfe6e2" stroke="#4a3524" stroke-width="4.5"/>
+  <g transform="rotate(0 32 60) translate(32 60) scale(0.68)"><path d="M0-26 17-17 21 25H-21L-17-17Z" fill="#fffaf0" stroke="#4a3524" stroke-width="5.9" stroke-linejoin="round"/></g><g transform="rotate(0 88 60) translate(88 60) scale(0.68)"><path d="M0-26 17-17 21 25H-21L-17-17Z" fill="#fffaf0" stroke="#4a3524" stroke-width="5.9" stroke-linejoin="round"/></g><g transform="rotate(180 60 60) translate(60 60) scale(0.68)"><path d="M0-26 17-17 21 25H-21L-17-17Z" fill="#2f6f73" stroke="#4a3524" stroke-width="5.9" stroke-linejoin="round"/></g><path d="M22 88H44M37 81 45 88 37 95M98 88H76M83 81 75 88 83 95" fill="none" stroke="#4a3524" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

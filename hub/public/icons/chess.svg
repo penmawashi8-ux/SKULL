@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs><clipPath id="c-chess"><circle cx="60" cy="60" r="49.8"/></clipPath></defs>
+  <circle cx="62" cy="63" r="52" fill="#4a3524" opacity="0.26"/>
+  <circle cx="60" cy="60" r="52" fill="#e2ebcf" stroke="#4a3524" stroke-width="4.5"/>
+  <path d="M41 80C41 63 55 58 54 47L41 55C35 58 30 52 33 47L46 31 50 22 57 28C74 29 83 45 80 80Z" fill="#fffaf0" stroke="#4a3524" stroke-width="4.5" stroke-linejoin="round"/><path d="M66 37C74 47 74 60 71 72" fill="none" stroke="#4f6b3a" stroke-width="5" stroke-linecap="round"/><circle cx="51" cy="40" r="3" fill="#4a3524"/><rect x="33" y="80" width="54" height="13" rx="4" fill="#4f6b3a" stroke="#4a3524" stroke-width="4.5"/>
+</svg>

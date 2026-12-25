@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<!-- ゲーム本体（iframe埋め込み用）。SEO上の正規ページは /games/checkers 側。 -->
+<meta name="robots" content="noindex" />
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+<title>チェッカー｜ボドゲ広場</title>
+<link rel="stylesheet" href="/play/lib/table.css">
+<style>
+.must { fill: none; stroke: #f0b429; stroke-width: 1.6; pointer-events: none; }
+</style>
+</head>
+<body>
+<!-- 画面は /play/lib/table.js が組み立てる。ルールとCPUは engine.js -->
+<!-- あそびかた（/play/lib/rules.js が読む） -->
+<template id="rules-body">
+<p class="goal">相手の駒を<b>全部取る</b>か、<b>動けなくしたら</b>勝ちです。</p>
+  <h3>すすめかた</h3>
+  <ol>
+    <li>黒から始めて、交互に1つずつ動かします。使うのは、濃い色のマスだけです。</li>
+    <li>駒は、ななめ前に1マス進みます。</li>
+    <li>ななめ前に相手の駒がいて、その向こうが空いていれば、飛びこえて取ります。</li>
+    <li>飛んだ先からまた取れるときは、続けて飛びます。行き先を順にタップしてください。</li>
+  </ol>
+  <h3>だいじなきまり</h3>
+  <ul>
+    <li><b>取れるときは、必ず取ります。</b>取り方がいくつかあるときは、どれを選んでもかまいません。</li>
+    <li>いちばん奥の段に着くと「王さま」になり、ななめ後ろへも動けます。</li>
+    <li>取りながら奥に着いたときは、そこで番が終わります。</li>
+  </ul>
+  <h3>引き分け</h3>
+  <ul>
+    <li>同じ局面が3回出たとき。</li>
+    <li>おたがい40手ずつ、駒を取らず、ふつうの駒も進まなかったとき。</li>
+  </ul>
+</template>
+
+<script src="/play/lib/icons.js"></script>
+<script src="/play/lib/sfx.js"></script>
+<script src="/play/lib/peerjs.min.js"></script>
+<script src="/play/lib/p2p.js"></script>
+<script src="/play/lib/resume.js"></script>
+<script src="/play/lib/search.js"></script>
+<script src="/play/checkers/engine.js"></script>
+<script src="/play/lib/table.js"></script>
+<script>
+(() => {
+  'use strict';
+  const E = window.Checkers;
+  const sq = (c) => 'ABCDEFGH'[c & 7] + (8 - (c >> 3)), cnt = (S, p) => S.slice(0, 64).filter((x) => x && x >> 2 === p).length;
+  BGTable({
+    id: 'checkers', en: 'Checkers', title: 'チェッカー', sub: 'ななめに飛びこえて、相手の駒を取る。<br />取れるときは必ず取る、が勝負の分かれ目です。',
+    engine: E, engineUrl: '/play/checkers/engine.js', cols: 8, rows: 8, look: 'light', sides: ['黒', '白'], levels: ['よわい', 'ふつう', 'つよい', '最強'],
+    at: (S, c) => S[c],
+    piece: (p) => { const w = p >> 2, a = w ? '#fffaf0' : '#3a2a1c', b = w ? '#3a2a1c' : '#1c130c', l = w ? '#c9ad84' : '#8a6a4c'; return '<ellipse cx="10" cy="11.2" rx="7.6" ry="7.200" fill="' + b + '"/><circle cx="10" cy="9.800" r="7.400" fill="' + a + '" stroke="' + b + '" stroke-width=".9"/><circle cx="10" cy="9.800" r="5.200" fill="none" stroke="' + l + '" stroke-width=".9"/>' + ((p & 3) === 2 ? '<path d="M6.400 12.600 5.600 7.600l2.500 1.900L10 6.400l1.900 3.100 2.500-1.900-.8 5Z" fill="#f0b429" stroke="' + b + '" stroke-width=".7" stroke-linejoin="round"/>' : ''); },
+    above(x, xy) {                                   // 取らないといけない駒に、しるしを付ける
+      if (x.phase !== 'play' || x.sel.length || (x.mode !== 'pvp' && E.turn(x.S) !== x.mySide)) return '';
+      const L = E.legal(x.S); if (!L.length || !(L[0] >> 6 & 15)) return '';
+      return [...new Set(L.map((m) => m & 63))].map((c) => { const p = xy(c); return '<circle class="must" cx="' + (p[0] + 10) + '" cy="' + (p[1] + 10) + '" r="9"/>'; }).join('');
+    },
+    took: (S, N, m) => (m >> 6 & 15) > 0,
+    alert: (x, L) => (L.length && L[0] >> 6 & 15 ? '取れる駒があります（必ず取ります）' : ''),
+    why({ S }, c) { const L = E.legal(S); return S[c] && S[c] >> 2 === S[64] && L.length && L[0] >> 6 & 15 ? '取れるときは、取る手しか指せません' : ''; },
+    moveName(m) { const st = E.steps(m), n = m >> 6 & 15; return sq(st[0]) + 'から' + sq(st[st.length - 1]) + 'へ' + (n ? '。' + n + '個取りました' : ''); },
+    info: ({ S }, p) => '残り ' + cnt(S, p) + '個',
+    note: ({ S, mode, mySide }) => (S[65] >= 50 ? 'あと' + Math.ceil((80 - S[65]) / 2) + '手ずつ、このまま動きがないと引き分けになります。' : mode === 'pvp' ? '' : 'あなたは' + (mySide ? '白' : '黒') + 'です。下から上へ進みます。'),
+    reason: (r, W, O) => ({ all: O + 'の駒が、なくなりました。', stuck: O + 'は、動かせる駒がありません。', rep: '同じ局面が3回出ました。', forty: '40手ずつ、駒を取らず、ふつうの駒も進みませんでした。' }[r.why]),
+  });
+})();
+</script>
+<!-- 駄菓子屋レトロ: もとの指定を後ろから塗り替える -->
+<style>:root{--g-strong:#a5402f;--g-on:#ffffff;--g-pale:#f4d6c8}</style>
+<link rel="stylesheet" href="/play/lib/theme-b.css">
+<script src="/play/lib/fit.js"></script>
+<script src="/play/lib/icons-auto.js"></script>
+<script src="/play/lib/rules.js"></script>
+</body>
+</html>

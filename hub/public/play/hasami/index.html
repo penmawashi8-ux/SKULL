@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<!-- ゲーム本体（iframe埋め込み用）。SEO上の正規ページは /games/hasami 側。 -->
+<meta name="robots" content="noindex" />
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+<title>はさみ将棋｜ボドゲ広場</title>
+<link rel="stylesheet" href="/play/lib/table.css">
+<style>
+
+</style>
+</head>
+<body>
+<!-- 画面は /play/lib/table.js が組み立てる。ルールとCPUは engine.js -->
+<!-- あそびかた（/play/lib/rules.js が読む） -->
+<template id="rules-body">
+<p class="goal">相手の駒を<b>はさんで取り</b>、<b>先に5枚</b>取るか、<b>3枚差</b>をつけたら勝ちです。</p>
+  <h3>すすめかた</h3>
+  <ol>
+    <li>先手は「歩」、後手は「と」を9枚ずつ使います。先手から交互に1枚ずつ動かします。</li>
+    <li>駒は、たてと横に、どこまでも進めます。ほかの駒は飛びこえられません。</li>
+    <li>動かした駒と自分の駒で、相手の駒をたてか横にはさむと取れます。</li>
+    <li>並んでいる2枚以上も、すき間なくはさめば、まとめて取れます。</li>
+  </ol>
+  <h3>だいじなきまり</h3>
+  <ul>
+    <li><b>自分から間に入った駒は、取られません。</b></li>
+    <li>ななめにはさんでも、取れません。</li>
+    <li>盤のかどにいる駒は、たてと横のとなり2マスをふさぐと取れます。</li>
+    <li>3枚差がついても、相手が次の手で取り返して差が縮まれば、まだ続きます。</li>
+  </ul>
+  <h3>引き分けなど</h3>
+  <ul>
+    <li>同じ局面が4回出たとき、300手をこえたときは、引き分けにします。</li>
+    <li>「さいごの1枚まで」にすると、相手を残り1枚にするまで続けます。</li>
+  </ul>
+</template>
+
+<script src="/play/lib/icons.js"></script>
+<script src="/play/lib/sfx.js"></script>
+<script src="/play/lib/peerjs.min.js"></script>
+<script src="/play/lib/p2p.js"></script>
+<script src="/play/lib/resume.js"></script>
+<script src="/play/lib/search.js"></script>
+<script src="/play/hasami/engine.js"></script>
+<script src="/play/lib/table.js"></script>
+<script>
+(() => {
+  'use strict';
+  const E = window.Hasami;
+  BGTable({
+    id: 'hasami', en: 'Hasami Shogi', title: 'はさみ将棋', sub: 'たてと横にはさんで取る、昔からの遊び。<br />駒の動きは1つだけなので、すぐに始められます。',
+    engine: E, engineUrl: '/play/hasami/engine.js', cols: 9, rows: 9, sides: ['先手', '後手'], levels: ['よわい', 'ふつう', 'つよい', '最強'],
+    options: [{ key: 'all', name: 'さいごの1枚まで', tag: '長めの勝負', def: false, desc: '5枚先取・3枚差では終わらず、相手を残り1枚にするまで続けます。' }],
+    at: (S, c) => S[c],
+    piece(p, x) { const up = (p === 1) === (x.view === 0); return '<g transform="' + (up ? '' : 'rotate(180 10 10) ') + 'translate(.6 .5) scale(.94)"><path d="M10 1.300 16.400 4.600 18.100 18.300H1.900L3.600 4.600Z" fill="' + (p === 1 ? '#fff6dc' : '#ffd9cc') + '" stroke="#4a3524" stroke-width="0.8" stroke-linejoin="round"/><text x="10" y="14.800" font-size="10.600" fill="' + (p === 1 ? '#2b1d12' : '#b3261e') + '">' + (p === 1 ? '歩' : 'と') + '</text></g>'; },
+    took: (S, N) => { const a = E.count(S), b = E.count(N); return a[0] + a[1] > b[0] + b[1]; },
+    moveName(m, S) { const t = m >> 7, k = E.takes(S.slice(0, 81), S[81], m & 127, t).length; return (9 - t % 9) + '一二三四五六七八九'[Math.floor(t / 9)] + 'へ' + (k ? '。' + k + '枚取りました' : ''); },
+    info({ S }, p) { const n = 9 - E.count(S)[p ^ 1]; return '取った駒 ' + n + '枚'; },
+    alert({ S, opt }) { const n = E.count(S), t = S[81], me = 9 - n[t ^ 1], he = 9 - n[t]; return !opt.all && he - me >= 3 ? '3枚差です！ここで取り返さないと負けます' : ''; },
+    note: ({ opt }) => (opt.all ? '相手を残り1枚にしたら勝ちです。' : '先に5枚取るか、3枚差をつけたら勝ちです。'),
+    reason: (r, W, O) => ({ five: W + 'が、先に5枚取りました。', three: W + 'が、3枚差をつけました。', all: O + 'の駒が、残り1枚になりました。', stuck: O + 'は、動かせる駒がありません。', rep: '同じ局面が4回出ました。', long: '長くなったので、引き分けにします。' }[r.why]),
+  });
+})();
+</script>
+<!-- 駄菓子屋レトロ: もとの指定を後ろから塗り替える -->
+<style>:root{--g-strong:#2f6f73;--g-on:#ffffff;--g-pale:#cfe6e2}</style>
+<link rel="stylesheet" href="/play/lib/theme-b.css">
+<script src="/play/lib/fit.js"></script>
+<script src="/play/lib/icons-auto.js"></script>
+<script src="/play/lib/rules.js"></script>
+</body>
+</html>

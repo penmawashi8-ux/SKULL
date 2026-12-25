@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<!-- ゲーム本体（iframe埋め込み用）。SEO上の正規ページは /games/hearts 側。 -->
+<meta name="robots" content="noindex" />
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+<title>ハーツ｜ボドゲ広場</title>
+<link rel="stylesheet" href="/play/lib/cardtable.css">
+<style>
+
+</style>
+</head>
+<body>
+<!-- 画面は /play/lib/cardtable.js が組み立てる。ルールとCPUは engine.js -->
+<!-- あそびかた（/play/lib/rules.js が読む） -->
+<template id="rules-body">
+<p class="goal">ハートとスペードのQを<b>取らないように</b>逃げるゲームです。点が<b>いちばん少ない人</b>が勝ちです。</p>
+  <h3>すすめかた</h3>
+  <ol>
+    <li>4人に13枚ずつ配ります。はじめに、いらない札を3枚選んで渡します。渡す相手は、左・右・向かい・渡さない、の順に変わります。</li>
+    <li>クラブの2を持っている人から始めて、1人1枚ずつ出します。</li>
+    <li>最初の人と同じマークの札があれば、必ず出します。なければ、どの札を出してもかまいません。</li>
+    <li>最初のマークでいちばん強い札を出した人が、4枚を取ります。強さは A がいちばん上で、K、Q、J、10…2 の順です。</li>
+    <li>取った人が、次の1枚目を出します。13回くり返したら、点を数えます。</li>
+  </ol>
+  <h3>点の数え方</h3>
+  <ul>
+    <li>ハートは1枚につき<b>1点</b>、スペードのQは<b>13点</b>。ほかの札は0点です。</li>
+    <li>26点を全部1人で取ると「ムーン」。取った人は0点で、ほかの3人に26点ずつ付きます。</li>
+    <li>だれかが50点になったら終わりです（「100点まで」にもできます）。</li>
+  </ul>
+  <h3>だいじなきまり</h3>
+  <ul>
+    <li>だれかがハートを出すまで、1枚目にハートは出せません。</li>
+    <li>1回目には、点の付く札を出せません（ほかに出す札が無いときは出せます）。</li>
+  </ul>
+</template>
+
+<script src="/play/lib/icons.js"></script>
+<script src="/play/lib/sfx.js"></script>
+<script src="/play/lib/peerjs.min.js"></script>
+<script src="/play/lib/p2p.js"></script>
+<script src="/play/lib/resume.js"></script>
+<script src="/play/lib/trick.js"></script>
+<script src="/play/lib/cardtable.js"></script>
+<script src="/play/hearts/engine.js"></script>
+<script>
+(() => {
+  'use strict';
+  const E = window.Hearts, DIR = ['', '左の人', '向かいの人', '右の人'];
+
+  // 4人の席と、まん中に出た札
+  const cross = (x, info, mid) => { const S = x.S, seat = (p) => '<div class="seat' + (x.phase === 'play' && !x.holding && E.actors(S).includes(p) ? ' on' : '') + '">' + esc(x.names[p]) + '<small>' + info(p) + '</small></div>', at = (r) => [0, 1, 2, 3].find((p) => x.rel(p) === r);
+    const t = S.last ? S.last.t : S.t, w = S.last ? S.last.w : -1;
+    return '<div class="cross"><div style="grid-area:t">' + seat(at(2)) + '</div><div style="grid-area:l">' + seat(at(1)) + '</div><div style="grid-area:c" class="trick">' + (mid || t.map(([p, c]) => x.card(c, { cls: 'p' + x.rel(p) + (p === w ? ' hot' : '') })).join('')) + '</div><div style="grid-area:r">' + seat(at(3)) + '</div><div style="grid-area:b">' + seat(at(0)) + '</div></div>'; };
+  const esc = (t) => String(t).replace(/[&<>"]/g, '');
+
+  BGCards({
+    id: 'hearts', en: 'Hearts', title: 'ハーツ', sub: '点の札を取らないように、押しつけ合うトランプ。<br />4人で遊びます。足りない席にはCPUが入ります。',
+    engine: E, levels: ['よわい', 'ふつう', 'つよい'], unit: '失点',
+    options: [{ key: 'long', name: '100点まで', tag: '長めの勝負', def: false, desc: 'だれかが50点ではなく、100点になるまで続けます。' }],
+    board: (x) => cross(x, (p) => 'この回 ' + x.S.got[p] + '点<br>合計 ' + x.S.sc[p] + '点', x.S.ph === 'pass' ? '<p style="text-align:center;font-weight:700;font-size:13px;margin-top:46px;line-height:1.7">' + DIR[x.S.dir] + 'へ<br>3枚渡します</p>' : ''),
+    hand(x) { const S = x.S, h = S.h[x.me], ps = S.ph === 'pass', mine = ps ? S.ps[x.me] : null, L = !ps && x.can ? E.plays(h, S.t, S.br, S.k) : null; return h.map((c) => x.card(c, { key: c, cls: (x.sel.includes(c) || (mine && mine.includes(c)) ? 'sel' : '') + (L ? (L.includes(c) ? ' ok' : ' dim') : '') + (S.in && S.k === 0 && S.in[x.me].includes(c) ? ' hot' : '') })).join(''); },
+    acts: (x) => (x.S.ph === 'pass' && !x.S.ps[x.me] ? [{ k: 'pass', t: x.sel.length < 3 ? 'あと' + (3 - x.sel.length) + '枚えらぶ' : 'この3枚を渡す', go: x.sel.length === 3, off: x.sel.length < 3 }] : []),
+    press(x, k) {
+      if (x.S.ph === 'pass') { if (k === 'pass') return { move: x.sel.slice() }; const c = +k; return { sel: x.sel.includes(c) ? x.sel.filter((y) => y !== c) : x.sel.concat(c).slice(-3) }; }
+      const c = +k; if (E.ok(x.S, x.me, c)) return { move: c };
+      const t = x.S.t; return { bad: t.length && E.su(c) !== E.su(t[0][1]) && x.S.h[x.me].some((y) => E.su(y) === E.su(t[0][1])) ? '最初の札と同じマークを出してください' : x.S.k === 0 ? (t.length ? '1回目に、点の付く札は出せません' : 'クラブの2から始めます') : 'ハートは、だれかが出したあとでないと、1枚目に出せません' };
+    },
+    say(x) { const S = x.S; if (S.ph === 'pass') return S.ps[x.me] ? 'ほかの人が選ぶのを待っています…' : 'いらない札を3枚選んでください'; if (S.last) return x.names[S.last.w] + 'が取りました' + ((v) => (v ? '（' + v + '点）' : ''))(S.last.t.reduce((a, y) => a + E.pts(y[1]), 0)); return x.can ? (S.t.length ? 'あなたの番です' : 'あなたから出します') : x.names[S.turn] + 'の番です'; },
+    hold: (S) => (S.ph === 'end' ? 1500 : S.last ? 1100 : S.in && S.k === 0 && !S.t.length ? 1200 : 0),
+    sound: (a, S, p, m) => (p < 0 ? 'deal' : S.last ? (S.last.t.some((y) => E.pts(y[1])) ? 'bad' : 'collect') : 'place'),
+    keepSel: (s, S, me) => (S.ph === 'pass' && !S.ps[me] ? s : []),
+    summary(x) { const S = x.S; if (S.ph !== 'end') return null; return { title: S.sum.moon >= 0 ? x.names[S.sum.moon] + 'のムーン！' : S.deal + 1 + '回目の点', html: '<table class="sumtable"><tr><th></th><th>この回</th><th>合計</th></tr>' + S.sc.map((v, p) => '<tr' + (p === x.me ? ' class="me"' : '') + '><td>' + esc(x.names[p]) + '</td><td>+' + S.sum.add[p] + '</td><td>' + v + '</td></tr>').join('') + '</table>' }; },
+    note: (x) => (x.opt.long ? '100' : '50') + '点の人が出たら終わり。点が少ない人の勝ちです。',
+  });
+})();
+</script>
+<!-- 駄菓子屋レトロ: もとの指定を後ろから塗り替える -->
+<style>:root{--g-strong:#b3324a;--g-on:#ffffff;--g-pale:#f7d5da}</style>
+<link rel="stylesheet" href="/play/lib/theme-b.css">
+<script src="/play/lib/fit.js"></script>
+<script src="/play/lib/icons-auto.js"></script>
+<script src="/play/lib/rules.js"></script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<!-- ゲーム本体（iframe埋め込み用）。SEO上の正規ページは /games/go9 側。 -->
+<meta name="robots" content="noindex" />
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+<title>9路囲碁｜ボドゲ広場</title>
+<link rel="stylesheet" href="/play/lib/table.css">
+<style>
+.board-wrap.cross .last { fill: transparent !important; }
+</style>
+</head>
+<body>
+<!-- 画面は /play/lib/table.js が組み立てる。ルールとCPUは engine.js -->
+<!-- あそびかた（/play/lib/rules.js が読む） -->
+<template id="rules-body">
+<p class="goal">最後に、自分の石と、石で囲んだ場所の<b>合計が多いほう</b>が勝ちです。</p>
+  <h3>すすめかた</h3>
+  <ol>
+    <li>黒から始めて、線が交わる所に、交互に1つずつ石を置きます。置いた石は動かしません。</li>
+    <li>石のたて・横のとなりにある空いた点を、全部ふさぐと、その石を取れます。つながった石は、まとめて数えます。</li>
+    <li>もう打つ所がないと思ったら「パス」を押します。</li>
+    <li>続けて2人がパスしたら終わりです。陣地は、自動で数えます。</li>
+  </ol>
+  <h3>打てない所</h3>
+  <ul>
+    <li>置いたとたんに、自分の石が取られる形になる所。ただし、置いたことで相手の石を取れるなら打てます。</li>
+    <li>前に出たのと、まったく同じ盤にもどる所（コウ）。ほかの所へ1手打てば、また打てるようになります。</li>
+  </ul>
+  <h3>数え方</h3>
+  <ul>
+    <li>盤に残った自分の石の数と、自分だけで囲んだ点の数を足します。取った石の数は、足しません。</li>
+    <li>先に打つ黒が有利なので、白に7目を足します（コミ）。同じ数なら引き分けです。</li>
+    <li>もう助からない石は、終わったときに自動で取りのぞきます。まぎらわしいときは、パスの前に、実際に取っておくと確かです。自分の陣地に打っても、損にはなりません。</li>
+    <li>300手まで進んだときは、そこで数えます。</li>
+  </ul>
+</template>
+
+<script src="/play/lib/icons.js"></script>
+<script src="/play/lib/sfx.js"></script>
+<script src="/play/lib/peerjs.min.js"></script>
+<script src="/play/lib/p2p.js"></script>
+<script src="/play/lib/resume.js"></script>
+<script src="/play/go9/engine.js"></script>
+<script src="/play/lib/table.js"></script>
+<script>
+(() => {
+  'use strict';
+  const E = window.Go9, co = (i) => '１２３４５６７８９'[i % 9] + 'の' + '一二三四五六七八九'[Math.floor(i / 9)];
+  BGTable({
+    id: 'go9', en: 'Go 9x9', title: '9路囲碁', sub: '小さな盤で打つ、10分ほどの囲碁。<br />陣地は自動で数えるので、数え方を知らなくても遊べます。',
+    engine: E, engineUrl: '/play/go9/engine.js', cols: 9, rows: 9, look: 'cross', oneTap: true, pass: true, sides: ['黒', '白'], levels: ['よわい', 'ふつう', 'つよい', '最強'],
+    options: [{ key: 'nokomi', name: 'コミなし', tag: '黒が楽になる', def: false, desc: '白に足す7目をなくします。力に差があるときは、教わるほうが黒を持つと、ちょうどよくなります。' }],
+    under() { let h = ''; for (let i = 0; i < 9; i++) { const p = 10 + i * 20; h += '<path class="gl" d="M10 ' + p + 'H170M' + p + ' 10V170"/>'; } for (const [a, b] of [[2, 2], [6, 2], [4, 4], [2, 6], [6, 6]]) h += '<circle class="star" cx="' + (10 + a * 20) + '" cy="' + (10 + b * 20) + '" r="1.6"/>'; return h; },
+    at: (S, c) => S[c],
+    piece: (p, x, c) => { const dead = x.over && x.over.j && x.over.j.dead.includes(c); return '<g' + (dead ? ' opacity=".38"' : '') + '><circle cx="10" cy="10.700" r="9.100" fill="#4a3524" opacity=".45"/><circle cx="10" cy="10" r="9.100" fill="' + (p === 1 ? '#2b2320' : '#fffdf6') + '" stroke="#2b1d12" stroke-width=".6"/><path d="M5.200 7.600A6 6 0 0 1 9 4.500" fill="none" stroke="' + (p === 1 ? '#8b7f78' : '#d9cdb8') + '" stroke-width="1.200" stroke-linecap="round"/></g>'; },
+    above(x, xy) {
+      let h = '';
+      if (x.over && x.over.j) x.over.j.map.forEach((v, c) => { if (v && !(x.S[c] === v)) { const p = xy(c); h += '<rect x="' + (p[0] + 6.500) + '" y="' + (p[1] + 6.500) + '" width="7" height="7" rx="1" fill="' + (v === 1 ? '#2b2320' : '#fffdf6') + '" stroke="#2b1d12" stroke-width=".7"/>'; } });
+      else if (x.last.length && x.S[82] === 0) { const p = xy(x.last[0]); h += '<circle class="lastmark" cx="' + (p[0] + 10) + '" cy="' + (p[1] + 10) + '" r="4"/>'; }
+      return h;
+    },
+    why({ S, H }, c) { return S[c] ? '' : E.legal(S).includes(c) ? 'コウなので、すぐには打てません。先にほかの所へ打ってください' : 'そこは、置いたとたんに取られる形なので打てません'; },
+    took: (S, N) => N[83] + N[84] > S[83] + S[84],
+    moveName: (m, S, H) => (m === 81 ? 'パスしました' : co(m) + 'へ'),
+    alert: ({ S, mode }) => (S[82] === 1 ? 'あなたもパスすると、終わって数えます'.replace('あなたも', mode === 'pvp' ? '続けて' : 'あなたも') : ''),
+    info: ({ S, over }, p) => (over && over.j ? (p ? over.j.w + (over.j.komi ? ' ＋ コミ' + over.j.komi + ' ＝ ' + (over.j.w + over.j.komi) : '') : over.j.b) + '目' : '取った石 ' + S[83 + p] + '個'),
+    note: ({ opt, over }) => (over && over.j ? '四角の印は、陣地です。うすい石は、助からない石として取りのぞきました。' : opt.nokomi ? 'コミなしです。打つ所がなくなったら「パス」。' : '白にコミ7目が付きます。打つ所がなくなったら「パス」。'),
+    reason: (r) => '黒 ' + r.j.b + '目、白 ' + (r.j.w + r.j.komi) + '目' + (r.j.komi ? '（コミ7をふくむ）' : '') + '。' + (r.j.diff ? Math.abs(r.j.diff) + '目差です。' : ''),
+  });
+})();
+</script>
+<!-- 駄菓子屋レトロ: もとの指定を後ろから塗り替える -->
+<style>:root{--g-strong:#3b4a6b;--g-on:#ffffff;--g-pale:#d5dced}</style>
+<link rel="stylesheet" href="/play/lib/theme-b.css">
+<script src="/play/lib/fit.js"></script>
+<script src="/play/lib/icons-auto.js"></script>
+<script src="/play/lib/rules.js"></script>
+</body>
+</html>
