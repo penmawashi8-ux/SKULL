@@ -33,4 +33,4 @@ A.write(title='スペードは、何回と宣言するのが得か｜目安か�
  ('data', '実験の条件', '''<p>札の打ちかたは、4人とも同じです。見えていない札の配られ方をいくつも想像して、組の点が高くなる札を選びます。ゲームのCPUと同じ考え方で、想像する回数だけ少なくしています。先に200点を取った組の勝ちです。</p>
 <p>500点先取や、別の決まり（同じ点数でもジョーカーを入れるなど）では、数字が変わります。</p>
 <h3>計算に使ったもの</h3><ul><li><code>hub/public/play/lib/trick.js</code> — ルールとCPU（ゲームと同じもの）</li><li><code>hub/analysis/spades/run.cjs</code> — 宣言をずらす実験と、ニルの実験</li></ul>''')],
- related=[('/blog/hearts-complete-analysis.html', 'ハーツで渡す3枚は、何がいいのか'), ('/blog/daifugo-complete-analysis.html', '大富豪は、強いカードを残すと負ける'), ('/blog/trump-games-guide.html', 'トランプゲームの選び方ガイド')], cta='無料・登録不要。CPU3段階、オンラインは最大4人')
+ related=[('/blog/hearts-complete-analysis.html', 'ハーツで渡す3枚は、何がいいのか'), ('/blog/daifugo-complete-analysis.html', '大富豪で強いカードは残すべきか'), ('/blog/trump-games-guide.html', 'トランプゲームの選び方ガイド')], cta='無料・登録不要。CPU3段階、オンラインは最大4人')

@@ -35,4 +35,4 @@ A.write(title='ジンラミーは、いつノックするのが得か｜早い�
  ('data', '実験の条件', f'''<p>2人とも、CPU「つよい」と同じ考え方で札を選びます。先に番が来る人は、半分ずつ入れかえました。山が残り2枚になったら、その回は引き分けで配り直しです。</p>
 <p>この結果は、決まりが変われば変わります。ジンやアンダーカットのおまけが小さい決まりでは、待つ得も小さくなるはずです。また、相手が捨て札をよく見て、こちらのほしい札を出さないようにする人なら、ジンはもっとできにくくなります。</p>
 <h3>計算に使ったもの</h3><ul><li><code>hub/public/play/ginrummy/engine.js</code> — ルールとCPU（ゲームと同じもの）</li><li><code>hub/analysis/ginrummy/run.cjs</code> — すぐノックする人との比べ</li><li><code>hub/analysis/ginrummy/round.cjs</code> — 6つの作戦の総当たり</li></ul>''')],
- related=[('/blog/koikoi-complete-analysis.html', '花札こいこいは、続けるのとやめるのと、どちらが得か'), ('/blog/speed-complete-analysis.html', 'スピードは、速さがどれだけ違うと勝てるのか'), ('/blog/trump-games-guide.html', 'トランプゲームの選び方ガイド')], cta='無料・登録不要。CPU3段階とオンライン対戦')
+ related=[('/blog/koikoi-complete-analysis.html', 'こいこいは、いつ言えば得か'), ('/blog/speed-complete-analysis.html', 'スピードは、速さがどれだけ違うと勝てるのか'), ('/blog/trump-games-guide.html', 'トランプゲームの選び方ガイド')], cta='無料・登録不要。CPU3段階とオンライン対戦')

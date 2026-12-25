@@ -24,4 +24,4 @@ A.write(title='スピードは、速さがどれだけ違うと勝てるのか�
 <p>止まったあとの、新しい札が出る瞬間は、2人が同時に考え始める場面です。めくられる前に自分の4枚の数を頭に入れておけば、最初の1枚を先に出せます。それが1回の勝負に{b['めくり'] / n:.0f}回ほどあります。</p>'''),
  ('data', '実験の条件', f'''<p>それぞれ{n:,}回ずつ、合わせて{sum(v["n"] for v in O.values()):,}回の勝負です。どちらの席が速いかは、半分ずつ入れかえました。人は、出せる札を見のがしたり、2人の手がぶつかったりします。この実験では、それは入れていません。</p>
 <h3>計算に使ったもの</h3><ul><li><code>hub/public/play/speed/engine.js</code> — ルールと札の選び方（ゲームと同じもの）</li><li><code>hub/analysis/speed/run.cjs</code> — 速さを変えた実験</li></ul>''')],
- related=[('/blog/daifugo-complete-analysis.html', '大富豪は、強いカードを残すと負ける'), ('/blog/ginrummy-complete-analysis.html', 'ジンラミーは、いつノックするのが得か'), ('/blog/trump-games-guide.html', 'トランプゲームの選び方ガイド')], cta='無料・登録不要。CPU4段階とオンライン対戦')
+ related=[('/blog/daifugo-complete-analysis.html', '大富豪で強いカードは残すべきか'), ('/blog/ginrummy-complete-analysis.html', 'ジンラミーは、いつノックするのが得か'), ('/blog/trump-games-guide.html', 'トランプゲームの選び方ガイド')], cta='無料・登録不要。CPU4段階とオンライン対戦')

@@ -44,4 +44,4 @@ A.write(title='てのひら将棋を最後まで解いた｜3×4の盤で、先�
  ('data', '計算のしかたと、確かめたこと', f'''<p>はじめの36通りから指せる手をすべてたどり、出てくる局面を全部書き出しました。左右を裏返しただけの局面は、まとめて1つに数えています。次に、勝負がついた局面から逆向きに、「1手で勝ち」「2手で負け」と印を付けていきます。最後まで印が付かなかったものが、引き分けです。</p>
 {box('検算', [f'36通りの並べ方から5手先まで、指せる手の並び{CC:,}通りを、ゲーム本体と比べました。食いちがいは0です。', f'13手までに勝てる{VN}つの並べ方は、まったく別の方法（受けをすべてたどる読み）でも、同じ手数で勝てることを確かめました。'])}
 <h3>計算に使ったもの</h3><ul><li><code>hub/analysis/tenohira/solve.c</code> — 全局面を解く</li><li><code>hub/analysis/tenohira/verify.cjs</code> — 別の方法での確かめ</li><li><code>hub/analysis/tenohira/crosscheck.cjs</code> — ゲーム本体との照合</li></ul>''')],
- related=[('/blog/minishogi-complete-analysis.html', 'ミニ将棋は先手と後手、どちらが有利か'), ('/blog/connect4-complete-analysis.html', '四目並べを最後まで解いた'), ('/blog/shogi-complete-analysis.html', '将棋の駒落ちは、どれくらいのハンデか')], cta='無料・登録不要。CPU4段階とオンライン対戦')
+ related=[('/blog/minishogi-complete-analysis.html', 'ミニ将棋は先手と後手、どちらが有利か'), ('/blog/connect4-complete-analysis.html', '四目並べの7列×6段を読み切った'), ('/blog/shogi-complete-analysis.html', '将棋の駒落ちは、どれくらいのハンデか')], cta='無料・登録不要。CPU4段階とオンライン対戦')
