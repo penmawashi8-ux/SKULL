@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>はさみ将棋は、先に動くと損なのか｜差が出るのは「取り返されない形」 - ボドゲ広場</title>
+  <meta name="description" content="はさみ将棋をCPUどうしで3,000局指させて調べました。先手と後手の勝ちはほぼ同じ。取った駒は、34%がすぐ取り返されていました。守り合うと決着がつかない理由と、「5枚先取か3枚差」という決まりの効き目も数えています。" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://boardgamecat.com/blog/hasami-complete-analysis.html" />
+  <meta property="og:title" content="はさみ将棋は、先に動くと損なのか｜差が出るのは「取り返されない形」 - ボドゲ広場" />
+  <meta property="og:description" content="はさみ将棋をCPUどうしで3,000局指させて調べました。先手と後手の勝ちはほぼ同じ。取った駒は、34%がすぐ取り返されていました。守り合うと決着がつかない理由と、「5枚先取か3枚差」という決まりの効き目も数えています。" />
+  <meta property="og:image" content="https://boardgamecat.com/og-image.png" />
+  <meta property="og:locale" content="ja_JP" />
+  <link rel="canonical" href="https://boardgamecat.com/blog/hasami-complete-analysis.html" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5436923510883200" crossorigin="anonymous"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "はさみ将棋は、先に動くと損なのか｜差が出るのは「取り返されない形」",
+  "description": "はさみ将棋をCPUどうしで3,000局指させて調べました。先手と後手の勝ちはほぼ同じ。取った駒は、34%がすぐ取り返されていました。守り合うと決着がつかない理由と、「5枚先取か3枚差」という決まりの効き目も数えています。",
+  "url": "https://boardgamecat.com/blog/hasami-complete-analysis.html",
+  "datePublished": "2026-12-25",
+  "dateModified": "2026-12-25",
+  "inLanguage": "ja",
+  "author": {
+    "@type": "Person",
+    "name": "ねこまる",
+    "url": "https://boardgamecat.com/about"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "ボドゲ広場",
+    "url": "https://boardgamecat.com"
+  },
+  "about": {
+    "@type": "Game",
+    "name": "はさみ将棋",
+    "url": "https://boardgamecat.com/games/hasami"
+  }
+}
+  </script>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #fffaf0; color: #4a3524; font-family: 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif; line-height: 1.8; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    header { background: #fffaf0; border-bottom: 2px solid rgba(74,53,36,0.17); padding: 14px 20px; position: sticky; top: 0; z-index: 10;  }
+    .header-inner { max-width: 720px; margin: 0 auto; display: flex; align-items: center; gap: 8px; }
+    .breadcrumb-link { font-size: 12px; color: #543f2b; }
+    .breadcrumb-link:hover { color: #633a18; }
+    .sep { color: #4c4235; font-size: 12px; }
+    .current-bc { font-size: 12px; color: #543f2b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .container { max-width: 720px; margin: 0 auto; padding: 0 20px 80px; }
+    .article-header { padding: 36px 0 28px; }
+    .tag { display: inline-block; font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: #633a18; background: #fb923c1a; border: 1px solid #fb923c4d; padding: 3px 10px; border-radius: 20px; margin-bottom: 14px; }
+    h1 { font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; font-size: 24px; font-weight: 900; color: #4a3524; line-height: 1.55; margin-bottom: 14px; }
+    .meta { font-size: 11px; color: #543f2b; }
+    .divider { height: 1px; background: linear-gradient(to right, transparent, rgba(74,53,36,0.24), transparent); margin: 0 0 28px; }
+    .lead { font-size: 14px; color: #856d42; background: #fffaf0; border-left: 3px solid #c6732f; padding: 14px 16px; border-radius: 0 8px 8px 0; margin-bottom: 32px; line-height: 1.8; }
+    .toc { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin-bottom: 32px; }
+    .toc-title { font-size: 11px; letter-spacing: 0.15em; color: #633a18; margin-bottom: 10px; font-weight: 700; }
+    .toc ol { padding-left: 20px; margin: 0; }
+    .toc li { font-size: 13px; color: #514328; margin-bottom: 5px; }
+    .toc a:hover { color: #4a3524; }
+    h2 { font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; font-size: 18px; font-weight: 700; color: #4a3524; margin: 36px 0 12px; padding-left: 12px; border-left: 3px solid #c6732f; line-height: 1.5; scroll-margin-top: 70px; }
+    h3 { font-size: 15px; font-weight: 700; color: #514328; margin: 24px 0 8px; }
+    p { font-size: 14px; color: #514328; margin-bottom: 16px; line-height: 1.85; }
+    ul, ol { padding-left: 22px; margin-bottom: 16px; }
+    li { font-size: 14px; color: #514328; margin-bottom: 6px; line-height: 1.8; }
+    strong { color: #514328; }
+    .info-box { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin: 20px 0; }
+    .info-box-title { font-size: 11px; letter-spacing: 0.15em; color: #633a18; margin-bottom: 10px; font-weight: 700; }
+    .table-wrap { overflow-x: auto; margin: 20px 0 28px; }
+    .card-table { width: 100%; border-collapse: collapse; min-width: 460px; }
+    .card-table th { font-size: 11px; letter-spacing: 0.1em; color: #633a18; font-weight: 700; padding: 8px 12px; border-bottom: 1px solid #fb923c40; text-align: left; white-space: nowrap; }
+    .card-table td { font-size: 13px; color: #514328; padding: 10px 12px; border-bottom: 1px solid rgba(74,53,36,0.14); line-height: 1.6; vertical-align: top; white-space: nowrap; }
+    .card-table tr:last-child td { border-bottom: none; }
+    .card-num { font-weight: 700; color: #633a18; font-size: 14px; white-space: nowrap; }
+    .hi { color: #633a18; font-weight: 700; }
+    .tip-box { background: #fb923c12; border: 1px solid #fb923c33; border-radius: 14px; padding: 16px 18px; margin: 24px 0; }
+    .tip-label { font-size: 10px; letter-spacing: 0.2em; color: #633a18; font-weight: 700; margin-bottom: 8px; }
+    .tip-box p { font-size: 13px; color: #514328; margin: 0; }
+    .warn-box { background: #fffaf0; border: 1px solid rgba(198, 161, 47, 0.2); border-radius: 14px; padding: 16px 18px; margin: 20px 0; }
+    .warn-label { font-size: 10px; letter-spacing: 0.2em; color: #534314; font-weight: 700; margin-bottom: 8px; }
+    .warn-box p { font-size: 13px; color: #514328; margin: 0; }
+    .diagram { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 12px; padding: 16px 18px; margin: 18px 0; font-size: 14px; line-height: 1.7; color: #856d42; overflow-x: auto; white-space: pre; }
+    .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 5px; font-size: 12px; }
+    .bar-label { width: 58px; text-align: right; color: #543f2b; flex-shrink: 0; }
+    .bar-track { flex: 1; background: #fffaf0; border-radius: 4px; height: 14px; overflow: hidden; }
+    .bar-fill { background: #2f5f8f; height: 100%; border-radius: 4px; }
+    .bar-val { width: 92px; color: #543f2b; font-size: 11px; flex-shrink: 0; }
+    .cta { display: block; background: #ad5a29; color: #fffaf0; text-align: center; padding: 18px 24px; border-radius: 999px; font-weight: 700; font-size: 16px; margin: 36px 0 20px; box-shadow: 3px 3px 0 #4a3524; transition: opacity 0.2s; font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; }
+    .cta:hover { opacity: 0.9; }
+    .cta-sub { font-size: 11px; font-weight: 400; opacity: 0.8; display: block; margin-top: 4px; }
+    .author-box { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin: 32px 0; }
+    .author-label { font-size: 9px; letter-spacing: 0.2em; color: #543f2b; font-weight: 700; margin-bottom: 6px; }
+    .author-name { font-size: 14px; font-weight: 700; color: #4a3524; margin-bottom: 6px; }
+    .author-bio { font-size: 13px; color: #543f2b; line-height: 1.75; margin: 0; }
+    .related { margin-top: 48px; padding-top: 28px; border-top: 1px solid rgba(74,53,36,0.19); }
+    .related-title { font-size: 11px; letter-spacing: 0.2em; color: #543f2b; margin-bottom: 14px; }
+    .related-list { display: flex; flex-direction: column; gap: 10px; }
+    .related-link { background: #fffaf0; border: 1px solid rgba(74,53,36,0.19); border-radius: 14px; padding: 12px 16px; font-size: 13px; color: #856d42; transition: border-color 0.2s; }
+    .related-link:hover { border-color: #fb923c4d; color: #4a3524; }
+    footer { border-top: 2px solid rgba(74,53,36,0.14); padding: 32px 20px; text-align: center; }
+    .footer-logo { font-size: 11px; color: #4e4113; letter-spacing: 0.2em; margin-bottom: 10px; }
+    .footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 20px; margin-bottom: 14px; }
+    .footer-links a { font-size: 11px; color: #543f2b; white-space: nowrap; }
+    .footer-links a:hover { color: #514328; }
+    .footer-copy { font-size: 11px; color: #4f4335; }
+    .site-nav { max-width: 900px; margin: 0 auto 28px; display: flex; flex-wrap: wrap;
+      gap: 24px 40px; text-align: left; }
+    .site-nav-col { min-width: 140px; }
+    .site-nav-col p { font-size: 11px; letter-spacing: 0.12em; color: #543f2b;
+      font-weight: 700; margin-bottom: 8px; }
+    .site-nav-col a { display: block; font-size: 12px; color: #543f2b;
+      line-height: 1.9; white-space: nowrap; }
+    .site-nav-col a:hover { color: #514328; }
+  </style>
+  <!-- retro-theme -->
+  <link rel="stylesheet" href="/blog/article.css" />
+  <style>:root { --accent: #2f5f8f; }</style>
+  <!-- retro-theme -->
+
+  
+  
+  
+  
+  
+  
+</head>
+<body>
+  <style>
+    /* この記事の表は列が多いので、せまい画面でも横に出さずに収める */
+    .card-table { min-width: 0; }
+    .card-table th, .card-table td { padding-left: 7px; padding-right: 7px; }
+    .card-table th { letter-spacing: 0.04em; }
+    .card-table td.card-num { white-space: nowrap; }
+    .card-table th, .card-table td { white-space: normal; }
+    .obfig { padding: 14px 8px; }
+    .kgrid td, .kgrid th { padding: 7px 2px; text-align: center; font-size: 12px; }
+    .card-table.kgrid { min-width: 0; }
+    .knote { font-size: 13px; }
+    .obfig text { font-size: 12px; fill: #514328; }
+  </style>
+
+  <header>
+    <div class="header-inner">
+      <a href="/" class="breadcrumb-link">ボドゲ広場</a>
+      <span class="sep">/</span>
+      <a href="/blog/" class="breadcrumb-link">ブログ</a>
+      <span class="sep">/</span>
+      <span class="current-bc">はさみ将棋は、先に動くと損なのか</span>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="article-header">
+      <span class="tag">データ解析</span>
+      <h1>はさみ将棋は、<br>先に動くと損なのか</h1>
+      <p class="meta">2026.12.25 ｜ ボドゲ広場</p>
+    </div>
+    <div class="divider"></div>
+
+    <div class="lead">はさみ将棋は、将棋の盤と歩だけで遊べる、昔からの遊びです。先に動くと、相手にねらわれて損をする。そんな気がする人も多いのではないでしょうか。CPUどうしで確かめたところ、<strong>先手と後手に差はありませんでした</strong>。その代わり、はっきり分かったのは「取った直後がいちばん危ない」ことです。</div>
+<div class="toc"><p class="toc-title">この記事の内容</p><ol><li><a href="#kotae">先に答え</a></li><li><a href="#senko">決まりは、1つではない</a></li><li><a href="#sengo">先手と後手の差は無かった</a></li><li><a href="#mamori">守り合うと、終わらない</a></li><li><a href="#kaeshi">取った直後が、いちばん危ない</a></li><li><a href="#matomete">まとめて取れることは、少ない</a></li><li><a href="#data">実験の条件</a></li></ol></div>
+<h2 id="kotae">先に答え</h2>
+<div class="info-box"><p class="info-box-title">この記事で分かること</p><ul><li><strong>先手と後手は、ほぼ五分です。</strong>勝負がついた334局のうち、先手の勝ちは48.8%でした。</li><li><strong>取った手の34.1%は、次の手ですぐ取り返されています。</strong></li><li><strong>先に1枚取った人が、65.9%勝ちます。</strong></li><li><strong>おたがいに守ると、決着がつきません。</strong>「5枚先取か3枚差」という決まりは、勝負をつけるために役立っています。</li></ul></div>
+
+<h2 id="senko">決まりは、1つではない</h2>
+<p>はさみ将棋には、公式の決まりがありません。<a href="https://en.wikipedia.org/wiki/Hasami_shogi">英語版のWikipedia</a>にも、いくつもの遊び方が載っています。相手を残り1枚にするまで続けるもの、5つ並べたら勝ちになるもの、歩を2段に並べて始めるものなどです。</p>
+<p>コンピュータの研究では、大学の卒業研究などでCPUを作った例はありましたが、先手と後手のどちらが有利かを調べた結果は、探した範囲では見つかりませんでした。ここにあるのは、すべてこのサイトで計算した数字です。</p>
+<p>使ったのは、このサイトの2つの決まりです。</p><ul><li><strong>5枚か3枚差：</strong>先に5枚取るか、3枚差をつけて、次の手で取り返されなければ勝ち。</li><li><strong>最後の1枚：</strong>相手を残り1枚にしたら勝ち。</li></ul>
+
+<h2 id="sengo">先手と後手の差は無かった</h2>
+<p>2手先まで読むCPUどうしで、「5枚か3枚差」の決まりの対局を400局指させました。</p>
+<div class="table-wrap"><table class="card-table"><thead><tr><th>結果</th><th>対局数</th><th>割合</th></tr></thead><tbody><tr><td>先手の勝ち</td><td class="card-num">163</td><td class="card-num">40.8%</td></tr><tr><td>後手の勝ち</td><td class="card-num">171</td><td class="card-num">42.8%</td></tr><tr><td>引き分け</td><td class="card-num">66</td><td class="card-num">16.5%</td></tr></tbody></table></div>
+<p>勝負がついた対局だけで見ると、先手の勝ちは48.8%（誤差の幅は±5.4）。<strong>先に動いても、損も得もありません。</strong></p>
+<p>はじめの形では、2人の駒の間に7段も空きがあります。最初の数手で取られることは無いので、先に動いた1手の差が、消えてしまうのです。</p>
+
+<h2 id="mamori">守り合うと、終わらない</h2>
+<p>読む深さと決まりを変えて、引き分けの割合を比べました。引き分けは、同じ局面が4回出るか、300手まで進んだ場合です。</p>
+<div class="table-wrap"><table class="card-table"><thead><tr><th>読む深さ</th><th>5枚か3枚差</th><th>最後の1枚</th></tr></thead><tbody><tr><td>1手先</td><td class="card-num">96.9%</td><td class="card-num">100.0%</td></tr><tr><td>2手先</td><td class="card-num">16.5%</td><td class="card-num">82.8%</td></tr><tr><td>3手先</td><td class="card-num">84.0%</td><td class="card-num">100.0%</td></tr></tbody></table></div>
+<p>1手先しか読まないCPUは、取れる駒が目の前に無いと、行ったり来たりをくり返して終わります。3手先まで読むCPUは、今度は<strong>取られる形に入らなくなり</strong>、やはり決着がつきません。</p>
+<p>いちばん勝負がつくのは、2手先を読む2人でした。取れる所は見えるけれど、その先のわなは見えない。人が遊ぶときの強さに、いちばん近いかもしれません。</p>
+<p>決まりの差は、はっきりしています。2手読みどうしの引き分けは、「最後の1枚」で82.8%、「5枚か3枚差」では16.5%。<strong>早く決着をつけたいなら、5枚先取か3枚差</strong>がおすすめです。このサイトでも、こちらを基本にしています。</p>
+
+<h2 id="kaeshi">取った直後が、いちばん危ない</h2>
+<p>駒を取った手のすぐ次に、相手が取り返した割合です。</p>
+<div class="info-box"><p class="info-box-title">取った直後に、取り返された割合</p><svg viewBox="0 0 340 96" role="img" aria-label="取った直後に、取り返された割合" font-size="13" fill="#4a3524" style="width:100%;max-width:560px;height:auto;display:block"><text x="0" y="20">1手先を読む</text><path d="M110 5h85.3q4 0 4 4v13q0 4 -4 4H110z" fill="#2f6f73"/><text x="206.3" y="20" font-weight="700" stroke="#fffaf0" stroke-width="4" paint-order="stroke">52.5%</text><text x="0" y="52">2手先を読む</text><path d="M110 37h53.9q4 0 4 4v13q0 4 -4 4H110z" fill="#2f6f73"/><text x="174.9" y="52" font-weight="700" stroke="#fffaf0" stroke-width="4" paint-order="stroke">34.1%</text><text x="0" y="84">3手先を読む</text><path d="M110 69h74.8q4 0 4 4v13q0 4 -4 4H110z" fill="#2f6f73"/><text x="195.8" y="84" font-weight="700" stroke="#fffaf0" stroke-width="4" paint-order="stroke">46.4%</text></svg></div>
+<p>どの強さでも、3回に1回から2回に1回は、すぐ取り返されていました。理由は、取り方にあります。<strong>はさみに行った駒は、相手の駒のとなりに止まります。</strong>そこは相手の陣地の近くで、反対側から、はさみ返されやすい場所なのです。</p>
+<p>それでも、2手読みどうしでは、先に1枚取った人が65.9%勝っています。1枚の差は、5枚先取では大きいからです。取りに行かないのではなく、<strong>取り返されない形で取る</strong>ことが大事です。</p>
+<h3>動かす前に見る、3つのこと</h3><ol><li>動かした駒の、前後左右のとなりに、相手の駒はいるか。</li><li>いるなら、その反対側のマスは空いているか。空いていれば、はさまれます。</li><li>空いているマスへ、相手の駒がまっすぐ来られるか。来られないなら、安全です。</li></ol>
+<p>反対側のマスに自分の駒を置いておけば、はさまれません。1枚で行かず、2枚で行くのが基本です。</p>
+
+<h2 id="matomete">まとめて取れることは、少ない</h2>
+<div class="table-wrap"><table class="card-table"><thead><tr><th>1回に取った枚数</th><th>割合</th></tr></thead><tbody><tr><td>1枚</td><td class="card-num">89.3%</td></tr><tr><td>2枚</td><td class="card-num">9.9%</td></tr><tr><td>3枚以上</td><td class="card-num">0.8%</td></tr></tbody></table></div>
+<p>並んだ駒は、まとめて取れます。でも、実際に2枚以上取れたのは10.7%だけでした。すき間なく並んだ列の、両はしをふさがなければいけないからです。<strong>駒を並べておくほうが、ばらばらより安全</strong>だということでもあります。</p>
+
+<h2 id="data">実験の条件</h2>
+<p>同じ強さのCPUどうしの対局です。最初の数手には大きめのゆらぎを入れて、毎回ちがう対局になるようにしました。対局の数は、1手読みが1,000局ずつ、2手読みが400局ずつ、3手読みが100局ずつです。3手読みは数が少ないので、おおよその割合と見てください。</p>
+<p>CPUは、枚数の差、動ける広さ、駒どうしのつながりを見て手を選びます。別の考え方をするCPUや人なら、もっと攻め合いになり、引き分けは減るはずです。</p>
+<h3>計算に使ったもの</h3><ul><li><code>hub/public/play/hasami/engine.js</code> — ルールとCPU（ゲームと同じもの）</li><li><code>hub/analysis/hasami/run.cjs</code> — 対局の実験</li></ul>
+<a href="/games/hasami" class="cta">はさみ将棋であそぶ<span class="cta-sub">無料・登録不要。CPU4段階とオンライン対戦</span></a>
+
+
+
+
+
+
+
+    <div class="author-box">
+      <p class="author-label">この記事について</p>
+      <p class="author-name">ボドゲ広場</p>
+      <p class="author-bio">このサイトで遊べるゲームを、自分たちで解析して書いています。計算結果の数字は、すべて公開しているプログラムの出力です。先行研究は、本文に出どころを書いています。読み切れなかったものは、読み切れなかったと書いています。</p>
+    </div>
+
+    <div class="related">
+      <p class="related-title">関連記事</p>
+      <div class="related-list">
+        <a class="related-link" href="/blog/shogi-complete-analysis.html">将棋の駒落ちは、どれくらいのハンデか</a>
+        <a class="related-link" href="/blog/morris-complete-analysis.html">ナインメンズモリスを計算で調べた</a>
+        <a class="related-link" href="/blog/reversi-complete-analysis.html">リバーシを計算で調べた</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- site-nav -->
+  <nav class="site-nav">
+      <div class="site-nav-col">
+        <p>収録ゲーム</p>
+        <a href="/games/bomb">BOMB</a>
+        <a href="/games/pig-tail">ぶたのしっぽ</a>
+        <a href="/games/keiba">バーチャル競馬</a>
+        <a href="/games/page-one">ページワン</a>
+        <a href="/games/coup">謀略</a>
+        <a href="/games/shinkei">神経衰弱</a>
+        <a href="/games/koikoi">花札 こいこい</a>
+        <a href="/games/reversi">リバーシ</a>
+        <a href="/games/mancala">マンカラ</a>
+        <a href="/games/morris">ナインメンズモリス</a>
+        <a href="/games/backgammon">バックギャモン</a>
+        <a href="/games/kabe">かべで通せんぼ</a>
+        <a href="/games/kaisen">海戦ゲーム</a>
+        <a href="/games/shimabiraki">しまびらき</a>
+        <a href="/games/machinami">まちなみタイル</a>
+        <a href="/games/minishogi">ミニ将棋</a>
+        <a href="/games/obake">おばけ合戦</a>
+        <a href="/games/blokus">かどつなぎ</a>
+        <a href="/games/hex">ヘックス</a>
+        <a href="/games/connect4">四目並べ</a>
+        <a href="/games/gomoku">五目並べ</a>
+        <a href="/games/marubatsu">まるばつ</a>
+        <a href="/games/daifugo">大富豪</a>
+        <a href="/games/babanuki">ババ抜き</a>
+        <a href="/games/sevens">7並べ</a>
+        <a href="/games/sugoroku">すごろく</a>
+        <a href="/games/poko-light">ポコっとライト</a>
+        <a href="/games/solitaire">ソリティア</a>
+        <a href="/games/hitblow">ヒットアンドブロー</a>
+        <a href="/games/yacht">ヤッツィー</a>
+        <a href="/games/blackjack">ブラックジャック</a>
+        <a href="/games/tripeaks">トライピークス</a>
+        <a href="/games/pyramid">ピラミッド</a>
+        <a href="/games/picross">お絵かきロジック</a>
+        <a href="/games/15puzzle">15パズル</a>
+        <a href="/games/2048">2048</a>
+        <a href="/games/mine">マインスイーパ</a>
+        <a href="/games/sudoku">ナンプレ</a>
+        <a href="/games/freecell">フリーセル</a>
+        <a href="/games/spider">スパイダーソリティア</a>
+        <a href="/games/neko">ねこさがし</a>
+      </div>
+      <div class="site-nav-col">
+        <p>ゲームを探す</p>
+        <a href="/list/">収録ゲーム一覧</a>
+        <a href="/list/hitori">ひとりで遊べる</a>
+        <a href="/list/minna">みんなで遊べる</a>
+        <a href="/list/online">オンライン対戦</a>
+        <a href="/list/trump">トランプゲーム</a>
+        <a href="/list/party">ブラフ・パーティー</a>
+      </div>
+      <div class="site-nav-col">
+        <p>ルール・攻略</p>
+        <a href="/blog/daifugo-rules.html">大富豪のルール完全ガイド</a>
+        <a href="/blog/sevens-rules.html">7並べのルールと勝ち方</a>
+        <a href="/blog/babanuki-rules.html">ババ抜きのルールとコツ</a>
+        <a href="/blog/pageone-rules.html">ページワンのルール</a>
+        <a href="/blog/trump-games-guide.html">トランプゲームの選び方</a>
+        <a href="/blog/friends-online-boardgame.html">友達と遊ぶ方法</a>
+        <a href="/blog/hitori-himatsubushi-game.html">ひとりの暇つぶしゲーム14選</a>
+      </div>
+      <div class="site-nav-col">
+        <p>サイト情報</p>
+        <a href="/research">研究室</a>
+        <a href="/blog/">ブログ</a>
+        <a href="/about">企業情報</a>
+        <a href="/privacy-policy">プライバシーポリシー</a>
+        <a href="/terms">利用規約</a>
+        <a href="/contact">お問い合わせ</a>
+      </div>
+  </nav>
+  <!-- /site-nav -->
+  <footer>
+    <p class="footer-logo">ボドゲ広場</p>
+    <div class="footer-links">
+      <a href="/">トップ</a>
+      <a href="/blog/">ブログ</a>
+      <a href="/about">運営者情報</a>
+      <a href="/privacy-policy">プライバシーポリシー</a>
+      <a href="/terms">利用規約</a>
+      <a href="/contact">お問い合わせ</a>
+    </div>
+    <p class="footer-copy">© 2026 ボドゲ広場</p>
+  </footer>
+</body>
+</html>
