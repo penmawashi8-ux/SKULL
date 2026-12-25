@@ -4,45 +4,41 @@ import { GAME_ICONS } from '../gameIcons'
 
 // 野良マッチで、いま相手を待っている人がいるゲームをさがす。
 //
-// 待っている人の画面は、中継サーバーに bgcat-w-<ゲーム> の名前で出ている
-// （public/play/lib/p2p.js の beacon）。そこへ短い問いかけを送り、答えが返ったものだけを並べる。
-// 開いただけでは通信しない。ボタンを押したときだけ、つないで、すぐ切る。
+// 待っている人の画面は、対戦の待ち合わせとは別に「掲示板」にも名前を出している
+// （public/play/lib/p2p.js の beacon と lookAround）。ここではそれを呼んで、並べるだけ。
+// 開いただけでは何も読み込まず、通信もしない。ボタンを押したときだけ、つないで、すぐ切る。
 const TARGETS = games.filter(g => g.url?.startsWith('/play/') && g.tags.includes('オンライン対戦') && g.id !== 'bomb')
-const WAIT_MS = 3500
 
-function relay(): string {
-  const q = new URLSearchParams(location.search), host = q.get('peerhost')
-  return host ? `ws://${host}:${q.get('peerport') ?? '9000'}/` : 'wss://0.peerjs.com/'
+interface P2P { lookAround(h: { onFound(id: string): void; onDone(): void; onError(): void }): { close(): void } }
+const lib = () => (window as unknown as { BGP2P?: P2P }).BGP2P
+
+function load(src: string) {
+  return new Promise<void>((ok, ng) => {
+    const s = document.createElement('script')
+    s.src = src; s.onload = () => ok(); s.onerror = () => { s.remove(); ng(new Error(src)) }
+    document.head.append(s)
+  })
 }
 
 export default function WaitingGames() {
   const [state, setState] = useState<'idle' | 'busy' | 'done' | 'error'>('idle')
   const [found, setFound] = useState<string[]>([])
-  const ws = useRef<WebSocket | null>(null)
-  useEffect(() => () => ws.current?.close(), [])
+  const look = useRef<{ close(): void } | null>(null)
+  const gone = useRef(false)
+  useEffect(() => { gone.current = false; return () => { gone.current = true; look.current?.close() } }, [])
 
-  const search = () => {
+  const search = async () => {
     if (state === 'busy') return
     setState('busy'); setFound([])
-    const rnd = () => Math.random().toString(36).slice(2)
-    let asked = false, over = false
-    const end = (s: 'done' | 'error') => { if (over) return; over = true; clearTimeout(limit); setState(s); sock.close() }
-    const sock = new WebSocket(`${relay()}peerjs?key=peerjs&id=bgcat-ask-${rnd()}&token=${rnd()}`)
-    const limit = setTimeout(() => end('error'), 9000)
-    ws.current = sock
-    sock.onmessage = e => {
-      let m: { type?: string; payload?: { here?: string } }
-      try { m = JSON.parse(String(e.data)) } catch { return }
-      if (m.type === 'OPEN' && !asked) {
-        asked = true
-        for (const g of TARGETS) sock.send(JSON.stringify({ type: 'CANDIDATE', dst: `bgcat-w-${g.id}`, payload: { ask: 1 } }))
-        setTimeout(() => end('done'), WAIT_MS)
-      }
-      const id = m.payload?.here
-      if (id && TARGETS.some(g => g.id === id)) setFound(f => (f.includes(id) ? f : [...f, id]))
-    }
-    sock.onerror = () => end('error')
-    sock.onclose = () => end('error')
+    try {
+      if (!lib()) { await load('/play/lib/peerjs.min.js'); await load('/play/lib/p2p.js') }
+      if (gone.current) return
+      look.current = lib()!.lookAround({
+        onFound: id => { if (TARGETS.some(g => g.id === id)) setFound(f => (f.includes(id) ? f : [...f, id])) },
+        onDone: () => setState('done'),
+        onError: () => setState('error'),
+      })
+    } catch { setState('error') }
   }
 
   const list = TARGETS.filter(g => found.includes(g.id))

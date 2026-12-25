@@ -274,27 +274,51 @@ window.BGP2P = (() => {
   }
 
   // ── 「ここで待っています」の合図 ──
-  // 野良マッチで待っている間だけ、中継サーバーに bgcat-w-<ゲーム> の名前でも出ておく。
-  // トップページの「待っている人をさがす」が短い問いかけを送ってくるので、
-  // まだ待っていれば答える。対戦の通信には関わらない。
-  // （src/components/WaitingGames.tsx と組。形を変えるときは両方直すこと）
+  // 野良マッチで待っている間だけ、bgcat-w-0〜5 の空いている名前でも出ておく。
+  // トップページの「待っている人をさがす」（lookAround）が、対戦と同じ方法でつないでくるので、
+  // まだ待っていればゲーム名だけ答えて切る。中継サーバーは独自の合図を受け付けないので、
+  // かならず PeerJS のふつうの接続を使うこと。
+  const BOARD = 6;
   function beacon(game, session, waiting) {
-    const o = peerOptions(), id = 'bgcat-w-' + game;
-    let ws = null, beat = 0, tries = 0;
     const live = () => !session.closed && waiting();
-    const stop = () => { clearInterval(beat); beat = 0; if (ws) { ws.onclose = null; try { ws.close(); } catch { /* noop */ } ws = null; } };
-    function open() {
-      if (!live()) return;
-      const base = o.host ? (o.secure ? 'wss' : 'ws') + '://' + o.host + ':' + o.port + o.path : 'wss://0.peerjs.com/';
-      try { ws = new WebSocket(base + 'peerjs?key=peerjs&id=' + id + '&token=' + Math.random().toString(36).slice(2)); } catch { return; }
-      ws.onmessage = e => {
-        let m; try { m = JSON.parse(e.data); } catch { return; }
-        if (m.type === 'CANDIDATE' && m.payload && m.payload.ask && live()) ws.send(JSON.stringify({ type: 'CANDIDATE', dst: m.src, payload: { here: game } }));
-      };
-      ws.onclose = () => { clearInterval(beat); ws = null; if (live() && tries++ < 5) setTimeout(open, 15000); };
-      beat = setInterval(() => { if (!live()) { stop(); return; } if (ws && ws.readyState === 1) ws.send('{"type":"HEARTBEAT"}'); }, 2000);
+    let peer = null, watch = 0, tries = 0;
+    const drop = () => { if (peer) { const p = peer; peer = null; try { p.destroy(); } catch { /* noop */ } } };
+    function open(slot) {
+      if (slot >= BOARD || !live()) return;
+      const p = peer = new Peer('bgcat-w-' + slot, peerOptions());
+      p.on('connection', c => c.on('open', () => { if (live()) c.send({ here: game }); setTimeout(() => { try { c.close(); } catch { /* noop */ } }, 3000); }));
+      p.on('error', e => {
+        if (p !== peer) return;
+        if (e.type === 'unavailable-id') { drop(); setTimeout(() => open(slot + 1), 400); }   // 先に使っている人がいる
+        else if (e.type === 'network' && tries++ < 5) { drop(); setTimeout(() => open(slot), 15000); }
+      });
+      p.on('disconnected', () => { if (p === peer && live() && tries++ < 5) setTimeout(() => { if (p === peer && !p.destroyed) try { p.reconnect(); } catch { /* noop */ } }, 3000); });
     }
-    open();
+    open(0);
+    watch = setInterval(() => { if (!live()) { clearInterval(watch); drop(); } }, 1000);
+  }
+
+  // 待っている人がいるゲームをさがす。見つかるたびに h.onFound(game)、終わったら h.onDone()
+  function lookAround(h) {
+    const peer = new Peer(peerOptions()), left = new Set(); let over = false, ready = false;
+    const end = ok => { if (over) return; over = true; clearTimeout(limit); try { peer.destroy(); } catch { /* noop */ } (ok ? h.onDone : h.onError)(); };
+    const limit = setTimeout(() => end(ready), 10000);
+    const answered = i => { left.delete(i); if (!left.size) end(true); };
+    for (let i = 0; i < BOARD; i++) left.add(i);
+    peer.on('open', () => {
+      if (ready) return; ready = true;
+      for (let i = 0; i < BOARD; i++) setTimeout(() => {
+        if (over) return;
+        const c = peer.connect('bgcat-w-' + i, { reliable: true });
+        c.on('data', d => { if (!over && d && typeof d.here === 'string') { h.onFound(d.here); try { c.close(); } catch { /* noop */ } answered(i); } });
+        c.on('close', () => answered(i));
+      }, i * 200);
+    });
+    peer.on('error', e => {
+      const m = e.type === 'peer-unavailable' && /bgcat-w-(\d+)/.exec(e.message || '');
+      if (m) answered(+m[1]); else if (!ready) end(false);
+    });
+    return { close: () => { over = true; clearTimeout(limit); try { peer.destroy(); } catch { /* noop */ } } };
   }
 
   // ── 野良マッチ ──
@@ -536,5 +560,5 @@ window.BGP2P = (() => {
     }
   }
 
-  return { host, hostMulti, join, quickMatch, quickMatchMulti, errorText, alive, result };
+  return { host, hostMulti, join, quickMatch, quickMatchMulti, lookAround, errorText, alive, result };
 })();
