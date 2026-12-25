@@ -87,6 +87,15 @@ export const RESEARCH: Record<string, Research> = {
   bomb: { level: 'part', finding: '2人戦なら、1枚目に爆弾を伏せるのは、先に置く人が21%、後から置く人が62%でちょうどよいと分かりました。3人以上は、まだ解けていません。', href: a('bomb-complete-analysis') },
   'pig-tail': { level: 'measured', finding: '手札がいちばん少ないときは、あえてめくるのが得。出すマークの選びかたと合わせると、3人で遊んだときの1位が33.5%から52.0%に上がりました。', href: a('pigtail-complete-analysis') },
   sugoroku: { level: 'measured', finding: '2人なら、先に振る人が53.4%勝ちます。「ドッスン」を入れても、遅れている人が勝つ割合は31.1%から32.8%になるだけでした。', href: a('sugoroku-complete-analysis') },
+  tenohira: { level: 'all', finding: '並べ方36通りを全部解きました。32通りは先手の必勝で、引き分けになるのは4通りだけ。このゲームの始まりの形は、引き分けになる1つです。', href: a('tenohira-complete-analysis') },
+  ginrummy: { level: 'measured', finding: '3周目まではすぐノック、4周目からはジンまで待つのが一番でした。いつでもすぐノックする人は、ジンだけをねらう人に61.7%負けます。', href: a('ginrummy-complete-analysis') },
+  speed: { level: 'measured', finding: '1割速い人は60.4%勝ちます。でも、同じ速さなら「次につながる札」を選ぶだけで60.6%。札の選び方は、1割の速さと同じ値打ちでした。', href: a('speed-complete-analysis') },
+  hearts: { level: 'measured', finding: 'スペードのQを渡すかどうかは、小さいスペードの枚数で決まります。3枚以下なら渡す、4枚以上なら残しても失点はほとんど同じです。', href: a('hearts-complete-analysis') },
+  spades: { level: 'measured', finding: '宣言を1回多くすると44.2%、1回少なくすると39.7%しか勝てません。大きいスペードがあるときのニルは、3.4%しか成功しませんでした。', href: a('spades-complete-analysis') },
+  checkers: { level: 'measured', finding: '引き分けは、1手先を読む2人で36.5%、7手先を読む2人で52.5%。先手と後手の差は見つかりませんでした。', href: a('checkers-complete-analysis') },
+  hasami: { level: 'measured', finding: '先手と後手は、ほぼ五分でした。取った手の34.1%は、次の手ですぐ取り返されています。', href: a('hasami-complete-analysis') },
+  chess: { level: 'measured', finding: 'クイーンが無い側は、相手のポーンを8個全部はずしても12.5%しか取れません。先に指す白は52.3%で、ほんの少しだけ有利です。', href: a('chess-complete-analysis') },
+  go9: { level: 'part', finding: '3×3の盤は最後まで解き、まん中なら黒の9目勝ち、かどなら白の9目勝ちでした。9路盤は、まだだれにも解けていません。', href: a('go9-complete-analysis') },
   keiba: { level: 'measured', finding: '1番人気が勝つのは33.8%で、人気の順番は正しく当たっていました。見落とされているのは脚質です。「追い込み」は18.5%勝つのに、「差し」は8.3%でした。', href: a('virtual-keiba-complete-analysis') },
 }
 
