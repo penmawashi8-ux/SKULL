@@ -96,6 +96,7 @@ export const RESEARCH: Record<string, Research> = {
   hasami: { level: 'measured', finding: '先手と後手は、ほぼ五分でした。取った手の34.1%は、次の手ですぐ取り返されています。', href: a('hasami-complete-analysis') },
   chess: { level: 'measured', finding: 'クイーンが無い側は、相手のポーンを8個全部はずしても12.5%しか取れません。先に指す白は52.3%で、ほんの少しだけ有利です。', href: a('chess-complete-analysis') },
   go9: { level: 'part', finding: '3×3の盤は最後まで解き、まん中なら黒の9目勝ち、かどなら白の9目勝ちでした。9路盤は、まだだれにも解けていません。', href: a('go9-complete-analysis') },
+  shogi: { level: 'measured', finding: '同じ強さなら、二枚落ちの上手は20%、六枚落ちの上手は15%しか勝てません。ところが、2手深く読む上手は、六枚落ちでも80%勝ちました。', href: a('shogi-complete-analysis') },
   keiba: { level: 'measured', finding: '1番人気が勝つのは33.8%で、人気の順番は正しく当たっていました。見落とされているのは脚質です。「追い込み」は18.5%勝つのに、「差し」は8.3%でした。', href: a('virtual-keiba-complete-analysis') },
 }
 
