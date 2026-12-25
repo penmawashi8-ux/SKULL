@@ -1,0 +1,19 @@
+// 1人用ゲームを「あと1手でクリア」の続きから始め、クリア画面が出るかを見る
+const { chromium, devices } = require('playwright'), path = require('path'); const BASE = process.env.BASE || 'https://boardgamecat.com/play/', I = { ...devices['iPhone 13'] }; delete I.defaultBrowserType;
+const seq = (a, b) => Array.from({ length: b - a }, (_, i) => a + i), up = (a) => a.map((c) => ({ c, up: true }));
+const near = {
+  '15puzzle': (d) => { const n = d.size * d.size; d.b = [...seq(1, n), 0]; d.b[n - 1] = n - 1; d.b[n - 2] = 0; d.blank = n - 2; },
+  hitblow: (d) => { d.input = d.answer.slice(0, -1); d.__key = String(d.answer.at(-1)); },
+  sudoku: (d) => { d.__i = d.puz.indexOf(0); d.grid = d.sol.slice(); d.grid[d.__i] = 0; d.__key = String(d.sol[d.__i]); },
+  neko: (d) => { const N = d.size; d.st = d.st.map(() => 2); d.sol.forEach((c, r) => { d.st[r * N + c] = 1; }); d.__i = d.sol[0]; d.st[d.__i] = 0; },
+  solitaire: (d) => { d.stock = []; d.waste = []; d.founds = [seq(0, 13), seq(13, 26), seq(26, 39), seq(39, 51)]; d.cols = [up([51]), [], [], [], [], [], []]; },
+  freecell: (d) => { d.cells = d.cells.map(() => null); d.founds = [seq(0, 13), seq(13, 26), seq(26, 39), seq(39, 51)]; d.cols = [[51], [], [], [], [], [], [], []]; },
+  spider: (d) => { d.stock = []; d.done = 7; d.cols = [up(seq(1, 13).reverse()), up([0]), ...seq(0, 8).map(() => [])]; },
+};
+(async () => { const b = await chromium.launch(); await Promise.all(Object.keys(near).map(async (g) => { const c = await b.newContext({ ...I, locale: 'ja-JP' }), p = await c.newPage(), er = []; p.on('pageerror', (e) => er.push(e.message)); await c.route(/fonts\.g|googlesynd/, (r) => r.abort()); await p.addInitScript({ path: path.join(__dirname, 'finger.js') });
+  try { await p.goto(BASE + g + '/?v=' + Math.random()); await p.locator('#start-btn').tap(); await p.waitForTimeout(2600); const K = 'bodoge_' + g + '_v1', s = JSON.parse(await p.evaluate((k) => localStorage[k], K)); near[g](s.data); s.savedAt = Date.now(); await p.goto(BASE + 'lib/timers.js'); await p.evaluate(([k, v]) => { localStorage[k] = v; }, [K, JSON.stringify(s)]); await p.goto(BASE + g + '/?v=' + Math.random()); await p.waitForTimeout(1200);
+    const { __i: i, __key: key } = s.data, kids = (sel) => p.locator(sel); const won = () => p.evaluate(() => { const o = document.getElementById('overlay'); return o.classList.contains('hidden') ? '' : o.innerText.replace(/\s+/g, ' ').slice(0, 90); });
+    if (i !== undefined) { const box = await p.evaluate((i) => { const L = [...document.querySelectorAll('#game *')].find((e) => e.children.length > 30 && e.children[0].offsetWidth > 15); const r = L.children[i].getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; }, i); await p.touchscreen.tap(box.x, box.y); await p.waitForTimeout(300); if (g === 'neko') { for (let k = 0; k < 3 && !(await won()); k++) { await p.touchscreen.tap(box.x, box.y); await p.waitForTimeout(900); } } }
+    if (key !== undefined) { const at = await p.evaluate((k) => { const L = [...document.querySelectorAll('#game button')].filter((e) => e.offsetWidth && e.innerText.trim().split(/\s/)[0] === k).pop(); const r = L.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; }, key); await p.touchscreen.tap(at.x, at.y); await p.waitForTimeout(400); if (g === 'hitblow') await p.locator('#ok-btn').tap(); }
+    for (let t = 0; t < 60 && !(await won()); t++) { if (i === undefined && key === undefined) { const q = await p.evaluate(() => __pick()); if (q) await p.touchscreen.tap(q.x, q.y); } await p.waitForTimeout(250); }
+    const r = await won(); console.log(r ? '○' : '× 終わらない', g, r || (await p.evaluate(() => document.getElementById('game').innerText.replace(/\s+/g, ' ').slice(0, 160))), er.join()); if (!r) await p.screenshot({ path: '/tmp/win-' + g + '.png' }); } catch (e) { console.log('× 失敗', g, e.message.split('\n')[0]); } await c.close(); })); await b.close(); })();

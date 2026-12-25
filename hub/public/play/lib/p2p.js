@@ -91,6 +91,23 @@ window.BGP2P = (() => {
   const OPEN_MS = 20000;
   function dropIfStuck(conn, drop) { setTimeout(() => { if (!conn.open) { try { conn.close(); } catch { /* noop */ } drop(); } }, OPEN_MS); }
 
+  // 満員の部屋に来た人へ、そう伝えてから切る。だまって切ると、来た人の画面は
+  // 「つないでいます…」のまま変わらない。（野良マッチは次の部屋を自分で探すので使わない）
+  function refuse(conn) {
+    conn.on('open', () => {
+      try { conn.send({ __p2p: 'full' }); } catch { /* noop */ }
+      setTimeout(() => { try { conn.close(); } catch { /* noop */ } }, 1500);
+    });
+    dropIfStuck(conn, () => {});
+  }
+  /** 部屋に入れなかったとき、わけを書いて終わりにする */
+  function giveUpJoin(session, text) {
+    if (session.closed) return;
+    session.close();
+    const el = document.getElementById('online-status');
+    if (el) { el.textContent = text; el.classList.remove('hidden'); }
+  }
+
   // 開始の合図や「抜けた」の知らせは、部屋を作った側だけが出すもの。
   // 入った側から届いたら捨てる（勝手に盤を最初に戻されないように）。
   const HOST_ONLY = ['init', 'cfg', 'deal', 'next', 'left'];
@@ -103,10 +120,16 @@ window.BGP2P = (() => {
     let gone = false;
     const close = () => { if (gone) return; gone = true; if (session.conn === conn) session.conn = null; if (!session.closed && h.onClose) h.onClose(); };
     conn.on('open', () => h.onConnect && h.onConnect());
-    conn.on('data', d => { if (fine(d, session.isHost)) h.onData && h.onData(d); });
+    conn.on('data', d => {
+      if (!session.isHost && d && d.__p2p === 'full') { giveUpJoin(session, 'この部屋は、もう満員か、始まっています。別の部屋コードで入り直してください。'); return; }
+      if (fine(d, session.isHost)) h.onData && h.onData(d);
+    });
     conn.on('close', close);
     conn.on('error', e => h.onError && h.onError(e));
-    if (session.isHost) dropIfStuck(conn, () => { if (session.conn === conn) session.conn = null; });
+    dropIfStuck(conn, () => {
+      if (session.isHost) { if (session.conn === conn) session.conn = null; return; }
+      giveUpJoin(session, 'つながりませんでした。Wi-Fiを切る・入れるなど、回線を変えてから、もう一度ためしてください。');
+    });
   }
 
   // ── 終わりの画面 ──
@@ -144,7 +167,7 @@ window.BGP2P = (() => {
         h.onReady && h.onReady(code);
       });
       peer.on('connection', conn => {
-        if (session.conn) { try { conn.close(); } catch { /* 満室 */ } return; }
+        if (session.conn) { refuse(conn); return; }
         bindConn(session, conn, h);
       });
       peer.on('disconnected', () => { if (!session.closed) try { peer.reconnect(); } catch { /* noop */ } });
@@ -169,7 +192,7 @@ window.BGP2P = (() => {
    * 複数のゲストを受けるホストの口を session に生やす。
    * 部屋コードでも野良マッチでも作りは同じなので1か所にまとめる。
    */
-  function makeHostSide(session, maxGuests, h) {
+  function makeHostSide(session, maxGuests, h, tell) {
     session.guests = [];   // DataConnection（切断は null）
     session.locked = false; // ゲーム開始後は入室拒否
     session.activeGuests = () =>
@@ -185,7 +208,7 @@ window.BGP2P = (() => {
     return conn => {
       // つながりかけの人も席に数える（同時に来たとき、定員を超えないように）
       if (session.locked || session.guests.filter(Boolean).length >= maxGuests) {
-        try { conn.close(); } catch { /* 満室 */ }
+        if (tell) refuse(conn); else try { conn.close(); } catch { /* 満室 */ }
         return;
       }
       const gi = session.guests.length;
@@ -209,7 +232,7 @@ window.BGP2P = (() => {
 
   function hostMulti(game, maxGuests, h) {
     const session = makeSession(true);
-    const accept = makeHostSide(session, maxGuests, h);
+    const accept = makeHostSide(session, maxGuests, h, true);
 
     let attempts = 0;
     function tryHost() {
