@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<!-- ゲーム本体（iframe埋め込み用）。SEO上の正規ページは /games/dobon 側。 -->
+<meta name="robots" content="noindex" />
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+<title>ドボン｜ボドゲ広場</title>
+<link rel="stylesheet" href="/play/lib/cardtable.css">
+<style>
+.fr { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; } .fr .seat { min-width: 0; padding: 4px 2px; } .backs { display: flex; flex-wrap: wrap; justify-content: center; margin-top: 5px; min-height: 32px; padding-left: 8px; } .backs .ct { margin-left: -8px; } .ct.tiny { width: 24px; font-size: 11px; border-width: 1.5px; border-radius: 3px; } .ct.tiny svg { margin-top: 0; }
+.seat.don { background: #ffb39b; border-color: #b5472a; } .seat.lost { background: #e3d3bf; }
+.mid { display: flex; justify-content: center; align-items: flex-start; gap: 20px; margin: 10px 0; text-align: center; } .mid small { display: block; font-size: 11px; margin-top: 4px; } .mid .ct { width: 58px; font-size: 23px; } .now { width: 74px; } .su { display: block; width: 32px; height: 32px; margin: 4px auto 0; } .su svg { width: 100%; height: 100%; fill: currentColor; } .s1, .s2 { color: #c1352f; } .now em { display: block; font-style: normal; font-weight: 900; font-size: 13px; color: #b3261e; margin-top: 3px; }
+.mebar { display: flex; align-items: center; gap: 8px; } .wt { flex: 1; font-size: 12px; font-weight: 700; } .wt > small { display: block; font-size: 11px; font-weight: 500; } .wt i { display: inline-block; font-style: normal; background: #fffaf0; border: 1.5px solid #4a3524; border-radius: 6px; padding: 1px 6px; margin: 2px 3px 0 0; font-size: 14px; } .wt i small { font-size: 10px; font-weight: 500; margin-left: 4px; }
+.lay { text-align: left; font-size: 13px; } .lay p { margin: 5px 0 3px; } .ct.mini { width: 31px; font-size: 13px; border-width: 1.5px; border-radius: 4px; margin: 1px; } .mg { display: inline-block; background: #f8d8c4; border-radius: 6px; padding: 2px; } .hand { grid-template-columns: repeat(6, 1fr); }
+</style>
+</head>
+<body>
+<!-- 画面は /play/lib/cardtable.js が組み立てる。ルールとCPUは engine.js -->
+<!-- あそびかた（/play/lib/rules.js が読む） -->
+<template id="rules-body">
+<p class="goal">ほかの人が出した札の<b>数</b>を、自分の手札で作れたら「<b>ドボン！</b>」。出した人の負けです。失点がいちばん少ない人が勝ちます。</p>
+  <h3>すすめかた</h3>
+  <ol>
+    <li>5枚ずつ配ります。順番に、場の札と<b>同じマーク</b>か<b>同じ数</b>の札を1枚出します。</li>
+    <li>出せないときや、出したくないときは、山から1枚引きます。引いたあとも、出せる札があれば出せます。</li>
+    <li>だれかが札を出したとき、その数を自分の手札で作れると、ドボンできます。</li>
+  </ol>
+  <h3>数の作り方</h3>
+  <ul>
+    <li>手札が1枚：その数と同じ。</li>
+    <li>手札が2枚：<b>たす・ひく・かける・わる</b>のどれか。</li>
+    <li>手札が3枚から：全部たした数。</li>
+    <li>Aは1、Jは11、Qは12、Kは13です。</li>
+  </ul>
+  <h3>特別な札</h3>
+  <ul>
+    <li><b>2</b>：次の人は2枚引いて休み。2を出せば、次の人へ4枚、6枚とふやせます。</li>
+    <li><b>8</b>：いつでも出せて、次のマークを選べます。</li>
+    <li><b>A</b>：次の人を1回飛ばします。</li>
+  </ul>
+  <h3>失点</h3>
+  <ul>
+    <li>ドボンされた人：手札の合計＋<b>30点</b>。2人から同時なら60点です。</li>
+    <li><b>ドボン返し</b>：出した人も、残りの手札で同じ数を作れたら返せます。ドボンした人が、手札の合計＋60点。</li>
+    <li>だれかが手札を出し切ったら、ほかの人は手札の合計が失点になります。最後の1枚にも、ドボンできます。</li>
+    <li>5回で終わりです。</li>
+  </ul>
+</template>
+
+<script src="/play/lib/icons.js"></script>
+<script src="/play/lib/sfx.js"></script>
+<script src="/play/lib/peerjs.min.js"></script>
+<script src="/play/lib/p2p.js"></script>
+<script src="/play/lib/resume.js"></script>
+<script src="/play/lib/cardtable.js"></script>
+<script src="/play/dobon/engine.js"></script>
+<script>
+(() => {
+  'use strict';
+  const E = window.Dobon, esc = (t) => String(t).replace(/[&<>"]/g, ''), SN = ['スペード', 'ハート', 'ダイヤ', 'クラブ'], RK = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'], open = (S) => S.ph === 'end' && S.sum && !S.sum.void;
+  const seat = (x, p) => { const S = x.S, d = S.don.includes(p), lost = open(S) && S.sum.add[p] > 0; return '<div class="seat' + (x.phase === 'play' && !x.holding && S.ph !== 'don' && E.actors(S).includes(p) ? ' on' : '') + (d ? ' don' : '') + (lost ? ' lost' : '') + '">' + esc(x.names[p]) + '<small>失点 ' + S.sc[p] + '</small></div>'; };
+  const kind = (x) => { const m = x.S.sum, n = E.num(E.top(x.S)); if (m.void) return '長くなったので、この回は引き分けです。'; if (m.kind === 'out') return x.names[m.p] + 'が出し切りました！'; if (m.kind === 'ret') return x.names[m.p] + 'がドボン返し！'; return m.who.map((q) => x.names[q]).join('と') + 'が' + n + 'でドボン！'; };
+  const res = (x) => { const S = x.S, m = S.sum, n = E.num(E.top(S)); return (m.kind === 'don' || m.kind === 'ret' ? '<div class="lay">' + m.who.concat(m.kind === 'ret' ? m.p : []).map((q) => '<p><b>' + esc(x.names[q]) + '</b>　' + E.make(S.h[q], n) + ' ＝ ' + n + '</p><span class="mg">' + S.h[q].map((c) => x.card(c, { cls: 'mini' })).join('') + '</span>').join('') + '<p>' + esc(x.names[m.p]) + 'が出した札</p><span class="mg">' + x.card(E.top(S), { cls: 'mini' }) + '</span></div>' : '') + '<table class="sumtable"><tr><th></th><th>この回</th><th>失点の合計</th></tr>' + [0, 1, 2, 3].map((p) => '<tr' + (p === x.me ? ' class="me"' : '') + '><td>' + esc(x.names[p]) + '</td><td>' + (m.add[p] ? '+' + m.add[p] : '0') + '</td><td>' + S.sc[p] + '</td></tr>').join('') + '</table>'; };
+  BGCards({
+    id: 'dobon', en: 'Dobon', title: 'ドボン', sub: '相手の出した数を、手札の計算で作って「ドボン！」。<br />4人で遊びます。足りない席にはCPUが入ります。',
+    engine: E, levels: ['よわい', 'ふつう', 'つよい'], unit: '失点',
+    options: [{ key: 'long', name: '10回勝負', tag: '長めの勝負', def: false, desc: '5回ではなく、10回の合計で競います。' }],
+    board(x) {
+      const S = x.S, me = x.me, h = S.h[me], w = []; if (h.length) for (let r = 1; r < 14; r++) { const m = E.make(h, r); if (m) w.push('<i>' + RK[r - 1] + (h.length > 1 ? '<small>' + m + '</small>' : '') + '</i>'); }
+      return '<div class="fr">' + [1, 2, 3].map((r) => { const p = (me + r) % 4; return '<div>' + seat(x, p) + '<div class="backs">' + S.h[p].map((c) => (open(S) ? x.card(c, { cls: 'tiny' }) : x.card(-1, { cls: 'sm' }))).join('') + '</div></div>'; }).join('') + '</div><div class="mid"><div>' + (x.can && S.ph === 'play' && S.drew < 0 ? '<button class="ct back' + (E.plays(S, me).length ? '' : ' hot') + '" data-k="st" aria-label="山から引く"></button>' : x.card(S.pile.length ? -1 : -2)) + '<small>山 ' + S.pile.length + '枚</small></div><div>' + x.card(E.top(S), { cls: 'big' + (S.ph === 'don' || S.don.length ? ' hot' : '') }) + '<small>' + (S.by < 0 ? '最初の札' : esc(x.names[S.by])) + '</small></div><div class="now"><small>出せるマーク</small><b class="su s' + S.suit + '">' + x.suitSvg(S.suit) + '</b>' + (S.two ? '<em>' + S.two + '枚引く</em>' : '') + '</div></div><div class="mebar">' + seat(x, me) + '<div class="wt"><small>ドボンできる数</small>' + (w.join('') || '<span>なし（合計' + E.sum(h) + '）</span>') + '</div></div>';
+    },
+    hand(x) { const S = x.S, L = S.ph === 'play' && x.can ? E.plays(S, x.me) : null; return S.h[x.me].map((c) => x.card(c, { key: c, cls: (L ? (L.includes(c) ? 'ok' : 'dim') : '') + (S.drew === c && x.can ? ' hot' : '') })).join(''); },
+    acts(x) { const S = x.S; if (!x.can) return []; if (S.ph === 'don') return [{ k: 'D', t: 'ドボン！', go: true }, { k: 'no', t: '見のがす' }]; if (S.ph === 'ret') return [{ k: 'R', t: 'ドボン返し！', go: true }, { k: 'no', t: '返さない' }]; if (S.ph === 'suit') return SN.map((t, s) => ({ k: 'c' + s, t, go: true })); return S.drew < 0 ? [{ k: 'st', t: S.two ? S.two + '枚引く' : '1枚引く', go: !E.plays(S, x.me).length }] : [{ k: 'no', t: '出さない' }]; },
+    press(x, k) { const S = x.S; if (/^\d+$/.test(k)) { if (S.ph !== 'play') return { bad: S.ph === 'suit' ? '次のマークを選んでください' : 'ドボンするかを、先に選んでください' }; return E.ok(S, x.me, 'p' + k) ? { move: 'p' + k } : { bad: S.two ? '2を出すか、' + S.two + '枚引いてください' : 'マークか数が同じ札を出してください' }; } return { move: k }; },
+    say(x) { const S = x.S, a = S.act, n = x.names[S.turn]; if (S.ph === 'end') return kind(x); if (S.ph === 'don') return x.can ? 'ドボンできます！' : x.names[S.by] + 'が' + RK[E.rk(E.top(S))] + 'を出しました'; if (S.ph === 'ret') return x.can ? 'ドボンされました。でも、返せます！' : 'ドボン！ …まだ終わりません'; if (S.ph === 'suit') return x.can ? '次のマークを選んでください' : n + 'がマークを選びます'; const t = !a || a[0] === x.me ? '' : a[1] === 'st' ? x.names[a[0]] + 'は' + (a[2] || 0) + '枚引きました。' : a[1][0] === 'c' ? x.names[a[0]] + 'が' + SN[S.suit] + 'に変えました。' : ''; return x.can ? (S.two ? S.two + '枚引くか、2を出します' : S.drew >= 0 ? '引いた札で、出せるようになりました' : t + 'あなたの番です') : t + n + 'の番です'; },
+    hold: (S) => (S.ph === 'end' ? 2000 : S.ph === 'ret' ? 1300 : 0), sound: (a, S, p, m) => (p < 0 ? 'deal' : S.ph === 'end' ? 'collect' : m[0] === 'p' ? 'place' : 'pick'), wait: (l, S) => (S.ph === 'don' ? 900 : 760),
+    summary: (x) => (x.S.ph === 'end' ? { title: kind(x), html: res(x) } : null), finalHtml: (r, x, table) => '<p>' + kind(x) + '</p>' + res(x) + table(r),
+    note: (x) => x.S.deal + 1 + '/' + E.rounds(x.opt) + '回目。失点が少ない人の勝ちです。自分が出す数を、相手に作られないように。',
+  });
+})();
+</script>
+<!-- 駄菓子屋レトロ: もとの指定を後ろから塗り替える -->
+<style>:root{--g-strong:#b5472a;--g-on:#ffffff;--g-pale:#f8d8c4}</style>
+<link rel="stylesheet" href="/play/lib/theme-b.css">
+<script src="/play/lib/fit.js"></script>
+<script src="/play/lib/icons-auto.js"></script>
+<script src="/play/lib/rules.js"></script>
+</body>
+</html>

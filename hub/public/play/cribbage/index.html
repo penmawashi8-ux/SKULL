@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<!-- ゲーム本体（iframe埋め込み用）。SEO上の正規ページは /games/cribbage 側。 -->
+<meta name="robots" content="noindex" />
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+<title>クリベッジ｜ボドゲ広場</title>
+<link rel="stylesheet" href="/play/lib/cardtable.css">
+<style>
+.trk { display: block; width: 100%; margin-bottom: 8px; } .opp { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; } .backs { display: flex; } .backs .ct { margin-left: -8px; } .stt { text-align: center; } .stt small { display: block; font-size: 10.500px; } .stt .ct { width: 42px; font-size: 17px; } .seat b { font-size: 16px; }
+.pile { display: flex; justify-content: center; align-items: center; min-height: 88px; margin: 6px 0; padding-left: 14px; } .pile .ct { margin-left: -14px; width: 46px; } .pile .mine { transform: translateY(7px); box-shadow: 0 2px 0 2px #c1352f; } .pile .his { transform: translateY(-7px); box-shadow: 0 2px 0 2px #2f6fb0; } .pile p { font-size: 13px; text-align: center; line-height: 1.7; margin: 0; } .cnt { font-weight: 700; font-size: 14px; } .cnt b { font-size: 26px; }
+.lay { text-align: left; font-size: 13px; } .lay p { margin: 5px 0 3px; } .lay .pt { font-size: 12px; } .ct.mini { width: 31px; font-size: 13px; border-width: 1.5px; border-radius: 4px; margin: 1px; } .mg { display: inline-block; background: #f0ddc0; border-radius: 6px; padding: 2px; margin-right: 6px; } .hand { grid-template-columns: repeat(6, 1fr); }
+</style>
+</head>
+<body>
+<!-- 画面は /play/lib/cardtable.js が組み立てる。ルールとCPUは engine.js -->
+<!-- あそびかた（/play/lib/rules.js が読む） -->
+<template id="rules-body">
+<p class="goal">札の<b>組み合わせ</b>で点を集めて、先に61点になったら勝ちです。</p>
+  <h3>すすめかた</h3>
+  <ol>
+    <li>6枚ずつ配ります。2枚選んで捨てます。2人の捨てた4枚が「<b>クリブ</b>」で、あとで<b>親の点</b>になります。</li>
+    <li>山の1枚を表にします。それがJなら、親に2点。</li>
+    <li>子から交互に1枚ずつ出して、数をたしていきます。31を超えないように出し、出し方で点が付きます。絵札は10、Aは1です。</li>
+    <li>全部出したら、手札4枚と表の札の5枚で点を数えます。子、親、クリブ（親の点）の順です。</li>
+  </ol>
+  <h3>出すときの点</h3>
+  <ul>
+    <li>合計がちょうど15か31：<b>2点</b>。ほかに出せる人がいなくて、最後に出した：<b>1点</b>。</li>
+    <li>同じ数が続く：2枚で2点、3枚で6点、4枚で12点。</li>
+    <li>続き数字が3枚以上：枚数と同じ点。順番は、ばらばらでもかまいません。</li>
+  </ul>
+  <h3>手札の点</h3>
+  <ul>
+    <li>合計15になる組み合わせ、1つにつき<b>2点</b>。同じ数の2枚、1組につき<b>2点</b>。</li>
+    <li>続き数字は、3枚以上で枚数分の点。</li>
+    <li>手札4枚が同じマークなら4点、表の札も同じなら5点。クリブは、5枚とも同じときだけ5点です。</li>
+    <li>表の札と同じマークのJを持っていたら1点。</li>
+    <li>数えるのは、全部このサイトがします。</li>
+  </ul>
+</template>
+
+<script src="/play/lib/icons.js"></script>
+<script src="/play/lib/sfx.js"></script>
+<script src="/play/lib/peerjs.min.js"></script>
+<script src="/play/lib/p2p.js"></script>
+<script src="/play/lib/resume.js"></script>
+<script src="/play/lib/cardtable.js"></script>
+<script src="/play/cribbage/engine.js"></script>
+<script>
+(() => {
+  'use strict';
+  const E = window.Cribbage, esc = (t) => String(t).replace(/[&<>"]/g, ''), pts = (a) => a.reduce((x, y) => x + y[1], 0), list = (a) => a.map((y) => y[0] + ' ' + y[1] + '点').join('、');
+  const track = (x) => { const g = E.goal(x.opt), X = (v) => 6 + v / g * 288; let h = ''; [x.me, x.me ^ 1].forEach((p, i) => { const y = 9 + i * 16, c = i ? '#2f6fb0' : '#c1352f'; h += '<line x1="6" x2="294" y1="' + y + '" y2="' + y + '" stroke="#b98a4e" stroke-width="7" stroke-linecap="round"/>'; for (let v = 0; v <= g; v += 5) h += '<circle cx="' + X(v) + '" cy="' + y + '" r="1.100" fill="#4a3524"/>'; h += '<circle cx="' + X(x.S.pre[p]) + '" cy="' + y + '" r="4" fill="' + c + '" opacity=".45"/><circle cx="' + X(x.S.sc[p]) + '" cy="' + y + '" r="5" fill="' + c + '" stroke="#2b1d12" stroke-width="1.200"/>'; }); return '<svg class="trk" viewBox="0 0 300 34" aria-hidden="true">' + h + '</svg>'; };
+  const rows = (x) => { const S = x.S; return S.sum.rows.map((r) => '<div class="lay"><p><b>' + (r.crib ? 'クリブ（' + esc(x.names[r.p]) + '）' : esc(x.names[r.p])) + '：' + r.tot + '点</b></p><span class="mg">' + r.h.map((c) => x.card(c, { cls: 'mini' })).join('') + '</span><span class="mg up2">' + x.card(S.up, { cls: 'mini' }) + '</span><p class="pt">' + (r.parts.length ? list(r.parts) : '点の付く組み合わせはありません') + '</p></div>').join('') || '<p>出している途中で、勝負が決まりました。</p>'; };
+  const sc = (x) => '<table class="sumtable">' + [x.me, x.me ^ 1].map((p) => '<tr' + (p === x.me ? ' class="me"' : '') + '><td>' + esc(x.names[p]) + '</td><td>' + x.S.sc[p] + '点</td></tr>').join('') + '</table>';
+  BGCards({
+    id: 'cribbage', en: 'Cribbage', title: 'クリベッジ', sub: '「合わせて15」で点を集める、400年前からのトランプ。<br />むずかしい点の計算は、全部自動です。',
+    engine: E, levels: ['よわい', 'ふつう', 'つよい'], unit: '点',
+    options: [{ key: 'long', name: '121点まで', tag: '正式な長さ', def: false, desc: '61点ではなく、121点まで続けます。昔からの正式な長さです。' }],
+    board(x) {
+      const S = x.S, o = x.me ^ 1, l = S.last, pl = l ? l.pile : S.pile, wh = l ? l.who : S.who, cnt = l ? l.cnt : S.cnt, seat = (p) => '<div class="seat' + (x.phase === 'play' && !x.holding && E.actors(S).includes(p) ? ' on' : '') + '">' + esc(x.names[p]) + '<small>' + (p === S.dealer ? '親' : '子') + '・<b>' + S.sc[p] + '</b>点</small></div>';
+      return track(x) + '<div class="opp">' + seat(o) + '<div class="backs">' + S.h[o].map(() => x.card(-1, { cls: 'sm' })).join('') + '</div><div class="stt">' + (S.ph === 'disc' ? x.card(-1) : x.card(S.up)) + '<small>表の札</small></div></div>'
+        + '<div class="pile">' + (S.ph === 'disc' ? '<p>' + (S.out[x.me] ? '相手が選ぶのを待っています' : 'クリブに入れる2枚を選びます。<br>クリブは<b>' + (S.dealer === x.me ? 'あなた' : '相手') + 'の点</b>になります') + '</p>' : pl.map((c, i) => x.card(c, { cls: wh[i] === x.me ? 'mine' : 'his' })).join('') || '<p>' + (S.ph === 'end' ? '' : '新しく0から始めます') + '</p>') + '</div>'
+        + '<div class="opp">' + seat(x.me) + '<div class="cnt">' + (S.ph === 'disc' ? '' : '合計 <b>' + cnt + '</b>/31') + '</div></div>';
+    },
+    hand(x) { const S = x.S, L = S.ph === 'peg' && x.can ? E.plays(S.h[x.me], S.cnt) : null; return S.h[x.me].map((c) => x.card(c, { key: c, cls: (x.sel.includes(c) || (S.out[x.me] || []).includes(c) ? 'sel' : '') + (L ? (L.includes(c) ? ' ok' : ' dim') : '') })).join(''); },
+    acts: (x) => (x.S.ph === 'disc' && x.can ? [{ k: 'go', t: x.sel.length < 2 ? 'あと' + (2 - x.sel.length) + '枚えらぶ' : 'この2枚をクリブへ', go: x.sel.length === 2, off: x.sel.length < 2 }] : []),
+    keepSel: (sel, S, me) => (S.ph === 'disc' && !S.out[me] ? sel : []),
+    press(x, k) { const S = x.S; if (S.ph === 'disc') { if (k === 'go') return x.sel.length === 2 ? { move: x.sel.slice() } : null; const c = +k; return { sel: x.sel.includes(c) ? x.sel.filter((y) => y !== c) : x.sel.concat(c).slice(-2) }; } return E.ok(S, x.me, +k) ? { move: +k } : { bad: '31を超えるので、その札は出せません' }; },
+    say(x) { const S = x.S; if (S.ph === 'disc') return x.can ? '捨てる2枚を選んでください' : '相手が選んでいます…'; const e = S.ev ? x.names[S.ev.p] + 'に' + pts(S.ev.a) + '点（' + S.ev.a.map((y) => y[0]).join('、') + '）' : ''; if (S.ph === 'end') return e || '手札の点を数えます'; if (e) return e; return S.go >= 0 ? (S.go === x.me ? 'あなたは出せないので、相手が続けます' : '相手は出せません。続けて出せます') : x.can ? 'あなたの番です' : x.names[S.turn] + 'の番です'; },
+    hold: (S) => (S.ph === 'end' ? 1300 : S.ev || S.last ? 1100 : S.go >= 0 ? 700 : 0), sound: (a, S, p) => (p < 0 ? 'deal' : S.ev ? 'collect' : a.ph === 'disc' ? 'pick' : 'place'), wait: () => 750,
+    summary: (x) => (x.S.ph === 'end' ? { title: '手札の点', html: rows(x) + sc(x) } : null), finalHtml: (r, x) => rows(x) + sc(x),
+    note: (x) => (x.S.dealer === x.me ? 'あなたが親です。クリブは、あなたの点になります。' : '相手が親です。クリブは、相手の点になります。') + '先に' + E.goal(x.opt) + '点で勝ち。',
+  });
+})();
+</script>
+<!-- 駄菓子屋レトロ: もとの指定を後ろから塗り替える -->
+<style>:root{--g-strong:#7a4a1f;--g-on:#ffffff;--g-pale:#f0ddc0}</style>
+<link rel="stylesheet" href="/play/lib/theme-b.css">
+<script src="/play/lib/fit.js"></script>
+<script src="/play/lib/icons-auto.js"></script>
+<script src="/play/lib/rules.js"></script>
+</body>
+</html>

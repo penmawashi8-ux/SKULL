@@ -157,7 +157,7 @@
     /* ── 開始 ── */
     function begin(o, mySeat, kinds) {
       epoch++; for (const t of [cpuT, autoT, holdT, idleT]) clearTimeout(t); opt = o; me = mySeat; seats = kinds; let k = 0;
-      names = kinds.map((x, p) => (p === mySeat ? 'あなた' : x === 'cpu' ? 'CPU' + (kinds.filter((y) => y === 'cpu').length > 1 ? ' ' + 'ABC'[k++] : '') : MAX > 2 ? 'プレイヤー' + (kinds.slice(0, p + 1).filter((y) => y !== 'cpu').length) : '相手'));
+      names = kinds.map((x, p) => (p === mySeat ? 'あなた' : x === 'cpu' ? 'CPU' + (kinds.filter((y) => y === 'cpu').length > 1 ? ' ' + 'ABCDE'[k++] : '') : MAX > 2 ? 'プレイヤー' + (kinds.slice(0, p + 1).filter((y) => y !== 'cpu').length) : '相手'));
       log = []; queue = []; sel = []; holding = false; sent = false; summed = false; over = null; later = null; S = auth = E.start(opt); liveAt = 0; phase = 'play';
       for (const i of ['overlay', 'sum-ov', 'menu']) $(i).classList.add('hidden'); $('game').classList.remove('hidden'); sfx('deal'); after();
     }

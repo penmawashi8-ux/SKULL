@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<!-- ゲーム本体（iframe埋め込み用）。SEO上の正規ページは /games/napoleon 側。 -->
+<meta name="robots" content="noindex" />
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+<title>ナポレオン｜ボドゲ広場</title>
+<link rel="stylesheet" href="/play/lib/cardtable.css">
+<style>
+.pent { position: relative; height: 262px; } .pent .seat { position: absolute; width: 31%; min-width: 0; padding: 3px 2px; font-size: 11.500px; } .pent .seat small { font-size: 10.500px; }
+.pent .q1 { left: 0; top: 98px; } .pent .seat.q2 { left: 14%; top: 0; } .pent .seat.q3 { right: 14%; top: 0; } .pent .seat.q4 { right: 0; top: 98px; } .pent .seat.q0 { left: 34.500%; bottom: 0; } .seat.nap { border-color: #5b3b7a; border-width: 3px; }
+.mid5 { position: absolute; left: 50%; top: 62px; width: 128px; height: 136px; margin-left: -64px; } .mid5 > .ct { position: absolute; width: 40px; font-size: 16px; } .mid5 .q0 { left: 44px; bottom: -4px; top: auto; } .mid5 .q1 { left: 0; top: 58px; } .mid5 .q2 { left: 20px; top: 0; } .mid5 .q3 { left: 67px; top: 0; } .mid5 .q4 { left: 88px; top: 58px; }
+.mid5 > .ct.q0 { z-index: 2; } .call { text-align: center; padding-top: 22px; } .call small { display: block; font-size: 11px; } .call b { font-size: 16px; } .call .ct { width: 46px; margin-top: 4px; }
+.inf { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px 12px; font-size: 13px; font-weight: 700; margin-top: 8px; } .inf b { font-size: 17px; } .su { display: inline-block; width: 14px; height: 14px; vertical-align: -2px; } .su svg { width: 100%; height: 100%; fill: currentColor; } .s1, .s2 { color: #c1352f; }
+.cap { font-size: 13px; font-weight: 700; text-align: center; margin: 8px 0 6px; } .cand { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px 6px; } .ct.mini { width: 44px; font-size: 17px; } .ct.tp { border-bottom: 6px solid #5b3b7a; } .hand { grid-template-columns: repeat(6, 1fr); }
+.ct-act .ctl-btn { flex: 1 1 28%; padding-left: 4px; padding-right: 4px; }
+</style>
+</head>
+<body>
+<!-- 画面は /play/lib/cardtable.js が組み立てる。ルールとCPUは engine.js -->
+<!-- あそびかた（/play/lib/rules.js が読む） -->
+<template id="rules-body">
+<p class="goal">A・K・Q・J・10の<b>絵札20枚</b>を取り合います。「何枚取る」と宣言した1人が、<b>かくれた味方</b>と組んで、残りの全員と戦います。</p>
+  <h3>すすめかた</h3>
+  <ol>
+    <li>5人に10枚ずつ配り、2枚をふせて置きます。</li>
+    <li>切り札のマークと、取る枚数を競ります。いちばん多く言った人が<b>ナポレオン</b>です。最低は13枚。同じ枚数なら、スペード・ハート・ダイヤ・クラブの順に強くなります。</li>
+    <li>ナポレオンは札を1枚言います。それを持っている人が<b>副官</b>（味方）です。その札が出るまで、だれが副官かは分かりません。</li>
+    <li>ナポレオンは、ふせた2枚を手札に入れて、いらない2枚を捨てます。</li>
+    <li>ナポレオンから1枚ずつ出します。最初の札と同じマークがあれば、必ず出します。</li>
+  </ol>
+  <h3>札の強さ（上から）</h3>
+  <ol>
+    <li><b>スペードのA</b>（マイティ）</li>
+    <li>切り札のJ（正ジャック）</li>
+    <li>切り札と同じ色の、もう1枚のJ（裏ジャック）</li>
+    <li>切り札の A・K・Q・10…2</li>
+    <li>最初の札のマークの A・K・Q・J…2</li>
+  </ol>
+  <h3>点</h3>
+  <ul>
+    <li>宣言どおり取れたら、ナポレオン+2・副官+1・ほかの人−1。取れなければ、全部逆になります。</li>
+    <li>自分の札を言うか、副官の札がふせた2枚にあると、ナポレオンは1人で戦います。点は+4か−4です。</li>
+    <li>捨てた2枚に絵札があれば公開され、連合軍（ほかの人たち）の物になります。</li>
+  </ul>
+  <h3>このサイトの決まり</h3>
+  <ul>
+    <li>ジョーカーは使いません。パスした人は、その回の競りに戻れません。</li>
+    <li>ナポレオンの組が20枚全部取っても、勝ちです。</li>
+    <li>全員がパスしたら配り直します。5回で終わります。</li>
+  </ul>
+</template>
+
+<script src="/play/lib/icons.js"></script>
+<script src="/play/lib/sfx.js"></script>
+<script src="/play/lib/peerjs.min.js"></script>
+<script src="/play/lib/p2p.js"></script>
+<script src="/play/lib/resume.js"></script>
+<script src="/play/lib/trick.js"></script>
+<script src="/play/lib/cardtable.js"></script>
+<script src="/play/napoleon/engine.js"></script>
+<script>
+(() => {
+  'use strict';
+  const E = window.Napoleon, esc = (t) => String(t).replace(/[&<>"]/g, ''), SN = ['スペード', 'ハート', 'ダイヤ', 'クラブ'], ico = (x, s) => '<i class="su s' + s + '">' + x.suitSvg(s) + '</i>', say = (b) => SN[E.suit(b)] + E.num(b) + '枚';
+  const role = (x, p) => { const S = x.S; if (S.nap < 0) return S.bids[p] === null ? '考え中' : S.bids[p] < 0 ? 'パス' : say(S.bids[p]); if (p === S.nap) return '<b>ナポレオン</b>'; if ((S.show && p === S.adjP) || (S.ph === 'play' && p === x.me && p === S.adjP)) return '<b>副官</b>'; return S.show ? '連合軍' : '？'; };
+  const seat = (x, p) => '<div class="seat q' + x.rel(p) + (x.phase === 'play' && !x.holding && E.actors(x.S).includes(p) ? ' on' : '') + (p === x.S.nap ? ' nap' : '') + '">' + esc(x.names[p]) + '<small>' + role(x, p) + '<br>' + (x.S.ph === 'play' || x.S.ph === 'end' ? '絵札 ' + x.S.got[p] + '・' : '') + x.S.sc[p] + '点</small></div>';
+  const tot = (x) => { const S = x.S, k = S.show ? E.army(S) : S.got[S.nap] + (x.me === S.adjP && S.nap !== x.me ? S.got[x.me] : 0); return k; };
+  const adjs = (x) => { const S = x.S, t = S.tr, o = [0, E.J(t), E.J2(t), t * 13, t * 13 + 12, t * 13 + 11, t * 13 + 9, t * 13 + 8, 13, 26, 39, 24]; return [...new Set(o)]; };
+  const res = (x) => { const S = x.S; return '<p>' + x.names[S.nap] + '（ナポレオン）' + (S.sum.solo ? 'は1人で' : 'と' + x.names[S.adjP] + '（副官）は、') + say(S.hi) + 'に対して<b>' + S.sum.tot + '枚</b>取りました。</p><table class="sumtable"><tr><th></th><th>絵札</th><th>この回</th><th>合計</th></tr>' + [0, 1, 2, 3, 4].map((p) => '<tr' + (p === x.me ? ' class="me"' : '') + '><td>' + esc(x.names[p]) + (p === S.nap ? '（ナ）' : p === S.adjP ? '（副）' : '') + '</td><td>' + S.got[p] + '</td><td>' + (S.sum.add[p] > 0 ? '+' : '') + S.sum.add[p] + '</td><td>' + S.sc[p] + '</td></tr>').join('') + '</table>'; };
+  BGCards({
+    id: 'napoleon', en: 'Napoleon', title: 'ナポレオン', sub: 'だれが味方か分からないまま戦う、日本育ちのトランプ。<br />5人で遊びます。足りない席にはCPUが入ります。',
+    engine: E, levels: ['よわい', 'ふつう', 'つよい'], unit: '点',
+    options: [{ key: 'yoro', name: 'よろめき', tag: '追加ルール', def: false, desc: 'スペードのAと同じ回にハートのQが出ると、ハートのQが勝ちます。' }, { key: 'same', name: 'セイム2', tag: '追加ルール', def: false, desc: '5枚とも同じマークで、上から3番目までの役札が無いとき、2がいちばん強くなります。1回目の勝負だけは、使えません。' }, { key: 'long', name: '10回勝負', tag: '長めの勝負', def: false, desc: '5回ではなく、10回続けます。' }],
+    board(x) {
+      const S = x.S, t = S.last ? S.last.t : S.t, w = S.last ? S.last.w : -1; let mid = t.map(([p, c]) => x.card(c, { cls: 'q' + x.rel(p) + (p === w ? ' hot' : '') })).join('');
+      if (S.ph === 'bid') mid = '<div class="call"><small>いまの最高</small><b>' + (S.hi ? say(S.hi) : 'まだ無し') + '</b></div>'; else if (S.ph === 'adj') mid = '<div class="call"><small>宣言</small><b>' + say(S.hi) + '</b><small>副官の札を選んでいます</small></div>'; else if (S.ph === 'swap') mid = '<div class="call"><small>副官の札</small>' + x.card(S.adj) + '</div>'; else if (S.ph === 'play' && !t.length && !S.k) mid = '<div class="call"><small>副官の札</small>' + x.card(S.adj) + '</div>';
+      const pick = S.ph === 'adj' && x.can ? '<p class="cap">副官にする札を選んでください。持っている人が味方です。</p><div class="cand">' + adjs(x).map((c) => x.card(c, { key: 'a' + c, cls: 'mini' + (S.h[x.me].includes(c) ? ' dim' : c === E.want(S.h[x.me], S.tr) ? ' hot' : '') })).join('') + '</div>' : '';
+      const inf = S.nap < 0 ? '' : '<div class="inf"><span>切り札 ' + ico(x, S.tr) + '</span><span>副官の札 ' + (S.adj < 0 ? '—' : ico(x, E.su(S.adj)) + x.cname(S.adj).split('の')[1]) + '</span><span>ナポレオン側 <b>' + tot(x) + '</b>/' + E.num(S.hi) + (S.show ? '' : '〜') + '</span></div>';
+      return '<div class="pent">' + [1, 2, 3, 4].map((r) => seat(x, (x.me + r) % 5)).join('') + '<div class="mid5">' + mid + '</div>' + seat(x, x.me) + '</div>' + inf + pick;
+    },
+    hand(x) { const S = x.S, h = S.h[x.me], L = S.ph === 'play' && x.can ? E.plays(h, S.t) : null; return h.map((c) => x.card(c, { key: c, cls: (x.sel.includes(c) ? 'sel' : '') + (L ? (L.includes(c) ? ' ok' : ' dim') : '') + (S.tr >= 0 && (E.su(c) === S.tr || E.face(c, S.tr)) ? ' tp' : '') + (S.ph === 'swap' && x.me === S.nap && S.tal.includes(c) ? ' hot' : '') })).join(''); },
+    acts(x) {
+      const S = x.S; if (!x.can) return []; if (S.ph === 'swap') return [{ k: 'swap', t: x.sel.length < 2 ? 'あと' + (2 - x.sel.length) + '枚えらぶ' : 'この2枚を捨てる', go: x.sel.length === 2, off: x.sel.length < 2 }]; if (S.ph !== 'bid') return [];
+      const up = x.sel[0] || 0, o = []; for (let s = 0; s < 4; s++) { let b = E.bid(Math.max(E.MIN, E.num(S.hi)), s); if (b <= S.hi) b += 4; b += up * 4; if (E.num(b) < 21) o.push({ k: 'b' + b, t: SN[s] + E.num(b), go: true }); } return o.concat({ k: 'up', t: up ? '枚数 +' + up : '枚数を上げる' }, { k: 'no', t: 'パス' });
+    },
+    press(x, k) {
+      const S = x.S; if (k === 'up') { const u = (x.sel[0] || 0) + 1; return { sel: [u > 4 || Math.max(E.MIN, E.num(S.hi)) + u > 20 ? 0 : u] }; } if (S.ph === 'bid') return /^\d+$/.test(k) ? { bad: '先に、宣言するかパスを選んでください' } : { move: k };
+      if (S.ph === 'adj') return k[0] === 'a' ? { move: k } : { bad: '副官の札は、上の札から選んでください' }; if (S.ph === 'swap') { if (k === 'swap') return x.sel.length === 2 ? { move: x.sel.slice() } : null; const c = +k; return { sel: x.sel.includes(c) ? x.sel.filter((y) => y !== c) : x.sel.concat(c).slice(-2) }; }
+      const c = +k; return E.ok(S, x.me, c) ? { move: c } : { bad: '最初の札と同じマークを出してください' };
+    },
+    say(x) {
+      const S = x.S, a = S.act, n = x.names[S.turn]; if (S.ph === 'end') return S.sum.void ? '全員がパスしたので、配り直します' : S.sum.win ? 'ナポレオン側の勝ち！' : '連合軍の勝ち！'; if (S.last) return x.names[S.last.w] + 'が取りました';
+      if (S.ph === 'bid') return (a && a[0] !== x.me ? x.names[a[0]] + (a[1] === 'no' ? 'はパス。' : 'は' + say(+a[1].slice(1)) + '。') : '') + (x.can ? '何枚取れそうですか？' : n + 'の番です'); if (S.ph === 'adj') return x.can ? 'あなたがナポレオン！副官を決めます' : n + 'がナポレオンです'; if (S.ph === 'swap') return x.can ? '枠の2枚が加わりました。2枚捨てます' : n + 'が札を入れかえています';
+      if (S.act && S.act[1] === S.adj && S.nap !== S.adjP) return '副官は' + x.names[S.adjP] + 'でした！'; return x.can ? (S.t.length ? 'あなたの番です' : 'あなたから出します') : n + 'の番です';
+    },
+    hold: (S, was) => (S.ph === 'end' ? (S.sum.void ? 1300 : 1700) : S.act && S.act[1] === S.adj && S.ph === 'play' ? 1500 : S.last ? 1100 : was.ph === 'swap' && S.ph === 'play' ? 1300 : was.ph === 'bid' && S.ph === 'adj' ? 1000 : 0), sound: (a, S, p) => (p < 0 ? 'deal' : a.ph !== 'play' ? 'pick' : S.last ? 'collect' : 'place'), wait: (l, S) => (S.ph === 'play' ? 520 : 760),
+    summary: (x) => (x.S.ph === 'end' && !x.S.sum.void ? { title: x.S.sum.win ? 'ナポレオン側の勝ち' : '連合軍の勝ち', html: res(x) } : null), finalHtml: (r, x, table) => res(x) + table(r),
+    note: (x) => { const S = x.S; return S.ph === 'bid' ? '強い順に、スペードのA、切り札のJ、同じ色のJ。' : (S.nap === x.me ? '宣言した枚数を、副官と2人で取ります。' : x.me === S.adjP && S.ph === 'play' ? 'あなたは副官です。ほかの人は、まだ知りません。' : S.ph === 'play' ? 'あなたは連合軍です。ナポレオン側に絵札を渡さないようにします。' : '') + ' ' + (S.rd + (S.ph === 'end' ? 0 : 1)) + '/' + E.rounds(x.opt) + '回目'; },
+  });
+})();
+</script>
+<!-- 駄菓子屋レトロ: もとの指定を後ろから塗り替える -->
+<style>:root{--g-strong:#5b3b7a;--g-on:#ffffff;--g-pale:#e2d6ee}</style>
+<link rel="stylesheet" href="/play/lib/theme-b.css">
+<script src="/play/lib/fit.js"></script>
+<script src="/play/lib/icons-auto.js"></script>
+<script src="/play/lib/rules.js"></script>
+</body>
+</html>

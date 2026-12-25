@@ -62,6 +62,16 @@ THEME = {
     'machinami':  ('#f3dcc8', '#9c4a1f'),
     'minishogi':  ('#f0dfb8', '#7a4a12'),
     'koikoi':     ('#f3d9dc', '#a3243b'),
+    'xiangqi': ('#f4d3c9', '#9c2f2a'),
+    'jungle': ('#d2e8d3', '#2f6b4a'),
+    'renju': ('#d9dfee', '#3b4a6b'),
+    'konane': ('#f6d9c5', '#b8562f'),
+    'pachisi': ('#f6dcc0', '#a5402f'),
+    'napoleon': ('#e2d6ee', '#5b3b7a'),
+    'euchre': ('#cfe3ec', '#2c5f7c'),
+    'cribbage': ('#f0ddc0', '#7a4a1f'),
+    'gofish': ('#c9e6ee', '#1d6f8a'),
+    'dobon': ('#f8d8c4', '#b5472a'),
     'chess': ('#e2ebcf', '#4f6b3a'),
     'shogi': ('#f3e2c4', '#8a5a1f'),
     'checkers': ('#f4d6c8', '#a5402f'),
@@ -88,6 +98,7 @@ def txt(x, y, s, size=13, fill=INK, weight=900):
             f'font-size="{size}" font-weight="{weight}" fill="{fill}" text-anchor="middle">{s}</text>')
 
 
+CLUB = ('<path d="M6.2-6.500a3.100 3.100 0 0 0-2.700 4.700A3.200 3.200 0 1 0 5.300 3C5.300 5 4.600 5.900 4 6.600h4.400C7.800 5.900 7.100 5 7.100 3a3.200 3.200 0 1 0 1.800-4.800A3.100 3.100 0 0 0 6.200-6.500Z"/>')
 HEART = ('<path d="M0 -3.1c0-2.1 1.7-3.6 3.5-3.6 1.1 0 2.1.5 2.7 1.3.6-.8 1.6-1.3 2.7-1.3'
          'C10.7-6.7 12.4-5.2 12.4-3.1 12.4 1 6.2 5 6.2 5S0 1 0-3.1Z"/>')
 SPADE = ('<path d="M6.2-6.5S0-2.2 0 1.4C0 3.3 1.5 4.6 3.2 4.6c1.2 0 2.2-.7 2.6-1.6'
@@ -630,6 +641,61 @@ def draw(gid, accent):
         # 飛んでいく札と、勢いの線
         return (card(58, 38, 34, 50, 0, body=txt(17, 33, '5', 25)) + card(39, 26, 34, 50, -16, body=txt(17, 33, '4', 25, A))
                 + f'<path d="M20 53H33M17 66H36M23 79H40" stroke="{INK}" stroke-width="4.5" stroke-linecap="round"/>')
+
+    if gid == 'xiangqi':
+        # 丸い駒が、間の1枚を飛びこえてねらう
+        def dk(x, y, r, c, m=''):
+            return f'<circle cx="{x}" cy="{y}" r="{r}" fill="{CARD}" stroke="{INK}" stroke-width="4"/><circle cx="{x}" cy="{y}" r="{r - 5}" fill="none" stroke="{c}" stroke-width="2.6"/>{m}'
+        cross = f'<path d="M33 60H47M40 53V67" stroke="{A}" stroke-width="4.5" stroke-linecap="round"/>'
+        return (f'<path d="M20 74H100" stroke="{INK}" stroke-width="3"/>' + dk(34, 74, 16, A, f'<path d="M28 74H40M34 68V80" stroke="{A}" stroke-width="4" stroke-linecap="round"/>') + dk(61, 74, 11, INK) + dk(88, 74, 16, INK, f'<circle cx="88" cy="74" r="4" fill="{INK}"/>')
+                + f'<path d="M36 50C44 26 74 24 84 46M73 43 85 48 91 36" fill="none" stroke="{A}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>')
+    if gid == 'jungle':
+        # ぞうの顔。とくちょうの大きな耳と鼻
+        return (f'<ellipse cx="33" cy="54" rx="17" ry="22" fill="#a9bccb" stroke="{INK}" stroke-width="4.5"/><ellipse cx="87" cy="54" rx="17" ry="22" fill="#a9bccb" stroke="{INK}" stroke-width="4.5"/>'
+                f'<path d="M37 50C37 24 83 24 83 50C83 62 74 66 71 72C69 84 76 86 82 82L86 90C74 99 57 96 56 78C55 68 37 66 37 50Z" fill="#c4d2dd" stroke="{INK}" stroke-width="4.5" stroke-linejoin="round"/>'
+                f'<circle cx="51" cy="51" r="3.6" fill="{INK}"/><circle cx="69" cy="51" r="3.6" fill="{INK}"/><circle cx="27" cy="88" r="11" fill="{A}" stroke="{INK}" stroke-width="4"/>' + txt(27, 93.5, '8', 15, CARD))
+    if gid == 'renju':
+        # 打てない所に×
+        out = f'<rect x="25" y="25" width="70" height="70" rx="5" fill="#e6bd72" stroke="{INK}" stroke-width="4"/><path d="M42 25V95M60 25V95M78 25V95M25 42H95M25 60H95M25 78H95" stroke="{INK}" stroke-width="2.6"/>'
+        for x, y in ((42, 42), (42, 60), (60, 78), (78, 78)):
+            out += f'<circle cx="{x}" cy="{y}" r="8.4" fill="{INK}"/>'
+        return out + f'<circle cx="78" cy="42" r="8.4" fill="{CARD}" stroke="{INK}" stroke-width="3"/><path d="M34.500 70.500 49.500 85.500M49.500 70.500 34.500 85.500" stroke="#c1352f" stroke-width="6" stroke-linecap="round"/>'
+    if gid == 'konane':
+        # 石の並んだ盤で、1つ飛びこえる
+        out = f'<rect x="23" y="23" width="74" height="74" rx="9" fill="#6b4a39" stroke="{INK}" stroke-width="4.5"/>'
+        for r in range(3):
+            for c in range(3):
+                x, y = 38 + 22 * c, 38 + 22 * r
+                out += f'<circle cx="{x}" cy="{y}" r="5.500" fill="#3f2a20"/>' if (r, c) == (1, 2) else f'<circle cx="{x}" cy="{y}" r="8.800" fill="{INK if (r + c) % 2 else CARD}" stroke="{INK}" stroke-width="2.500"/>'
+        return out + '<path d="M38 50C44 34 72 32 80 47M70 45 81 50 86 39" fill="none" stroke="#f0b429" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>'
+    if gid == 'pachisi':
+        # 十字の盤と、4色の駒
+        out = f'<path d="M48 20H72V48H100V72H72V100H48V72H20V48H48Z" fill="{CARD}" stroke="{INK}" stroke-width="4.500" stroke-linejoin="round"/><path d="M56 20V48M64 20V48M56 72V100M64 72V100M20 56H48M20 64H48M72 56H100M72 64H100M48 29H72M48 38H72M48 82H72M48 91H72M29 48V72M38 48V72M82 48V72M91 48V72" stroke="{INK}" stroke-width="1.600"/><rect x="48" y="48" width="24" height="24" fill="{A}" stroke="{INK}" stroke-width="3"/>'
+        for x, y, c in ((52, 88, '#e0a91b'), (88, 68, '#2f7d4f'), (68, 32, '#c43d33'), (32, 52, '#3a6fb0')):
+            out += f'<circle cx="{x}" cy="{y}" r="7" fill="{c}" stroke="{INK}" stroke-width="3"/>'
+        return out
+    if gid == 'napoleon':
+        # 二角帽と札
+        return (card(43, 50, 34, 44, 0, body=suit(SPADE, 6, 20, 1.6, INK))
+                + f'<path d="M22 52C24 28 45 18 60 18S96 28 98 52C84 43 74 41 60 41S36 43 22 52Z" fill="{A}" stroke="{INK}" stroke-width="4.500" stroke-linejoin="round"/><circle cx="60" cy="30" r="5" fill="#f0b429" stroke="{INK}" stroke-width="2.500"/>')
+    if gid == 'euchre':
+        # いちばん強い2枚のJ
+        return card(27, 32, 36, 54, -11, body=txt(18, 25, 'J', 22, INK) + suit(CLUB, 11, 33, .85, INK)) + card(58, 32, 36, 54, 11, body=txt(18, 25, 'J', 22, A) + suit(SPADE, 11, 33, .85, A))
+    if gid == 'cribbage':
+        # 穴の空いた板と、2本の棒
+        out = f'<rect x="20" y="56" width="80" height="34" rx="8" fill="#d9a766" stroke="{INK}" stroke-width="4.500"/>'
+        for r in range(2):
+            for c in range(6):
+                out += f'<circle cx="{31 + 11.6 * c:.1f}" cy="{66 + 14 * r}" r="2.600" fill="{INK}"/>'
+        return out + f'<path d="M54 66 47 28" stroke="{INK}" stroke-width="10" stroke-linecap="round"/><path d="M54 66 47 28" stroke="#c1352f" stroke-width="5" stroke-linecap="round"/><path d="M77.500 80 84 38" stroke="{INK}" stroke-width="10" stroke-linecap="round"/><path d="M77.500 80 84 38" stroke="#2f6fb0" stroke-width="5" stroke-linecap="round"/>'
+    if gid == 'gofish':
+        # 札をくわえた魚
+        return (card(74, 36, 24, 34, 12, body=txt(12, 23, '7', 17, A)) + f'<path d="M34 62 18 47V78Z" fill="{A}" stroke="{INK}" stroke-width="4.500" stroke-linejoin="round"/><path d="M30 62C40 38 70 38 84 58L76 63 84 69C70 86 40 86 30 62Z" fill="{A}" stroke="{INK}" stroke-width="4.500" stroke-linejoin="round"/>'
+                f'<circle cx="67" cy="55" r="4.500" fill="{CARD}" stroke="{INK}" stroke-width="2.500"/><path d="M48 52C53 58 53 67 48 73" fill="none" stroke="{INK}" stroke-width="3.500" stroke-linecap="round"/>')
+    if gid == 'dobon':
+        # 2枚の札をたした数が、水しぶきになって落ちる
+        return (f'<path d="M60 98C34 98 20 88 22 76C30 82 34 78 33 68C42 76 47 72 48 62H72C73 72 78 76 87 68C86 78 90 82 98 76C100 88 86 98 60 98Z" fill="#8fc6e6" stroke="{INK}" stroke-width="4.500" stroke-linejoin="round"/>'
+                + card(29, 24, 26, 37, -10, body=txt(13, 25, '3', 19)) + card(65, 24, 26, 37, 10, body=txt(13, 25, '4', 19, A)) + f'<path d="M54 50H66M60 44V56" stroke="{INK}" stroke-width="4.500" stroke-linecap="round"/>')
 
     raise SystemExit('知らないゲーム: ' + gid)
 

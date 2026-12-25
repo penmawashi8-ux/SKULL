@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<!-- ゲーム本体（iframe埋め込み用）。SEO上の正規ページは /games/gofish 側。 -->
+<meta name="robots" content="noindex" />
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+<title>ゴーフィッシュ｜ボドゲ広場</title>
+<link rel="stylesheet" href="/play/lib/cardtable.css">
+<style>
+.fr { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; align-items: start; } .fr .seat, .mebox .seat { width: 100%; min-width: 0; padding: 5px 3px; font-family: inherit; color: inherit; } button.seat { cursor: pointer; } .seat.pickme { box-shadow: 0 0 0 3px #f0b429; }
+.bks { display: block; min-height: 19px; margin-top: 2px; } .bks i { display: inline-block; font-style: normal; font-size: 11px; font-weight: 700; background: #1d6f8a; color: #fff; border-radius: 4px; padding: 0 4px; margin: 1px; line-height: 16px; }
+.bub { display: block; font-style: normal; font-size: 12px; font-weight: 700; background: #fff; border: 2px solid #4a3524; border-radius: 10px; padding: 3px 4px; margin: 5px auto 0; text-align: center; min-height: 18px; } .bub.yes { background: #d4efc9; } .bub.fish { background: #f9d9d0; font-size: 11px; } .bub.no { visibility: hidden; }
+.pond { background: #8fcbdc; border: 2px solid #4a3524; border-radius: 50%; width: 62%; margin: 8px auto; padding: 8px 0; text-align: center; font-size: 13px; } .wave { min-height: 34px; } .wave span { display: inline-block; margin: 0 -3px; }
+.mebox { display: grid; grid-template-columns: 1fr 1.300fr 1fr; gap: 6px; align-items: center; } .drew { text-align: center; } .drew small { display: block; font-size: 10.500px; } .ct.mini { width: 34px; font-size: 14px; } .memo { display: block; text-align: center; font-size: 11px; font-weight: 700; margin-top: 3px; } .fin p { text-align: left; font-size: 13px; margin: 4px 0; } .fin .bks { display: inline-block; margin-left: 6px; }
+</style>
+</head>
+<body>
+<!-- 画面は /play/lib/cardtable.js が組み立てる。ルールとCPUは engine.js -->
+<!-- あそびかた（/play/lib/rules.js が読む） -->
+<template id="rules-body">
+<p class="goal">「3ある？」と聞いて札をもらい、同じ数を<b>4枚</b>そろえます。いちばん多くそろえた人が勝ちです。</p>
+  <h3>すすめかた</h3>
+  <ol>
+    <li>4人に5枚ずつ配ります。残りは山（池）です。</li>
+    <li>自分の番に、<b>自分が持っている数</b>を1つ選び、だれか1人に「ある？」と聞きます。</li>
+    <li>相手がその数を持っていたら、<b>全部</b>もらえます。続けて、もう1回聞けます。</li>
+    <li>持っていなければ「ゴーフィッシュ！」。山から1枚引きます。引いた札が聞いた数なら、もう1回聞けます。ちがえば、次の人の番です。</li>
+    <li>同じ数が4枚そろうと、自動で場に出ます。</li>
+  </ol>
+  <h3>だいじなこと</h3>
+  <ul>
+    <li>だれが何を聞いたかを、よく覚えておきます。聞いた人は、その数を<b>必ず1枚は持っています</b>。</li>
+    <li>手札が無くなったら、番のはじめに山から1枚引きます。</li>
+    <li>13組が全部そろったら終わりです。</li>
+  </ul>
+</template>
+
+<script src="/play/lib/icons.js"></script>
+<script src="/play/lib/sfx.js"></script>
+<script src="/play/lib/peerjs.min.js"></script>
+<script src="/play/lib/p2p.js"></script>
+<script src="/play/lib/resume.js"></script>
+<script src="/play/lib/cardtable.js"></script>
+<script src="/play/gofish/engine.js"></script>
+<script>
+(() => {
+  'use strict';
+  const E = window.GoFish, esc = (t) => String(t).replace(/[&<>"]/g, ''), RK = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+  const books = (b) => '<span class="bks">' + b.map((r) => '<i>' + RK[r] + '</i>').join('') + '</span>';
+  const talk = (x, p) => { const a = x.S.act; if (!a || a.fill) return ''; if (p === a.p) return '<em class="bub">' + RK[a.r] + 'ある？</em>'; if (p === a.q) return '<em class="bub ' + (a.n ? 'yes' : 'fish') + '">' + (a.n ? 'はい、' + a.n + '枚' : 'ゴーフィッシュ！') + '</em>'; return ''; };
+  const seat = (x, p) => { const S = x.S, t = x.can && p !== x.me && S.h[p].length; return '<' + (t ? 'button data-k="q' + p + '"' : 'div') + ' class="seat' + (x.phase === 'play' && S.turn === p ? ' on' : '') + (t && x.sel.length ? ' pickme' : '') + '">' + esc(x.names[p]) + '<small>' + (p === x.me ? '' : '手札 ' + S.h[p].length + '枚<br>') + 'そろえた ' + S.bk[p].length + '組</small>' + books(S.bk[p]) + '</' + (t ? 'button' : 'div') + '>'; };
+  BGCards({
+    id: 'gofish', en: 'Go Fish', title: 'ゴーフィッシュ', sub: '「7ある？」と聞いて集める、会話のトランプ。<br />4人で遊びます。足りない席にはCPUが入ります。',
+    engine: E, levels: ['よわい', 'ふつう', 'つよい'], unit: 'そろえた組',
+    options: [{ key: 'memo', name: '聞いた数のメモ', tag: 'はじめての人に', def: false, desc: 'だれが何を持っていると分かっているかを、画面に出します。' }],
+    board(x) {
+      const S = x.S, a = S.act, memo = (p) => (x.opt.memo && p !== x.me ? '<small class="memo">' + (RK.filter((_, r) => S.kn[p][r]).join(' ') || '—') + '</small>' : '');
+      return '<div class="fr">' + [1, 2, 3].map((r) => { const p = (x.me + r) % 4; return '<div>' + seat(x, p) + memo(p) + (talk(x, p) || '<em class="bub no"></em>') + '</div>'; }).join('') + '</div><div class="pond"><div class="wave">' + Array.from({ length: Math.min(9, Math.ceil(S.pool.length / 3.5)) }, (_, i) => '<span style="transform:rotate(' + ((i * 47) % 70 - 35) + 'deg)">' + x.card(-1, { cls: 'sm' }) + '</span>').join('') + '</div><b>山 ' + S.pool.length + '枚</b></div><div class="mebox">' + (talk(x, x.me) || '<em class="bub no"></em>') + seat(x, x.me) + (a && a.p === x.me && a.drew !== undefined ? '<div class="drew"><small>引いた札</small>' + x.card(a.drew, { cls: 'mini' + (a.hit ? ' hot' : '') }) + '</div>' : '') + '</div>';
+    },
+    hand(x) { const S = x.S, r = x.sel.length ? x.sel[0] : -1; return S.h[x.me].map((c) => x.card(c, { key: 'c' + c, cls: (E.rk(c) === r ? 'sel' : '') + (S.act && S.act.p === x.me && S.act.drew === c ? ' hot' : '') })).join(''); },
+    acts: () => [],
+    keepSel: (sel, S, me) => (S.turn === me && sel.length && E.cnt(S.h[me], sel[0]) ? sel : []),
+    press(x, k) { if (k[0] === 'c') { const r = E.rk(+k.slice(1)); return { sel: x.sel[0] === r ? [] : [r] }; } if (!x.sel.length) return { bad: '先に、手札から聞きたい数を選んでください' }; return { move: [+k.slice(1), x.sel[0]] }; },
+    say(x) { const S = x.S, a = S.act; let t = ''; if (a && !a.fill) { const n = x.names[a.p]; t = a.n ? n + 'は' + RK[a.r] + 'を' + a.n + '枚もらいました。' : a.hit ? n + 'は' + RK[a.r] + 'を引き当てました！' : ''; if (a.bk && a.bk.length) t = n + 'が' + a.bk.map((r) => RK[r]).join('と') + 'をそろえました！'; } if (x.holding) return t || (a && !a.fill ? 'ゴーフィッシュ！' : '…'); return x.can ? (x.sel.length ? RK[x.sel[0]] + 'を、だれに聞きますか？' : t + '聞きたい数を選んでください') : t + x.names[S.turn] + 'の番です'; },
+    hold: (S) => (S.act && !S.act.fill ? 1250 : S.act && S.act.fill ? 500 : 0), sound: (a, S) => (S.act && S.act.bk && S.act.bk.length ? 'collect' : S.act && S.act.n ? 'place' : 'pick'), wait: () => 800,
+    finalHtml: (r, x, table) => table(r) + '<div class="fin">' + [0, 1, 2, 3].filter((p) => x.S.bk[p].length).map((p) => '<p>' + esc(x.names[p]) + books(x.S.bk[p]) + '</p>').join('') + '</div>',
+    note: (x) => '①手札の数をタップ → ②聞く相手をタップ。' + (x.opt.memo ? '名前の下は、持っていると分かっている数です。' : ''),
+  });
+})();
+</script>
+<!-- 駄菓子屋レトロ: もとの指定を後ろから塗り替える -->
+<style>:root{--g-strong:#1d6f8a;--g-on:#ffffff;--g-pale:#c9e6ee}</style>
+<link rel="stylesheet" href="/play/lib/theme-b.css">
+<script src="/play/lib/fit.js"></script>
+<script src="/play/lib/icons-auto.js"></script>
+<script src="/play/lib/rules.js"></script>
+</body>
+</html>

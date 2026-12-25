@@ -1,0 +1,10 @@
+// クリベッジ：捨てる2枚は、クリブで平均何点になるか。手札の点の分布（全部の組み合わせを数える）と、親の有利。
+const E = require('../lib/engine.cjs')('cribbage', 'Cribbage'), jobs = require('../lib/jobs.cjs'), list = [];
+for (let a = 0; a < 10; a++) list.push({ name: '手札の点', n: 1, all: a }); list.push({ name: '捨てる2枚', n: 91, crib: true }, { name: '対戦/つよい対ふつう', n: 200, l: [3, 2] }, { name: '対戦/つよい対つよい', n: 200, l: [3, 3] });
+const PR = []; for (let a = 0; a < 13; a++) for (let b = a; b < 13; b++) PR.push([a, b]);
+jobs(__filename, list, (j, i) => {
+  const r = {}, add = (k, v) => { r[k] = (r[k] || 0) + v; };
+  if (j.all !== undefined) { for (let a = 0; a < 52; a++) for (let b = a + 1; b < 52; b++) { if ((a * 52 + b) % 10 !== j.all) continue; for (let c = b + 1; c < 52; c++) for (let d = c + 1; d < 52; d++) for (let u = 0; u < 52; u++) if (u !== a && u !== b && u !== c && u !== d) add(E.show([a, b, c, d], u, 0).tot, 1); } return r; }
+  if (j.crib) { const [x, y] = PR[i], A = x, B = y + 13; let s = 0, n = 0; for (let c = 0; c < 52; c++) if (c !== A && c !== B) for (let d = c + 1; d < 52; d++) if (d !== A && d !== B) for (let u = 0; u < 52; u++) if (u !== A && u !== B && u !== c && u !== d) { s += E.show([A, B, c, d], u, 1).tot; n++; } return { [x + ',' + y]: s / n }; }   // 相手の2枚は、残りの札から同じ割合で来るとする。マークはちがう2枚
+  for (let g = 0; g < 2; g++) { const o = { seed: Math.floor(Math.random() * 2 ** 31), long: true }, sw = g; let S = E.start(o); const f = S.dealer; while (!E.over(S)) { const x = E.auto(S); if (x) { S = E.apply(S, -1, x.m); continue; } const p = E.actors(S)[0], was = S; S = E.apply(S, p, E.think(S, p, j.l[p ^ sw], o, { c: 60 })); if (S.ev && was.ph === 'peg') add(S.ev.p === S.dealer ? '出し合い_親' : '出し合い_子', S.ev.a.reduce((a, b) => a + b[1], 0)); if (S.ph === 'end' && S.sum.rows.length === 3) { add('配り', 1); S.sum.rows.forEach((q) => add(q.crib ? 'クリブ' : q.p === S.dealer ? '手札_親' : '手札_子', q.tot)); } } add('n', 1); add('勝ち', E.over(S).rank[sw] ? 0 : 1); add('最初の親の勝ち', E.over(S).rank[f] ? 0 : 1); add('全部の配り', S.deal + 1); } return r;
+}, +process.env.PAR || 4);

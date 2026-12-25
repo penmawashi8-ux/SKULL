@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs><clipPath id="c-pachisi"><circle cx="60" cy="60" r="49.8"/></clipPath></defs>
+  <circle cx="62" cy="63" r="52" fill="#4a3524" opacity="0.26"/>
+  <circle cx="60" cy="60" r="52" fill="#f6dcc0" stroke="#4a3524" stroke-width="4.5"/>
+  <path d="M48 20H72V48H100V72H72V100H48V72H20V48H48Z" fill="#fffaf0" stroke="#4a3524" stroke-width="4.500" stroke-linejoin="round"/><path d="M56 20V48M64 20V48M56 72V100M64 72V100M20 56H48M20 64H48M72 56H100M72 64H100M48 29H72M48 38H72M48 82H72M48 91H72M29 48V72M38 48V72M82 48V72M91 48V72" stroke="#4a3524" stroke-width="1.600"/><rect x="48" y="48" width="24" height="24" fill="#a5402f" stroke="#4a3524" stroke-width="3"/><circle cx="52" cy="88" r="7" fill="#e0a91b" stroke="#4a3524" stroke-width="3"/><circle cx="88" cy="68" r="7" fill="#2f7d4f" stroke="#4a3524" stroke-width="3"/><circle cx="68" cy="32" r="7" fill="#c43d33" stroke="#4a3524" stroke-width="3"/><circle cx="32" cy="52" r="7" fill="#3a6fb0" stroke="#4a3524" stroke-width="3"/>
+</svg>

@@ -10,6 +10,7 @@
   /** p を通る向き d の、同じ色のつながりの長さ */
   function runLen(b, p, d, c) { const L = LINE[d][p]; let n = 1; for (let k = 6; k < 11 && L[k] >= 0 && b[L[k]] === c; k++) n++; for (let k = 4; k >= 0 && L[k] >= 0 && b[L[k]] === c; k--) n++; return n; }
 
+  const RULE = { free: false };                              // 解析用：true にすると禁じ手なし（黒も長連で勝ち）
   /* ── 禁じ手（黒）。b の p は、これから置く空き点 ── */
   /** p に黒があるとき、向き d で「あと1つで五」になる点。p をふくむ五だけ */
   function fives(b, p, d) { const L = LINE[d][p], o = []; for (let k = 1; k < 10; k++) { const e = L[k]; if (k === 5 || e < 0 || b[e]) continue; b[e] = 1; let n = 1, has = 0; for (let j = k + 1; j < 11 && L[j] >= 0 && b[L[j]] === 1; j++) { n++; if (j === 5) has = 1; } for (let j = k - 1; j >= 0 && L[j] >= 0 && b[L[j]] === 1; j--) { n++; if (j === 5) has = 1; } b[e] = 0; if (n === 5 && has) o.push(e); } return o; }
@@ -22,7 +23,7 @@
   const linked = (b, L, k) => { for (let j = Math.min(k, 5); j <= Math.max(k, 5); j++) if (L[j] < 0 || b[L[j]] !== 1) return false; return true; };
   /** 禁じ手なら種類、ちがえば '' */
   function foul(b, p, deep) {
-    b[p] = 1; let r = '', f = 0, t = 0; const n = [0, 1, 2, 3].map((d) => runLen(b, p, d, 1));
+    if (RULE.free) return ''; b[p] = 1; let r = '', f = 0, t = 0; const n = [0, 1, 2, 3].map((d) => runLen(b, p, d, 1));
     if (n.includes(5)) { b[p] = 0; return ''; } if (n.some((x) => x > 5)) r = 'over';
     if (!r) { for (let d = 0; d < 4; d++) f += fours(b, p, d); if (f > 1) r = 'four'; }
     if (!r) { for (let d = 0; d < 4 && t < 2; d++) if (!fours(b, p, d) && three(b, p, d, deep || 0)) t++; if (t > 1) r = 'three'; }
@@ -36,7 +37,7 @@
   }
   const apply = (S, m) => { const A = S.slice(); A[m] = S[225] + 1; A[225] ^= 1; A[226] = m; return A; };
   function result(H) {
-    const S = H[H.length - 1], m = S[226]; if (m < 0) return null; const c = S[m]; for (let d = 0; d < 4; d++) { const n = runLen(S, m, d, c); if (c === 1 ? n === 5 : n > 4) return { w: c - 1, why: 'five' }; }
+    const S = H[H.length - 1], m = S[226]; if (m < 0) return null; const c = S[m]; for (let d = 0; d < 4; d++) { const n = runLen(S, m, d, c); if (c === 1 && !RULE.free ? n === 5 : n > 4) return { w: c - 1, why: 'five' }; }
     if (S.indexOf(0) >= NN || S.indexOf(0) < 0) return { w: -1, why: 'full' }; if (H.length > 100 && !legal(S).length) return { w: 1, why: 'foul' }; return null;
   }
 
@@ -84,7 +85,7 @@
       stuck: (ply) => (cnt >= NN ? 0 : -G.MATE + ply),
       value: () => tot[t] * 1.25 - tot[t ^ 1] | 0,
     };
-    const exact = (s) => { for (let d = 0; d < 4; d++) if (CAT[0][K[d][s]] === 7) { b[s] = 1; const n = runLen(b, s, d, 1); b[s] = 0; if (n === 5) return true; } return false; }, exactB = exact;
+    const exact = (s) => { for (let d = 0; d < 4; d++) if (CAT[0][K[d][s]] === 7) { b[s] = 1; const n = runLen(b, s, d, 1); b[s] = 0; if (n === 5 || (RULE.free && n > 5)) return true; } return false; }, exactB = exact;
     const risky = (s) => { let n = 0; for (let d = 0; d < 4; d++) { const q = CAT[0][K[d][s]]; if (q === 7) return true; if (q > 3) n += q === 6 ? 2 : 1; } return n > 1; };
     for (let s = 0; s < NN; s++) if (b[s]) { P.k1 ^= Z1[b[s] * 225 + s]; P.k2 ^= Z2[b[s] * 225 + s]; } if (t) { P.k1 ^= Z1[675]; P.k2 ^= Z2[675]; }
     P._ = { b, K, top, sc, tot }; return P;
@@ -95,6 +96,6 @@
     const S = H[H.length - 1], L = legal(S); if (H.length < 4) { const near2 = L.filter((p) => near(p, 2)); return near2[Math.floor(Math.random() * near2.length)]; }
     let m = run(H, LV[level]).m; if (!L.includes(m)) { const P = board(S), w = S[225]; m = L.reduce((a, x) => (P._.sc[w][x] + P._.sc[w ^ 1][x] > P._.sc[w][a] + P._.sc[w ^ 1][a] ? x : a), L[0]); } return m;
   }
-  root.Renju = { start, turn: (S) => S[225], legal, apply, result, think, run, foul: (S, p) => (S[p] || S[225] ? '' : foul(S.slice(0, NN), p)), stones, board, steps: (m) => [m], LV };
+  root.Renju = { RULE, start, turn: (S) => S[225], legal, apply, result, think, run, foul: (S, p) => (S[p] || S[225] ? '' : foul(S.slice(0, NN), p)), stones, board, steps: (m) => [m], LV };
   if (typeof importScripts === 'function') onmessage = (e) => { const d = e.data; postMessage({ id: d.id, m: think(d.H, d.opt, d.level) }); };
 })(typeof self !== 'undefined' ? self : globalThis);

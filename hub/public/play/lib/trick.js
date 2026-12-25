@@ -8,6 +8,18 @@
   const winner = (t, tr) => { let w = 0; for (let i = 1; i < t.length; i++) { const a = t[w][1], b = t[i][1]; if (su(b) === su(a) ? st(b) > st(a) : su(b) === tr) w = i; } return t[w][0]; };
   const pts = (c) => (su(c) === 1 ? 1 : c === QS ? 13 : 0);
 
+  /** 見えていない札 rest を、need[席] 枚ずつ配ってみる。allow(席, 札) が偽なら、その席には行かない */
+  root.BGGuess = function (rest, need, allow, rnd) {
+    rnd = rnd || Math.random; const N = need.length;
+    for (let t = 0; t < 14; t++) {
+      const free = t > 11, n = need.slice(), G = n.map(() => []), can = (q, c) => n[q] > 0 && (free || allow(q, c)); let bad = false;
+      const a = rest.map((c) => { let k = rnd(); for (let q = 0; q < N; q++) if (n[q] && allow(q, c)) k++; return [c, k]; }).sort((x, y) => x[1] - y[1]);
+      for (const [c] of a) { let tot = 0; for (let q = 0; q < N; q++) if (can(q, c)) tot += n[q]; if (!tot) { bad = true; break; } let r = rnd() * tot; for (let q = 0; q < N; q++) if (can(q, c)) { r -= n[q]; if (r < 0) { G[q].push(c); n[q]--; break; } } }
+      if (!bad) return G;
+    }
+    return null;
+  };
+
   root.BGTrick = function (kind) {
     const HE = kind === 'hearts', TR = HE ? -1 : 0, limit = (o) => (HE ? (o.long ? 100 : 50) : o.long ? 500 : 200);
     function deal(S, opt) {

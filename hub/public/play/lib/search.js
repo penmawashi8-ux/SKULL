@@ -19,10 +19,10 @@
 
   function search(P, o) {
     if (!ttK || o.fresh !== false) clear();
-    const end = Date.now() + (o.ms || 1000), maxD = o.depth || 40, hist = new Map(), kill = [];
+    const end = Date.now() + (o.ms || 1000), maxD = o.depth || 40, hist = new Map(), kill = [], cap = o.nodes || Infinity;   // cap は解析用：調べる局面数の上限
     let nodes = 0, stop = false;
     const path = (o.past || []).slice();       // これまでの局面のハッシュ（くり返しを引き分けとみるため）
-    const tick = () => { if ((++nodes & 1023) === 0 && Date.now() > end) stop = true; return stop; };
+    const tick = () => { if ((++nodes & 1023) === 0 && Date.now() > end) stop = true; if (nodes > cap) stop = true; return stop; };
     const sorted = (ms, tm, ply) => {
       const k = kill[ply] || [], a = ms.map((m) => { const x = P.order(m); return [m === tm ? 1e9 : x > 0 ? 1e6 + x : m === k[0] ? 9e5 : m === k[1] ? 8e5 : (hist.get(m) || 0) + x, m]; });
       a.sort((x, y) => y[0] - x[0]); return a;

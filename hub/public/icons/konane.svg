@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs><clipPath id="c-konane"><circle cx="60" cy="60" r="49.8"/></clipPath></defs>
+  <circle cx="62" cy="63" r="52" fill="#4a3524" opacity="0.26"/>
+  <circle cx="60" cy="60" r="52" fill="#f6d9c5" stroke="#4a3524" stroke-width="4.5"/>
+  <rect x="23" y="23" width="74" height="74" rx="9" fill="#6b4a39" stroke="#4a3524" stroke-width="4.5"/><circle cx="38" cy="38" r="8.800" fill="#fffaf0" stroke="#4a3524" stroke-width="2.500"/><circle cx="60" cy="38" r="8.800" fill="#4a3524" stroke="#4a3524" stroke-width="2.500"/><circle cx="82" cy="38" r="8.800" fill="#fffaf0" stroke="#4a3524" stroke-width="2.500"/><circle cx="38" cy="60" r="8.800" fill="#4a3524" stroke="#4a3524" stroke-width="2.500"/><circle cx="60" cy="60" r="8.800" fill="#fffaf0" stroke="#4a3524" stroke-width="2.500"/><circle cx="82" cy="60" r="5.500" fill="#3f2a20"/><circle cx="38" cy="82" r="8.800" fill="#fffaf0" stroke="#4a3524" stroke-width="2.500"/><circle cx="60" cy="82" r="8.800" fill="#4a3524" stroke="#4a3524" stroke-width="2.500"/><circle cx="82" cy="82" r="8.800" fill="#fffaf0" stroke="#4a3524" stroke-width="2.500"/><path d="M38 50C44 34 72 32 80 47M70 45 81 50 86 39" fill="none" stroke="#f0b429" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs><clipPath id="c-gofish"><circle cx="60" cy="60" r="49.8"/></clipPath></defs>
+  <circle cx="62" cy="63" r="52" fill="#4a3524" opacity="0.26"/>
+  <circle cx="60" cy="60" r="52" fill="#c9e6ee" stroke="#4a3524" stroke-width="4.5"/>
+  <g transform="rotate(12 86.0 53.0)"><rect x="74" y="36" width="24" height="34" rx="3.5" fill="#fffaf0" stroke="#4a3524" stroke-width="3.5"/><g transform="translate(74 36)"><text x="12" y="23" font-family="Zen Maru Gothic, Hiragino Kaku Gothic ProN, sans-serif" font-size="17" font-weight="900" fill="#1d6f8a" text-anchor="middle">7</text></g></g><path d="M34 62 18 47V78Z" fill="#1d6f8a" stroke="#4a3524" stroke-width="4.500" stroke-linejoin="round"/><path d="M30 62C40 38 70 38 84 58L76 63 84 69C70 86 40 86 30 62Z" fill="#1d6f8a" stroke="#4a3524" stroke-width="4.500" stroke-linejoin="round"/><circle cx="67" cy="55" r="4.500" fill="#fffaf0" stroke="#4a3524" stroke-width="2.500"/><path d="M48 52C53 58 53 67 48 73" fill="none" stroke="#4a3524" stroke-width="3.500" stroke-linecap="round"/>
+</svg>
