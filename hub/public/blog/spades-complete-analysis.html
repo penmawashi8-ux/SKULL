@@ -4,11 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>スペードは、何回と宣言するのが得か｜目安から1回ずらすだけで負け越す - ボドゲ広場</title>
-  <meta name="description" content="トランプの「スペード」で、宣言の数をずらすと勝率はどう変わるのか。目安から1回多くすると43.8%、1回少なくすると39.0%に下がりました。取れそうな回数との関係と、1回も取らない「ニル」が成功する手札の条件も計算しています。" />
+  <meta name="description" content="トランプの「スペード」で、宣言の数をずらすと勝率はどう変わるのか。目安から1回多くすると44.2%、1回少なくすると39.7%に下がりました。取れそうな回数との関係と、1回も取らない「ニル」が成功する手札の条件も計算しています。" />
   <meta property="og:type" content="article" />
   <meta property="og:url" content="https://boardgamecat.com/blog/spades-complete-analysis.html" />
   <meta property="og:title" content="スペードは、何回と宣言するのが得か｜目安から1回ずらすだけで負け越す - ボドゲ広場" />
-  <meta property="og:description" content="トランプの「スペード」で、宣言の数をずらすと勝率はどう変わるのか。目安から1回多くすると43.8%、1回少なくすると39.0%に下がりました。取れそうな回数との関係と、1回も取らない「ニル」が成功する手札の条件も計算しています。" />
+  <meta property="og:description" content="トランプの「スペード」で、宣言の数をずらすと勝率はどう変わるのか。目安から1回多くすると44.2%、1回少なくすると39.7%に下がりました。取れそうな回数との関係と、1回も取らない「ニル」が成功する手札の条件も計算しています。" />
   <meta property="og:image" content="https://boardgamecat.com/og-image.png" />
   <meta property="og:locale" content="ja_JP" />
   <link rel="canonical" href="https://boardgamecat.com/blog/spades-complete-analysis.html" />
@@ -21,7 +21,7 @@
   "@context": "https://schema.org",
   "@type": "Article",
   "headline": "スペードは、何回と宣言するのが得か｜目安から1回ずらすだけで負け越す",
-  "description": "トランプの「スペード」で、宣言の数をずらすと勝率はどう変わるのか。目安から1回多くすると43.8%、1回少なくすると39.0%に下がりました。取れそうな回数との関係と、1回も取らない「ニル」が成功する手札の条件も計算しています。",
+  "description": "トランプの「スペード」で、宣言の数をずらすと勝率はどう変わるのか。目安から1回多くすると44.2%、1回少なくすると39.7%に下がりました。取れそうな回数との関係と、1回も取らない「ニル」が成功する手札の条件も計算しています。",
   "url": "https://boardgamecat.com/blog/spades-complete-analysis.html",
   "datePublished": "2026-12-25",
   "dateModified": "2026-12-25",
@@ -167,7 +167,7 @@
     <div class="lead">スペードは、「何回取れるか」を先に宣言するトランプです。足りなければ大きなマイナス。では、少なめに言っておけば安全なのでしょうか。宣言の数だけを変えたCPUどうしを、200点先取で戦わせました。<strong>多くても、少なくても、1回ずらしただけで負け越しました。</strong></div>
 <div class="toc"><p class="toc-title">この記事の内容</p><ol><li><a href="#kotae">先に答え</a></li><li><a href="#senko">ほかの研究で分かっていること</a></li><li><a href="#zurasu">宣言を1回ずらすと、どうなるか</a></li><li><a href="#meyasu">ちょうどよい宣言の数え方</a></li><li><a href="#nil">ニルが成功する手札</a></li><li><a href="#data">実験の条件</a></li></ol></div>
 <h2 id="kotae">先に答え</h2>
-<div class="info-box"><p class="info-box-title">この記事で分かること</p><ul><li><strong>組の宣言を1回多くすると43.8%、1回少なくすると39.0%しか勝てません。</strong></li><li><strong>ちょうどよいのは、「取れそうな回数」より0.7回ほど少ない宣言です。</strong></li><li><strong>スペードのQ・K・Aがあるときのニル（0回の宣言）は、3.4%しか成功しません。</strong></li><li><strong>ニルは、使わなくても勝率はほとんど変わりません。</strong>はじめのうちは、無理にねらわなくてだいじょうぶです。</li></ul></div>
+<div class="info-box"><p class="info-box-title">この記事で分かること</p><ul><li><strong>組の宣言を1回多くすると44.2%、1回少なくすると39.7%しか勝てません。</strong></li><li><strong>ちょうどよいのは、「取れそうな回数」より0.7回ほど少ない宣言です。</strong></li><li><strong>スペードのQ・K・Aがあるときのニル（0回の宣言）は、3.4%しか成功しません。</strong></li><li><strong>ニルは、使わなくても勝率はほとんど変わりません。</strong>はじめのうちは、無理にねらわなくてだいじょうぶです。</li></ul></div>
 
 <h2 id="senko">ほかの研究で分かっていること</h2>
 <p>スペードの宣言は、人工知能の研究にもなっています。2019年に公開された<a href="https://arxiv.org/abs/1912.11323">「Bidding in Spades」</a>という論文は、ニルを宣言するかどうかを、成功する見込みを計算して決めるプログラムを作りました。</p>
@@ -175,10 +175,10 @@
 <p>つまり、ニルがうまい人でも、3回に1回は失敗します。この記事では、もっと手前の「ふつうの宣言は、多めと少なめのどちらがよいか」から調べます。</p>
 
 <h2 id="zurasu">宣言を1回ずらすと、どうなるか</h2>
-<p>片方の組は、CPU「つよい」の目安どおりに宣言します。もう片方の組は、2人の合計を1回か2回ずらします。それぞれ587回の勝負です。</p>
-<div class="info-box"><p class="info-box-title">ずらした組の勝率（点線が五分）</p><svg viewBox="0 0 340 128" role="img" aria-label="ずらした組の勝率（点線が五分）" font-size="13" fill="#4a3524" style="width:100%;max-width:560px;height:auto;display:block"><path d="M195.0 0v128" stroke="#4a3524" stroke-width="1.5" stroke-dasharray="3 3"/><text x="0" y="20">2回少なく</text><path d="M110 5h24.7q4 0 4 4v13q0 4 -4 4H110z" fill="#2f4f7f"/><text x="145.7" y="20" font-weight="700" stroke="#fffaf0" stroke-width="4" paint-order="stroke">16.9%</text><text x="0" y="52">1回少なく</text><path d="M110 37h62.3q4 0 4 4v13q0 4 -4 4H110z" fill="#2f4f7f"/><text x="183.3" y="52" font-weight="700" stroke="#fffaf0" stroke-width="4" paint-order="stroke">39.0%</text><text x="0" y="84">1回多く</text><path d="M110 69h70.4q4 0 4 4v13q0 4 -4 4H110z" fill="#2f4f7f"/><text x="191.4" y="84" font-weight="700" stroke="#fffaf0" stroke-width="4" paint-order="stroke">43.8%</text><text x="0" y="116">2回多く</text><path d="M110 101h33.4q4 0 4 4v13q0 4 -4 4H110z" fill="#2f4f7f"/><text x="154.4" y="116" font-weight="700" stroke="#fffaf0" stroke-width="4" paint-order="stroke">22.0%</text></svg></div>
+<p>片方の組は、CPU「つよい」の目安どおりに宣言します。もう片方の組は、2人の合計を1回か2回ずらします。それぞれ600回の勝負です。</p>
+<div class="info-box"><p class="info-box-title">ずらした組の勝率（点線が五分）</p><svg viewBox="0 0 340 128" role="img" aria-label="ずらした組の勝率（点線が五分）" font-size="13" fill="#4a3524" style="width:100%;max-width:560px;height:auto;display:block"><path d="M195.0 0v128" stroke="#4a3524" stroke-width="1.5" stroke-dasharray="3 3"/><text x="0" y="20">2回少なく</text><path d="M110 5h24.9q4 0 4 4v13q0 4 -4 4H110z" fill="#2f4f7f"/><text x="145.9" y="20" font-weight="700" stroke="#fffaf0" stroke-width="4" paint-order="stroke">17.0%</text><text x="0" y="52">1回少なく</text><path d="M110 37h63.4q4 0 4 4v13q0 4 -4 4H110z" fill="#2f4f7f"/><text x="184.4" y="52" font-weight="700" stroke="#fffaf0" stroke-width="4" paint-order="stroke">39.7%</text><text x="0" y="84">1回多く</text><path d="M110 69h71.1q4 0 4 4v13q0 4 -4 4H110z" fill="#2f4f7f"/><text x="192.1" y="84" font-weight="700" stroke="#fffaf0" stroke-width="4" paint-order="stroke">44.2%</text><text x="0" y="116">2回多く</text><path d="M110 101h32.5q4 0 4 4v13q0 4 -4 4H110z" fill="#2f4f7f"/><text x="153.6" y="116" font-weight="700" stroke="#fffaf0" stroke-width="4" paint-order="stroke">21.5%</text></svg></div>
 <p class="knote">誤差の幅は、1回ずらしたときで±4.0です。1回多いのと少ないのとでは、どちらが悪いとは言えません。</p>
-<div class="table-wrap"><table class="card-table"><thead><tr><th>ずらし方</th><th>その回の点がプラスだった割合</th><th>勝率</th></tr></thead><tbody><tr><td>2回少なく</td><td class="card-num">73.9%</td><td class="card-num">16.9%</td></tr><tr><td>1回少なく</td><td class="card-num">80.4%</td><td class="card-num">39.0%</td></tr><tr><td>1回多く</td><td class="card-num">71.8%</td><td class="card-num">43.8%</td></tr><tr><td>2回多く</td><td class="card-num">51.1%</td><td class="card-num">22.0%</td></tr></tbody></table></div>
+<div class="table-wrap"><table class="card-table"><thead><tr><th>ずらし方</th><th>その回の点がプラスだった割合</th><th>勝率</th></tr></thead><tbody><tr><td>2回少なく</td><td class="card-num">73.8%</td><td class="card-num">17.0%</td></tr><tr><td>1回少なく</td><td class="card-num">80.4%</td><td class="card-num">39.7%</td></tr><tr><td>1回多く</td><td class="card-num">72.0%</td><td class="card-num">44.2%</td></tr><tr><td>2回多く</td><td class="card-num">50.7%</td><td class="card-num">21.5%</td></tr></tbody></table></div>
 <p>少なく宣言すれば、足りなくなる心配は減ります。それでも負けるのは、<strong>宣言1回につき10点の得点が減り、余分に取った回数（バッグ）もたまる</strong>からです。バッグは10回で100点引かれます。2回少なくすると、この罰点のせいで、点がプラスになる回はかえって減りました。安全そうに見える「少なめ」は、じつは安全ではありません。</p>
 
 <h2 id="meyasu">ちょうどよい宣言の数え方</h2>
@@ -190,14 +190,14 @@
 <h3>数え方の目安</h3><ul><li>A：1回。</li><li>K：同じマークが2枚以上あれば、0.7回くらい。</li><li>スペードのA・K：1回ずつ。スペードのQは、3枚以上あれば0.8回くらい。</li><li>4枚目からのスペード：1枚につき0.75回くらい。</li></ul><p>これは、このゲームのCPUが使っている数字です。足して、近い数に丸めます。</p>
 
 <h2 id="nil">ニルが成功する手札</h2>
-<p>どんな手札でも、必ずニルを宣言させて、本当に0回で終われた割合を数えました。11,710組の手札です。</p>
-<div class="table-wrap"><table class="card-table"><thead><tr><th>手札の中で、いちばん強いスペード</th><th>ニルの成功</th></tr></thead><tbody><tr><td>8以下</td><td class="card-num">29.3%</td></tr><tr><td>9・10・J</td><td class="card-num">14.7%</td></tr><tr><td>Q・K・A</td><td class="card-num">3.4%</td></tr></tbody></table></div>
+<p>どんな手札でも、必ずニルを宣言させて、本当に0回で終われた割合を数えました。12,000組の手札です。</p>
+<div class="table-wrap"><table class="card-table"><thead><tr><th>手札の中で、いちばん強いスペード</th><th>ニルの成功</th></tr></thead><tbody><tr><td>8以下</td><td class="card-num">29.1%</td></tr><tr><td>9・10・J</td><td class="card-num">14.7%</td></tr><tr><td>Q・K・A</td><td class="card-num">3.4%</td></tr></tbody></table></div>
 <p>まず見るのは、スペードのいちばん強い札です。<strong>Q・K・Aが1枚でもあったら、ニルはあきらめましょう。</strong></p>
 <p>スペードが8以下だけのときは、ほかのマークの10・J・Q・K・Aの枚数で分かれました。</p>
-<div class="table-wrap"><table class="card-table"><thead><tr><th>スペードは8以下。ほかの強い札（10〜A）は</th><th>ニルの成功</th></tr></thead><tbody><tr><td>0〜2枚</td><td class="card-num">49.5%</td></tr><tr><td>3〜4枚</td><td class="card-num">33.6%</td></tr><tr><td>5枚以上</td><td class="card-num">17.7%</td></tr></tbody></table></div>
+<div class="table-wrap"><table class="card-table"><thead><tr><th>スペードは8以下。ほかの強い札（10〜A）は</th><th>ニルの成功</th></tr></thead><tbody><tr><td>0〜2枚</td><td class="card-num">49.1%</td></tr><tr><td>3〜4枚</td><td class="card-num">33.4%</td></tr><tr><td>5枚以上</td><td class="card-num">17.8%</td></tr></tbody></table></div>
 <p>いちばん良い組でも、半分ほどです。論文の人たちが63.2%成功しているのは、もっと良い手札だけを選び、味方も上手に助けているからでしょう。</p>
 <h3>ニルは、使わなくても困らない</h3>
-<p>「ニルをまったく使わない組」を、CPUの判断でニルを使う組と戦わせると、勝率は48.0%（±4.0）。ほとんど変わりません。CPUのニルは、51.3%で成功していました。成功すれば100点、失敗すれば100点引かれるので、半分では得にならないのです。<strong>はっきり良い手札のときだけ使う</strong>のが正しい使い方です。</p>
+<p>「ニルをまったく使わない組」を、CPUの判断でニルを使う組と戦わせると、勝率は48.2%（±4.0）。ほとんど変わりません。CPUのニルは、52.0%で成功していました。成功すれば100点、失敗すれば100点引かれるので、半分では得にならないのです。<strong>はっきり良い手札のときだけ使う</strong>のが正しい使い方です。</p>
 
 <h2 id="data">実験の条件</h2>
 <p>札の打ちかたは、4人とも同じです。見えていない札の配られ方をいくつも想像して、組の点が高くなる札を選びます。ゲームのCPUと同じ考え方で、想像する回数だけ少なくしています。先に200点を取った組の勝ちです。</p>
