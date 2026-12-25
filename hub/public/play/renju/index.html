@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<!-- ゲーム本体（iframe埋め込み用）。SEO上の正規ページは /games/renju 側。 -->
+<meta name="robots" content="noindex" />
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+<title>連珠｜ボドゲ広場</title>
+<link rel="stylesheet" href="/play/lib/table.css">
+<style>
+.ng { stroke: #c1352f; stroke-width: 1.8; stroke-linecap: round; pointer-events: none; } .area { fill: none; stroke: #c1352f; stroke-width: 1.6; stroke-dasharray: 5 3; pointer-events: none; } .winr { fill: none; stroke: #f0b429; stroke-width: 2.4; pointer-events: none; }
+</style>
+</head>
+<body>
+<!-- 画面は /play/lib/table.js が組み立てる。ルールとCPUは engine.js -->
+<!-- あそびかた（/play/lib/rules.js が読む） -->
+<template id="rules-body">
+<p class="goal">先に<b>5つ</b>並べたら勝ちです。先に打つ黒にだけ、打てない所（禁じ手）があります。</p>
+  <h3>黒の禁じ手</h3>
+  <ul>
+    <li><b>三々</b>：1つ置いて、「三」が同時に2つできる手。三とは、あと1つで両はしの空いた四になる形です。</li>
+    <li><b>四々</b>：1つ置いて、「四」が同時に2つできる手。</li>
+    <li><b>長連</b>：6つ以上並ぶ手。</li>
+    <li>ただし、同時に<b>ちょうど5つ</b>並ぶなら、打てて勝ちになります。</li>
+  </ul>
+  <h3>すすめかた</h3>
+  <ol>
+    <li>黒の1手目は、まん中。白の2手目は、そのまわり。黒の3手目は、まん中の5×5の中に打ちます。</li>
+    <li>4手目からは、どこに打ってもかまいません。</li>
+    <li>白には禁じ手がありません。6つ以上並べても勝ちです。</li>
+  </ol>
+  <h3>だいじなこと</h3>
+  <ul>
+    <li>禁じ手の所には<b>×</b>が出て、打てません。</li>
+    <li>守らないと負ける所が禁じ手なら、黒は受けられません。白は、これをねらって勝てます。</li>
+  </ul>
+</template>
+
+<script src="/play/lib/icons.js"></script>
+<script src="/play/lib/sfx.js"></script>
+<script src="/play/lib/peerjs.min.js"></script>
+<script src="/play/lib/p2p.js"></script>
+<script src="/play/lib/resume.js"></script>
+<script src="/play/lib/search.js"></script>
+<script src="/play/renju/engine.js"></script>
+<script src="/play/lib/table.js"></script>
+<script>
+(() => {
+  'use strict';
+  const E = window.Renju, KJ = '一二三四五六七八九十', co = (c) => (c % 15 + 1) + 'の' + ((n) => (n > 10 ? '十' + KJ[n - 11] : KJ[n - 1]))(((c / 15) | 0) + 1), WHY = { three: '三々', four: '四々', over: '長連' };
+  BGTable({
+    id: 'renju', en: 'Renju', title: '連珠', sub: '禁じ手のある、本格的な五目並べ。<br />打てない所には×が出るので、覚えながら遊べます。',
+    engine: E, engineUrl: '/play/renju/engine.js', cols: 15, rows: 15, look: 'cross', oneTap: true, sides: ['黒', '白'], levels: ['よわい', 'ふつう', 'つよい', '最強'],
+    options: [{ key: 'mark', name: '禁じ手に×を出す', tag: 'はじめての人に', def: true, local: true, desc: '黒の番に、打てない所を×で見せます。消しても、禁じ手には打てません。' }],
+    under() { let h = ''; for (let i = 0; i < 15; i++) { const p = 10 + i * 20; h += '<path class="gl" d="M10 ' + p + 'H290M' + p + ' 10V290"/>'; } for (const [a, b] of [[3, 3], [11, 3], [7, 7], [3, 11], [11, 11]]) h += '<circle class="star" cx="' + (10 + a * 20) + '" cy="' + (10 + b * 20) + '" r="2.200"/>'; return h; },
+    at: (S, c) => S[c],
+    piece: (p) => '<circle cx="10" cy="10.700" r="9" fill="#4a3524" opacity=".45"/><circle cx="10" cy="10" r="9" fill="' + (p === 1 ? '#2b2320' : '#fffdf6') + '" stroke="#2b1d12" stroke-width=".7"/><path d="M5.200 7.600A6 6 0 0 1 9 4.500" fill="none" stroke="' + (p === 1 ? '#8b7f78' : '#d9cdb8') + '" stroke-width="1.200" stroke-linecap="round"/>',
+    above(x, xy) {
+      let h = ''; const S = x.S, n = E.stones(S);
+      if (x.last.length) { const p = xy(x.last[0]); h += '<circle class="lastmark" cx="' + (p[0] + 10) + '" cy="' + (p[1] + 10) + '" r="4"/>'; }
+      if (x.phase === 'play' && (n === 1 || n === 2)) h += '<rect class="area" x="' + (150 - n * 20 - 10) + '" y="' + (150 - n * 20 - 10) + '" width="' + (n * 40 + 20) + '" height="' + (n * 40 + 20) + '"/>';
+      if (x.phase === 'play' && !S[225] && n > 4 && x.show('mark')) for (let c = 0; c < 225; c++) if (E.foul(S, c)) { const p = xy(c); h += '<path class="ng" d="M' + (p[0] + 6) + ' ' + (p[1] + 6) + 'l8 8M' + (p[0] + 14) + ' ' + (p[1] + 6) + 'l-8 8"/>'; }
+      if (x.over && x.over.why === 'five') { const m = S[226], c = S[m]; for (const [a, b] of [[1, 0], [0, 1], [1, 1], [1, -1]]) { const go = (k) => { const o = []; let u = m % 15 + a * k, v = ((m / 15) | 0) + b * k; while (u >= 0 && v >= 0 && u < 15 && v < 15 && S[v * 15 + u] === c) { o.push(v * 15 + u); u += a * k; v += b * k; } return o; }, l = go(1).concat(m, go(-1)); if (l.length > 4) for (const s of l) { const p = xy(s); h += '<circle class="winr" cx="' + (p[0] + 10) + '" cy="' + (p[1] + 10) + '" r="9.500"/>'; } } }
+      return h;
+    },
+    why({ S }, c) { if (S[c]) return ''; const n = E.stones(S); if (n < 3) return n === 1 ? '2手目は、まん中のまわり（枠の中）に打ちます' : '3手目は、まん中の5×5（枠の中）に打ちます'; const f = E.foul(S, c); return f ? 'そこは禁じ手（' + WHY[f] + '）なので、打てません' : ''; },
+    moveName: (m) => co(m) + 'へ',
+    alert({ S }) { return E.stones(S) === 0 ? 'まん中に打って始めます' : ''; },
+    info: ({ opt }, p) => (p ? '禁じ手はありません' : '三々・四々・長連は打てません'),
+    reason: (r, W) => ({ five: W + 'が5つ並べました。', full: '打つ所がなくなりました。', foul: '黒の打てる所がなくなりました。' }[r.why]),
+  });
+})();
+</script>
+<!-- 駄菓子屋レトロ: もとの指定を後ろから塗り替える -->
+<style>:root{--g-strong:#3b4a6b;--g-on:#ffffff;--g-pale:#d9dfee}</style>
+<link rel="stylesheet" href="/play/lib/theme-b.css">
+<script src="/play/lib/fit.js"></script>
+<script src="/play/lib/icons-auto.js"></script>
+<script src="/play/lib/rules.js"></script>
+</body>
+</html>

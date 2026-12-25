@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<!-- ゲーム本体（iframe埋め込み用）。SEO上の正規ページは /games/pachisi 側。 -->
+<meta name="robots" content="noindex" />
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+<title>パチーシ｜ボドゲ広場</title>
+<link rel="stylesheet" href="/play/lib/cardtable.css">
+<style>
+.pcb { position: relative; } .pcb svg { width: 100%; height: auto; display: block; } .pcb .seat { position: absolute; width: 36%; min-width: 0; padding: 3px 4px; border-width: 3px; }
+.pcb .s0 { left: 0; bottom: 0; } .pcb .s1 { right: 0; bottom: 0; } .pcb .s2 { right: 0; top: 0; } .pcb .s3 { left: 0; top: 0; }
+.can { cursor: pointer; } .halo { fill: none; stroke: #f0b429; stroke-width: 1.8; animation: hl 1s infinite alternate; } @keyframes hl { to { stroke: #fff; } }
+.throw { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 34px; margin-top: 8px; font-size: 13px; font-weight: 700; } .throw b { font-size: 24px; } .shells { display: inline-flex; gap: 4px; } .shells svg { width: 26px; }
+</style>
+</head>
+<body>
+<!-- 画面は /play/lib/cardtable.js が組み立てる。ルールとCPUは engine.js -->
+<!-- あそびかた（/play/lib/rules.js が読む） -->
+<template id="rules-body">
+<p class="goal">自分の駒を、盤を1周させて、まん中に帰します。<b>向かいの人と組</b>になり、2人とも全部帰せば勝ちです。</p>
+  <h3>すすめかた</h3>
+  <ol>
+    <li>貝を6つふります。表を向いた数で、進むマスが決まります。</li>
+    <li>動かす駒を1つ選びます。自分の道を下って外に出たら、<b>時計と反対まわり</b>に1周し、もとの道を上ってまん中へ帰ります。</li>
+    <li><b>6・10・25</b>が出たら、もう1回ふれます。まん中で待っている駒を出せるのも、この目のときだけです。</li>
+    <li>動かしたくないときは、動かさなくてもかまいません。</li>
+  </ol>
+  <h3>貝の目</h3>
+  <ul>
+    <li>表が0個で<b>25</b>、1個で<b>10</b>、2個で2、3個で3、4個で4、5個で5、6個で<b>6</b>。</li>
+  </ul>
+  <h3>取ると城</h3>
+  <ul>
+    <li>敵の駒がいるマスに止まると、その駒をまん中へ追い返して、もう1回ふれます。</li>
+    <li>×印のマスは<b>城</b>です。城にいる駒は取られません。敵がいる城には止まれません。</li>
+    <li>自分の駒が全部帰ったら、次からは味方の駒を動かします。</li>
+  </ul>
+  <h3>このサイトの決まり</h3>
+  <ul>
+    <li>はじめから、1人1つずつ駒が出ています。盤に自分の駒が無いときは、どの目でも1つ出せます。</li>
+    <li>帰るときは、大きすぎる目でもかまいません。</li>
+    <li>駒は1人2つ。設定で、昔ながらの4つにできます。</li>
+  </ul>
+</template>
+
+<script src="/play/lib/icons.js"></script>
+<script src="/play/lib/sfx.js"></script>
+<script src="/play/lib/peerjs.min.js"></script>
+<script src="/play/lib/p2p.js"></script>
+<script src="/play/lib/resume.js"></script>
+<script src="/play/lib/cardtable.js"></script>
+<script src="/play/pachisi/engine.js"></script>
+<script>
+(() => {
+  'use strict';
+  const E = window.Pachisi, esc = (t) => String(t).replace(/[&<>"]/g, ''), COL = ['#e0a91b', '#2f7d4f', '#c43d33', '#3a6fb0'], CN = ['黄', '緑', '赤', '青'];
+  // 盤は19×19の升目。手前の席から見た外まわりの道を作り、席のぶんだけ90度ずつ回す
+  const P = []; for (let i = 0; i < 8; i++) P.push([18 - i, 10]); P[0] = [18, 9]; for (let i = 0; i < 8; i++) P[1 + i] = [18 - i, 10]; for (let i = 0; i < 8; i++) P[9 + i] = [10, 11 + i];
+  const rot = ([r, c], k) => { for (; k > 0; k--) [r, c] = [18 - c, r]; return [r, c]; };
+  const xy = (code, me) => { let a, p; if (code < 68) { p = (code / 17) | 0; a = P[code % 17]; } else { p = ((code - 100) / 10) | 0; a = [11 + (code - 100) % 10, 9]; } return rot(a, (p - me + 4) % 4); };
+  const CODES = Array.from({ length: 68 }, (_, i) => i).concat([0, 1, 2, 3].flatMap((p) => Array.from({ length: 7 }, (_, i) => 100 + p * 10 + i)));
+  const ctr = (p, me, j) => { const [r, c] = rot([10.2, 8.45 + j * 0.37], (p - me + 4) % 4); return [r, c]; };
+  const pawn = (x, y, p, o) => '<g' + (o.k !== undefined ? ' data-k="' + o.k + '" class="can" role="button" aria-label="駒を動かす"' : '') + ' transform="translate(' + x.toFixed(2) + ' ' + y.toFixed(2) + ')">' + (o.k !== undefined ? '<circle cx="5" cy="5" r="7.500" fill="#fff" opacity=".01"/><circle class="halo" cx="5" cy="5" r="5.600"/>' : '') + '<circle cx="5" cy="5.500" r="' + (o.r || 4) + '" fill="#33261b" opacity=".5"/><circle cx="5" cy="5" r="' + (o.r || 4) + '" fill="' + COL[p] + '" stroke="#33261b" stroke-width=".8"/>' + (o.back ? '<path d="M3 6.300 5 3.500l2 2.800Z" fill="#fff"/>' : '<circle cx="4" cy="3.900" r="1" fill="#fff" opacity=".75"/>') + (o.n > 1 ? '<text x="5" y="7" text-anchor="middle" font-size="5.500" font-weight="900" fill="#fff" stroke="#33261b" stroke-width="1.200" paint-order="stroke">' + o.n + '</text>' : '') + '</g>';
+  const shells = (S) => (S.sh ? '<span class="shells">' + S.sh.map((u) => '<svg viewBox="0 0 20 14"><ellipse cx="10" cy="7" rx="9" ry="6" fill="' + (u ? '#fff6e2' : '#d8b27a') + '" stroke="#4a3524" stroke-width="1.300"/>' + (u ? '<path d="M3 7h14M5 5.300v3.400M8 5v4M11 5v4M14 5.300v3.400" stroke="#4a3524" stroke-width="1.100"/>' : '<path d="M5 4.500Q10 2.500 14 4.500" stroke="#fff" stroke-width="1.300" fill="none"/>') + '</svg>').join('') + '</span>' : '');
+  const team = (x, a) => (a === x.me % 2 ? 'あなたの組' : '相手の組');
+  BGCards({
+    id: 'pachisi', en: 'Pachisi', title: 'パチーシ', sub: '貝をふって進む、インドの古いすごろく。<br />4人で遊びます。足りない席にはCPUが入ります。',
+    engine: E, levels: ['よわい', 'ふつう', 'つよい'], unit: '帰した駒',
+    options: [{ key: 'solo', name: 'ひとりずつ競争', tag: '組にならない', def: false, desc: '向かいの人とも敵になります。自分の駒を先に全部帰した人が1位です。' }, { key: 'four', name: '駒を4つずつ', tag: '長めの勝負', def: false, desc: '昔からの数です。2つのときの倍ほど時間がかかります。' }, { key: 'ally', name: '2人なら味方', tag: 'オンライン', def: false, desc: 'オンラインに2人だけで集まったとき、向かい合わせに座って、2人組でCPUの組と戦います。' }],
+    seatsFor: (n, o) => (n === 2 && o.ally ? [0, 2] : [0, 1, 2, 3].slice(0, n)),
+    board(x) {
+      const S = x.S, me = x.me; let h = '<rect x="80" y="80" width="30" height="30" rx="2" fill="#fff0cf" stroke="#4a3524"/>';
+      for (const c of CODES) { const [r, k] = xy(c, me), cs = E.castle(c), own = c >= 100 ? ((c - 100) / 10) | 0 : c % 17 === 0 ? c / 17 : -1; h += '<rect x="' + k * 10 + '" y="' + r * 10 + '" width="10" height="10" fill="' + (own >= 0 ? COL[own] : '#fffaf0') + '"' + (own >= 0 ? ' fill-opacity=".38"' : '') + ' stroke="#4a3524" stroke-width=".7"/>' + (cs ? '<path d="M' + (k * 10 + 1.5) + ' ' + (r * 10 + 1.5) + 'l7 7m0-7l-7 7" stroke="#4a3524" stroke-width=".9" opacity=".6"/>' : ''); }
+      const L = x.can && S.ph === 'move' ? E.moves(S) : [], ow = E.owner(S, S.turn); let last = '';
+      if (S.act && S.act[1] === 'm' && S.act[5] < E.HOME) { const [r, k] = xy(E.cell(S.act[2], S.act[5]), me); last = '<rect x="' + k * 10 + '" y="' + r * 10 + '" width="10" height="10" fill="#ffd273" opacity=".8"/>'; }
+      h += last; const at = {}; let pw = '';
+      for (let p = 0; p < 4; p++) { let j = 0; const grp = {}; S.pos[p].forEach((z, i) => { if (z === E.HOME) return; if (z < 0) { const [r, k] = ctr(p, me, j++); pw += pawn(k * 10 + 1.8, r * 10 - 1.5, p, { r: 2.5, k: L.includes(i) || (ow === p && S.pos[p].findIndex((y) => y === z) !== i && L.includes(S.pos[p].findIndex((y) => y === z))) ? i : undefined }); return; } (grp[z] = grp[z] || []).push(i); });
+        for (const z in grp) { const c = E.cell(p, +z), q = (at[c] = at[c] || []); q.push({ p, z: +z, i: grp[z], k: p === ow ? grp[z].find((i) => L.includes(i)) : undefined }); } }
+      for (const c in at) { const [r, k] = xy(+c, me); at[c].forEach((g, n) => { const d = at[c].length > 1 ? (n % 2 ? 2 : -2) : 0; pw += pawn(k * 10 + d, r * 10 + (n > 1 ? 2 : 0), g.p, { n: g.i.length, back: g.z > 40, k: g.k }); }); }
+      const seat = (p) => '<div class="seat s' + x.rel(p) + (x.phase === 'play' && S.turn === p ? ' on' : '') + '" style="border-color:' + COL[p] + '">' + esc(x.names[p]) + '<small>' + CN[p] + '・' + (S.opt0.solo ? '' : p % 2 === me % 2 ? (p === me ? '' : '味方・') : '敵・') + '帰した ' + S.pos[p].filter((z) => z === E.HOME).length + '/' + S.pos[p].length + '</small></div>';
+      return '<div class="pcb">' + [0, 1, 2, 3].map(seat).join('') + '<svg viewBox="-1 -1 192 192" aria-label="盤">' + h + pw + '</svg></div><div class="throw">' + (S.up >= 0 ? shells(S) + '<b>' + S.v + '</b>' + (E.grace(S.v) ? '<span>もう1回</span>' : '') : '<span>貝をふって始めます</span>') + '</div>';
+    },
+    hand: () => '',
+    acts: (x) => (!x.can ? [] : x.S.ph === 'roll' ? [{ k: 'r', t: '貝をふる', go: true }] : [{ k: 'no', t: '動かさない' }]),
+    press(x, k) { const m = k === 'r' || k === 'no' ? k : +k; if (E.ok(x.S, x.me, m)) return { move: m }; const S = x.S; if (S.ph === 'move' && Number.isInteger(m)) { const q = E.owner(S, x.me), j = E.moves(S).find((i) => S.pos[q][i] === S.pos[q][m]); if (j !== undefined) return { move: j }; } return { bad: S.ph === 'roll' ? '先に、貝をふってください' : 'その駒は、いま動かせません' }; },
+    say(x) {
+      const S = x.S, a = S.act, n = x.names[S.turn]; if (S.ph === 'move') { if (!E.moves(S).length) return (S.turn === x.me ? '' : n + 'は') + S.v + '。動かせる駒がありません'; return x.can ? S.v + 'が出ました。動かす駒を選んでください' + (E.owner(S, x.me) !== x.me ? '（味方の駒）' : '') : n + 'は' + S.v; }
+      const hit = a && a[1] === 'm' && a[6] ? x.names[a[0]] + 'が駒を追い返しました！' : ''; return x.can ? hit + (a && a[0] === x.me ? 'もう1回ふれます' : 'あなたの番です') : hit || n + 'の番です';
+    },
+    hold: (S) => (S.act && S.act[1] === 'm' && S.act[6] ? 900 : 0), sound: (a, S, p, m) => (m === 'r' ? 'deal' : S.act[6] ? 'collect' : S.act[1] === 'm' ? 'place' : 'pick'), wait: (l, S) => (S.ph === 'roll' ? 420 : 560),
+    title2: (r, me) => (r.team === undefined ? (r.rank[me] === 0 ? 'あなたの勝ち！' : r.rank[me] + 1 + '位でした') : r.team === me % 2 ? 'あなたの組の勝ち！' : 'あなたの組の負け…'),
+    finalHtml: (r, x, table) => (r.team === undefined ? table(r) : '<table class="sumtable"><tr><th></th><th>帰した駒</th></tr>' + [x.me % 2, 1 - x.me % 2].map((a) => '<tr' + (a === x.me % 2 ? ' class="me"' : '') + '><td>' + team(x, a) + '</td><td>' + (r.score[a] + r.score[a + 2]) + '</td></tr>').join('') + '</table>'),
+    note: (x) => '×は城で、取られません。白い三角の付いた駒は、帰り道です。' + (x.opt.solo ? '' : '向かいの' + x.names[(x.me + 2) % 4] + 'が味方です。'),
+  });
+})();
+</script>
+<!-- 駄菓子屋レトロ: もとの指定を後ろから塗り替える -->
+<style>:root{--g-strong:#a5402f;--g-on:#ffffff;--g-pale:#f6dcc0}</style>
+<link rel="stylesheet" href="/play/lib/theme-b.css">
+<script src="/play/lib/fit.js"></script>
+<script src="/play/lib/icons-auto.js"></script>
+<script src="/play/lib/rules.js"></script>
+</body>
+</html>

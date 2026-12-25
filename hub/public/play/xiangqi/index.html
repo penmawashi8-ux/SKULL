@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<!-- ゲーム本体（iframe埋め込み用）。SEO上の正規ページは /games/xiangqi 側。 -->
+<meta name="robots" content="noindex" />
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+<title>中国象棋｜ボドゲ広場</title>
+<link rel="stylesheet" href="/play/lib/table.css">
+<style>
+.board-wrap.cross .sq.last { fill: #ffe27a; } .board-wrap.cross .sq.chk { fill: #f2a08e; } .gl { fill: none; stroke: #4a3524; stroke-width: .7; } .river { font-size: 9px; font-weight: 700; fill: #8a6a3f; text-anchor: middle; }
+</style>
+</head>
+<body>
+<!-- 画面は /play/lib/table.js が組み立てる。ルールとCPUは engine.js -->
+<!-- あそびかた（/play/lib/rules.js が読む） -->
+<template id="rules-body">
+<p class="goal">相手の<b>帥（将）</b>を、逃げられなくしたら勝ちです。駒は線の<b>交わった所</b>に置きます。</p>
+  <h3>駒の動き</h3>
+  <ul>
+    <li><b>車</b>：たてか横に、どこまでも。将棋の飛車と同じです。</li>
+    <li><b>砲</b>：動くときは車と同じ。取るときだけ、<b>間に駒を1つはさんで</b>、その向こうを取ります。</li>
+    <li><b>馬</b>：たてか横に1つ、続けてななめに1つ。となりに駒があると、その向きには進めません。</li>
+    <li><b>相（象）</b>：ななめにちょうど2つ。川は渡れません。間に駒があると進めません。</li>
+    <li><b>仕（士）</b>：ななめに1つ。×印の「宮」から出られません。</li>
+    <li><b>帥（将）</b>：たてか横に1つ。宮から出られません。</li>
+    <li><b>兵（卒）</b>：前に1つ。川を渡ると、横にも進めます。下がれません。</li>
+  </ul>
+  <h3>だいじなきまり</h3>
+  <ul>
+    <li>帥と将が、間に駒が無いまま<b>向かい合う手</b>は指せません。</li>
+    <li>動かせる手が無くなったら、王手でなくても負けです。</li>
+    <li>同じ局面が3回出たら引き分け。ただし、王手をかけ続けたほうがいれば、その人の負けです。</li>
+    <li>おたがい60手ずつ、駒を取らなければ引き分けです。</li>
+  </ul>
+</template>
+
+<script src="/play/lib/icons.js"></script>
+<script src="/play/lib/sfx.js"></script>
+<script src="/play/lib/peerjs.min.js"></script>
+<script src="/play/lib/p2p.js"></script>
+<script src="/play/lib/resume.js"></script>
+<script src="/play/lib/search.js"></script>
+<script src="/play/xiangqi/engine.js"></script>
+<script src="/play/lib/table.js"></script>
+<script>
+(() => {
+  'use strict';
+  const E = window.Xiangqi, K = [['', '帥', '仕', '相', '馬', '車', '砲', '兵'], ['', '将', '士', '象', '馬', '車', '砲', '卒']], ch = (p) => K[p >> 3][p & 7], NUM = '一二三四五六七八九十';
+  const pos = (s) => '１２３４５６７８９'[8 - s % 9] + 'の' + NUM[(s / 9) | 0], lost = (S, p) => { const n = [0, 1, 2, 2, 2, 2, 2, 5]; for (let s = 0; s < 90; s++) if (S[s] && S[s] >> 3 === p) n[S[s] & 7]--; return n; };
+  BGTable({
+    id: 'xiangqi', en: 'Xiangqi', title: '中国象棋', sub: '「砲」が駒を飛びこえて取る、中国の将棋。<br />駒をタップすると、行ける所に印が出ます。',
+    engine: E, engineUrl: '/play/xiangqi/engine.js', cols: 9, rows: 10, look: 'cross', sides: ['紅', '黒'], levels: ['よわい', 'ふつう', 'つよい', '最強'],
+    under() {
+      const p = (i) => 10 + i * 20; let d = ''; for (let r = 0; r < 10; r++) d += 'M10 ' + p(r) + 'H170'; for (let c = 0; c < 9; c++) d += c % 8 ? 'M' + p(c) + ' 10V90M' + p(c) + ' 110V190' : 'M' + p(c) + ' 10V190';
+      for (const y of [10, 150]) d += 'M70 ' + y + 'l40 40M110 ' + y + 'l-40 40'; let k = ''; for (const [r, cs] of [[2, [1, 7]], [7, [1, 7]], [3, [0, 2, 4, 6, 8]], [6, [0, 2, 4, 6, 8]]]) for (const c of cs) for (const a of [-1, 1]) if (c + a >= 0 && c + a < 9) for (const b of [-1, 1]) k += 'M' + (p(c) + a * 2) + ' ' + (p(r) + b * 5) + 'v' + -b * 3 + 'h' + a * 3;
+      return '<path class="gl" d="' + d + k + '"/><text class="river" x="50" y="104.500">楚 河</text><text class="river" x="130" y="104.500">漢 界</text>';
+    },
+    at: (S, c) => S[c],
+    piece(p) { const b = p >> 3, k = b ? '#23303a' : '#b3261e'; return '<circle cx="10" cy="10.900" r="8.800" fill="#4a3524" opacity=".5"/><circle cx="10" cy="10" r="8.800" fill="#fbeac8" stroke="' + k + '" stroke-width="1"/><circle cx="10" cy="10" r="7.200" fill="none" stroke="' + k + '" stroke-width=".5"/><text x="10" y="13.900" text-anchor="middle" font-size="10.800" font-weight="900" fill="' + k + '">' + ch(p) + '</text>'; },
+    check: (S) => (E.inCheck(S) ? E.king(S, S[90]) : -1),
+    alert: ({ S }) => (E.inCheck(S) ? '王手です！' : ''),
+    why({ S }, c) { if (!S[c] || S[c] >> 3 !== S[90]) return ''; return E.inCheck(S) ? '王手を防ぐ手しか指せません' : 'その駒は、いま動けません'; },
+    took: (S, N, m) => !!S[m >> 7],
+    moveName: (m, S) => ch(S[m & 127]) + 'を' + pos(m >> 7) + 'へ',
+    info({ S }, p) { const n = lost(S, p), a = []; for (const q of [5, 6, 4, 3, 2, 7]) if (n[q] > 0) a.push(ch(q + p * 8) + (n[q] > 1 ? '×' + n[q] : '')); return a.length ? '取られた駒 ' + a.join(' ') : '取られた駒は、ここに出ます'; },
+    note: ({ S, mode, mySide }) => (S[91] >= 80 ? 'あと' + Math.ceil((120 - S[91]) / 2) + '手ずつ、駒を取らないと引き分けになります。' : mode === 'pvp' ? '' : 'あなたは' + (mySide ? '黒' : '紅') + 'です。まん中の「川」を渡ると、兵は横にも進めます。'),
+    reason: (r, W, O) => ({ mate: O + 'の' + (r.w ? '帥' : '将') + 'は、もう逃げられません。', stuck: O + 'は、動かせる手がありません。', chase: O + 'が王手をかけ続けて、同じ局面が3回出ました。', rep: '同じ局面が3回出ました。', sixty: '60手ずつ、駒を取りませんでした。', poor: '攻められる駒が、両方とも無くなりました。' }[r.why]),
+  });
+})();
+</script>
+<!-- 駄菓子屋レトロ: もとの指定を後ろから塗り替える -->
+<style>:root{--g-strong:#9c2f2a;--g-on:#ffffff;--g-pale:#f4d3c9}</style>
+<link rel="stylesheet" href="/play/lib/theme-b.css">
+<script src="/play/lib/fit.js"></script>
+<script src="/play/lib/icons-auto.js"></script>
+<script src="/play/lib/rules.js"></script>
+</body>
+</html>

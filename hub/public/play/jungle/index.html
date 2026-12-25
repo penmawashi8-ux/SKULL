@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<!-- ゲーム本体（iframe埋め込み用）。SEO上の正規ページは /games/jungle 側。 -->
+<meta name="robots" content="noindex" />
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+<title>闘獣棋｜ボドゲ広場</title>
+<link rel="stylesheet" href="/play/lib/table.css">
+<style>
+.sq { fill: #dfe8b4; } .sq.water { fill: #8fc6e6; } .sq.trap { fill: #e8c98c; } .sq.den { fill: #d79a63; } .sq.last { fill: #ffe27a; } .lab { font-size: 6px; font-weight: 700; fill: #6b4a2a; text-anchor: middle; } .stand .info b { font-size: 15px; margin: 0 1px; } .stand .info s { color: #b9a583; }
+</style>
+</head>
+<body>
+<!-- 画面は /play/lib/table.js が組み立てる。ルールとCPUは engine.js -->
+<!-- あそびかた（/play/lib/rules.js が読む） -->
+<template id="rules-body">
+<p class="goal">自分の駒を1つでも、相手の<b>巣</b>（いちばん奥のまん中）に入れたら勝ちです。</p>
+  <h3>すすめかた</h3>
+  <ol>
+    <li>駒は、たてか横に1マス動きます。</li>
+    <li>数字が<b>同じか小さい</b>相手の駒を取れます。強い順に、ぞう8・ライオン7・とら6・ひょう5・おおかみ4・いぬ3・ねこ2・ねずみ1です。</li>
+    <li>いちばん弱い<b>ねずみ</b>だけは、いちばん強い<b>ぞう</b>を取れます。ぞうは、ねずみを取れません。</li>
+  </ol>
+  <h3>川とわな</h3>
+  <ul>
+    <li>川に入れるのは、ねずみだけです。川と岸のあいだでは、取り合えません。</li>
+    <li>ライオンととらは、川を<b>飛びこえて</b>向こう岸へ行けます。間の川にねずみがいると、飛べません。</li>
+    <li>巣のまわりの3マスは<b>わな</b>です。相手のわなに入った駒は、どんな弱い駒にも取られます。</li>
+    <li>自分の巣には入れません。</li>
+  </ul>
+  <h3>引き分け</h3>
+  <ul>
+    <li>同じ局面が3回出たとき。おたがい50手ずつ、駒を取らなかったとき。</li>
+  </ul>
+</template>
+
+<script src="/play/lib/icons.js"></script>
+<script src="/play/lib/sfx.js"></script>
+<script src="/play/lib/peerjs.min.js"></script>
+<script src="/play/lib/p2p.js"></script>
+<script src="/play/lib/resume.js"></script>
+<script src="/play/lib/search.js"></script>
+<script src="/play/jungle/engine.js"></script>
+<script src="/play/lib/table.js"></script>
+<script>
+(() => {
+  'use strict';
+  const E = window.Jungle, NM = ['', 'ねずみ', 'ねこ', 'いぬ', 'おおかみ', 'ひょう', 'とら', 'ライオン', 'ぞう'], k = (p) => ((p - 1) & 7) + 1, own = (p) => (p > 8 ? 1 : 0), pos = (s) => 'ABCDEFG'[s % 7] + (9 - ((s / 7) | 0));
+  const D = '#33261b', eye = (a, b) => '<circle cx="' + (10 - a) + '" cy="' + b + '" r=".85" fill="' + D + '"/><circle cx="' + (10 + a) + '" cy="' + b + '" r=".85" fill="' + D + '"/>', two = (f) => f(1) + f(-1), X = (s, x) => (10 + s * x).toFixed(1);
+  const el = (x, y, rx, ry, f, ro) => '<ellipse cx="' + x + '" cy="' + y + '" rx="' + rx + '" ry="' + ry + '" fill="' + f + '" stroke="' + D + '" stroke-width=".55"' + (ro ? ' transform="rotate(' + ro + ' ' + x + ' ' + y + ')"' : '') + '/>', pa = (d, f) => '<path d="' + d + '" fill="' + (f || 'none') + '" stroke="' + D + '" stroke-width=".55" stroke-linecap="round" stroke-linejoin="round"/>';
+  const FACE = [null,
+    two((s) => el(X(s, 4.1), 6.9, 2.7, 2.7, '#f0b9b4')) + el(10, 10.8, 4.4, 4.1, '#b9b4ae') + eye(1.7, 10.2) + '<circle cx="10" cy="12.700" r=".9" fill="#e2766c"/>' + two((s) => pa('M' + X(s, 1.6) + ' 12.9l' + s * 3 + ' .4')),
+    two((s) => pa('M' + X(s, 4.6) + ' 9.6L' + X(s, 4.4) + ' 4.6L' + X(s, 1.2) + ' 7Z', '#f2a95c')) + el(10, 10.7, 4.8, 4.2, '#f2a95c') + eye(1.9, 10.1) + '<path d="M9.300 11.900h1.400l-.7.9Z" fill="' + D + '"/>' + two((s) => pa('M' + X(s, 2.2) + ' 12l' + s * 3.2 + ' -.4M' + X(s, 2.2) + ' 12.900l' + s * 3.2 + ' .4')),
+    el(10, 10.3, 4.6, 4.5, '#e9cfa4') + two((s) => el(X(s, 4.6), 9.4, 1.7, 3.3, '#8a5a35', s * -14)) + eye(1.8, 9.6) + el(10, 12.2, 2.2, 1.7, '#fff6e6') + '<ellipse cx="10" cy="11.500" rx="1.100" ry=".8" fill="' + D + '"/>',
+    two((s) => pa('M' + X(s, 4.8) + ' 9.4L' + X(s, 4.2) + ' 3.900L' + X(s, 1.3) + ' 7Z', '#7f8a94')) + pa('M5.200 9.200Q10 4.800 14.800 9.200Q14.200 13 10 15.400Q5.800 13 5.200 9.200Z', '#7f8a94') + pa('M7.200 11.200Q10 9.600 12.800 11.200Q12.400 13.200 10 14.900Q7.600 13.200 7.200 11.200Z', '#f3f1ec') + eye(2.2, 9.5) + '<ellipse cx="10" cy="14.100" rx=".95" ry=".7" fill="' + D + '"/>',
+    two((s) => el(X(s, 3.9), 6.7, 1.6, 1.6, '#e9b949')) + el(10, 10.6, 4.9, 4.4, '#f3cf62') + [[7.2, 8], [10, 7.3], [12.800, 8], [6, 10.600], [14, 10.600], [7, 13], [13, 13]].map(([a, b]) => '<circle cx="' + a + '" cy="' + b + '" r=".75" fill="#7a4a1c"/>').join('') + eye(1.9, 10.2) + el(10, 12.5, 1.9, 1.4, '#fff6e6') + '<ellipse cx="10" cy="12" rx=".9" ry=".6" fill="' + D + '"/>',
+    two((s) => el(X(s, 3.9), 6.700, 1.7, 1.7, '#ee8a35')) + el(10, 10.6, 5, 4.5, '#ee8a35') + pa('M10 6.300v2M8.500 6.600l.3 1.500M11.500 6.600l-.3 1.500M5.200 10l1.700.3M5.500 12l1.600-.3M14.800 10l-1.700.3M14.500 12l-1.600-.3') + eye(1.9, 10) + el(10, 12.5, 2.1, 1.5, '#fff6e6') + '<ellipse cx="10" cy="12" rx=".95" ry=".65" fill="' + D + '"/>',
+    Array.from({ length: 10 }, (_, i) => { const a = i * Math.PI / 5; return el((10 + Math.cos(a) * 4.8).toFixed(1), (10.2 + Math.sin(a) * 4.6).toFixed(1), 2, 2, '#a65f22'); }).join('') + el(10, 10.3, 4.2, 4, '#f3cf72') + eye(1.6, 9.7) + el(10, 12, 1.8, 1.3, '#fff6e6') + '<ellipse cx="10" cy="11.500" rx=".95" ry=".65" fill="' + D + '"/>',
+    two((s) => el(X(s, 4.9), 9.3, 2.7, 3.6, '#8fa3b5')) + el(10, 9.3, 3.9, 4, '#a9bccb') + eye(1.7, 8.7) + pa('M8.900 10.500Q8.600 14.200 9.300 15.600Q10.300 16.400 11.900 15.400L11.500 14.500Q10.700 14.900 10.800 13.500L11.100 10.500', '#a9bccb'),
+  ];
+  BGTable({
+    id: 'jungle', en: 'Jungle', title: '闘獣棋', sub: 'ぞう、ライオン、ねずみ…8匹の動物で、相手の巣をねらう。<br />ルールは5分で覚えられます。',
+    engine: E, engineUrl: '/play/jungle/engine.js', cols: 7, rows: 9, sides: ['青', '赤'], levels: ['よわい', 'ふつう', 'つよい', '最強'],
+    sq: (c) => (E.WATER[c] ? 'water' : E.TR[c] >= 0 ? 'trap' : E.DEN.includes(c) ? 'den' : ''),
+    under: () => '',
+    at: (S, c) => S[c],
+    piece(p) { const r = own(p), a = r ? '#c0392b' : '#2563a8'; return '<circle cx="10" cy="10.800" r="8.900" fill="' + D + '" opacity=".45"/><circle cx="10" cy="10" r="8.900" fill="' + (r ? '#fbdcd4' : '#d6e6f7') + '" stroke="' + a + '" stroke-width="1.300"/>' + FACE[k(p)] + '<circle cx="16" cy="4.300" r="3.100" fill="' + a + '"/><text x="16" y="6" text-anchor="middle" font-size="4.900" font-weight="900" fill="#fff">' + k(p) + '</text>'; },
+    above(x, xy) { let h = ''; for (const c of [...E.DEN, ...Array.from({ length: 63 }, (_, i) => i).filter((i) => E.TR[i] >= 0)]) if (!x.S[c]) { const p = xy(c); h += '<text class="lab" x="' + (p[0] + 10) + '" y="' + (p[1] + 12.300) + '">' + (E.DEN.includes(c) ? '巣' : 'わな') + '</text>'; } return h; },
+    why({ S }, c) { return S[c] && own(S[c]) === S[63] ? 'その駒は、いま動けません' : ''; },
+    took: (S, N, m) => !!S[m >> 6],
+    moveName: (m, S) => NM[k(S[m & 63])] + (S[m >> 6] ? 'で、' + NM[k(S[m >> 6])] + 'を取りました' : 'を' + pos(m >> 6) + 'へ'),
+    info({ S }, p) { const has = new Set(); for (let s = 0; s < 63; s++) if (S[s] && own(S[s]) === p) has.add(k(S[s])); return '残り ' + [8, 7, 6, 5, 4, 3, 2, 1].map((q) => (has.has(q) ? '<b>' + q + '</b>' : '<s>' + q + '</s>')).join(' '); },
+    note: ({ S, mode, mySide }) => (S[64] >= 70 ? 'あと' + Math.ceil((100 - S[64]) / 2) + '手ずつ、駒を取らないと引き分けになります。' : (mode === 'pvp' ? '' : 'あなたは' + (mySide ? '赤' : '青') + 'です。') + '数字が大きいほど強く、1のねずみだけが8のぞうを取れます。'),
+    reason: (r, W, O) => ({ den: W + 'の駒が、相手の巣に入りました。', all: O + 'の駒が、なくなりました。', stuck: O + 'は、動かせる駒がありません。', rep: '同じ局面が3回出ました。', long: '50手ずつ、駒を取りませんでした。' }[r.why]),
+  });
+})();
+</script>
+<!-- 駄菓子屋レトロ: もとの指定を後ろから塗り替える -->
+<style>:root{--g-strong:#2f6b4a;--g-on:#ffffff;--g-pale:#d2e8d3}</style>
+<link rel="stylesheet" href="/play/lib/theme-b.css">
+<script src="/play/lib/fit.js"></script>
+<script src="/play/lib/icons-auto.js"></script>
+<script src="/play/lib/rules.js"></script>
+</body>
+</html>
