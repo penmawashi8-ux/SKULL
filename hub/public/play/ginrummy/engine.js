@@ -55,7 +55,8 @@
   function throwOut(S, p, h, got, lv) {
     const dead = new Set(S.disc.concat(h)); let b = null; for (const c of h) { if (c === got) continue; const r = h.filter((x) => x !== c), k = best(r); let v = -k.dead; if (lv > 1) v += hope(k.rest, dead) * (S.tn < 12 ? 1.1 : 0.5); if (lv > 2) { if (wants(S, p, c)) v -= 6; else if (S.disc.some((x) => rk(x) === rk(c))) v += 0.8; } if (lv === 1) v += Math.random() * 7; if (!b || v > b.v) b = { v, c, dead: k.dead }; } return b;
   }
-  function knockAt(S, lv, o) { if (o && o.knock !== undefined) return o.knock; return lv === 1 ? 10 : lv === 2 ? 8 : S.tn < 12 ? 10 : S.tn < 18 ? 7 : 5; }
+  function knockAt(S, lv, o) { if (o && o.knock !== undefined) return o.knock; return lv === 1 ? 10 : lv === 2 ? 8 : S.tn < 6 ? 10 : 0;   // 3周までならすぐ、あとはジンを待つ（analysis/ginrummy の総当たりで一番よかった）
+    }
   function think(S, p, lv, opt, o) {
     const h = S.h[p];
     if (S.ph === 'first' || S.ph === 'draw') { const c = S.disc[S.disc.length - 1]; if (c === undefined || S.only) return 'st'; const now = best(h).dead, t = throwOut(S, p, h.concat(c), c, Math.max(2, lv)), K = best(h.concat(c)), inM = K.melds.some((m) => m.includes(c)), take = inM ? now - t.dead >= (lv > 2 ? 2 : 1) : lv > 2 ? t.dead <= Math.min(10, now - 4) && t.dead <= knockAt(S, lv, o) : now - t.dead >= 5; return take ? 'up' : S.ph === 'first' ? 'no' : 'st'; }

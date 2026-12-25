@@ -273,6 +273,30 @@ window.BGP2P = (() => {
     return session;
   }
 
+  // ── 「ここで待っています」の合図 ──
+  // 野良マッチで待っている間だけ、中継サーバーに bgcat-w-<ゲーム> の名前でも出ておく。
+  // トップページの「待っている人をさがす」が短い問いかけを送ってくるので、
+  // まだ待っていれば答える。対戦の通信には関わらない。
+  // （src/components/WaitingGames.tsx と組。形を変えるときは両方直すこと）
+  function beacon(game, session, waiting) {
+    const o = peerOptions(), id = 'bgcat-w-' + game;
+    let ws = null, beat = 0, tries = 0;
+    const live = () => !session.closed && waiting();
+    const stop = () => { clearInterval(beat); beat = 0; if (ws) { ws.onclose = null; try { ws.close(); } catch { /* noop */ } ws = null; } };
+    function open() {
+      if (!live()) return;
+      const base = o.host ? (o.secure ? 'wss' : 'ws') + '://' + o.host + ':' + o.port + o.path : 'wss://0.peerjs.com/';
+      try { ws = new WebSocket(base + 'peerjs?key=peerjs&id=' + id + '&token=' + Math.random().toString(36).slice(2)); } catch { return; }
+      ws.onmessage = e => {
+        let m; try { m = JSON.parse(e.data); } catch { return; }
+        if (m.type === 'CANDIDATE' && m.payload && m.payload.ask && live()) ws.send(JSON.stringify({ type: 'CANDIDATE', dst: m.src, payload: { here: game } }));
+      };
+      ws.onclose = () => { clearInterval(beat); ws = null; if (live() && tries++ < 5) setTimeout(open, 15000); };
+      beat = setInterval(() => { if (!live()) { stop(); return; } if (ws && ws.readyState === 1) ws.send('{"type":"HEARTBEAT"}'); }, 2000);
+    }
+    open();
+  }
+
   // ── 野良マッチ ──
   // スロット0から順に「待っている人がいれば参加、いなければ自分が待つ」。
   // あいことば有りなら専用の名前空間になり、同じ言葉の人としかマッチしない。
@@ -353,7 +377,9 @@ window.BGP2P = (() => {
       if (session.closed) return;
       const peer = new Peer(slotId(game, ns, slot), peerOptions());
       session.peer = peer;
+      let told = false;
       peer.on('open', () => {
+        if (!passphrase && !told) { told = true; beacon(game, session, () => session.peer === peer && !session.conn); }
         h.onSearch && h.onSearch(passphrase
           ? 'あいことば「' + esc(passphrase) + '」で相手を待っています…'
           : '対戦相手を待っています…（このままお待ちください）');
@@ -463,7 +489,9 @@ window.BGP2P = (() => {
       const accept = makeHostSide(session, maxGuests, h);
       const peer = new Peer(slotId(game, ns, slot), peerOptions());
       session.peer = peer;
+      let told = false;
       peer.on('open', () => {
+        if (!passphrase && !told) { told = true; beacon(game, session, () => session.peer === peer && !session.locked && session.guests.filter(Boolean).length < maxGuests); }
         h.onMatched && h.onMatched(true);
         h.onHosting && h.onHosting();
       });
@@ -485,6 +513,14 @@ window.BGP2P = (() => {
     tryJoin(0);
     return session;
   }
+
+  // トップページの「待っている人がいるゲーム」から来たときは、そのまま野良マッチを始める
+  if (location.hash === '#quick') window.addEventListener('load', () => setTimeout(() => {
+    history.replaceState(null, '', location.pathname + location.search);
+    const on = document.getElementById('start-online-btn'), b = document.getElementById('quick-btn');
+    if (on) on.click();
+    if (b) setTimeout(() => b.click(), 60);
+  }, 300));
 
   // 入力された文字を画面に出すとき、記号をただの文字として扱う
   const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');

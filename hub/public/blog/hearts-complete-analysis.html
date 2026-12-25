@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ハーツで渡す3枚は、何がいいのか｜スペードのQは「小さい4枚」で決める - ボドゲ広場</title>
+  <meta name="description" content="トランプのハーツで、はじめに渡す3枚の選び方を計算しました。スペードのQは、小さいスペードが3枚以下なら渡し、4枚以上なら残しても失点は同じです。ほかの札の渡し方4つの損得と、26点を全部取る「ムーン」の起こりやすさも調べました。" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://boardgamecat.com/blog/hearts-complete-analysis.html" />
+  <meta property="og:title" content="ハーツで渡す3枚は、何がいいのか｜スペードのQは「小さい4枚」で決める - ボドゲ広場" />
+  <meta property="og:description" content="トランプのハーツで、はじめに渡す3枚の選び方を計算しました。スペードのQは、小さいスペードが3枚以下なら渡し、4枚以上なら残しても失点は同じです。ほかの札の渡し方4つの損得と、26点を全部取る「ムーン」の起こりやすさも調べました。" />
+  <meta property="og:image" content="https://boardgamecat.com/og-image.png" />
+  <meta property="og:locale" content="ja_JP" />
+  <link rel="canonical" href="https://boardgamecat.com/blog/hearts-complete-analysis.html" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5436923510883200" crossorigin="anonymous"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "ハーツで渡す3枚は、何がいいのか｜スペードのQは「小さい4枚」で決める",
+  "description": "トランプのハーツで、はじめに渡す3枚の選び方を計算しました。スペードのQは、小さいスペードが3枚以下なら渡し、4枚以上なら残しても失点は同じです。ほかの札の渡し方4つの損得と、26点を全部取る「ムーン」の起こりやすさも調べました。",
+  "url": "https://boardgamecat.com/blog/hearts-complete-analysis.html",
+  "datePublished": "2026-12-25",
+  "dateModified": "2026-12-25",
+  "inLanguage": "ja",
+  "author": {
+    "@type": "Person",
+    "name": "ねこまる",
+    "url": "https://boardgamecat.com/about"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "ボドゲ広場",
+    "url": "https://boardgamecat.com"
+  },
+  "about": {
+    "@type": "Game",
+    "name": "ハーツ",
+    "url": "https://boardgamecat.com/games/hearts"
+  }
+}
+  </script>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #fffaf0; color: #4a3524; font-family: 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif; line-height: 1.8; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    header { background: #fffaf0; border-bottom: 2px solid rgba(74,53,36,0.17); padding: 14px 20px; position: sticky; top: 0; z-index: 10;  }
+    .header-inner { max-width: 720px; margin: 0 auto; display: flex; align-items: center; gap: 8px; }
+    .breadcrumb-link { font-size: 12px; color: #543f2b; }
+    .breadcrumb-link:hover { color: #633a18; }
+    .sep { color: #4c4235; font-size: 12px; }
+    .current-bc { font-size: 12px; color: #543f2b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .container { max-width: 720px; margin: 0 auto; padding: 0 20px 80px; }
+    .article-header { padding: 36px 0 28px; }
+    .tag { display: inline-block; font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: #633a18; background: #fb923c1a; border: 1px solid #fb923c4d; padding: 3px 10px; border-radius: 20px; margin-bottom: 14px; }
+    h1 { font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; font-size: 24px; font-weight: 900; color: #4a3524; line-height: 1.55; margin-bottom: 14px; }
+    .meta { font-size: 11px; color: #543f2b; }
+    .divider { height: 1px; background: linear-gradient(to right, transparent, rgba(74,53,36,0.24), transparent); margin: 0 0 28px; }
+    .lead { font-size: 14px; color: #856d42; background: #fffaf0; border-left: 3px solid #c6732f; padding: 14px 16px; border-radius: 0 8px 8px 0; margin-bottom: 32px; line-height: 1.8; }
+    .toc { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin-bottom: 32px; }
+    .toc-title { font-size: 11px; letter-spacing: 0.15em; color: #633a18; margin-bottom: 10px; font-weight: 700; }
+    .toc ol { padding-left: 20px; margin: 0; }
+    .toc li { font-size: 13px; color: #514328; margin-bottom: 5px; }
+    .toc a:hover { color: #4a3524; }
+    h2 { font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; font-size: 18px; font-weight: 700; color: #4a3524; margin: 36px 0 12px; padding-left: 12px; border-left: 3px solid #c6732f; line-height: 1.5; scroll-margin-top: 70px; }
+    h3 { font-size: 15px; font-weight: 700; color: #514328; margin: 24px 0 8px; }
+    p { font-size: 14px; color: #514328; margin-bottom: 16px; line-height: 1.85; }
+    ul, ol { padding-left: 22px; margin-bottom: 16px; }
+    li { font-size: 14px; color: #514328; margin-bottom: 6px; line-height: 1.8; }
+    strong { color: #514328; }
+    .info-box { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin: 20px 0; }
+    .info-box-title { font-size: 11px; letter-spacing: 0.15em; color: #633a18; margin-bottom: 10px; font-weight: 700; }
+    .table-wrap { overflow-x: auto; margin: 20px 0 28px; }
+    .card-table { width: 100%; border-collapse: collapse; min-width: 460px; }
+    .card-table th { font-size: 11px; letter-spacing: 0.1em; color: #633a18; font-weight: 700; padding: 8px 12px; border-bottom: 1px solid #fb923c40; text-align: left; white-space: nowrap; }
+    .card-table td { font-size: 13px; color: #514328; padding: 10px 12px; border-bottom: 1px solid rgba(74,53,36,0.14); line-height: 1.6; vertical-align: top; white-space: nowrap; }
+    .card-table tr:last-child td { border-bottom: none; }
+    .card-num { font-weight: 700; color: #633a18; font-size: 14px; white-space: nowrap; }
+    .hi { color: #633a18; font-weight: 700; }
+    .tip-box { background: #fb923c12; border: 1px solid #fb923c33; border-radius: 14px; padding: 16px 18px; margin: 24px 0; }
+    .tip-label { font-size: 10px; letter-spacing: 0.2em; color: #633a18; font-weight: 700; margin-bottom: 8px; }
+    .tip-box p { font-size: 13px; color: #514328; margin: 0; }
+    .warn-box { background: #fffaf0; border: 1px solid rgba(198, 161, 47, 0.2); border-radius: 14px; padding: 16px 18px; margin: 20px 0; }
+    .warn-label { font-size: 10px; letter-spacing: 0.2em; color: #534314; font-weight: 700; margin-bottom: 8px; }
+    .warn-box p { font-size: 13px; color: #514328; margin: 0; }
+    .diagram { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 12px; padding: 16px 18px; margin: 18px 0; font-size: 14px; line-height: 1.7; color: #856d42; overflow-x: auto; white-space: pre; }
+    .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 5px; font-size: 12px; }
+    .bar-label { width: 58px; text-align: right; color: #543f2b; flex-shrink: 0; }
+    .bar-track { flex: 1; background: #fffaf0; border-radius: 4px; height: 14px; overflow: hidden; }
+    .bar-fill { background: #2f5f8f; height: 100%; border-radius: 4px; }
+    .bar-val { width: 92px; color: #543f2b; font-size: 11px; flex-shrink: 0; }
+    .cta { display: block; background: #ad5a29; color: #fffaf0; text-align: center; padding: 18px 24px; border-radius: 999px; font-weight: 700; font-size: 16px; margin: 36px 0 20px; box-shadow: 3px 3px 0 #4a3524; transition: opacity 0.2s; font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; }
+    .cta:hover { opacity: 0.9; }
+    .cta-sub { font-size: 11px; font-weight: 400; opacity: 0.8; display: block; margin-top: 4px; }
+    .author-box { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin: 32px 0; }
+    .author-label { font-size: 9px; letter-spacing: 0.2em; color: #543f2b; font-weight: 700; margin-bottom: 6px; }
+    .author-name { font-size: 14px; font-weight: 700; color: #4a3524; margin-bottom: 6px; }
+    .author-bio { font-size: 13px; color: #543f2b; line-height: 1.75; margin: 0; }
+    .related { margin-top: 48px; padding-top: 28px; border-top: 1px solid rgba(74,53,36,0.19); }
+    .related-title { font-size: 11px; letter-spacing: 0.2em; color: #543f2b; margin-bottom: 14px; }
+    .related-list { display: flex; flex-direction: column; gap: 10px; }
+    .related-link { background: #fffaf0; border: 1px solid rgba(74,53,36,0.19); border-radius: 14px; padding: 12px 16px; font-size: 13px; color: #856d42; transition: border-color 0.2s; }
+    .related-link:hover { border-color: #fb923c4d; color: #4a3524; }
+    footer { border-top: 2px solid rgba(74,53,36,0.14); padding: 32px 20px; text-align: center; }
+    .footer-logo { font-size: 11px; color: #4e4113; letter-spacing: 0.2em; margin-bottom: 10px; }
+    .footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 20px; margin-bottom: 14px; }
+    .footer-links a { font-size: 11px; color: #543f2b; white-space: nowrap; }
+    .footer-links a:hover { color: #514328; }
+    .footer-copy { font-size: 11px; color: #4f4335; }
+    .site-nav { max-width: 900px; margin: 0 auto 28px; display: flex; flex-wrap: wrap;
+      gap: 24px 40px; text-align: left; }
+    .site-nav-col { min-width: 140px; }
+    .site-nav-col p { font-size: 11px; letter-spacing: 0.12em; color: #543f2b;
+      font-weight: 700; margin-bottom: 8px; }
+    .site-nav-col a { display: block; font-size: 12px; color: #543f2b;
+      line-height: 1.9; white-space: nowrap; }
+    .site-nav-col a:hover { color: #514328; }
+  </style>
+  <!-- retro-theme -->
+  <link rel="stylesheet" href="/blog/article.css" />
+  <style>:root { --accent: #2f5f8f; }</style>
+  <!-- retro-theme -->
+
+  
+  
+  
+  
+  
+  
+</head>
+<body>
+  <style>
+    /* この記事の表は列が多いので、せまい画面でも横に出さずに収める */
+    .card-table { min-width: 0; }
+    .card-table th, .card-table td { padding-left: 7px; padding-right: 7px; }
+    .card-table th { letter-spacing: 0.04em; }
+    .card-table td.card-num { white-space: nowrap; }
+    .card-table th, .card-table td { white-space: normal; }
+    .obfig { padding: 14px 8px; }
+    .kgrid td, .kgrid th { padding: 7px 2px; text-align: center; font-size: 12px; }
+    .card-table.kgrid { min-width: 0; }
+    .knote { font-size: 13px; }
+    .obfig text { font-size: 12px; fill: #514328; }
+  </style>
+
+  <header>
+    <div class="header-inner">
+      <a href="/" class="breadcrumb-link">ボドゲ広場</a>
+      <span class="sep">/</span>
+      <a href="/blog/" class="breadcrumb-link">ブログ</a>
+      <span class="sep">/</span>
+      <span class="current-bc">ハーツで渡す3枚は、何がいいのか</span>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="article-header">
+      <span class="tag">データ解析</span>
+      <h1>ハーツで渡す3枚は、<br>何がいいのか</h1>
+      <p class="meta">2026.12.25 ｜ ボドゲ広場</p>
+    </div>
+    <div class="divider"></div>
+
+    <div class="lead">ハーツは、配られた13枚のうち3枚を、ほかの人に渡すところから始まります。1枚で13点のスペードのQは、いつも渡すべきなのでしょうか。同じ手札で「渡した場合」と「残した場合」の両方を最後まで打たせて比べました。<strong>境目は、小さいスペードが4枚あるかどうか</strong>でした。</div>
+<div class="toc"><p class="toc-title">この記事の内容</p><ol><li><a href="#kotae">先に答え</a></li><li><a href="#senko">よく言われている助言</a></li><li><a href="#q">スペードのQは、渡すか、残すか</a></li><li><a href="#hoka">スペード以外は、何を渡すか</a></li><li><a href="#moon">ムーンは、どれくらい起こるか</a></li><li><a href="#jissen">渡す3枚の決め方</a></li><li><a href="#data">実験の条件</a></li></ol></div>
+<h2 id="kotae">先に答え</h2>
+<div class="info-box"><p class="info-box-title">この記事で分かること</p><ul><li><strong>スペードのQは、小さいスペードが3枚以下なら渡します。</strong>4枚以上あれば、残しても失点はほとんど同じです。</li><li><strong>小さいスペードが1枚も無いのにQを残すと、1回で平均6.7点も損をします。</strong></li><li><strong>弱い札を渡すのは、大きな損です。</strong>2や3は、最後まで逃げるための大事な札です。</li><li><strong>1人で26点を取る「ムーン」は、20回に1回ほど起こりました。</strong></li></ul></div>
+
+<h2 id="senko">よく言われている助言</h2>
+<p>ハーツの攻略には、昔からの助言があります。</p>
+<ul><li>英語の<a href="https://en.wikibooks.org/wiki/Card_Games/Hearts/Strategy">Wikibooksの攻略</a>は、「小さいスペードが4枚以上あれば、強いスペードを持っていても心配いらない」と書いています。</li>
+<li><a href="https://www.dummies.com/article/home-auto-hobbies/games/card-games/general-card-games/how-to-pass-your-cards-in-a-hearts-game-193801/">Dummiesの記事</a>は、スペードが少ないなら、A・K・Qを渡すようにすすめ、小さいスペードを渡すのは悪い手だとしています。</li></ul>
+<p>どちらも、経験から出た言葉です。どれくらい得なのかという数字は、探した範囲では見つかりませんでした。そこで、計算で確かめることにしました。</p>
+
+<h2 id="q">スペードのQは、渡すか、残すか</h2>
+<p>自分がスペードのQを持っている手札だけを集めました。話を分かりやすくするため、スペードのAとKは持っていない手札です。J以下の「小さいスペード」の枚数で分け、それぞれ1440組の手札で、渡す・残すの両方を打たせています。</p>
+<div class="info-box"><p class="info-box-title">スペードのQを持っているときの、1回の失点</p><p style="font-size:13px;margin:0 0 8px"><b style="color:#b3324a">■</b> 渡した　<b style="color:#8a7a66">■</b> 残した（左の数は、J以下のスペードの枚数）</p><svg viewBox="0 0 340 294" role="img" aria-label="スペードのQを渡したときと残したときの失点" font-size="13" fill="#4a3524" style="width:100%;max-width:560px;height:auto;display:block"><path d="M64 4h79.3q3 0 3 3v8q0 3 -3 3H64z" fill="#b3324a"/><text x="152.3" y="15" font-weight="700">7.2</text><path d="M64 20h155.8q3 0 3 3v8q0 3 -3 3H64z" fill="#8a7a66"/><text x="228.8" y="31" font-weight="700">13.8</text><text x="0" y="24">0枚</text><path d="M64 46h86.6q3 0 3 3v8q0 3 -3 3H64z" fill="#b3324a"/><text x="159.6" y="57" font-weight="700">7.8</text><path d="M64 62h142.6q3 0 3 3v8q0 3 -3 3H64z" fill="#8a7a66"/><text x="215.6" y="73" font-weight="700">12.7</text><text x="0" y="66">1枚</text><path d="M64 88h82.9q3 0 3 3v8q0 3 -3 3H64z" fill="#b3324a"/><text x="155.9" y="99" font-weight="700">7.5</text><path d="M64 104h106.2q3 0 3 3v8q0 3 -3 3H64z" fill="#8a7a66"/><text x="179.2" y="115" font-weight="700">9.5</text><text x="0" y="108">2枚</text><path d="M64 130h70.2q3 0 3 3v8q0 3 -3 3H64z" fill="#b3324a"/><text x="143.2" y="141" font-weight="700">6.4</text><path d="M64 146h84.8q3 0 3 3v8q0 3 -3 3H64z" fill="#8a7a66"/><text x="157.8" y="157" font-weight="700">7.6</text><text x="0" y="150">3枚</text><path d="M64 172h62.1q3 0 3 3v8q0 3 -3 3H64z" fill="#b3324a"/><text x="135.1" y="183" font-weight="700">5.7</text><path d="M64 188h64.8q3 0 3 3v8q0 3 -3 3H64z" fill="#8a7a66"/><text x="137.8" y="199" font-weight="700">5.9</text><text x="0" y="192">4枚</text><path d="M64 214h58.1q3 0 3 3v8q0 3 -3 3H64z" fill="#b3324a"/><text x="131.1" y="225" font-weight="700">5.3</text><path d="M64 230h62.4q3 0 3 3v8q0 3 -3 3H64z" fill="#8a7a66"/><text x="135.4" y="241" font-weight="700">5.7</text><text x="0" y="234">5枚</text><path d="M64 256h54.4q3 0 3 3v8q0 3 -3 3H64z" fill="#b3324a"/><text x="127.4" y="267" font-weight="700">5.0</text><path d="M64 272h58.3q3 0 3 3v8q0 3 -3 3H64z" fill="#8a7a66"/><text x="131.3" y="283" font-weight="700">5.3</text><text x="0" y="276">6枚</text></svg></div>
+<p>小さいスペードが<strong>0枚なら6.7点、1枚なら4.9点、2枚なら2.0点、3枚でも1.3点、残すほうが損</strong>でした。4枚になると、差はほとんど無くなります。昔からの助言は、本当だったわけです。</p>
+<h3>なぜ4枚なのか</h3><p>Qを取ってしまうのは、スペードを出すしかない場面で、Qしか残っていないときです。スペードは全部で13枚。だれかがスペードを出すたびに、4人から1枚ずつ減ります。小さいスペードが4枚あれば、4回出されても身代わりがあります。そのころには、ほかの人のスペードはほとんど残っていません。</p>
+<p>もう1つ、Qを残す良さもあります。ほかのマークが無くなったときに、<strong>自分から、ねらった相手にQを押しつけられる</strong>ことです。</p>
+
+<h2 id="hoka">スペード以外は、何を渡すか</h2>
+<p>今度は、スペードのQもKもAも持っていない、ふつうの手札です。4つの渡し方を、CPUの選び方と比べました。同じ手札、同じ相手で、渡す札だけを変えています。</p>
+<div class="table-wrap"><table class="card-table"><thead><tr><th>渡す札</th><th>CPUの選び方より</th></tr></thead><tbody><tr><td>強いクラブかダイヤを3枚</td><td class="card-num">+0.4点</td></tr><tr><td>クラブかダイヤの、少ないほうを減らす</td><td class="card-num">+0.6点</td></tr><tr><td>強いハートを3枚</td><td class="card-num">+1.0点</td></tr><tr><td>弱い札を3枚</td><td class="card-num">+4.8点</td></tr></tbody></table></div>
+<p class="knote">1回の配りの失点の差です。プラスは、損をしたという意味です。1点より小さい差は、はっきりした差とは言えません。</p>
+<p>はっきりしたのは、<strong>弱い札を渡すと4.8点も損をする</strong>ことです。2や3を持っていると、だれかに取らせることができます。渡してしまうと、取らされる回数が増えます。</p>
+<p>ほかの3つは、どれも横並びで、CPUの選び方より0.4〜1.0点ほど悪いだけでした。<strong>「強いハートだけ」「マークを空にすることだけ」と、1つの考えで決めるより、両方を合わせて選ぶほうが少しだけ良い</strong>、ということです。</p>
+<p>CPUの選び方は、「危ない札」に点を付けて、上から3枚を選ぶ方法です。強い札ほど点が高く、枚数の少ないマークの札にも点を足します。</p>
+
+<h2 id="moon">ムーンは、どれくらい起こるか</h2>
+<p>点の札26点を1人で全部取ると、自分は0点、ほかの3人に26点ずつが入ります。CPUどうしで10,000回配ったところ、497回、つまり5.0%で起こりました。</p>
+<p>ハートを1枚だけ自分で取れば、ムーンは止められます。1点で26点を防げるので、<strong>だれか1人だけが点を取り続けていたら、早めにハートを1枚もらっておく</strong>のが得です。</p>
+<p>1回の配りを0点で終える人は、平均1.2人いました。4人のうち1人は、うまく逃げ切っています。</p>
+
+<h2 id="jissen">渡す3枚の決め方</h2>
+<ol><li>スペードのQ・K・Aがあって、J以下のスペードが3枚以下なら、まずそれを渡します。</li><li>次に、強いハートと、クラブ・ダイヤのA・K・Qを見ます。枚数が3枚以下のマークにある札から渡します。</li><li><strong>2・3・4は、渡しません。</strong>小さいスペードも、渡しません。</li></ol>
+<p>スペードのKとAについては、この実験では調べていません。Qを取らされやすい札なので、Qと同じように考えておくのが安全です。</p>
+
+<h2 id="data">実験の条件</h2>
+<p>打ちかたは4人とも同じで、見えていない札の配られ方をいくつも想像して、失点が少なくなる札を選びます。ゲームのCPUと同じ考え方で、想像する回数だけ少なくしています。渡す相手は左どなりです。ムーンは、した人を0点、された人を26点と数えました。</p>
+<h3>計算に使ったもの</h3><ul><li><code>hub/public/play/lib/trick.js</code> — ルールとCPU（ゲームと同じもの）</li><li><code>hub/analysis/hearts/run.cjs</code> — 渡し方の実験</li></ul>
+<a href="/games/hearts" class="cta">ハーツであそぶ<span class="cta-sub">無料・登録不要。CPU3段階、オンラインは最大4人</span></a>
+
+
+
+
+
+
+
+    <div class="author-box">
+      <p class="author-label">この記事について</p>
+      <p class="author-name">ボドゲ広場</p>
+      <p class="author-bio">このサイトで遊べるゲームを、自分たちで解析して書いています。計算結果の数字は、すべて公開しているプログラムの出力です。先行研究は、本文に出どころを書いています。読み切れなかったものは、読み切れなかったと書いています。</p>
+    </div>
+
+    <div class="related">
+      <p class="related-title">関連記事</p>
+      <div class="related-list">
+        <a class="related-link" href="/blog/spades-complete-analysis.html">スペードは、何回と宣言するのが得か</a>
+        <a class="related-link" href="/blog/babanuki-seat-simulation.html">ババ抜きは、どの席が有利か</a>
+        <a class="related-link" href="/blog/trump-games-guide.html">トランプゲームの選び方ガイド</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- site-nav -->
+  <nav class="site-nav">
+      <div class="site-nav-col">
+        <p>収録ゲーム</p>
+        <a href="/games/bomb">BOMB</a>
+        <a href="/games/pig-tail">ぶたのしっぽ</a>
+        <a href="/games/keiba">バーチャル競馬</a>
+        <a href="/games/page-one">ページワン</a>
+        <a href="/games/coup">謀略</a>
+        <a href="/games/shinkei">神経衰弱</a>
+        <a href="/games/koikoi">花札 こいこい</a>
+        <a href="/games/reversi">リバーシ</a>
+        <a href="/games/mancala">マンカラ</a>
+        <a href="/games/morris">ナインメンズモリス</a>
+        <a href="/games/backgammon">バックギャモン</a>
+        <a href="/games/kabe">かべで通せんぼ</a>
+        <a href="/games/kaisen">海戦ゲーム</a>
+        <a href="/games/shimabiraki">しまびらき</a>
+        <a href="/games/machinami">まちなみタイル</a>
+        <a href="/games/minishogi">ミニ将棋</a>
+        <a href="/games/obake">おばけ合戦</a>
+        <a href="/games/blokus">かどつなぎ</a>
+        <a href="/games/hex">ヘックス</a>
+        <a href="/games/connect4">四目並べ</a>
+        <a href="/games/gomoku">五目並べ</a>
+        <a href="/games/marubatsu">まるばつ</a>
+        <a href="/games/daifugo">大富豪</a>
+        <a href="/games/babanuki">ババ抜き</a>
+        <a href="/games/sevens">7並べ</a>
+        <a href="/games/sugoroku">すごろく</a>
+        <a href="/games/poko-light">ポコっとライト</a>
+        <a href="/games/solitaire">ソリティア</a>
+        <a href="/games/hitblow">ヒットアンドブロー</a>
+        <a href="/games/yacht">ヤッツィー</a>
+        <a href="/games/blackjack">ブラックジャック</a>
+        <a href="/games/tripeaks">トライピークス</a>
+        <a href="/games/pyramid">ピラミッド</a>
+        <a href="/games/picross">お絵かきロジック</a>
+        <a href="/games/15puzzle">15パズル</a>
+        <a href="/games/2048">2048</a>
+        <a href="/games/mine">マインスイーパ</a>
+        <a href="/games/sudoku">ナンプレ</a>
+        <a href="/games/freecell">フリーセル</a>
+        <a href="/games/spider">スパイダーソリティア</a>
+        <a href="/games/neko">ねこさがし</a>
+      </div>
+      <div class="site-nav-col">
+        <p>ゲームを探す</p>
+        <a href="/list/">収録ゲーム一覧</a>
+        <a href="/list/hitori">ひとりで遊べる</a>
+        <a href="/list/minna">みんなで遊べる</a>
+        <a href="/list/online">オンライン対戦</a>
+        <a href="/list/trump">トランプゲーム</a>
+        <a href="/list/party">ブラフ・パーティー</a>
+      </div>
+      <div class="site-nav-col">
+        <p>ルール・攻略</p>
+        <a href="/blog/daifugo-rules.html">大富豪のルール完全ガイド</a>
+        <a href="/blog/sevens-rules.html">7並べのルールと勝ち方</a>
+        <a href="/blog/babanuki-rules.html">ババ抜きのルールとコツ</a>
+        <a href="/blog/pageone-rules.html">ページワンのルール</a>
+        <a href="/blog/trump-games-guide.html">トランプゲームの選び方</a>
+        <a href="/blog/friends-online-boardgame.html">友達と遊ぶ方法</a>
+        <a href="/blog/hitori-himatsubushi-game.html">ひとりの暇つぶしゲーム14選</a>
+      </div>
+      <div class="site-nav-col">
+        <p>サイト情報</p>
+        <a href="/research">研究室</a>
+        <a href="/blog/">ブログ</a>
+        <a href="/about">企業情報</a>
+        <a href="/privacy-policy">プライバシーポリシー</a>
+        <a href="/terms">利用規約</a>
+        <a href="/contact">お問い合わせ</a>
+      </div>
+  </nav>
+  <!-- /site-nav -->
+  <footer>
+    <p class="footer-logo">ボドゲ広場</p>
+    <div class="footer-links">
+      <a href="/">トップ</a>
+      <a href="/blog/">ブログ</a>
+      <a href="/about">運営者情報</a>
+      <a href="/privacy-policy">プライバシーポリシー</a>
+      <a href="/terms">利用規約</a>
+      <a href="/contact">お問い合わせ</a>
+    </div>
+    <p class="footer-copy">© 2026 ボドゲ広場</p>
+  </footer>
+</body>
+</html>

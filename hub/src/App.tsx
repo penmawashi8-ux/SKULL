@@ -6,6 +6,7 @@ import GameEmbed from './pages/GameEmbed'
 import GameList from './pages/GameList'
 import NotFound from './pages/NotFound'
 import RecentGames from './components/RecentGames'
+import WaitingGames from './components/WaitingGames'
 import SiteFooter from './components/SiteFooter'
 import { useCanonical } from './useCanonical'
 import { NOTICES } from './notices'
@@ -554,6 +555,7 @@ export default function App({ path: pathProp }: { path?: string } = {}) {
       <RecentGames />
 
       <main className="px-4 pt-2 pb-8 max-w-3xl mx-auto">
+        <WaitingGames />
         <FilterBar selected={filter} onChange={setFilter} />
         <GameGroups filter={filter} />
 
