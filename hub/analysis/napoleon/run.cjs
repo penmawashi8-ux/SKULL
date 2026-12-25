@@ -1,6 +1,6 @@
 // ナポレオン：副官には、どの札を持っている人を指名するのがよいか。宣言13枚はどれくらい成功するか。
 const E = require('../lib/engine.cjs')('napoleon', 'Napoleon'), jobs = require('../lib/jobs.cjs'), { J, J2 } = E, list = [], C = { マイティ: () => 0, 正ジャック: J, 裏ジャック: J2, 切り札のA: (t) => t * 13, ほかのA: (t) => (t === 1 ? 26 : 13) };
-for (const k in C) list.push({ name: '指名/' + k, n: 150, k }); list.push({ name: '手札', n: 250, h: true });
+for (const k in C) list.push({ name: '指名/' + k, n: 80, k }); list.push({ name: '手札', n: 150, h: true });
 const play = (S, o) => { while (S.ph !== 'end') { const p = S.turn; S = E.apply(S, p, E.think(S, p, 2, o, { w: 5, n: 15 })); } return S; };
 jobs(__filename, list, (j) => {
   const r = {}, add = (k, v) => { r[k] = (r[k] || 0) + v; };

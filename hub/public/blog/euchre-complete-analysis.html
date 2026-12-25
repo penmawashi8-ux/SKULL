@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ユーカーは、切り札が何枚あれば決めてよいか｜1人で戦う条件も計算 - ボドゲ広場</title>
+  <meta name="description" content="トランプの「ユーカー」で、切り札を決めてよい手札の条件を10,000回の配りで調べました。切り札2枚で決めると成功は42.9%で損、3枚なら73.6%で得。1人で戦って4点をねらうべき手札も、同じ配りをくらべて計算しています。" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://boardgamecat.com/blog/euchre-complete-analysis.html" />
+  <meta property="og:title" content="ユーカーは、切り札が何枚あれば決めてよいか｜1人で戦う条件も計算 - ボドゲ広場" />
+  <meta property="og:description" content="トランプの「ユーカー」で、切り札を決めてよい手札の条件を10,000回の配りで調べました。切り札2枚で決めると成功は42.9%で損、3枚なら73.6%で得。1人で戦って4点をねらうべき手札も、同じ配りをくらべて計算しています。" />
+  <meta property="og:image" content="https://boardgamecat.com/og-image.png" />
+  <meta property="og:locale" content="ja_JP" />
+  <link rel="canonical" href="https://boardgamecat.com/blog/euchre-complete-analysis.html" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5436923510883200" crossorigin="anonymous"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "ユーカーは、切り札が何枚あれば決めてよいか｜1人で戦う条件も計算",
+  "description": "トランプの「ユーカー」で、切り札を決めてよい手札の条件を10,000回の配りで調べました。切り札2枚で決めると成功は42.9%で損、3枚なら73.6%で得。1人で戦って4点をねらうべき手札も、同じ配りをくらべて計算しています。",
+  "url": "https://boardgamecat.com/blog/euchre-complete-analysis.html",
+  "datePublished": "2026-12-25",
+  "dateModified": "2026-12-25",
+  "inLanguage": "ja",
+  "author": {
+    "@type": "Person",
+    "name": "ねこまる",
+    "url": "https://boardgamecat.com/about"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "ボドゲ広場",
+    "url": "https://boardgamecat.com"
+  },
+  "about": {
+    "@type": "Game",
+    "name": "ユーカー",
+    "url": "https://boardgamecat.com/games/euchre"
+  }
+}
+  </script>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #fffaf0; color: #4a3524; font-family: 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif; line-height: 1.8; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    header { background: #fffaf0; border-bottom: 2px solid rgba(74,53,36,0.17); padding: 14px 20px; position: sticky; top: 0; z-index: 10;  }
+    .header-inner { max-width: 720px; margin: 0 auto; display: flex; align-items: center; gap: 8px; }
+    .breadcrumb-link { font-size: 12px; color: #543f2b; }
+    .breadcrumb-link:hover { color: #633a18; }
+    .sep { color: #4c4235; font-size: 12px; }
+    .current-bc { font-size: 12px; color: #543f2b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .container { max-width: 720px; margin: 0 auto; padding: 0 20px 80px; }
+    .article-header { padding: 36px 0 28px; }
+    .tag { display: inline-block; font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: #633a18; background: #fb923c1a; border: 1px solid #fb923c4d; padding: 3px 10px; border-radius: 20px; margin-bottom: 14px; }
+    h1 { font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; font-size: 24px; font-weight: 900; color: #4a3524; line-height: 1.55; margin-bottom: 14px; }
+    .meta { font-size: 11px; color: #543f2b; }
+    .divider { height: 1px; background: linear-gradient(to right, transparent, rgba(74,53,36,0.24), transparent); margin: 0 0 28px; }
+    .lead { font-size: 14px; color: #856d42; background: #fffaf0; border-left: 3px solid #c6732f; padding: 14px 16px; border-radius: 0 8px 8px 0; margin-bottom: 32px; line-height: 1.8; }
+    .toc { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin-bottom: 32px; }
+    .toc-title { font-size: 11px; letter-spacing: 0.15em; color: #633a18; margin-bottom: 10px; font-weight: 700; }
+    .toc ol { padding-left: 20px; margin: 0; }
+    .toc li { font-size: 13px; color: #514328; margin-bottom: 5px; }
+    .toc a:hover { color: #4a3524; }
+    h2 { font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; font-size: 18px; font-weight: 700; color: #4a3524; margin: 36px 0 12px; padding-left: 12px; border-left: 3px solid #c6732f; line-height: 1.5; scroll-margin-top: 70px; }
+    h3 { font-size: 15px; font-weight: 700; color: #514328; margin: 24px 0 8px; }
+    p { font-size: 14px; color: #514328; margin-bottom: 16px; line-height: 1.85; }
+    ul, ol { padding-left: 22px; margin-bottom: 16px; }
+    li { font-size: 14px; color: #514328; margin-bottom: 6px; line-height: 1.8; }
+    strong { color: #514328; }
+    .info-box { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin: 20px 0; }
+    .info-box-title { font-size: 11px; letter-spacing: 0.15em; color: #633a18; margin-bottom: 10px; font-weight: 700; }
+    .table-wrap { overflow-x: auto; margin: 20px 0 28px; }
+    .card-table { width: 100%; border-collapse: collapse; min-width: 460px; }
+    .card-table th { font-size: 11px; letter-spacing: 0.1em; color: #633a18; font-weight: 700; padding: 8px 12px; border-bottom: 1px solid #fb923c40; text-align: left; white-space: nowrap; }
+    .card-table td { font-size: 13px; color: #514328; padding: 10px 12px; border-bottom: 1px solid rgba(74,53,36,0.14); line-height: 1.6; vertical-align: top; white-space: nowrap; }
+    .card-table tr:last-child td { border-bottom: none; }
+    .card-num { font-weight: 700; color: #633a18; font-size: 14px; white-space: nowrap; }
+    .hi { color: #633a18; font-weight: 700; }
+    .tip-box { background: #fb923c12; border: 1px solid #fb923c33; border-radius: 14px; padding: 16px 18px; margin: 24px 0; }
+    .tip-label { font-size: 10px; letter-spacing: 0.2em; color: #633a18; font-weight: 700; margin-bottom: 8px; }
+    .tip-box p { font-size: 13px; color: #514328; margin: 0; }
+    .warn-box { background: #fffaf0; border: 1px solid rgba(198, 161, 47, 0.2); border-radius: 14px; padding: 16px 18px; margin: 20px 0; }
+    .warn-label { font-size: 10px; letter-spacing: 0.2em; color: #534314; font-weight: 700; margin-bottom: 8px; }
+    .warn-box p { font-size: 13px; color: #514328; margin: 0; }
+    .diagram { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 12px; padding: 16px 18px; margin: 18px 0; font-size: 14px; line-height: 1.7; color: #856d42; overflow-x: auto; white-space: pre; }
+    .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 5px; font-size: 12px; }
+    .bar-label { width: 58px; text-align: right; color: #543f2b; flex-shrink: 0; }
+    .bar-track { flex: 1; background: #fffaf0; border-radius: 4px; height: 14px; overflow: hidden; }
+    .bar-fill { background: #2f5f8f; height: 100%; border-radius: 4px; }
+    .bar-val { width: 92px; color: #543f2b; font-size: 11px; flex-shrink: 0; }
+    .cta { display: block; background: #ad5a29; color: #fffaf0; text-align: center; padding: 18px 24px; border-radius: 999px; font-weight: 700; font-size: 16px; margin: 36px 0 20px; box-shadow: 3px 3px 0 #4a3524; transition: opacity 0.2s; font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; }
+    .cta:hover { opacity: 0.9; }
+    .cta-sub { font-size: 11px; font-weight: 400; opacity: 0.8; display: block; margin-top: 4px; }
+    .author-box { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin: 32px 0; }
+    .author-label { font-size: 9px; letter-spacing: 0.2em; color: #543f2b; font-weight: 700; margin-bottom: 6px; }
+    .author-name { font-size: 14px; font-weight: 700; color: #4a3524; margin-bottom: 6px; }
+    .author-bio { font-size: 13px; color: #543f2b; line-height: 1.75; margin: 0; }
+    .related { margin-top: 48px; padding-top: 28px; border-top: 1px solid rgba(74,53,36,0.19); }
+    .related-title { font-size: 11px; letter-spacing: 0.2em; color: #543f2b; margin-bottom: 14px; }
+    .related-list { display: flex; flex-direction: column; gap: 10px; }
+    .related-link { background: #fffaf0; border: 1px solid rgba(74,53,36,0.19); border-radius: 14px; padding: 12px 16px; font-size: 13px; color: #856d42; transition: border-color 0.2s; }
+    .related-link:hover { border-color: #fb923c4d; color: #4a3524; }
+    footer { border-top: 2px solid rgba(74,53,36,0.14); padding: 32px 20px; text-align: center; }
+    .footer-logo { font-size: 11px; color: #4e4113; letter-spacing: 0.2em; margin-bottom: 10px; }
+    .footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 20px; margin-bottom: 14px; }
+    .footer-links a { font-size: 11px; color: #543f2b; white-space: nowrap; }
+    .footer-links a:hover { color: #514328; }
+    .footer-copy { font-size: 11px; color: #4f4335; }
+    .site-nav { max-width: 900px; margin: 0 auto 28px; display: flex; flex-wrap: wrap;
+      gap: 24px 40px; text-align: left; }
+    .site-nav-col { min-width: 140px; }
+    .site-nav-col p { font-size: 11px; letter-spacing: 0.12em; color: #543f2b;
+      font-weight: 700; margin-bottom: 8px; }
+    .site-nav-col a { display: block; font-size: 12px; color: #543f2b;
+      line-height: 1.9; white-space: nowrap; }
+    .site-nav-col a:hover { color: #514328; }
+  </style>
+  <!-- retro-theme -->
+  <link rel="stylesheet" href="/blog/article.css" />
+  <style>:root { --accent: #2f5f8f; }</style>
+  <!-- retro-theme -->
+
+  
+  
+  
+  
+  
+  
+  <!-- breadcrumb-jsonld -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ボドゲ広場","item":"https://boardgamecat.com/"},{"@type":"ListItem","position":2,"name":"ブログ","item":"https://boardgamecat.com/blog/"},{"@type":"ListItem","position":3,"name":"ユーカーは、切り札が何枚あれば決めてよいか｜1人で戦う条件も計算","item":"https://boardgamecat.com/blog/euchre-complete-analysis.html"}]}</script>
+  <!-- /breadcrumb-jsonld -->
+</head>
+<body>
+  <style>
+    /* この記事の表は列が多いので、せまい画面でも横に出さずに収める */
+    .card-table { min-width: 0; }
+    .card-table th, .card-table td { padding-left: 7px; padding-right: 7px; }
+    .card-table th { letter-spacing: 0.04em; }
+    .card-table td.card-num { white-space: nowrap; }
+    .card-table th, .card-table td { white-space: normal; }
+    .obfig { padding: 14px 8px; }
+    .kgrid td, .kgrid th { padding: 7px 2px; text-align: center; font-size: 12px; }
+    .card-table.kgrid { min-width: 0; }
+    .knote { font-size: 13px; }
+    .obfig text { font-size: 12px; fill: #514328; }
+  </style>
+
+  <header>
+    <div class="header-inner">
+      <a href="/" class="breadcrumb-link">ボドゲ広場</a>
+      <span class="sep">/</span>
+      <a href="/blog/" class="breadcrumb-link">ブログ</a>
+      <span class="sep">/</span>
+      <span class="current-bc">ユーカーは、切り札が何枚あれば決めてよいか</span>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="article-header">
+      <span class="tag">データ解析</span>
+      <h1>ユーカーは、切り札が<br>何枚あれば決めてよいか</h1>
+      <p class="meta">2026.12.25 ｜ ボドゲ広場</p>
+    </div>
+    <div class="divider"></div>
+
+    <div class="lead">ユーカーの勝負どころは、最初の一言です。切り札を「決める」か「パス」か。決めて失敗すると、相手に2点が入ります。では、切り札が何枚あれば決めてよいのでしょうか。わざと毎回「決める」と言わせて、10,000回の配りを調べました。<strong>答えは「3枚」。2枚では、平均で損になりました。</strong></div>
+<div class="toc"><p class="toc-title">この記事の内容</p><ol><li><a href="#kotae">先に答え</a></li><li><a href="#rule">言葉と点のおさらい</a></li><li><a href="#maisuu">切り札の枚数と、成功した割合</a></li><li><a href="#j">Jと、ほかのマークのA</a></li><li><a href="#hitori">1人で戦うのは、どんなとき？</a></li><li><a href="#tsukaikata">決める前に数える、3つのこと</a></li><li><a href="#data">計算の条件</a></li></ol></div>
+<h2 id="kotae">先に答え</h2>
+<div class="info-box"><p class="info-box-title">この記事で分かること</p><ul><li><strong>切り札が3枚あれば、決めたほうが得です。</strong>成功は73.6%でした。</li><li><strong>2枚だけなら、パスが基本です。</strong>成功は42.9%しかありません。</li><li><strong>3枚でも、Jが1枚も無いと得になりません。</strong>成功は55.3%に下がります。</li><li><strong>1人で戦うのは、Jが2枚そろったとき。</strong>または、切り札のJと、ほかのマークのAがあるときです。</li></ul></div>
+
+<h2 id="rule">言葉と点のおさらい</h2>
+<p>ユーカーは、9からAまでの24枚を使い、5枚ずつ配る2人組のゲームです。切り札のJがいちばん強く、同じ色のもう1枚のJが2番目になります。くわしい決まりは、<a href="https://pagat.com/euchre/euchre.html">世界のトランプを集めたpagat.comの解説</a>にもまとまっています。</p>
+<ul><li>決めた組が3回か4回取ると1点。5回全部なら2点。</li><li>1人で戦って5回全部取ると4点。</li><li>決めた組が3回取れなければ、相手に2点。</li></ul>
+<p>1点をねらって、失敗すると2点を失います。だから、「半分くらい成功しそう」では足りません。<strong>1点と2点だけで考えると、3回に2回の成功が分かれ目</strong>になります。</p>
+
+<h2 id="maisuu">切り札の枚数と、成功した割合</h2>
+<p>親の左どなりの人に、手札を見ずに毎回「決める」と言わせました。表の札は相手の親に入るので、決める側にとってはきびしい席です。点は、相手に取られた2点をマイナスとして数えています。</p>
+<div class="info-box"><p class="info-box-title">切り札の枚数と、決めて成功した割合</p><svg viewBox="0 0 340 160" role="img" aria-label="切り札の枚数と、決めて成功した割合" font-size="13" fill="#4a3524" style="width:100%;max-width:560px;height:auto;display:block"><text x="0" y="20">0枚</text><path d="M52 5h36.8q4 0 4 4v13q0 4 -4 4H52z" fill="#c9b99a"/><text x="99.8" y="20" font-weight="700" stroke="#fffaf0" stroke-width="4" paint-order="stroke">17.9%</text><text x="0" y="52">1枚</text><path d="M52 37h48.3q4 0 4 4v13q0 4 -4 4H52z" fill="#c9b99a"/><text x="111.3" y="52" font-weight="700" stroke="#fffaf0" stroke-width="4" paint-order="stroke">22.9%</text><text x="0" y="84">2枚</text><path d="M52 69h93.7q4 0 4 4v13q0 4 -4 4H52z" fill="#c9b99a"/><text x="156.7" y="84" font-weight="700" stroke="#fffaf0" stroke-width="4" paint-order="stroke">42.9%</text><text x="0" y="116">3枚</text><path d="M52 101h163.8q4 0 4 4v13q0 4 -4 4H52z" fill="#2c5f7c"/><text x="226.8" y="116" font-weight="700" stroke="#fffaf0" stroke-width="4" paint-order="stroke">73.6%</text><text x="0" y="148">4枚</text><path d="M52 133h218.9q4 0 4 4v13q0 4 -4 4H52z" fill="#2c5f7c"/><text x="281.9" y="148" font-weight="700" stroke="#fffaf0" stroke-width="4" paint-order="stroke">97.8%</text></svg></div>
+<div class="table-wrap"><table class="card-table"><thead><tr><th>手札の切り札</th><th>調べた回数</th><th>成功</th><th>1回あたりの点</th></tr></thead><tbody><tr><td>0枚</td><td class="card-num">1,856</td><td class="card-num">17.9%</td><td class="card-num">−1.46点</td></tr><tr><td>1枚</td><td class="card-num">4,231</td><td class="card-num">22.9%</td><td class="card-num">−1.29点</td></tr><tr><td>2枚</td><td class="card-num">3,024</td><td class="card-num">42.9%</td><td class="card-num">−0.67点</td></tr><tr><td>3枚</td><td class="card-num">796</td><td class="card-num">73.6%</td><td class="card-num">+0.34点</td></tr><tr><td>4枚</td><td class="card-num">90</td><td class="card-num">97.8%</td><td class="card-num">+1.19点</td></tr></tbody></table></div>
+<p>点がプラスに変わるのは、3枚からです。同じ色のJも、切り札1枚として数えてください。</p>
+
+<h2 id="j">Jと、ほかのマークのA</h2>
+<p>同じ枚数でも、中身で大きく変わります。</p>
+<div class="table-wrap"><table class="card-table"><thead><tr><th>手札</th><th>成功</th><th>1回あたりの点</th></tr></thead><tbody><tr><td>切り札3枚・切り札のJあり</td><td class="card-num">90.3%</td><td class="card-num">+0.94点</td></tr><tr><td>切り札3枚・同じ色のJだけ</td><td class="card-num">67.9%</td><td class="card-num">+0.10点</td></tr><tr><td>切り札3枚・Jなし</td><td class="card-num">55.3%</td><td class="card-num">−0.27点</td></tr><tr><td>切り札2枚・切り札のJあり</td><td class="card-num">60.1%</td><td class="card-num">−0.12点</td></tr><tr><td>切り札2枚・同じ色のJだけ</td><td class="card-num">40.8%</td><td class="card-num">−0.74点</td></tr><tr><td>切り札2枚・Jなし</td><td class="card-num">33.8%</td><td class="card-num">−0.96点</td></tr></tbody></table></div>
+<p>3枚のうち1枚が切り札のJなら、成功は90.3%。迷わず決めてよい手札です。</p>
+<p>切り札でないマークのAも、たよりになります。切り札が2枚のとき、Aが無ければ成功は35.7%。Aが1枚で48.8%、2枚で63.7%まで上がり、ほぼ五分になりました。</p>
+
+<h2 id="hitori">1人で戦うのは、どんなとき？</h2>
+<p>切り札が3枚以上ある手札で、<strong>まったく同じ配り</strong>を「2人で戦う」「1人で戦う」の両方で進めて、点をくらべました。</p>
+<div class="table-wrap"><table class="card-table"><thead><tr><th>手札</th><th>2人で戦う</th><th>1人で戦う</th><th>4点が取れた</th></tr></thead><tbody><tr><td>切り札3枚・J2枚</td><td class="card-num">+1.26点</td><td class="card-num"><strong>+1.77点</strong></td><td class="card-num">28.0%</td></tr><tr><td>切り札3枚・切り札のJとA</td><td class="card-num">+0.97点</td><td class="card-num"><strong>+1.51点</strong></td><td class="card-num">26.0%</td></tr><tr><td>切り札3枚・切り札のJだけ</td><td class="card-num">+0.49点</td><td class="card-num">+0.36点</td><td class="card-num">3.7%</td></tr><tr><td>切り札3枚・同じ色のJだけ</td><td class="card-num">−0.01点</td><td class="card-num">−0.46点</td><td class="card-num">2.0%</td></tr><tr><td>切り札3枚・Jなし</td><td class="card-num">−0.27点</td><td class="card-num">−0.66点</td><td class="card-num">1.8%</td></tr><tr><td>切り札4枚・J2枚</td><td class="card-num">+1.59点</td><td class="card-num"><strong>+2.74点</strong></td><td class="card-num">58.1%</td></tr><tr><td>切り札4枚・切り札のJ</td><td class="card-num">+1.26点</td><td class="card-num"><strong>+2.09点</strong></td><td class="card-num">39.3%</td></tr><tr><td>切り札4枚・Jなし</td><td class="card-num">+0.49点</td><td class="card-num">+0.06点</td><td class="card-num">1.2%</td></tr></tbody></table></div>
+<p>「A」は、切り札ではないマークのAです。太字は、1人のほうが得だった手札です。</p>
+<p>アメリカの入門書シリーズの<a href="https://www.dummies.com/article/home-auto-hobbies/games/card-games/general-card-games/how-to-go-alone-in-euchre-193768/">解説</a>では、切り札の上から3枚がそろった手札を、1人で戦う代表の例にあげています。計算してみると、<strong>そこまでそろわなくても、J2枚と切り札がもう1枚あれば得</strong>でした。4点が取れるのは28.0%だけですが、失敗してもたいてい3回は取れて、1点は入るからです。</p>
+<p>反対に、Jが1枚も無いときは、切り札が4枚あっても無理はできません。</p>
+
+<h2 id="tsukaikata">決める前に数える、3つのこと</h2>
+<ol><li><strong>切り札は3枚あるか。</strong>同じ色のJも入れて数えます。</li><li><strong>その中にJはあるか。</strong>無ければ、もう1枚強い札がほしいところです。</li><li><strong>表の札は、だれの物になるか。</strong>味方が親なら強くなり、相手が親なら相手の切り札が1枚ふえます。</li></ol>
+<p>1人で戦うかどうかは、そのあとで考えれば間に合います。点で大きく負けているときは、少し早めに勝負をかけてもよいでしょう。</p>
+
+<h2 id="data">計算の条件</h2>
+<p>4人ともCPU「つよい」と同じ考え方で札を出しています。調べたのは、親の左どなりの席で、1周目に決めたときだけです。自分が親なら、表の札が手に入り、いらない札も捨てられるので、この表よりよい結果になります。</p>
+<p>切り札4枚の手札は90回しか出ていないので、細かい数字は目安です。</p>
+<h3>計算に使ったもの</h3><ul><li><code>hub/public/play/euchre/engine.js</code> — ルールとCPU（ゲームと同じもの）</li><li><code>hub/analysis/euchre/run.cjs</code> — 配りごとの実験</li></ul>
+<a href="/games/euchre" class="cta">ユーカーであそぶ<span class="cta-sub">無料・登録不要。CPU3段階、オンラインは最大4人</span></a>
+
+
+
+
+
+
+
+    <div class="author-box">
+      <p class="author-label">この記事について</p>
+      <p class="author-name">ボドゲ広場</p>
+      <p class="author-bio">このサイトで遊べるゲームを、自分たちで解析して書いています。計算結果の数字は、すべて公開しているプログラムの出力です。先行研究は、本文に出どころを書いています。読み切れなかったものは、読み切れなかったと書いています。</p>
+    </div>
+
+    <div class="related">
+      <p class="related-title">関連記事</p>
+      <div class="related-list">
+        <a class="related-link" href="/blog/spades-complete-analysis.html">スペードは、何回と宣言するのが得か</a>
+        <a class="related-link" href="/blog/hearts-complete-analysis.html">ハーツの解析</a>
+        <a class="related-link" href="/blog/trump-games-guide.html">トランプゲームの選び方ガイド</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- site-nav -->
+  <nav class="site-nav">
+      <div class="site-nav-col">
+        <p>収録ゲーム</p>
+        <a href="/games/bomb">BOMB</a>
+        <a href="/games/pig-tail">ぶたのしっぽ</a>
+        <a href="/games/keiba">バーチャル競馬</a>
+        <a href="/games/page-one">ページワン</a>
+        <a href="/games/coup">謀略</a>
+        <a href="/games/shinkei">神経衰弱</a>
+        <a href="/games/koikoi">花札 こいこい</a>
+        <a href="/games/reversi">リバーシ</a>
+        <a href="/games/mancala">マンカラ</a>
+        <a href="/games/morris">ナインメンズモリス</a>
+        <a href="/games/backgammon">バックギャモン</a>
+        <a href="/games/kabe">かべで通せんぼ</a>
+        <a href="/games/kaisen">海戦ゲーム</a>
+        <a href="/games/shimabiraki">しまびらき</a>
+        <a href="/games/machinami">まちなみタイル</a>
+        <a href="/games/xiangqi">中国象棋</a>
+        <a href="/games/jungle">闘獣棋</a>
+        <a href="/games/renju">連珠</a>
+        <a href="/games/konane">コナネ</a>
+        <a href="/games/pachisi">パチーシ</a>
+        <a href="/games/napoleon">ナポレオン</a>
+        <a href="/games/euchre">ユーカー</a>
+        <a href="/games/cribbage">クリベッジ</a>
+        <a href="/games/gofish">ゴーフィッシュ</a>
+        <a href="/games/dobon">ドボン</a>
+        <a href="/games/chess">チェス</a>
+        <a href="/games/shogi">将棋</a>
+        <a href="/games/checkers">チェッカー</a>
+        <a href="/games/go9">9路囲碁</a>
+        <a href="/games/hasami">はさみ将棋</a>
+        <a href="/games/tenohira">てのひら将棋</a>
+        <a href="/games/hearts">ハーツ</a>
+        <a href="/games/spades">スペード</a>
+        <a href="/games/ginrummy">ジンラミー</a>
+        <a href="/games/speed">スピード</a>
+        <a href="/games/minishogi">ミニ将棋</a>
+        <a href="/games/obake">おばけ合戦</a>
+        <a href="/games/blokus">かどつなぎ</a>
+        <a href="/games/hex">ヘックス</a>
+        <a href="/games/connect4">四目並べ</a>
+        <a href="/games/gomoku">五目並べ</a>
+        <a href="/games/marubatsu">まるばつ</a>
+        <a href="/games/daifugo">大富豪</a>
+        <a href="/games/babanuki">ババ抜き</a>
+        <a href="/games/sevens">7並べ</a>
+        <a href="/games/sugoroku">すごろく</a>
+        <a href="/games/poko-light">ポコっとライト</a>
+        <a href="/games/solitaire">ソリティア</a>
+        <a href="/games/hitblow">ヒットアンドブロー</a>
+        <a href="/games/yacht">ヤッツィー</a>
+        <a href="/games/blackjack">ブラックジャック</a>
+        <a href="/games/tripeaks">トライピークス</a>
+        <a href="/games/pyramid">ピラミッド</a>
+        <a href="/games/picross">お絵かきロジック</a>
+        <a href="/games/15puzzle">15パズル</a>
+        <a href="/games/2048">2048</a>
+        <a href="/games/mine">マインスイーパ</a>
+        <a href="/games/sudoku">ナンプレ</a>
+        <a href="/games/freecell">フリーセル</a>
+        <a href="/games/spider">スパイダーソリティア</a>
+        <a href="/games/neko">ねこさがし</a>
+      </div>
+      <div class="site-nav-col">
+        <p>ゲームを探す</p>
+        <a href="/list/">収録ゲーム一覧</a>
+        <a href="/list/hitori">ひとりで遊べる</a>
+        <a href="/list/minna">みんなで遊べる</a>
+        <a href="/list/online">オンライン対戦</a>
+        <a href="/list/trump">トランプゲーム</a>
+        <a href="/list/party">ブラフ・パーティー</a>
+      </div>
+      <div class="site-nav-col">
+        <p>ルール・攻略</p>
+        <a href="/blog/daifugo-rules.html">大富豪のルール完全ガイド</a>
+        <a href="/blog/sevens-rules.html">7並べのルールと勝ち方</a>
+        <a href="/blog/babanuki-rules.html">ババ抜きのルールとコツ</a>
+        <a href="/blog/pageone-rules.html">ページワンのルール</a>
+        <a href="/blog/trump-games-guide.html">トランプゲームの選び方</a>
+        <a href="/blog/friends-online-boardgame.html">友達と遊ぶ方法</a>
+        <a href="/blog/hitori-himatsubushi-game.html">ひとりの暇つぶしゲーム14選</a>
+      </div>
+      <div class="site-nav-col">
+        <p>サイト情報</p>
+        <a href="/research">研究室</a>
+        <a href="/blog/">ブログ</a>
+        <a href="/about">企業情報</a>
+        <a href="/privacy-policy">プライバシーポリシー</a>
+        <a href="/terms">利用規約</a>
+        <a href="/contact">お問い合わせ</a>
+      </div>
+  </nav>
+  <!-- /site-nav -->
+  <footer>
+    <p class="footer-logo">ボドゲ広場</p>
+    <div class="footer-links">
+      <a href="/">トップ</a>
+      <a href="/blog/">ブログ</a>
+      <a href="/about">運営者情報</a>
+      <a href="/privacy-policy">プライバシーポリシー</a>
+      <a href="/terms">利用規約</a>
+      <a href="/contact">お問い合わせ</a>
+    </div>
+    <p class="footer-copy">© 2026 ボドゲ広場</p>
+  </footer>
+</body>
+</html>
