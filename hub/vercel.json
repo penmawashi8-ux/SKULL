@@ -117,7 +117,7 @@
   ],
   "rewrites": [
     {
-      "source": "/games/:id(backgammon|chess|xiangqi|chaturanga|brazilian|tablut|chinesecheckers|dominoes|minibridge|twotenjack|goninkan|casino|crazyeights|jungle|renju|konane|pachisi|napoleon|euchre|cribbage|gofish|dobon|shogi|checkers|go9|hasami|tenohira|hearts|spades|ginrummy|speed|kabe|kaisen|shimabiraki|machinami|minishogi|koikoi|obake|blokus|hex|bomb|pig-tail|keiba|page-one|coup|poko-light|shinkei|reversi|mancala|morris|connect4|gomoku|marubatsu|sugoroku|daifugo|babanuki|sevens|sudoku|mine|2048|15puzzle|picross|pyramid|tripeaks|blackjack|yacht|hitblow|solitaire|freecell|spider|neko)",
+      "source": "/games/:id(backgammon|chess|xiangqi|ur|baghchal|musashi|janggi|makruk|daut|fiftyone|pinochle|hanaawase|liarsdice|chaturanga|brazilian|tablut|chinesecheckers|dominoes|minibridge|twotenjack|goninkan|casino|crazyeights|jungle|renju|konane|pachisi|napoleon|euchre|cribbage|gofish|dobon|shogi|checkers|go9|hasami|tenohira|hearts|spades|ginrummy|speed|kabe|kaisen|shimabiraki|machinami|minishogi|koikoi|obake|blokus|hex|bomb|pig-tail|keiba|page-one|coup|poko-light|shinkei|reversi|mancala|morris|connect4|gomoku|marubatsu|sugoroku|daifugo|babanuki|sevens|sudoku|mine|2048|15puzzle|picross|pyramid|tripeaks|blackjack|yacht|hitblow|solitaire|freecell|spider|neko)",
       "destination": "/games/:id.html"
     },
     {

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<!-- ゲーム本体（iframe埋め込み用）。SEO上の正規ページは /games/ur 側。 -->
+<meta name="robots" content="noindex" />
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+<title>ウルのゲーム｜ボドゲ広場</title>
+<link rel="stylesheet" href="/play/lib/cardtable.css">
+<style>
+.ur { display: flex; align-items: center; gap: 8px; } .ur .seat { flex: 0 0 108px; } .ur .wt { flex: 1; min-width: 0; font-size: 12px; font-weight: 700; } .ur .wt svg { display: block; width: 100%; max-width: 190px; height: auto; margin-top: 2px; } .ub { width: 100%; height: auto; display: block; margin: 8px 0; } .nw { border: 2px solid #4a3524; border-radius: 9px; background: #ffd273; font: inherit; font-weight: 900; padding: 5px 10px; cursor: pointer; color: #33261b; }
+.can { cursor: pointer; } .halo { fill: none; stroke: #f0b429; stroke-width: 2; animation: hl 1s infinite alternate; } @keyframes hl { to { stroke: #c7372f; } } .th { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 36px; margin: 6px 0; font-size: 13px; font-weight: 700; } .th b { font-size: 26px; } .dz { display: inline-flex; gap: 4px; } .dz svg { width: 28px; }
+</style>
+</head>
+<body>
+<!-- 画面は /play/lib/cardtable.js が組み立てる。ルールとCPUは engine.js -->
+<!-- あそびかた（/play/lib/rules.js が読む） -->
+<template id="rules-body">
+<p class="goal">4500年ほど前のメソポタミアで遊ばれた、2人用のすごろくです。自分の駒<b>7つ</b>を、先に全部上がらせたら勝ちです。</p>
+  <h3>すすめかた</h3>
+  <ol>
+    <li>三角のさいころを4つふります。<b>印の付いた角</b>が上を向いた数（0〜4）だけ進めます。</li>
+    <li>駒を1つ選んで動かします。新しい駒を盤に出してもかまいません。自分の駒がいるマスには止まれません。</li>
+    <li>動かせる駒があるときは、必ず動かします。0が出たときや、動かせないときは、相手の番になります。</li>
+    <li>道は14マスです。はじめの4マスと終わりの2マスは<b>自分だけ</b>の道、まん中の8マスは<b>2人とも</b>通ります。</li>
+  </ol>
+  <h3>取ると花のマス</h3>
+  <ul>
+    <li>まん中の道で、相手の駒がいるマスに止まると、その駒を<b>ふり出しにもどせます</b>。</li>
+    <li><b>花のマス</b>に止まると、もう1回ふれます。</li>
+    <li>まん中の道にある花のマスは<b>安全地帯</b>です。ここにいる駒は取られません。相手がいるときは、止まれません。</li>
+    <li>上がるには、<b>ちょうどの目</b>がいります。</li>
+  </ul>
+  <h3>このルールについて</h3>
+  <ul>
+    <li>ウルの王墓で見つかった盤を、紀元前177年ごろの粘土板の記録をもとに、大英博物館のアーヴィング・フィンケルさんがよみがえらせた遊び方です。道すじなどには、ほかの説もあります。</li>
+  </ul>
+</template>
+
+<script src="/play/lib/icons.js"></script>
+<script src="/play/lib/sfx.js"></script>
+<script src="/play/lib/peerjs.min.js"></script>
+<script src="/play/lib/p2p.js"></script>
+<script src="/play/lib/resume.js"></script>
+<script src="/play/lib/cardtable.js"></script>
+<script src="/play/ur/engine.js"></script>
+<script>
+(() => {
+  'use strict';
+  const E = window.Ur;
+  const esc = (t) => String(t).replace(/[&<>"]/g, ''), RK = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'], SN = ['スペード', 'ハート', 'ダイヤ', 'クラブ'], ico = (x, s) => '<i class="su s' + s + '">' + x.suitSvg(s) + '</i>';
+  const on = (x, p) => (x.phase === 'play' && !x.holding && E.actors(x.S).includes(p) ? ' on' : ''), others = (x) => Array.from({ length: E.n - 1 }, (_, i) => (x.me + i + 1) % E.n);
+
+  const COL = ['#fff6e2', '#2e4a63'], RIM = ['#7a4a1c', '#0f1d2b'], cell = (p, i) => (i < 5 ? [4 - i, p ? 0 : 2] : i < 13 ? [i - 5, 1] : [20 - i, p ? 0 : 2]);           // 手前が p=0
+  const rose = (x, y) => Array.from({ length: 8 }, (_, k) => '<ellipse cx="' + (x + 10) + '" cy="' + (y + 5) + '" rx="1.900" ry="4.200" transform="rotate(' + k * 45 + ' ' + (x + 10) + ' ' + (y + 10) + ')" fill="' + (k % 2 ? '#c7372f' : '#f6e7c8') + '" stroke="#4a3524" stroke-width=".4"/>').join('') + '<circle cx="' + (x + 10) + '" cy="' + (y + 10) + '" r="1.900" fill="#33261b"/>';
+  const dots = (x, y) => [[5.500, 5.500], [14.500, 5.500], [10, 10], [5.500, 14.500], [14.500, 14.500]].map(([a, b]) => '<circle cx="' + (x + a) + '" cy="' + (y + b) + '" r="1.300" fill="#a86a2e" opacity=".5"/>').join('');
+  const pc = (x, y, c, k, r) => '<g' + (k !== undefined ? ' data-k="' + k + '" class="can" role="button" aria-label="駒を動かす"' : '') + ' transform="translate(' + x + ' ' + y + ')">' + (k !== undefined ? '<rect width="20" height="20" fill="#fff" opacity=".01"/><circle class="halo" cx="10" cy="10" r="9"/>' : '') + '<circle cx="10" cy="11" r="' + (r || 7.200) + '" fill="#33261b" opacity=".5"/><circle cx="10" cy="10" r="' + (r || 7.200) + '" fill="' + COL[c] + '" stroke="' + RIM[c] + '" stroke-width="1.100"/>' + [[0, 0], [-3, -3], [3, -3], [-3, 3], [3, 3]].map(([a, b]) => '<circle cx="' + (10 + a) + '" cy="' + (10 + b) + '" r="1.100" fill="' + (c ? '#fff6e2' : '#2e4a63') + '"/>').join('') + '</g>';
+  const dice = (S) => (S.sh ? '<span class="dz">' + S.sh.map((u) => '<svg viewBox="0 0 20 18"><path d="M10 1.500 18.500 16.500H1.500Z" fill="#f6e7c8" stroke="#4a3524" stroke-width="1.300" stroke-linejoin="round"/>' + (u ? '<circle cx="10" cy="6" r="2.300" fill="#c7372f"/>' : '<path d="M10 9v5M7 14.300h6" stroke="#a86a2e" stroke-width="1"/>') + '</svg>').join('') + '</span>' : '');
+  BGCards({
+    id: 'ur', en: 'Royal Game of Ur', title: 'ウルのゲーム', sub: '4500年前の王の墓から見つかった、世界でいちばん古い盤ゲームのひとつ。<br />取って、取られて、花のマスをうばい合います。',
+    engine: E, levels: ['よわい', 'ふつう', 'つよい'], unit: '上がった駒',
+    options: [{ key: 'few', name: '駒を4つずつ', tag: '短い勝負', def: false, desc: '7つではなく、4つを先に上がらせたら勝ちにします。' }],
+    board(x) {
+      const S = x.S, me = x.me, L = x.can && S.ph === 'move' ? E.moves(S) : [], a = S.act; let h = '<path d="M0 0H80V20H120V0H160V60H120V40H80V60H0Z" fill="none" stroke="#4a3524" stroke-width="4" stroke-linejoin="round"/>';
+      const sq = (p, i) => { const [c, r] = cell(p, i), X = c * 20, Y = r * 20; h += '<rect x="' + X + '" y="' + Y + '" width="20" height="20" fill="' + (E.flower(i) ? '#f3c98a' : i > 4 && i < 13 ? '#e8b974' : p ? '#cfd9e0' : '#fbeac8') + '" stroke="#4a3524" stroke-width=".9"/>' + (E.flower(i) ? rose(X, Y) : dots(X, Y)); };
+      for (let i = 1; i < 15; i++) { sq(0, i); if (i < 5 || i > 12) sq(1, i); }
+      if (a && a[1] === 'm' && a[3] < E.HOME) { const [c, r] = cell(a[0] ^ me, a[3]); h += '<rect x="' + (c * 20 + 1) + '" y="' + (r * 20 + 1) + '" width="18" height="18" fill="none" stroke="#f0b429" stroke-width="2.200"/>'; }
+      for (const v of L) { const t = E.to(S, me, v, S.v); if (t < E.HOME) { const [c, r] = cell(0, t); h += '<circle cx="' + (c * 20 + 10) + '" cy="' + (r * 20 + 10) + '" r="' + (S.pos[me ^ 1].includes(t) && E.both(t) ? 9 : 3) + '" fill="' + (S.pos[me ^ 1].includes(t) && E.both(t) ? 'none' : '#1f6b4f') + '" stroke="' + (S.pos[me ^ 1].includes(t) && E.both(t) ? '#c7372f' : '#fff') + '" stroke-width="1.600"/>'; } }
+      for (const p of [me ^ 1, me]) S.pos[p].forEach((z, i) => { if (z < 1 || z >= E.HOME) return; const [c, r] = cell(p ^ me, z); h += pc(c * 20, r * 20, p ^ me, L.includes(i) ? i : undefined); });
+      const row = (p) => { const w = S.pos[p].filter((z) => !z).length, i = L.find((v) => !S.pos[me][v]); return '<div class="ur"><div class="seat' + on(x, p) + '">' + esc(x.names[p]) + '<small>上がり ' + E.home(S, p) + '/' + S.pos[p].length + '</small></div>' + '<div class="wt">' + (p === me && i !== undefined ? '<button class="nw" data-k="' + i + '">新しい駒を出す</button>' : '<small>まだ ' + w + '個</small>') + '<svg viewBox="0 0 ' + Math.max(1, S.pos[p].length) * 14 + ' 16">' + Array.from({ length: w }, (_, k) => pc(k * 14 - 3, -2, p ^ me, undefined, 5.600)).join('') + '</svg></div></div>'; };
+      return row(me ^ 1) + '<svg class="ub" viewBox="-3 -3 166 66" aria-label="盤">' + h + '</svg><div class="th">' + (S.v >= 0 ? dice(S) + '<b>' + S.v + '</b>' + (S.ph === 'roll' && a && a[1] === 'm' && E.flower(a[3]) ? '<span>花のマス！</span>' : '') : '<span>さいころをふって始めます</span>') + '</div>' + row(me);
+    },
+    hand: () => '',
+    acts: (x) => (x.can && x.S.ph === 'roll' ? [{ k: 'r', t: 'さいころをふる', go: true }] : []),
+    press(x, k) { const m = k === 'r' ? 'r' : +k; if (E.ok(x.S, x.me, m)) return { move: m }; return { bad: x.S.ph === 'roll' ? '先に、さいころをふってください' : 'その駒は、いま動かせません' }; },
+    say(x) {
+      const S = x.S, a = S.act, n = x.names[S.turn]; if (S.ph === 'move') { if (!E.moves(S).length) return (S.turn === x.me ? '' : n + 'は') + S.v + (S.v ? '。動かせる駒がありません' : '。お休みです'); return x.can ? S.v + 'が出ました。動かす駒を選んでください' : n + 'は' + S.v; }
+      const w = a && a[1] === 'm' ? (a[4] ? (a[0] === x.me ? '相手の駒を、ふり出しにもどしました！' : 'あなたの駒が、ふり出しにもどされました！') : a[3] === E.HOME ? (a[0] === x.me ? '1つ上がりました！' : n + 'の駒が上がりました。') : '') : ''; return x.can ? w + (a && a[0] === x.me && a[1] === 'm' ? '花のマス！ もう1回ふれます' : 'あなたの番です') : w || n + 'の番です';
+    },
+    hold: (S) => (S.act && S.act[1] === 'm' && S.act[4] ? 900 : 0), sound: (a, S, p, m) => (m === 'r' ? 'deal' : S.act[4] || S.act[3] === E.HOME ? 'collect' : S.act[1] === 'm' ? 'place' : 'pick'), wait: (l, S) => (S.ph === 'roll' ? 520 : 760),
+    note: () => '手前の道が、あなたの道です。左へ進んでから、まん中の道を右へ進み、手前にもどって上がります。',
+  });
+})();
+</script>
+<!-- 駄菓子屋レトロ: もとの指定を後ろから塗り替える -->
+<style>:root{--g-strong:#7a4a1c;--g-on:#ffffff;--g-pale:#f3dcb4}</style>
+<link rel="stylesheet" href="/play/lib/theme-b.css">
+<script src="/play/lib/fit.js"></script>
+<script src="/play/lib/icons-auto.js"></script>
+<script src="/play/lib/rules.js"></script>
+</body>
+</html>

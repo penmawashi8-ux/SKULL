@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<!-- ゲーム本体（iframe埋め込み用）。SEO上の正規ページは /games/fiftyone 側。 -->
+<meta name="robots" content="noindex" />
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+<title>51｜ボドゲ広場</title>
+<link rel="stylesheet" href="/play/lib/cardtable.css">
+<style>
+.fr { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; } .fr .seat { min-width: 0; padding: 4px 2px; } .mid { display: flex; justify-content: center; align-items: center; gap: 16px; margin: 10px 0; text-align: center; } .mid small { display: block; font-size: 11px; margin-top: 4px; } .su { display: inline-block; width: 14px; height: 14px; vertical-align: -2px; margin: 0 1px; } .su svg { width: 100%; height: 100%; fill: currentColor; } .s1, .s2 { color: #c1352f; } .backs { display: flex; justify-content: center; margin-top: 5px; min-height: 32px; padding-left: 8px; } .backs .ct { margin-left: -8px; } .ct.tiny { width: 24px; font-size: 11px; border-width: 1.5px; border-radius: 3px; } .ct.tiny svg { margin-top: 0; } .mg { white-space: nowrap; } .mg .ct.tiny { width: 21px; margin: 0; font-size: 10px; } .seat.don { background: #ffb39b; border-color: #b5472a; }
+.cap { font-size: 12px; font-weight: 700; text-align: center; margin: 10px 0 4px; } .fd { display: flex; justify-content: center; gap: 6px; padding: 8px; border-radius: 12px; background: rgba(44, 106, 134, .16); margin-bottom: 10px; } .fd .ct { width: 54px; font-size: 21px; } .ct.sel { transform: translateY(-6px); outline: 3px solid #f0b429; } .mebar { display: flex; align-items: center; gap: 8px; } .wt { flex: 1; font-size: 13px; font-weight: 700; } .wt b { font-size: 20px; margin-right: 4px; } .sumtable s { color: #b3261e; } #acts { flex-wrap: wrap; } #acts .ctl-btn { flex: 1 1 40%; }
+</style>
+</head>
+<body>
+<!-- 画面は /play/lib/cardtable.js が組み立てる。ルールとCPUは engine.js -->
+<!-- あそびかた（/play/lib/rules.js が読む） -->
+<template id="rules-body">
+<p class="goal">同じマークの札を<b>5枚</b>そろえて、合計を大きくします。いちばん高いのは A・K・Q・J・10 の<b>51点</b>です。</p>
+  <h3>すすめかた</h3>
+  <ol>
+    <li>4人に5枚ずつ配り、場に5枚を表で並べます。</li>
+    <li>自分の番に、手札1枚と場札1枚を<b>取りかえます</b>。</li>
+    <li>2周目からは、次のことも選べます。<b>5枚とも取りかえる</b>。場札を<b>流して</b>、新しい5枚に替える。何もせず<b>パス</b>する。</li>
+    <li>5枚とも同じマークになったら、自分の番に<b>ストップ</b>と言えます。ほかの3人が1回ずつ動いてから、全員の手札を見せます。</li>
+  </ol>
+  <h3>点の数え方</h3>
+  <ul>
+    <li>A は11点、K・Q・J は10点、ほかは数字どおりです。5枚が同じマークでなければ、0点です。</li>
+    <li>5回の合計で競います。</li>
+    <li>ストップと言った人は、<b>だれかに並ばれるか、上回られると0点</b>になります。</li>
+  </ul>
+  <h3>このサイトの決まり</h3>
+  <ul>
+    <li>流すのも1回の番に数えます。流したすぐあとの人は、続けて流せません。</li>
+    <li>ジョーカーは使いません。10周しても、だれもストップしなければ、そこで全員の手札を見せます。</li>
+  </ul>
+</template>
+
+<script src="/play/lib/icons.js"></script>
+<script src="/play/lib/sfx.js"></script>
+<script src="/play/lib/peerjs.min.js"></script>
+<script src="/play/lib/p2p.js"></script>
+<script src="/play/lib/resume.js"></script>
+<script src="/play/lib/cardtable.js"></script>
+<script src="/play/fiftyone/engine.js"></script>
+<script>
+(() => {
+  'use strict';
+  const E = window.FiftyOne;
+  const esc = (t) => String(t).replace(/[&<>"]/g, ''), RK = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'], SN = ['スペード', 'ハート', 'ダイヤ', 'クラブ'], ico = (x, s) => '<i class="su s' + s + '">' + x.suitSvg(s) + '</i>';
+  const on = (x, p) => (x.phase === 'play' && !x.holding && E.actors(x.S).includes(p) ? ' on' : ''), others = (x) => Array.from({ length: E.n - 1 }, (_, i) => (x.me + i + 1) % E.n);
+
+  const open = (S) => S.ph === 'end', seat = (x, p) => { const S = x.S; return '<div class="seat' + on(x, p) + (S.stop === p ? ' don' : '') + '">' + esc(x.names[p]) + '<small>' + S.sc[p] + '点' + (S.stop === p ? '・ストップ' : '') + '</small></div>'; };
+  const best = (h) => { let b = [0, 0, 0]; for (let s = 0; s < 4; s++) { const a = h.filter((c) => E.su(c) === s), v = a.reduce((x, c) => x + E.pt(c), 0); if (a.length > b[1] || (a.length === b[1] && v > b[0])) b = [v, a.length, s]; } return b; };
+  const res = (x) => { const m = x.S.sum; return '<table class="sumtable"><tr><th></th><th>手札</th><th>この回</th><th>合計</th></tr>' + [0, 1, 2, 3].map((p) => '<tr' + (p === x.me ? ' class="me"' : '') + '><td>' + esc(x.names[p]) + (m.stop === p ? '<br /><small>ストップ</small>' : '') + '</td><td class="mg">' + x.S.h[p].map((c) => x.card(c, { cls: 'tiny' })).join('') + '</td><td>' + (m.stop === p && m.bad ? '<s>' + m.v[p] + '</s> 0' : m.add[p]) + '</td><td>' + x.S.sc[p] + '</td></tr>').join('') + '</table>'; };
+  const kind = (x) => { const m = x.S.sum; return m.stop < 0 ? '10周したので、ここまで' : x.names[m.stop] + 'のストップ' + (m.bad ? 'は失敗…' : 'が成功！'); };
+  BGCards({
+    id: 'fiftyone', en: 'Fifty-One', title: '51', sub: '同じマークを5枚集めて、51点をめざす。ストップのタイミングが勝負です。<br />4人で遊びます。足りない席にはCPUが入ります。',
+    engine: E, levels: ['よわい', 'ふつう', 'つよい'],
+    options: [{ key: 'long', name: '10回勝負', tag: '長めの勝負', def: false, desc: '5回ではなく、10回の合計で競います。' }],
+    board(x) {
+      const S = x.S, sh = x.sel[0], b = best(S.h[x.me]), v = E.val(S.h[x.me]);
+      return '<div class="fr">' + others(x).map((p) => '<div>' + seat(x, p) + '<div class="backs">' + S.h[p].map((c) => (open(S) ? x.card(c, { cls: 'tiny' }) : x.card(-1, { cls: 'sm' }))).join('') + '</div></div>').join('') + '</div><p class="cap">場札（山の残り ' + S.pile.length + '枚）</p><div class="fd">' + S.f.map((c) => x.card(c, { key: 'f' + c, cls: (x.sel.includes('f' + c) ? 'sel' : '') + (sh !== undefined && x.can ? ' ok' : '') })).join('') + '</div><div class="mebar">' + seat(x, x.me) + '<div class="wt">' + (v ? '<b>' + v + '点</b>そろっています' : ico(x, b[2]) + SN[b[2]] + 'が' + b[1] + '枚・' + b[0] + '点ぶん') + '</div></div>';
+    },
+    hand: (x) => x.S.h[x.me].map((c) => x.card(c, { key: c, cls: (x.sel.includes(String(c)) ? 'sel' : '') + (x.can ? '' : ' dim') })).join(''),
+    acts(x) { const S = x.S; if (!x.can) return []; const f = E.first(S), v = E.val(S.h[x.me]); return [{ k: 'S', t: 'ストップ' + (v ? '（' + v + '点）' : ''), go: v > 0, off: f || !v || S.stop >= 0 }, { k: 'all', t: '5枚とも交換', off: f }, { k: 'nx', t: '流す', off: f || S.fl }, { k: 'no', t: 'パス', off: f }]; },
+    press(x, k) {
+      if (!/^f?\d+$/.test(k)) { return E.ok(x.S, x.me, k) ? { move: k } : { bad: E.first(x.S) ? '1周目は、1枚の交換だけです' : 'いまは選べません' }; }
+      const f = k[0] === 'f', o = x.sel.find((z) => (z[0] === 'f') !== f); if (x.sel.includes(k)) return { sel: x.sel.filter((z) => z !== k) }; if (o === undefined) return { sel: [k] }; return { move: 'x' + (f ? o : k) + '-' + (f ? k : o).slice(1) };
+    },
+    say(x) { const S = x.S, a = S.act, n = x.names[S.turn]; if (open(S)) return kind(x); const w = a && a[0] !== x.me ? x.names[a[0]] + (a[1] === 'S' ? 'がストップ！ ' : a[1] === 'all' ? 'は5枚とも交換。' : a[1] === 'nx' ? 'が場札を流しました。' : a[1] === 'no' ? 'はパス。' : 'は1枚交換。') : ''; return x.can ? (S.stop >= 0 ? w + '最後の1回です' : w + (x.sel.length ? (x.sel[0][0] === 'f' ? '出す手札を選んでください' : 'ほしい場札を選んでください') : '取りかえる札を選んでください')) : w + n + 'の番です'; },
+    hold: (S) => (S.ph === 'end' ? 2200 : S.act && S.act[1] === 'S' ? 1300 : 0), sound: (a, S, p, m) => (p < 0 || m === 'nx' ? 'deal' : m === 'S' || S.ph === 'end' ? 'collect' : m === 'no' ? 'pick' : 'place'), wait: () => 850,
+    summary: (x) => (open(x.S) ? { title: kind(x), html: res(x) } : null), finalHtml: (r, x, table) => res(x) + table(r),
+    note: (x) => x.S.deal + 1 + '/' + E.rounds(x.opt) + '回目・' + (Math.min(E.LAPS, Math.floor(x.S.tn / 4) + 1)) + '周目。手札と場札を1枚ずつタップすると、取りかえます。',
+  });
+})();
+</script>
+<!-- 駄菓子屋レトロ: もとの指定を後ろから塗り替える -->
+<style>:root{--g-strong:#2c6a86;--g-on:#ffffff;--g-pale:#cfe6ef}</style>
+<link rel="stylesheet" href="/play/lib/theme-b.css">
+<script src="/play/lib/fit.js"></script>
+<script src="/play/lib/icons-auto.js"></script>
+<script src="/play/lib/rules.js"></script>
+</body>
+</html>

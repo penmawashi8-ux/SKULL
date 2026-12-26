@@ -10,6 +10,7 @@
 //   qleft                     静止探索で、check() の手を何手まで広げるか（既定 3）
 //   k1, k2                    局面のハッシュ（32ビット2つ）
 //   over() → null | 整数      その場で勝負がついていれば手番から見た値（無ければ省く）
+//   draw() → 整数          同じ局面にもどったときの値（引き分けでないゲームだけ）
 //   stuck(ply) → 整数         指せる手が無いときの値
 (function (global) {
   'use strict';
@@ -43,7 +44,7 @@
     function ab(d, a, b, ply, nul) {
       if (tick()) return 0;
       const e = P.over && P.over(ply); if (e != null) return e;
-      if (ply && o.rep !== false) for (let i = path.length - 2; i >= 0 && i >= path.length - 40; i -= 2) if (path[i] === P.k1) return o.draw || 0;
+      if (ply && o.rep !== false) for (let i = path.length - 2; i >= 0 && i >= path.length - 40; i -= 2) if (path[i] === P.k1) return P.draw ? P.draw() : o.draw || 0;
       const chk = P.check(); if (chk) d++;
       if (d <= 0) return quiet(a, b, ply, P.qleft || 3);
       const i = (P.k1 >>> 0) & (TTN - 1), hit = ttK[i] === P.k2; let tm = 0;

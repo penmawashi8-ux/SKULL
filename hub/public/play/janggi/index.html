@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<!-- ゲーム本体（iframe埋め込み用）。SEO上の正規ページは /games/janggi 側。 -->
+<meta name="robots" content="noindex" />
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+<title>チャンギ｜ボドゲ広場</title>
+<link rel="stylesheet" href="/play/lib/table.css">
+<style>
+.board-wrap.cross .sq.last { fill: #ffe27a; } .board-wrap.cross .sq.chk { fill: #f2a08e; } .gl { fill: none; stroke: #4a3524; stroke-width: .7; }
+</style>
+</head>
+<body>
+<!-- 画面は /play/lib/table.js が組み立てる。ルールとCPUは engine.js -->
+<!-- あそびかた（/play/lib/rules.js が読む） -->
+<template id="rules-body">
+<p class="goal">相手の<b>王</b>（楚・漢）を、逃げられなくしたら勝ちです。駒は線の<b>交わった所</b>に置きます。</p>
+  <h3>駒の動き</h3>
+  <ul>
+    <li><b>車</b>：たてか横に、どこまでも。</li>
+    <li><b>包</b>：たてか横に、駒を<b>ちょうど1つ飛びこえて</b>進みます。動くだけのときも、飛びこえる駒がいります。包は包を飛びこえられず、包で包は取れません。</li>
+    <li><b>馬</b>：たてか横に1つ、続けてななめに1つ。</li>
+    <li><b>象</b>：たてか横に1つ、続けてななめに2つ。馬も象も、通り道に駒があると進めません。</li>
+    <li><b>士</b>と<b>王</b>：線にそって1つ。×印の「宮」から出られません。</li>
+    <li><b>兵・卒</b>：前か横に1つ。はじめから横に動けます。下がれません。</li>
+    <li>宮の中の<b>ななめの線</b>は、車・包・兵卒も使えます。</li>
+  </ul>
+  <h3>中国象棋とちがうところ</h3>
+  <ul>
+    <li>川がありません。象も兵も、盤のどこへでも行けます。</li>
+    <li>動かしたくないときは、<b>パス</b>で休めます。王手をかけられているときは休めません。</li>
+  </ul>
+  <h3>点で決まるとき</h3>
+  <ul>
+    <li>引き分けはありません。<b>2人が続けて休む</b>、同じ局面が3回出る、50手ずつ駒を取らない。このどれかで、残った駒の点の多いほうが勝ちです。</li>
+    <li>車13・包7・馬5・象3・士3・兵卒2。後手の<b>漢</b>には、先手の得をうめる<b>1.5点</b>が足されます。</li>
+  </ul>
+  <h3>設定</h3>
+  <ul>
+    <li><b>馬と象の並び</b>：本場では、対局のたびに馬と象の順を選びます。入れると、並びがくじで決まります。</li>
+    <li><b>向かい合いで決まる</b>：王と王が間に何も無いまま向かい合い、次の手でも離れなかったら、そこで点を数えます。昔ながらの決まりです。</li>
+  </ul>
+</template>
+
+<script src="/play/lib/icons.js"></script>
+<script src="/play/lib/sfx.js"></script>
+<script src="/play/lib/peerjs.min.js"></script>
+<script src="/play/lib/p2p.js"></script>
+<script src="/play/lib/resume.js"></script>
+<script src="/play/lib/search.js"></script>
+<script src="/play/janggi/engine.js"></script>
+<script src="/play/lib/table.js"></script>
+<script>
+(() => {
+  'use strict';
+  const E = window.Janggi, K = [['', '楚', '士', '象', '馬', '車', '包', '卒'], ['', '漢', '士', '象', '馬', '車', '包', '兵']], ch = (p) => K[p >> 3][p & 7], NUM = '一二三四五六七八九十';
+  const pos = (s) => '１２３４５６７８９'[8 - s % 9] + 'の' + NUM[(s / 9) | 0], pt = (S, p) => E.pts(S)[p], R = ['', 9.2, 6.600, 7.700, 7.700, 8.300, 7.700, 6.600];
+  const oct = (r) => 'M' + Array.from({ length: 8 }, (_, i) => { const a = (i + 0.5) * Math.PI / 4; return (10 + Math.cos(a) * r * 1.05).toFixed(1) + ' ' + (10 + Math.sin(a) * r * 1.05).toFixed(1); }).join('L') + 'Z';
+  BGTable({
+    id: 'janggi', en: 'Janggi', title: 'チャンギ', sub: '川のない、韓国の将棋。「包」は駒を飛びこえないと動けません。<br />先手は楚、後手は漢です。',
+    engine: E, engineUrl: '/play/janggi/engine.js', cols: 9, rows: 10, look: 'cross', pass: true, sides: ['楚', '漢'], levels: ['よわい', 'ふつう', 'つよい', '最強'],
+    options: [{ key: 'mix', name: '馬と象の並びを変える', tag: 'くじ', def: false, desc: '本場では、馬と象の順を対局のたびに選びます。入れると、おたがいの並びがくじで決まります。' }, { key: 'bik', name: '向かい合いで決まる', tag: '昔ながら', def: false, desc: '王と王が、間に駒の無いまま向かい合い、次の手でも離れなければ、その場で点を数えて勝ち負けを決めます。' }],
+    under() { const p = (i) => 10 + i * 20; let d = ''; for (let r = 0; r < 10; r++) d += 'M10 ' + p(r) + 'H170'; for (let c = 0; c < 9; c++) d += 'M' + p(c) + ' 10V190'; for (const y of [10, 150]) d += 'M70 ' + y + 'l40 40M110 ' + y + 'l-40 40'; return '<path class="gl" d="' + d + '"/>'; },
+    at: (S, c) => S[c],
+    piece(p) { const b = p >> 3, q = p & 7, k = b ? '#b3261e' : '#1f6b4f', r = R[q], f = r * 1.18; return '<path d="' + oct(r) + '" transform="translate(0 .9)" fill="#4a3524" opacity=".5"/><path d="' + oct(r) + '" fill="#fbeac8" stroke="' + k + '" stroke-width="1.100"/><text x="10" y="' + (10 + f * 0.36).toFixed(1) + '" text-anchor="middle" font-size="' + f.toFixed(1) + '" font-weight="900" fill="' + k + '">' + ch(p) + '</text>'; },
+    check: (S) => (E.inCheck(S) ? E.king(S, S[90]) : -1),
+    alert: ({ S, opt }) => (E.inCheck(S) ? '王手です！' : S[92] === 1 ? '相手は休みました。あなたも休むと、点の多いほうが勝ちです' : opt && opt.bik && E.face(S) ? '王が向かい合いました。このままなら、点で決まります' : ''),
+    why({ S }, c) { if (!S[c] || S[c] >> 3 !== S[90]) return ''; return E.inCheck(S) ? '王手を防ぐ手しか指せません' : (S[c] & 7) === 6 ? '包は、駒を1つ飛びこえないと動けません' : 'その駒は、いま動けません'; },
+    took: (S, N, m) => m !== 'pass' && !!S[m >> 7],
+    moveName: (m, S) => (m === 'pass' ? '休みました' : ch(S[m & 127]) + 'を' + pos(m >> 7) + 'へ'),
+    info: ({ S }, p) => '点 ' + pt(S, p) + (p ? '（うち後手の分1.5）' : ''),
+    note: ({ S, mode, mySide }) => (S[91] >= 70 ? 'あと' + Math.ceil((100 - S[91]) / 2) + '手ずつ、駒を取らないと、点の多いほうが勝ちになります。' : (mode === 'pvp' ? '' : 'あなたは' + (mySide ? '漢（赤）' : '楚（緑）') + 'です。') + '宮のななめの線は、車・包・兵卒も通れます。'),
+    reason: (r, W, O) => (r.why === 'mate' ? O + 'の王は、もう逃げられません。' : { bik: '王が向かい合ったままになりました。', pass: '2人続けて休みました。', fifty: '50手ずつ、駒を取りませんでした。', rep: '同じ局面が3回出ました。' }[r.why] + '点は、楚 ' + r.v[0] + '・漢 ' + r.v[1] + ' です。'),
+  });
+})();
+</script>
+<!-- 駄菓子屋レトロ: もとの指定を後ろから塗り替える -->
+<style>:root{--g-strong:#2f7a5b;--g-on:#ffffff;--g-pale:#d5ebdc}</style>
+<link rel="stylesheet" href="/play/lib/theme-b.css">
+<script src="/play/lib/fit.js"></script>
+<script src="/play/lib/icons-auto.js"></script>
+<script src="/play/lib/rules.js"></script>
+</body>
+</html>

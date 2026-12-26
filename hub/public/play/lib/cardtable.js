@@ -11,6 +11,7 @@
 //   ok(S, p, m) → bool   その手が指せるか
 //   apply(S, p, m) → S'  S は書き換えない
 //   auto(S) → null | { m, ms }   だれも選ばずに進むこと（次の配りなど）と、それまでの間
+//                        key を付けると「締め切り」になる。それまでは席の人も動けて、だれかが動いても時間は延びない
 //   over(S) → null | { score: [..], rank: [..] }   rank は 0 が1位
 //   think(S, p, level, opt) → m   CPUの手
 (function (global) {
@@ -87,7 +88,7 @@
     const E = g.engine, N = E.n, MAX = g.maxPlayers || N; g.options = g.options || []; page(g, MAX);
     const sfx = (n, a) => { try { bgSfx.play(n, a); } catch (e) { /* 音が出ないだけ */ } };
     let set = {}, opt = {}, log = [], S = null, me = 0, mode = 'cpu', level = 2, phase = 'menu', epoch = 0, net = null, over = null;
-    let sel = [], queue = [], holding = false, holdT = 0, sent = false, cpuT = 0, autoT = 0, idleT = 0, summed = false, auth = null, liveAt = 0;   // auth: 部屋の主が決めた最新の局面（画面の S は、見せる間のぶん遅れる）
+    let sel = [], queue = [], holding = false, holdT = 0, sent = false, cpuT = 0, autoT = 0, idleT = 0, summed = false, auth = null, liveAt = 0, winK = null, winAt = 0;   // auth: 部屋の主が決めた最新の局面（画面の S は、見せる間のぶん遅れる）
     let seats = [], seatOf = {}, names = [];                  // seats[p]: 'me' | 'cpu' | 'net'
     for (const o of g.options) set[o.key] = !!o.def;
     const online = () => mode === 'online', boss = () => !online() || !!(net && net.isHost), shown = (id) => !$(id).classList.contains('hidden');
@@ -138,7 +139,7 @@
       if (phase !== 'play') return; const r = E.over(S); if (r) { finish(r); return; }
       draw(); clearTimeout(cpuT); clearTimeout(autoT); clearTimeout(idleT); if (!boss()) return;
       const e = epoch, n = log.length, live = (f) => () => { if (e === epoch && phase === 'play' && n === log.length && !queue.length) { if (holding) return; f(); } };
-      const a = E.auto && E.auto(S); if (a) { autoT = setTimeout(live(() => { liveAt = 0; commit(-1, a.m); }), a.ms); return; }
+      const a = E.auto && E.auto(S); if (a && a.key !== undefined) { if (winK !== a.key) { winK = a.key; winAt = Date.now() + a.ms; } autoT = setTimeout(live(() => { liveAt = 0; commit(-1, a.m); }), Math.max(0, winAt - Date.now())); } else if (a) { autoT = setTimeout(live(() => { liveAt = 0; commit(-1, a.m); }), a.ms); return; }
       const A = E.actors(S), bots = A.filter((p) => seats[p] === 'cpu');
       if (bots.length) { const p = bots[Math.floor(Math.random() * bots.length)], w = () => (g.wait ? g.wait(level, S, p) : 650); let ms; if (g.live) { if (!liveAt) liveAt = Date.now() + w(); ms = Math.max(120, liveAt - Date.now()); } else ms = w(); cpuT = setTimeout(live(() => { liveAt = 0; const m = E.think(S, p, level, opt); if (m !== null && m !== undefined) commit(p, m); else after(); }), ms); }
       const far = A.filter((p) => seats[p] === 'net'); if (far.length && !g.live) idleT = setTimeout(live(() => { for (const p of far) if (E.actors(S).includes(p)) commit(p, E.think(S, p, 2, opt)); }), 60000);   // 1分動かない人の番は、1回だけ代わりに進める
@@ -158,7 +159,7 @@
     function begin(o, mySeat, kinds) {
       epoch++; for (const t of [cpuT, autoT, holdT, idleT]) clearTimeout(t); opt = o; me = mySeat; seats = kinds; let k = 0;
       names = kinds.map((x, p) => (p === mySeat ? 'あなた' : x === 'cpu' ? 'CPU' + (kinds.filter((y) => y === 'cpu').length > 1 ? ' ' + 'ABCDE'[k++] : '') : MAX > 2 ? 'プレイヤー' + (kinds.slice(0, p + 1).filter((y) => y !== 'cpu').length) : '相手'));
-      log = []; queue = []; sel = []; holding = false; sent = false; summed = false; over = null; later = null; S = auth = E.start(opt); liveAt = 0; phase = 'play';
+      log = []; queue = []; sel = []; holding = false; sent = false; summed = false; over = null; later = null; S = auth = E.start(opt); liveAt = 0; winK = null; phase = 'play';
       for (const i of ['overlay', 'sum-ov', 'menu']) $(i).classList.add('hidden'); $('game').classList.remove('hidden'); sfx('deal'); after();
     }
     const newOpt = () => { const o = { seed: Math.floor(Math.random() * 2 ** 31) }; for (const x of g.options) o[x.key] = set[x.key]; return o; };

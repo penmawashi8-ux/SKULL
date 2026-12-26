@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>チャンギは先手が有利か。1.5点の意味｜韓国将棋を点と詰みで解析 - ボドゲ広場</title>
+  <meta name="description" content="韓国の将棋「チャンギ」には引き分けが無く、後手に1.5点が足されます。同じ強さの960局では、先手の勝ちが46.1%。1.5点があると無いとで、何局の勝ち負けが変わるかを数えました。" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://boardgamecat.com/blog/janggi-complete-analysis.html" />
+  <meta property="og:title" content="チャンギは先手が有利か。1.5点の意味｜韓国将棋を点と詰みで解析 - ボドゲ広場" />
+  <meta property="og:description" content="韓国の将棋「チャンギ」には引き分けが無く、後手に1.5点が足されます。同じ強さの960局では、先手の勝ちが46.1%。1.5点があると無いとで、何局の勝ち負けが変わるかを数えました。" />
+  <meta property="og:image" content="https://boardgamecat.com/og-image.png" />
+  <meta property="og:locale" content="ja_JP" />
+  <link rel="canonical" href="https://boardgamecat.com/blog/janggi-complete-analysis.html" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5436923510883200" crossorigin="anonymous"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "チャンギは先手が有利か。1.5点の意味｜韓国将棋を点と詰みで解析",
+  "description": "韓国の将棋「チャンギ」には引き分けが無く、後手に1.5点が足されます。同じ強さの960局では、先手の勝ちが46.1%。1.5点があると無いとで、何局の勝ち負けが変わるかを数えました。",
+  "url": "https://boardgamecat.com/blog/janggi-complete-analysis.html",
+  "datePublished": "2026-12-26",
+  "dateModified": "2026-12-26",
+  "inLanguage": "ja",
+  "author": {
+    "@type": "Person",
+    "name": "ねこまる",
+    "url": "https://boardgamecat.com/about"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "ボドゲ広場",
+    "url": "https://boardgamecat.com"
+  },
+  "about": {
+    "@type": "Game",
+    "name": "チャンギ",
+    "url": "https://boardgamecat.com/games/janggi"
+  }
+}
+  </script>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #fffaf0; color: #4a3524; font-family: 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif; line-height: 1.8; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    header { background: #fffaf0; border-bottom: 2px solid rgba(74,53,36,0.17); padding: 14px 20px; position: sticky; top: 0; z-index: 10;  }
+    .header-inner { max-width: 720px; margin: 0 auto; display: flex; align-items: center; gap: 8px; }
+    .breadcrumb-link { font-size: 12px; color: #543f2b; }
+    .breadcrumb-link:hover { color: #633a18; }
+    .sep { color: #4c4235; font-size: 12px; }
+    .current-bc { font-size: 12px; color: #543f2b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .container { max-width: 720px; margin: 0 auto; padding: 0 20px 80px; }
+    .article-header { padding: 36px 0 28px; }
+    .tag { display: inline-block; font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: #633a18; background: #fb923c1a; border: 1px solid #fb923c4d; padding: 3px 10px; border-radius: 20px; margin-bottom: 14px; }
+    h1 { font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; font-size: 24px; font-weight: 900; color: #4a3524; line-height: 1.55; margin-bottom: 14px; }
+    .meta { font-size: 11px; color: #543f2b; }
+    .divider { height: 1px; background: linear-gradient(to right, transparent, rgba(74,53,36,0.24), transparent); margin: 0 0 28px; }
+    .lead { font-size: 14px; color: #856d42; background: #fffaf0; border-left: 3px solid #c6732f; padding: 14px 16px; border-radius: 0 8px 8px 0; margin-bottom: 32px; line-height: 1.8; }
+    .toc { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin-bottom: 32px; }
+    .toc-title { font-size: 11px; letter-spacing: 0.15em; color: #633a18; margin-bottom: 10px; font-weight: 700; }
+    .toc ol { padding-left: 20px; margin: 0; }
+    .toc li { font-size: 13px; color: #514328; margin-bottom: 5px; }
+    .toc a:hover { color: #4a3524; }
+    h2 { font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; font-size: 18px; font-weight: 700; color: #4a3524; margin: 36px 0 12px; padding-left: 12px; border-left: 3px solid #c6732f; line-height: 1.5; scroll-margin-top: 70px; }
+    h3 { font-size: 15px; font-weight: 700; color: #514328; margin: 24px 0 8px; }
+    p { font-size: 14px; color: #514328; margin-bottom: 16px; line-height: 1.85; }
+    ul, ol { padding-left: 22px; margin-bottom: 16px; }
+    li { font-size: 14px; color: #514328; margin-bottom: 6px; line-height: 1.8; }
+    strong { color: #514328; }
+    .info-box { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin: 20px 0; }
+    .info-box-title { font-size: 11px; letter-spacing: 0.15em; color: #633a18; margin-bottom: 10px; font-weight: 700; }
+    .table-wrap { overflow-x: auto; margin: 20px 0 28px; }
+    .card-table { width: 100%; border-collapse: collapse; min-width: 460px; }
+    .card-table th { font-size: 11px; letter-spacing: 0.1em; color: #633a18; font-weight: 700; padding: 8px 12px; border-bottom: 1px solid #fb923c40; text-align: left; white-space: nowrap; }
+    .card-table td { font-size: 13px; color: #514328; padding: 10px 12px; border-bottom: 1px solid rgba(74,53,36,0.14); line-height: 1.6; vertical-align: top; white-space: nowrap; }
+    .card-table tr:last-child td { border-bottom: none; }
+    .card-num { font-weight: 700; color: #633a18; font-size: 14px; white-space: nowrap; }
+    .hi { color: #633a18; font-weight: 700; }
+    .tip-box { background: #fb923c12; border: 1px solid #fb923c33; border-radius: 14px; padding: 16px 18px; margin: 24px 0; }
+    .tip-label { font-size: 10px; letter-spacing: 0.2em; color: #633a18; font-weight: 700; margin-bottom: 8px; }
+    .tip-box p { font-size: 13px; color: #514328; margin: 0; }
+    .warn-box { background: #fffaf0; border: 1px solid rgba(198, 161, 47, 0.2); border-radius: 14px; padding: 16px 18px; margin: 20px 0; }
+    .warn-label { font-size: 10px; letter-spacing: 0.2em; color: #534314; font-weight: 700; margin-bottom: 8px; }
+    .warn-box p { font-size: 13px; color: #514328; margin: 0; }
+    .diagram { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 12px; padding: 16px 18px; margin: 18px 0; font-size: 14px; line-height: 1.7; color: #856d42; overflow-x: auto; white-space: pre; }
+    .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 5px; font-size: 12px; }
+    .bar-label { width: 58px; text-align: right; color: #543f2b; flex-shrink: 0; }
+    .bar-track { flex: 1; background: #fffaf0; border-radius: 4px; height: 14px; overflow: hidden; }
+    .bar-fill { background: #2f5f8f; height: 100%; border-radius: 4px; }
+    .bar-val { width: 92px; color: #543f2b; font-size: 11px; flex-shrink: 0; }
+    .cta { display: block; background: #ad5a29; color: #fffaf0; text-align: center; padding: 18px 24px; border-radius: 999px; font-weight: 700; font-size: 16px; margin: 36px 0 20px; box-shadow: 3px 3px 0 #4a3524; transition: opacity 0.2s; font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; }
+    .cta:hover { opacity: 0.9; }
+    .cta-sub { font-size: 11px; font-weight: 400; opacity: 0.8; display: block; margin-top: 4px; }
+    .author-box { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin: 32px 0; }
+    .author-label { font-size: 9px; letter-spacing: 0.2em; color: #543f2b; font-weight: 700; margin-bottom: 6px; }
+    .author-name { font-size: 14px; font-weight: 700; color: #4a3524; margin-bottom: 6px; }
+    .author-bio { font-size: 13px; color: #543f2b; line-height: 1.75; margin: 0; }
+    .related { margin-top: 48px; padding-top: 28px; border-top: 1px solid rgba(74,53,36,0.19); }
+    .related-title { font-size: 11px; letter-spacing: 0.2em; color: #543f2b; margin-bottom: 14px; }
+    .related-list { display: flex; flex-direction: column; gap: 10px; }
+    .related-link { background: #fffaf0; border: 1px solid rgba(74,53,36,0.19); border-radius: 14px; padding: 12px 16px; font-size: 13px; color: #856d42; transition: border-color 0.2s; }
+    .related-link:hover { border-color: #fb923c4d; color: #4a3524; }
+    footer { border-top: 2px solid rgba(74,53,36,0.14); padding: 32px 20px; text-align: center; }
+    .footer-logo { font-size: 11px; color: #4e4113; letter-spacing: 0.2em; margin-bottom: 10px; }
+    .footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 20px; margin-bottom: 14px; }
+    .footer-links a { font-size: 11px; color: #543f2b; white-space: nowrap; }
+    .footer-links a:hover { color: #514328; }
+    .footer-copy { font-size: 11px; color: #4f4335; }
+    .site-nav { max-width: 900px; margin: 0 auto 28px; display: flex; flex-wrap: wrap;
+      gap: 24px 40px; text-align: left; }
+    .site-nav-col { min-width: 140px; }
+    .site-nav-col p { font-size: 11px; letter-spacing: 0.12em; color: #543f2b;
+      font-weight: 700; margin-bottom: 8px; }
+    .site-nav-col a { display: block; font-size: 12px; color: #543f2b;
+      line-height: 1.9; white-space: nowrap; }
+    .site-nav-col a:hover { color: #514328; }
+  </style>
+  <!-- retro-theme -->
+  <link rel="stylesheet" href="/blog/article.css" />
+  <style>:root { --accent: #2f5f8f; }</style>
+  <!-- retro-theme -->
+
+  
+  
+  
+  
+  
+  
+  <!-- breadcrumb-jsonld -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ボドゲ広場","item":"https://boardgamecat.com/"},{"@type":"ListItem","position":2,"name":"ブログ","item":"https://boardgamecat.com/blog/"},{"@type":"ListItem","position":3,"name":"チャンギは先手が有利か。1.5点の意味｜韓国将棋を点と詰みで解析","item":"https://boardgamecat.com/blog/janggi-complete-analysis.html"}]}</script>
+  <!-- /breadcrumb-jsonld -->
+</head>
+<body>
+  <style>
+    /* この記事の表は列が多いので、せまい画面でも横に出さずに収める */
+    .card-table { min-width: 0; }
+    .card-table th, .card-table td { padding-left: 7px; padding-right: 7px; }
+    .card-table th { letter-spacing: 0.04em; }
+    .card-table td.card-num { white-space: nowrap; }
+    .card-table th, .card-table td { white-space: normal; }
+    .obfig { padding: 14px 8px; }
+    .kgrid td, .kgrid th { padding: 7px 2px; text-align: center; font-size: 12px; }
+    .card-table.kgrid { min-width: 0; }
+    .knote { font-size: 13px; }
+    .obfig text { font-size: 12px; fill: #514328; }
+  </style>
+
+  <header>
+    <div class="header-inner">
+      <a href="/" class="breadcrumb-link">ボドゲ広場</a>
+      <span class="sep">/</span>
+      <a href="/blog/" class="breadcrumb-link">ブログ</a>
+      <span class="sep">/</span>
+      <span class="current-bc">チャンギは先手が有利か。1.5点の意味</span>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="article-header">
+      <span class="tag">データ解析</span>
+      <h1>チャンギは先手が有利か。<br>1.5点の意味</h1>
+      <p class="meta">2026.12.26 ｜ ボドゲ広場</p>
+    </div>
+    <div class="divider"></div>
+
+    <div class="lead">韓国の将棋「チャンギ」には、引き分けがありません。長引いたら、残った駒の点で勝ち負けを決めます。そのとき、後から指す「漢」には、はじめから1.5点が足されています。この1.5点は、多すぎるのか、少なすぎるのか。同じ強さどうしで960局戦わせました。<strong>先手の「楚」が勝ったのは46.1%。1.5点があるぶん、後手の「漢」が少しだけ多く勝ちました。</strong></div>
+<div class="toc"><p class="toc-title">この記事の内容</p><ol><li><a href="#kotae">先に答え</a></li><li><a href="#rule">1.5点の決まり</a></li><li><a href="#taikyoku">同じ強さで、戦わせる</a></li><li><a href="#ten">1.5点が無かったら</a></li><li><a href="#narabe">馬と象の、並べ方のちがい</a></li><li><a href="#kotsu">遊ぶときのヒント</a></li><li><a href="#data">計算の条件と、分からないこと</a></li></ol></div>
+<h2 id="kotae">先に答え</h2>
+<div class="info-box"><p class="info-box-title">この記事で分かること</p><ul><li><strong>先手は、有利ではありませんでした。</strong>先手の勝ちは46.1%。後手がわずかに多く勝っています。</li><li><strong>29.1%の対局が、点で決まりました。</strong>残りは詰みです。</li><li><strong>1.5点で、勝ち負けが変わったのは43局。</strong>点で決まった279局のうちの15.4%です。</li><li><strong>馬と象の並べ方には、はっきりした差は見えませんでした。</strong></li></ul></div>
+
+<h2 id="rule">1.5点の決まり</h2>
+<p>チャンギの駒には点があります。車が13点、包が7点、馬が5点、象と士が3点、兵・卒が2点。2人とも、合わせて72点から始まります。</p>
+<p>先に指すほうが少し有利と考えられているので、後手の漢に1.5点を足します。半端な0.5点が付いているのは、同点にならないようにするためです。こうして、必ずどちらかが勝つようになっています。<a href="https://en.wikipedia.org/wiki/Janggi">英語版ウィキペディア</a>にも、点の決まりがのっています。</p>
+<p>ここでは、2人続けて休んだとき、同じ局面が3回出たとき、50手ずつ駒を取らなかったときに、点で決めました。大会では、手数や持ち時間で区切ることもあります。</p>
+
+<h2 id="taikyoku">同じ強さで、戦わせる</h2>
+<p>はじめの馬と象の並べ方は、左右それぞれ入れかえられるので、1人4通り、2人で16通りあります。16通りを同じ数ずつ、合わせて960局戦わせました。</p>
+<div class="table-wrap"><table class="card-table"><thead><tr><th>決まり方</th><th>局</th><th>楚（先手）の勝ち</th><th>漢（後手）の勝ち</th></tr></thead><tbody><tr><td>詰み</td><td class="card-num">681</td><td class="card-num">336</td><td class="card-num">345</td></tr><tr><td>点</td><td class="card-num">279</td><td class="card-num">107</td><td class="card-num">172</td></tr><tr><td>合わせて</td><td class="card-num">960</td><td class="card-num">443</td><td class="card-num">517</td></tr></tbody></table></div>
+<p>詰みで決まった対局だけを見ると、先手の勝ちは49.3%。差は、ぶれの中です。点で決まった対局では、1.5点をもらっている漢のほうが多く勝っています。</p>
+
+<h2 id="ten">1.5点が無かったら</h2>
+<p>点で決まった279局を、「1.5点が無い」と考えて数え直しました。</p>
+<div class="table-wrap"><table class="card-table"><thead><tr><th>点の付け方</th><th>楚の勝ち</th><th>漢の勝ち</th><th>同点</th></tr></thead><tbody><tr><td>1.5点あり（本当の決まり）</td><td class="card-num">107</td><td class="card-num">172</td><td class="card-num">0</td></tr><tr><td>1.5点なし</td><td class="card-num">130</td><td class="card-num">129</td><td class="card-num">20</td></tr></tbody></table></div>
+<p>1.5点が無ければ同点だったのは20局。1点差で楚が上だったのは23局です。この43局の勝ちが、漢へ移ったことになります。</p>
+<p>もし1.5点が無く、同点を半分ずつの勝ちと数えると、楚の勝ちは全体で49.6%。ちょうど五分五分に近くなります。この強さのCPUどうしでは、先に動ける得がほとんど無く、1.5点は少し多すぎたことになります。</p>
+<p>1.5点は、駒でいえば兵1つにも足りない小さな点です。それでも、点で決まる勝負の15.4%を動かしていました。<strong>長引いて、駒の数がほとんど同じになったら、攻めなければいけないのは楚</strong>です。漢は、休んでいるだけで勝てます。</p>
+
+<h2 id="narabe">馬と象の、並べ方のちがい</h2>
+<p>並べ方ごとに、その並べ方を使った側の勝率をまとめました。左から順に書いています。</p>
+<div class="table-wrap"><table class="card-table"><thead><tr><th>並べ方</th><th>楚が使ったとき</th><th>漢が使ったとき</th></tr></thead><tbody><tr><td>象馬象馬</td><td class="card-num">50.4%</td><td class="card-num">53.3%</td></tr><tr><td>馬象馬象</td><td class="card-num">47.1%</td><td class="card-num">56.2%</td></tr><tr><td>馬象象馬</td><td class="card-num">45.8%</td><td class="card-num">52.9%</td></tr><tr><td>象馬馬象</td><td class="card-num">41.2%</td><td class="card-num">52.9%</td></tr></tbody></table></div>
+<p>この表の数字には、上下に6ポイントほどのぶれがあります。どれも、はっきり強い、弱いと言えるほどの差ではありません。好きな並べ方で始めて、だいじょうぶです。人どうしの対局では、並べ方ごとに決まった攻め方があるので、慣れた形を1つ持つのがよいでしょう。</p>
+
+<h2 id="kotsu">遊ぶときのヒント</h2>
+<ol><li><strong>終盤は、いつも点を見る。</strong>画面には2人の点が出ています。負けているほうが、攻めなければいけません。</li><li><strong>漢は、同じ駒数なら勝っている。</strong>無理な交換をさけて、王の守りを固めます。</li><li><strong>楚は、2点以上の差を作る。</strong>兵を1つ多く取るだけで、1.5点をこえます。</li><li><strong>交換は、点で考える。</strong>車1つ（13点）は、包2つ（14点）とだいたい同じです。</li></ol>
+
+<h2 id="data">計算の条件と、分からないこと</h2>
+<p>どちらも、1手ごとに同じ数の局面を調べて指しています。はじめの数手だけ、少しばらつきを入れました。勝率のぶれは、全体で上下3ポイントほどです。もっと強い者どうしなら、先に動ける得が大きくなり、1.5点がちょうどよくなるのかもしれません。</p>
+<p>駒の動きが正しいかどうかは、将棋類の強いプログラム「<a href="https://github.com/fairy-stockfish/Fairy-Stockfish">Fairy-Stockfish</a>」が公開している、手の数の答えとくらべてたしかめました。王と王が向かい合うときの決まりをそろえると、3つの局面で、数がぴったり合っています。</p>
+<h3>計算に使ったもの</h3><ul><li><code>hub/public/play/janggi/engine.js</code> — ルールとCPU（ゲームと同じもの）</li><li><code>hub/analysis/janggi/run.cjs</code> — 対局の集計</li></ul>
+<a href="/games/janggi" class="cta">チャンギであそぶ<span class="cta-sub">無料・登録不要。2人の点がいつも見える。CPU4段階、オンライン対戦対応</span></a>
+
+
+
+
+
+
+
+    <div class="author-box">
+      <p class="author-label">この記事について</p>
+      <p class="author-name">ボドゲ広場</p>
+      <p class="author-bio">このサイトで遊べるゲームを、自分たちで解析して書いています。計算結果の数字は、すべて公開しているプログラムの出力です。先行研究は、本文に出どころを書いています。読み切れなかったものは、読み切れなかったと書いています。</p>
+    </div>
+
+    <div class="related">
+      <p class="related-title">関連記事</p>
+      <div class="related-list">
+        <a class="related-link" href="/blog/xiangqi-complete-analysis.html">中国象棋の解析</a>
+        <a class="related-link" href="/blog/makruk-complete-analysis.html">マークルックの解析</a>
+        <a class="related-link" href="/blog/two-player-online-boardgame.html">2人で遊べる無料ゲーム</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- site-nav -->
+  <nav class="site-nav">
+      <div class="site-nav-col">
+        <p>収録ゲーム</p>
+        <a href="/games/bomb">BOMB</a>
+        <a href="/games/pig-tail">ぶたのしっぽ</a>
+        <a href="/games/keiba">バーチャル競馬</a>
+        <a href="/games/page-one">ページワン</a>
+        <a href="/games/coup">謀略</a>
+        <a href="/games/shinkei">神経衰弱</a>
+        <a href="/games/koikoi">花札 こいこい</a>
+        <a href="/games/reversi">リバーシ</a>
+        <a href="/games/mancala">マンカラ</a>
+        <a href="/games/morris">ナインメンズモリス</a>
+        <a href="/games/backgammon">バックギャモン</a>
+        <a href="/games/kabe">かべで通せんぼ</a>
+        <a href="/games/kaisen">海戦ゲーム</a>
+        <a href="/games/shimabiraki">しまびらき</a>
+        <a href="/games/machinami">まちなみタイル</a>
+        <a href="/games/chaturanga">チャトランガ</a>
+        <a href="/games/brazilian">ブラジル式チェッカー</a>
+        <a href="/games/tablut">タブルート</a>
+        <a href="/games/chinesecheckers">チャイニーズチェッカー</a>
+        <a href="/games/dominoes">ドミノ</a>
+        <a href="/games/minibridge">ミニブリッジ</a>
+        <a href="/games/twotenjack">ツーテンジャック</a>
+        <a href="/games/goninkan">ゴニンカン</a>
+        <a href="/games/casino">カシノ</a>
+        <a href="/games/crazyeights">クレイジーエイト</a>
+        <a href="/games/ur">ウルのゲーム</a>
+        <a href="/games/baghchal">バグチャル</a>
+        <a href="/games/musashi">十六むさし</a>
+        <a href="/games/janggi">チャンギ</a>
+        <a href="/games/makruk">マークルック</a>
+        <a href="/games/daut">ダウト</a>
+        <a href="/games/fiftyone">51</a>
+        <a href="/games/pinochle">ピノクル</a>
+        <a href="/games/hanaawase">花合わせ</a>
+        <a href="/games/liarsdice">ライアーズダイス</a>
+        <a href="/games/xiangqi">中国象棋</a>
+        <a href="/games/jungle">闘獣棋</a>
+        <a href="/games/renju">連珠</a>
+        <a href="/games/konane">コナネ</a>
+        <a href="/games/pachisi">パチーシ</a>
+        <a href="/games/napoleon">ナポレオン</a>
+        <a href="/games/euchre">ユーカー</a>
+        <a href="/games/cribbage">クリベッジ</a>
+        <a href="/games/gofish">ゴーフィッシュ</a>
+        <a href="/games/dobon">ドボン</a>
+        <a href="/games/chess">チェス</a>
+        <a href="/games/shogi">将棋</a>
+        <a href="/games/checkers">チェッカー</a>
+        <a href="/games/go9">9路囲碁</a>
+        <a href="/games/hasami">はさみ将棋</a>
+        <a href="/games/tenohira">てのひら将棋</a>
+        <a href="/games/hearts">ハーツ</a>
+        <a href="/games/spades">スペード</a>
+        <a href="/games/ginrummy">ジンラミー</a>
+        <a href="/games/speed">スピード</a>
+        <a href="/games/minishogi">ミニ将棋</a>
+        <a href="/games/obake">おばけ合戦</a>
+        <a href="/games/blokus">かどつなぎ</a>
+        <a href="/games/hex">ヘックス</a>
+        <a href="/games/connect4">四目並べ</a>
+        <a href="/games/gomoku">五目並べ</a>
+        <a href="/games/marubatsu">まるばつ</a>
+        <a href="/games/daifugo">大富豪</a>
+        <a href="/games/babanuki">ババ抜き</a>
+        <a href="/games/sevens">7並べ</a>
+        <a href="/games/sugoroku">すごろく</a>
+        <a href="/games/poko-light">ポコっとライト</a>
+        <a href="/games/solitaire">ソリティア</a>
+        <a href="/games/hitblow">ヒットアンドブロー</a>
+        <a href="/games/yacht">ヤッツィー</a>
+        <a href="/games/blackjack">ブラックジャック</a>
+        <a href="/games/tripeaks">トライピークス</a>
+        <a href="/games/pyramid">ピラミッド</a>
+        <a href="/games/picross">お絵かきロジック</a>
+        <a href="/games/15puzzle">15パズル</a>
+        <a href="/games/2048">2048</a>
+        <a href="/games/mine">マインスイーパ</a>
+        <a href="/games/sudoku">ナンプレ</a>
+        <a href="/games/freecell">フリーセル</a>
+        <a href="/games/spider">スパイダーソリティア</a>
+        <a href="/games/neko">ねこさがし</a>
+      </div>
+      <div class="site-nav-col">
+        <p>ゲームを探す</p>
+        <a href="/list/">収録ゲーム一覧</a>
+        <a href="/list/hitori">ひとりで遊べる</a>
+        <a href="/list/minna">みんなで遊べる</a>
+        <a href="/list/online">オンライン対戦</a>
+        <a href="/list/trump">トランプゲーム</a>
+        <a href="/list/party">ブラフ・パーティー</a>
+      </div>
+      <div class="site-nav-col">
+        <p>ルール・攻略</p>
+        <a href="/blog/daifugo-rules.html">大富豪のルール完全ガイド</a>
+        <a href="/blog/sevens-rules.html">7並べのルールと勝ち方</a>
+        <a href="/blog/babanuki-rules.html">ババ抜きのルールとコツ</a>
+        <a href="/blog/pageone-rules.html">ページワンのルール</a>
+        <a href="/blog/trump-games-guide.html">トランプゲームの選び方</a>
+        <a href="/blog/friends-online-boardgame.html">友達と遊ぶ方法</a>
+        <a href="/blog/hitori-himatsubushi-game.html">ひとりの暇つぶしゲーム14選</a>
+      </div>
+      <div class="site-nav-col">
+        <p>サイト情報</p>
+        <a href="/research">研究室</a>
+        <a href="/blog/">ブログ</a>
+        <a href="/about">企業情報</a>
+        <a href="/privacy-policy">プライバシーポリシー</a>
+        <a href="/terms">利用規約</a>
+        <a href="/contact">お問い合わせ</a>
+      </div>
+  </nav>
+  <!-- /site-nav -->
+  <footer>
+    <p class="footer-logo">ボドゲ広場</p>
+    <div class="footer-links">
+      <a href="/">トップ</a>
+      <a href="/blog/">ブログ</a>
+      <a href="/about">運営者情報</a>
+      <a href="/privacy-policy">プライバシーポリシー</a>
+      <a href="/terms">利用規約</a>
+      <a href="/contact">お問い合わせ</a>
+    </div>
+    <p class="footer-copy">© 2026 ボドゲ広場</p>
+  </footer>
+</body>
+</html>

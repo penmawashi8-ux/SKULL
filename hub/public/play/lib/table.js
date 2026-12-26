@@ -247,7 +247,7 @@
     function newGame(o) {
       stopThink(); epoch++; ending = false; opt = o; moves = []; replay();
       phase = 'play'; busy = false; asking = null; over = null; sel = []; unsure();
-      view = mode === 'pvp' ? 0 : mySide;
+      view = mode === 'pvp' || g.noFlip ? 0 : mySide;
       show(); sfx('deal'); update(); cpuTurn();
     }
     function localStart() { mySide = mode !== 'cpu' ? 0 : side === 'r' ? (Math.random() < 0.5 ? 0 : 1) : +side; newGame(newOpt()); }
@@ -353,7 +353,7 @@
         if (E.result(h, s.opt)) return false;
         for (const o of g.options) if (s.set && typeof s.set[o.key] === 'boolean') set[o.key] = s.set[o.key];
         epoch++; opt = s.opt; moves = s.moves; mode = s.mode; level = s.level | 0; mySide = s.mySide; side = ['0', '1', 'r'].includes(s.side) ? s.side : '0';
-        H = h; S = h[h.length - 1]; setLast(); phase = 'play'; busy = false; view = mode === 'pvp' ? 0 : mySide; syncMenu(); show(); update(); cpuTurn();
+        H = h; S = h[h.length - 1]; setLast(); phase = 'play'; busy = false; view = mode === 'pvp' || g.noFlip ? 0 : mySide; syncMenu(); show(); update(); cpuTurn();
         return true;
       },
     });

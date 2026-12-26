@@ -72,6 +72,16 @@ THEME = {
     'goninkan': ('#cfe1f0', '#2f5f8a'),
     'casino': ('#f6e1bd', '#a0641f'),
     'crazyeights': ('#fbd9c6', '#b0452f'),
+    'ur': ('#f3dcb4', '#7a4a1c'),
+    'baghchal': ('#f9dfbd', '#a8541c'),
+    'musashi': ('#e2dcf2', '#5b4a8c'),
+    'janggi': ('#d5ebdc', '#2f7a5b'),
+    'makruk': ('#f8dfc2', '#b0561f'),
+    'daut': ('#f6d3dc', '#8c2f4a'),
+    'fiftyone': ('#cfe6ef', '#2c6a86'),
+    'pinochle': ('#e3e8c4', '#4a5a1f'),
+    'hanaawase': ('#f3d9dc', '#a3243b'),
+    'liarsdice': ('#f0dfc4', '#6a4b2a'),
     'xiangqi': ('#f4d3c9', '#9c2f2a'),
     'jungle': ('#d2e8d3', '#2f6b4a'),
     'renju': ('#d9dfee', '#3b4a6b'),
@@ -761,6 +771,58 @@ def draw(gid, accent):
     if gid == 'crazyeights':
         # 4つのマークに変わる8
         return (card(36, 24, 48, 68, 0, body=txt(24, 48, '8', 44, A)) + ''.join(f'<circle cx="{x}" cy="{y}" r="13" fill="{CARD}" stroke="{INK}" stroke-width="3.500"/>' + suit(s, x - 4.1, y, .67, c) for x, y, s, c in ((30, 34, SPADE, INK), (90, 34, HEART, '#c1352f'), (30, 84, '<path d="M6.2-7.500 12-.400 6.200 6.700.400-.400Z"/>', '#c1352f'), (90, 84, CLUB, INK))))
+
+    if gid == 'ur':
+        # 花のマスと、三角のさいころ
+        out = ''.join(f'<rect x="{18 + 21 * c}" y="{50 if r else 28}" width="21" height="22" fill="{"#fff3d6" if (r + c) % 2 else "#e2b876"}" stroke="{INK}" stroke-width="3.500"/>' for r in (0, 1) for c in range(4))
+        out += ''.join(f'<ellipse cx="70.500" cy="55" rx="3.200" ry="6" fill="#c1352f" transform="rotate({45 * k} 70.500 61)"/>' for k in range(8)) + f'<circle cx="70.500" cy="61" r="2.800" fill="#f0b429"/>'
+        return out + f'<circle cx="28.500" cy="61" r="7.500" fill="{CARD}" stroke="{INK}" stroke-width="3.200"/><circle cx="49.500" cy="39" r="7.500" fill="{A}" stroke="{INK}" stroke-width="3.200"/><path d="M80 70 100 100H60Z" fill="{A}" stroke="{INK}" stroke-width="4.500" stroke-linejoin="round"/><circle cx="80" cy="79" r="4.500" fill="{CARD}"/>'
+    if gid == 'baghchal':
+        # トラの顔と、線の盤
+        return (f'<path d="M22 22H98V98H22ZM60 22V98M22 60H98M22 22 98 98M98 22 22 98" fill="none" stroke="{INK}" stroke-width="3" opacity=".55"/>' + ''.join(f'<circle cx="{x}" cy="{y}" r="8" fill="{CARD}" stroke="{INK}" stroke-width="3.200"/>' for x, y in ((24, 60), (60, 24), (96, 60), (60, 97)))
+                + f'<path d="M40 48 37 32 51 39H69L83 32 80 48C88 66 78 84 60 84C42 84 32 66 40 48Z" fill="#f0a33a" stroke="{INK}" stroke-width="4.500" stroke-linejoin="round"/><path d="M60 40V52M52 41 54 49M68 41 66 49M38 62H46M82 62H74M41 71 48 69M79 71 72 69" stroke="{INK}" stroke-width="3.500" stroke-linecap="round"/><circle cx="50" cy="59" r="3.500" fill="{INK}"/><circle cx="70" cy="59" r="3.500" fill="{INK}"/><path d="M55 67H65L60 73ZM60 73V77" fill="{INK}" stroke="{INK}" stroke-width="2.500" stroke-linejoin="round"/>')
+    if gid == 'musashi':
+        # 四角い盤の下に、牛部屋の三角
+        return (f'<path d="M30 18H90V72H30ZM60 18V72M30 45H90M30 18 90 72M90 18 30 72M60 72 36 102H84ZM60 72V102M48 87H72" fill="#f7f2ff" stroke="{INK}" stroke-width="3.200" stroke-linejoin="round"/>' + ''.join(f'<circle cx="{x}" cy="{y}" r="6.500" fill="{CARD}" stroke="{INK}" stroke-width="3"/>' for x, y in ((30, 18), (60, 18), (90, 18), (30, 45), (90, 45), (30, 72), (90, 72)))
+                + f'<circle cx="60" cy="47" r="13" fill="{A}" stroke="{INK}" stroke-width="4.200"/><circle cx="60" cy="47" r="5" fill="#f0b429"/>')
+    if gid == 'janggi':
+        # 八角の駒。斜めの線が入った宮
+        def koma(x, y, r, c, t):
+            k = r * .414
+            return f'<path d="M{x - k:.1f} {y - r}H{x + k:.1f}L{x + r} {y - k:.1f}V{y + k:.1f}L{x + k:.1f} {y + r}H{x - k:.1f}L{x - r} {y + k:.1f}V{y - k:.1f}Z" fill="{CARD}" stroke="{INK}" stroke-width="4.500" stroke-linejoin="round"/>' + txt(x, y + r * .42, t, r * 1.15, c)
+        return f'<path d="M24 24H96V96H24ZM60 24V96M24 60H96M24 24 96 96M96 24 24 96" fill="none" stroke="{INK}" stroke-width="3.200" opacity=".6"/>' + koma(76, 78, 19, '#c1352f', '漢') + koma(49, 48, 27, A, '楚')
+    if gid == 'makruk':
+        # 段の付いた塔の形の王と、貝
+        return (f'<path d="M30 98H74L70 86H34ZM37 86C32 70 44 66 44 54H60C60 66 72 70 67 86ZM42 54H62L58 44H46ZM47 44C47 34 52 34 52 20C52 34 57 34 57 44Z" fill="{A}" stroke="{INK}" stroke-width="4.200" stroke-linejoin="round"/><path d="M40 72H64" stroke="{CARD}" stroke-width="3.500" stroke-linecap="round"/>'
+                f'<path d="M74 98C68 82 76 66 88 66C100 66 104 82 98 98Z" fill="{CARD}" stroke="{INK}" stroke-width="4" stroke-linejoin="round"/><path d="M86 72V92M80 78H92M80 86H92" stroke="{INK}" stroke-width="2.600" stroke-linecap="round"/>')
+    if gid == 'daut':
+        # 伏せた札の山に、うたがいの「？」
+        return (card(24, 50, 34, 46, -14, fill=A) + card(38, 50, 34, 46, 4, fill=A) + f'<path d="M46 60 64 62M45 72 63 74M44 84 62 86" stroke="{CARD}" stroke-width="3.500" stroke-linecap="round" opacity=".8"/>'
+                + f'<path d="M58 20H94C101 20 104 24 104 30V48C104 54 101 58 94 58H76L64 68 66 58H58C52 58 49 54 49 48V30C49 24 52 20 58 20Z" fill="{CARD}" stroke="{INK}" stroke-width="4.500" stroke-linejoin="round"/>' + txt(76, 52, '?', 36, '#c1352f'))
+    if gid == 'fiftyone':
+        # 同じマークの5枚の扇と、51
+        out = ''
+        for i in range(5):
+            out += f'<g transform="rotate({-34 + 17 * i} 60 104)"><rect x="46" y="26" width="28" height="42" rx="4" fill="{CARD}" stroke="{INK}" stroke-width="3.600"/>' + suit(HEART, 53.5, 38, 1.05, '#c1352f') + '</g>'
+        return out + f'<circle cx="60" cy="84" r="21" fill="{A}" stroke="{INK}" stroke-width="4.500"/>' + txt(60, 93, '51', 25, CARD)
+    if gid == 'pinochle':
+        # スペードのQとダイヤのJ
+        DIA = '<path d="M6.2-7.500 12-.400 6.200 6.700.400-.400Z"/>'
+        def su(d, x, y, z, c):
+            return f'<g transform="translate({x} {y}) scale({z})" fill="{c}">{d}</g>'
+        return card(26, 26, 36, 54, -9, body=txt(18, 26, 'Q', 24, INK) + suit(SPADE, 10, 39, 1.25, INK)) + card(58, 34, 36, 54, 9, body=txt(18, 26, 'J', 24, '#c1352f') + su(DIA, 10, 39, 1.25, '#c1352f')) + f'<path d="M46 98H74" stroke="{A}" stroke-width="6" stroke-linecap="round"/>'
+    if gid == 'hanaawase':
+        # 桜の札と、短冊
+        out = f'<g transform="rotate(8 78 58)"><rect x="60" y="26" width="36" height="58" rx="5" fill="{CARD}" stroke="{INK}" stroke-width="4.500"/><rect x="71" y="33" width="14" height="44" rx="1.500" fill="#c1352f" stroke="{INK}" stroke-width="2.800"/></g><g transform="rotate(-8 44 60)"><rect x="24" y="30" width="40" height="62" rx="5" fill="{A}" stroke="{INK}" stroke-width="4.500"/>'
+        for x, y, r in ((44, 50, 1), (36, 76, .72), (54, 77, .72)):
+            out += ''.join(f'<ellipse cx="{x}" cy="{y - 6.5 * r:.1f}" rx="{4.6 * r:.1f}" ry="{6 * r:.1f}" fill="#ffd3de" transform="rotate({72 * k} {x} {y})"/>' for k in range(5)) + f'<circle cx="{x}" cy="{y}" r="{2.800 * r:.1f}" fill="#f0b429"/>'
+        return out + '</g>'
+    if gid == 'liarsdice':
+        # カップの下からのぞくさいころ
+        def die(x, y, r, P):
+            return f'<g transform="translate({x} {y}) rotate({r})"><rect x="-12" y="-12" width="24" height="24" rx="5" fill="{CARD}" stroke="{INK}" stroke-width="4"/>' + ''.join(f'<circle cx="{a}" cy="{b}" r="2.600" fill="{INK}"/>' for a, b in P) + '</g>'
+        return (die(33, 86, -8, ((-5, -5), (5, -5), (0, 0), (-5, 5), (5, 5))) + die(62, 90, 6, ((-5, -5), (0, 0), (5, 5))) + f'<g transform="rotate(14 64 50)"><path d="M46 24H82L92 74H36Z" fill="{A}" stroke="{INK}" stroke-width="4.500" stroke-linejoin="round"/><path d="M42 44H86M39 59H89" stroke="#f0b429" stroke-width="4"/><ellipse cx="64" cy="24" rx="18" ry="5" fill="#8d673f" stroke="{INK}" stroke-width="4"/></g>'
+                + f'<circle cx="92" cy="86" r="11" fill="#c1352f" stroke="{INK}" stroke-width="4"/>' + txt(92, 92, '!', 17, CARD))
 
     raise SystemExit('知らないゲーム: ' + gid)
 

@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>花合わせは、役と札の点のどちらをねらうか｜3人花札の解析 - ボドゲ広場</title>
+  <meta name="description" content="3人で遊ぶ花札「花合わせ」を6,000回戦わせました。1回に役ができる見こみや、いちばん値打ちのある札、席の順番の有利不利を数えています。最後に打つ人は、最初の人より平均27点も得でした。" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://boardgamecat.com/blog/hanaawase-complete-analysis.html" />
+  <meta property="og:title" content="花合わせは、役と札の点のどちらをねらうか｜3人花札の解析 - ボドゲ広場" />
+  <meta property="og:description" content="3人で遊ぶ花札「花合わせ」を6,000回戦わせました。1回に役ができる見こみや、いちばん値打ちのある札、席の順番の有利不利を数えています。最後に打つ人は、最初の人より平均27点も得でした。" />
+  <meta property="og:image" content="https://boardgamecat.com/og-image.png" />
+  <meta property="og:locale" content="ja_JP" />
+  <link rel="canonical" href="https://boardgamecat.com/blog/hanaawase-complete-analysis.html" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5436923510883200" crossorigin="anonymous"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "花合わせは、役と札の点のどちらをねらうか｜3人花札の解析",
+  "description": "3人で遊ぶ花札「花合わせ」を6,000回戦わせました。1回に役ができる見こみや、いちばん値打ちのある札、席の順番の有利不利を数えています。最後に打つ人は、最初の人より平均27点も得でした。",
+  "url": "https://boardgamecat.com/blog/hanaawase-complete-analysis.html",
+  "datePublished": "2026-12-26",
+  "dateModified": "2026-12-26",
+  "inLanguage": "ja",
+  "author": {
+    "@type": "Person",
+    "name": "ねこまる",
+    "url": "https://boardgamecat.com/about"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "ボドゲ広場",
+    "url": "https://boardgamecat.com"
+  },
+  "about": {
+    "@type": "Game",
+    "name": "花合わせ",
+    "url": "https://boardgamecat.com/games/hanaawase"
+  }
+}
+  </script>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #fffaf0; color: #4a3524; font-family: 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif; line-height: 1.8; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    header { background: #fffaf0; border-bottom: 2px solid rgba(74,53,36,0.17); padding: 14px 20px; position: sticky; top: 0; z-index: 10;  }
+    .header-inner { max-width: 720px; margin: 0 auto; display: flex; align-items: center; gap: 8px; }
+    .breadcrumb-link { font-size: 12px; color: #543f2b; }
+    .breadcrumb-link:hover { color: #633a18; }
+    .sep { color: #4c4235; font-size: 12px; }
+    .current-bc { font-size: 12px; color: #543f2b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .container { max-width: 720px; margin: 0 auto; padding: 0 20px 80px; }
+    .article-header { padding: 36px 0 28px; }
+    .tag { display: inline-block; font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: #633a18; background: #fb923c1a; border: 1px solid #fb923c4d; padding: 3px 10px; border-radius: 20px; margin-bottom: 14px; }
+    h1 { font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; font-size: 24px; font-weight: 900; color: #4a3524; line-height: 1.55; margin-bottom: 14px; }
+    .meta { font-size: 11px; color: #543f2b; }
+    .divider { height: 1px; background: linear-gradient(to right, transparent, rgba(74,53,36,0.24), transparent); margin: 0 0 28px; }
+    .lead { font-size: 14px; color: #856d42; background: #fffaf0; border-left: 3px solid #c6732f; padding: 14px 16px; border-radius: 0 8px 8px 0; margin-bottom: 32px; line-height: 1.8; }
+    .toc { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin-bottom: 32px; }
+    .toc-title { font-size: 11px; letter-spacing: 0.15em; color: #633a18; margin-bottom: 10px; font-weight: 700; }
+    .toc ol { padding-left: 20px; margin: 0; }
+    .toc li { font-size: 13px; color: #514328; margin-bottom: 5px; }
+    .toc a:hover { color: #4a3524; }
+    h2 { font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; font-size: 18px; font-weight: 700; color: #4a3524; margin: 36px 0 12px; padding-left: 12px; border-left: 3px solid #c6732f; line-height: 1.5; scroll-margin-top: 70px; }
+    h3 { font-size: 15px; font-weight: 700; color: #514328; margin: 24px 0 8px; }
+    p { font-size: 14px; color: #514328; margin-bottom: 16px; line-height: 1.85; }
+    ul, ol { padding-left: 22px; margin-bottom: 16px; }
+    li { font-size: 14px; color: #514328; margin-bottom: 6px; line-height: 1.8; }
+    strong { color: #514328; }
+    .info-box { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin: 20px 0; }
+    .info-box-title { font-size: 11px; letter-spacing: 0.15em; color: #633a18; margin-bottom: 10px; font-weight: 700; }
+    .table-wrap { overflow-x: auto; margin: 20px 0 28px; }
+    .card-table { width: 100%; border-collapse: collapse; min-width: 460px; }
+    .card-table th { font-size: 11px; letter-spacing: 0.1em; color: #633a18; font-weight: 700; padding: 8px 12px; border-bottom: 1px solid #fb923c40; text-align: left; white-space: nowrap; }
+    .card-table td { font-size: 13px; color: #514328; padding: 10px 12px; border-bottom: 1px solid rgba(74,53,36,0.14); line-height: 1.6; vertical-align: top; white-space: nowrap; }
+    .card-table tr:last-child td { border-bottom: none; }
+    .card-num { font-weight: 700; color: #633a18; font-size: 14px; white-space: nowrap; }
+    .hi { color: #633a18; font-weight: 700; }
+    .tip-box { background: #fb923c12; border: 1px solid #fb923c33; border-radius: 14px; padding: 16px 18px; margin: 24px 0; }
+    .tip-label { font-size: 10px; letter-spacing: 0.2em; color: #633a18; font-weight: 700; margin-bottom: 8px; }
+    .tip-box p { font-size: 13px; color: #514328; margin: 0; }
+    .warn-box { background: #fffaf0; border: 1px solid rgba(198, 161, 47, 0.2); border-radius: 14px; padding: 16px 18px; margin: 20px 0; }
+    .warn-label { font-size: 10px; letter-spacing: 0.2em; color: #534314; font-weight: 700; margin-bottom: 8px; }
+    .warn-box p { font-size: 13px; color: #514328; margin: 0; }
+    .diagram { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 12px; padding: 16px 18px; margin: 18px 0; font-size: 14px; line-height: 1.7; color: #856d42; overflow-x: auto; white-space: pre; }
+    .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 5px; font-size: 12px; }
+    .bar-label { width: 58px; text-align: right; color: #543f2b; flex-shrink: 0; }
+    .bar-track { flex: 1; background: #fffaf0; border-radius: 4px; height: 14px; overflow: hidden; }
+    .bar-fill { background: #2f5f8f; height: 100%; border-radius: 4px; }
+    .bar-val { width: 92px; color: #543f2b; font-size: 11px; flex-shrink: 0; }
+    .cta { display: block; background: #ad5a29; color: #fffaf0; text-align: center; padding: 18px 24px; border-radius: 999px; font-weight: 700; font-size: 16px; margin: 36px 0 20px; box-shadow: 3px 3px 0 #4a3524; transition: opacity 0.2s; font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; }
+    .cta:hover { opacity: 0.9; }
+    .cta-sub { font-size: 11px; font-weight: 400; opacity: 0.8; display: block; margin-top: 4px; }
+    .author-box { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin: 32px 0; }
+    .author-label { font-size: 9px; letter-spacing: 0.2em; color: #543f2b; font-weight: 700; margin-bottom: 6px; }
+    .author-name { font-size: 14px; font-weight: 700; color: #4a3524; margin-bottom: 6px; }
+    .author-bio { font-size: 13px; color: #543f2b; line-height: 1.75; margin: 0; }
+    .related { margin-top: 48px; padding-top: 28px; border-top: 1px solid rgba(74,53,36,0.19); }
+    .related-title { font-size: 11px; letter-spacing: 0.2em; color: #543f2b; margin-bottom: 14px; }
+    .related-list { display: flex; flex-direction: column; gap: 10px; }
+    .related-link { background: #fffaf0; border: 1px solid rgba(74,53,36,0.19); border-radius: 14px; padding: 12px 16px; font-size: 13px; color: #856d42; transition: border-color 0.2s; }
+    .related-link:hover { border-color: #fb923c4d; color: #4a3524; }
+    footer { border-top: 2px solid rgba(74,53,36,0.14); padding: 32px 20px; text-align: center; }
+    .footer-logo { font-size: 11px; color: #4e4113; letter-spacing: 0.2em; margin-bottom: 10px; }
+    .footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 20px; margin-bottom: 14px; }
+    .footer-links a { font-size: 11px; color: #543f2b; white-space: nowrap; }
+    .footer-links a:hover { color: #514328; }
+    .footer-copy { font-size: 11px; color: #4f4335; }
+    .site-nav { max-width: 900px; margin: 0 auto 28px; display: flex; flex-wrap: wrap;
+      gap: 24px 40px; text-align: left; }
+    .site-nav-col { min-width: 140px; }
+    .site-nav-col p { font-size: 11px; letter-spacing: 0.12em; color: #543f2b;
+      font-weight: 700; margin-bottom: 8px; }
+    .site-nav-col a { display: block; font-size: 12px; color: #543f2b;
+      line-height: 1.9; white-space: nowrap; }
+    .site-nav-col a:hover { color: #514328; }
+  </style>
+  <!-- retro-theme -->
+  <link rel="stylesheet" href="/blog/article.css" />
+  <style>:root { --accent: #2f5f8f; }</style>
+  <!-- retro-theme -->
+
+  
+  
+  
+  
+  
+  
+  <!-- breadcrumb-jsonld -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ボドゲ広場","item":"https://boardgamecat.com/"},{"@type":"ListItem","position":2,"name":"ブログ","item":"https://boardgamecat.com/blog/"},{"@type":"ListItem","position":3,"name":"花合わせは、役と札の点のどちらをねらうか｜3人花札の解析","item":"https://boardgamecat.com/blog/hanaawase-complete-analysis.html"}]}</script>
+  <!-- /breadcrumb-jsonld -->
+</head>
+<body>
+  <style>
+    /* この記事の表は列が多いので、せまい画面でも横に出さずに収める */
+    .card-table { min-width: 0; }
+    .card-table th, .card-table td { padding-left: 7px; padding-right: 7px; }
+    .card-table th { letter-spacing: 0.04em; }
+    .card-table td.card-num { white-space: nowrap; }
+    .card-table th, .card-table td { white-space: normal; }
+    .obfig { padding: 14px 8px; }
+    .kgrid td, .kgrid th { padding: 7px 2px; text-align: center; font-size: 12px; }
+    .card-table.kgrid { min-width: 0; }
+    .knote { font-size: 13px; }
+    .obfig text { font-size: 12px; fill: #514328; }
+  </style>
+
+  <header>
+    <div class="header-inner">
+      <a href="/" class="breadcrumb-link">ボドゲ広場</a>
+      <span class="sep">/</span>
+      <a href="/blog/" class="breadcrumb-link">ブログ</a>
+      <span class="sep">/</span>
+      <span class="current-bc">花合わせは、役と札の点のどちらをねらうか</span>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="article-header">
+      <span class="tag">データ解析</span>
+      <h1>花合わせは、役と札の点の<br>どちらをねらうか</h1>
+      <p class="meta">2026.12.26 ｜ ボドゲ広場</p>
+    </div>
+    <div class="divider"></div>
+
+    <div class="lead">花合わせは、取った札の点と、役の点の両方で競う、3人の花札です。役を追いかけるべきか、高い札を集めるべきか。6,000回の勝負と、考え方を変えた対局で調べました。<strong>意外なことに、役をねらってもねらわなくても、成績はほとんど変わりませんでした。</strong>はっきり差が出たのは、「何を捨てるか」と「何番目に打つか」です。</div>
+<div class="toc"><p class="toc-title">この記事の内容</p><ol><li><a href="#kotae">先に答え</a></li><li><a href="#rule">調べた決まり</a></li><li><a href="#yaku">役は、どれくらいできるか</a></li><li><a href="#nerai">役をねらうと、得をするのか</a></li><li><a href="#seki">最後に打つ人が、有利</a></li><li><a href="#fuda">いちばんうれしい札</a></li><li><a href="#kotsu">遊ぶときのヒント</a></li><li><a href="#data">計算の条件と、分からないこと</a></li></ol></div>
+<h2 id="kotae">先に答え</h2>
+<div class="info-box"><p class="info-box-title">この記事で分かること</p><ul><li><strong>役は、追いかけるものではなく、できるもの。</strong>役をまったく考えない人とも、差は見えませんでした。</li><li><strong>捨てる札を気にしないと、1回に5.3点の損。</strong>考え方のちがいで、いちばん大きな差です。</li><li><strong>最後に打つ人が有利。</strong>平均+14.2点。最初に打つ人は−12.5点でした。</li><li><strong>いちばんうれしい札は、桜に幕。</strong>取った人は、平均で27.2点勝っていました。</li></ul></div>
+
+<h2 id="rule">調べた決まり</h2>
+<p>3人に7枚ずつ、場に6枚。手札から1枚、山から1枚を出して、同じ月の札を取ります。札の点は、光が20点、タネが10点、短冊が5点、カスが1点で、全部で264点。3人の平均は88点です。</p>
+<p>取った札の点から88を引き、役があれば、その点をほかの2人からもらいます。決まりと役の点は<a href="https://ja.wikipedia.org/wiki/%E8%8A%B1%E5%90%88%E3%82%8F%E3%81%9B">ウィキペディアの「花合わせ」</a>に合わせました。もっと決まりの多い<a href="https://www.nintendo.com/jp/others/hanafuda_kabufuda/howtoplay/88/index.html">「八八」</a>も、同じ88点を基準にする遊びです。</p>
+
+<h2 id="yaku">役は、どれくらいできるか</h2>
+<p>考える力が同じ3人で6,000回。だれかにその役ができた割合です。</p>
+<div class="table-wrap"><table class="card-table"><thead><tr><th>役</th><th>1人からもらう点</th><th>だれかにできた割合</th></tr></thead><tbody><tr><td>桐島</td><td class="card-num">20点</td><td class="card-num">28.9%</td></tr><tr><td>藤島</td><td class="card-num">20点</td><td class="card-num">28.7%</td></tr><tr><td>雨島</td><td class="card-num">20点</td><td class="card-num">28.4%</td></tr><tr><td>花見で一杯</td><td class="card-num">20点</td><td class="card-num">21.7%</td></tr><tr><td>月見で一杯</td><td class="card-num">20点</td><td class="card-num">21.7%</td></tr><tr><td>草短</td><td class="card-num">20点</td><td class="card-num">10.2%</td></tr><tr><td>青短</td><td class="card-num">40点</td><td class="card-num">9.9%</td></tr><tr><td>赤短</td><td class="card-num">40点</td><td class="card-num">9.8%</td></tr><tr><td>猪鹿蝶</td><td class="card-num">20点</td><td class="card-num">9.7%</td></tr><tr><td>のみ</td><td class="card-num">30点</td><td class="card-num">9.3%</td></tr><tr><td>表菅原</td><td class="card-num">30点</td><td class="card-num">9.0%</td></tr><tr><td>松桐坊主</td><td class="card-num">20点</td><td class="card-num">6.7%</td></tr><tr><td>六短</td><td class="card-num">30点</td><td class="card-num">6.5%</td></tr><tr><td>四光</td><td class="card-num">60点</td><td class="card-num">1.9%</td></tr><tr><td>七短</td><td class="card-num">40点</td><td class="card-num">1.1%</td></tr><tr><td>五光</td><td class="card-num">200点</td><td class="card-num">0.8%</td></tr></tbody></table></div>
+<p>よくできるのは、同じ月の4枚を全部取る「島」の役と、2枚でできる「花見で一杯」「月見で一杯」。赤短・青短・草短・猪鹿蝶は、どれも10回に1度ほどです。五光は133回に1度でした。</p>
+<p>1回の勝負でできる役は、3人合わせて平均2.0個。だれにも役ができないのは、8.8%だけです。</p>
+
+<h2 id="nerai">役をねらうと、得をするのか</h2>
+<p>3人のうち1人だけ、考え方を変えてみました。数字は、1回あたりの平均の点です（差が無ければ0になります）。</p>
+<div class="table-wrap"><table class="card-table"><thead><tr><th>変えたこと</th><th>1回あたりの点</th></tr></thead><tbody><tr><td>役を考えず、札の点だけで選ぶ</td><td class="card-num">−0.4点</td></tr><tr><td>人の役をじゃましない</td><td class="card-num">−0.4点</td></tr><tr><td>役を3倍追いかける</td><td class="card-num">+0.9点</td></tr><tr><td>捨てる札を気にしない</td><td class="card-num">−5.3点</td></tr></tbody></table></div>
+<p>上の3つは、どれもぶれ（上下1.8点）の中に入っていて、差があるとは言えません。役の札は、もともと光や短冊など点の高い札です。高い札から取っていれば、役は自然とできるのです。</p>
+<p>では役は大事ではないのかというと、そうではありません。1位の人の90.6%には、何かの役がありました。一方、1位の人が札の点でも1位だったのは69.5%です。勝つには役がいる。でも、追いかけて作れるものではない。それが答えです。</p>
+<h3>捨てる札だけは、よく考える</h3>
+<p>取れない番に、場へ何を置くか。ここだけは、はっきり差が出ました。光やタネを置けば、次の人がよろこんで取っていきます。カスを置く、というだけの工夫が、1回に5.3点の差になりました。</p>
+
+<h2 id="seki">最後に打つ人が、有利</h2>
+<div class="table-wrap"><table class="card-table"><thead><tr><th>打つ順番</th><th>平均の点</th></tr></thead><tbody><tr><td>最初</td><td class="card-num">−12.5点</td></tr><tr><td>2番目</td><td class="card-num">−1.6点</td></tr><tr><td>最後</td><td class="card-num">+14.2点</td></tr></tbody></table></div>
+<p>最初の人は、場の6枚の中からしか選べません。最後の人は、前の2人が置いた札と、山からめくれて残った札も取れます。終わりの番でも、残った札をまとめて取れるのは最後の人です。</p>
+<p>1回だけの勝負では、この差はけっこう大きくなります。3回か6回続けて、始める人を順番に変えていけば、公平になります。</p>
+
+<h2 id="fuda">いちばんうれしい札</h2>
+<p>その札を取った人が、最後に平均で何点だったかを、6枚の札でくらべました。</p>
+<div class="info-box"><p class="info-box-title">その札を取った人の、平均の点</p><svg viewBox="0 0 340 192" role="img" aria-label="その札を取った人の、平均の点" font-size="13" fill="#4a3524" style="width:100%;max-width:560px;height:auto;display:block"><text x="0" y="20">桜に幕</text><path d="M92 5h155.7q4 0 4 4v13q0 4 -4 4H92z" fill="#a3243b"/><text x="258.7" y="20" font-weight="700" stroke="#fffaf0" stroke-width="4" paint-order="stroke">+27.2点</text><text x="0" y="52">月</text><path d="M92 37h135.6q4 0 4 4v13q0 4 -4 4H92z" fill="#a3243b"/><text x="238.6" y="52" font-weight="700" stroke="#fffaf0" stroke-width="4" paint-order="stroke">+23.8点</text><text x="0" y="84">桐に鳳凰</text><path d="M92 69h126.6q4 0 4 4v13q0 4 -4 4H92z" fill="#a3243b"/><text x="229.6" y="84" font-weight="700" stroke="#fffaf0" stroke-width="4" paint-order="stroke">+22.2点</text><text x="0" y="116">菊に盃</text><path d="M92 101h123.6q4 0 4 4v13q0 4 -4 4H92z" fill="#a3243b"/><text x="226.6" y="116" font-weight="700" stroke="#fffaf0" stroke-width="4" paint-order="stroke">+21.7点</text><text x="0" y="148">雨の光</text><path d="M92 133h106.3q4 0 4 4v13q0 4 -4 4H92z" fill="#a3243b"/><text x="209.3" y="148" font-weight="700" stroke="#fffaf0" stroke-width="4" paint-order="stroke">+18.8点</text><text x="0" y="180">松に鶴</text><path d="M92 165h106.1q4 0 4 4v13q0 4 -4 4H92z" fill="#a3243b"/><text x="209.1" y="180" font-weight="700" stroke="#fffaf0" stroke-width="4" paint-order="stroke">+18.7点</text></svg></div>
+<p>1位の桜に幕は、それだけで20点。「花見で一杯」は盃とあわせて2枚でできます。菊に盃は、札の点は10点しかないのに、20点の松に鶴や雨の光より上に来ました。花見と月見の両方に使えるからです。</p>
+
+<h2 id="kotsu">遊ぶときのヒント</h2>
+<ol><li><strong>高い札から取る。</strong>役は、あとから付いてきます。</li><li><strong>取れない番は、カスを置く。</strong>いちばん効く工夫です。</li><li><strong>桜に幕と、菊に盃は見のがさない。</strong>両方取れば、その場で役です。</li><li><strong>始める人を、毎回変える。</strong>最初に打つ人は、どうしても不利です。</li></ol>
+
+<h2 id="data">計算の条件と、分からないこと</h2>
+<p>CPUは、見えている札だけで選んでいます。相手の手札を想像して何手も先を読む方法もためしましたが、強くなりませんでした。3人が次々に取り合い、山から出る札にも左右されるので、先の読みにくいゲームです。もっとうまい人なら、役をねらう得が見えてくるかもしれません。</p>
+<p>雨の札が入ると役が流れる決まりや、手役のある遊び方では、答えが変わります。</p>
+<h3>計算に使ったもの</h3><ul><li><code>hub/public/play/hanaawase/engine.js</code> — ルールとCPU（ゲームと同じもの）</li><li><code>hub/analysis/hanaawase/run.cjs</code> — 役・席・考え方の実験</li></ul>
+<a href="/games/hanaawase" class="cta">花合わせであそぶ<span class="cta-sub">無料・登録不要。取れる札が光る。最大3人のオンライン対戦対応</span></a>
+
+
+
+
+
+
+
+    <div class="author-box">
+      <p class="author-label">この記事について</p>
+      <p class="author-name">ボドゲ広場</p>
+      <p class="author-bio">このサイトで遊べるゲームを、自分たちで解析して書いています。計算結果の数字は、すべて公開しているプログラムの出力です。先行研究は、本文に出どころを書いています。読み切れなかったものは、読み切れなかったと書いています。</p>
+    </div>
+
+    <div class="related">
+      <p class="related-title">関連記事</p>
+      <div class="related-list">
+        <a class="related-link" href="/blog/koikoi-complete-analysis.html">花札こいこいの解析</a>
+        <a class="related-link" href="/blog/fiftyone-complete-analysis.html">51の解析</a>
+        <a class="related-link" href="/blog/trump-games-guide.html">トランプゲームの選び方ガイド</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- site-nav -->
+  <nav class="site-nav">
+      <div class="site-nav-col">
+        <p>収録ゲーム</p>
+        <a href="/games/bomb">BOMB</a>
+        <a href="/games/pig-tail">ぶたのしっぽ</a>
+        <a href="/games/keiba">バーチャル競馬</a>
+        <a href="/games/page-one">ページワン</a>
+        <a href="/games/coup">謀略</a>
+        <a href="/games/shinkei">神経衰弱</a>
+        <a href="/games/koikoi">花札 こいこい</a>
+        <a href="/games/reversi">リバーシ</a>
+        <a href="/games/mancala">マンカラ</a>
+        <a href="/games/morris">ナインメンズモリス</a>
+        <a href="/games/backgammon">バックギャモン</a>
+        <a href="/games/kabe">かべで通せんぼ</a>
+        <a href="/games/kaisen">海戦ゲーム</a>
+        <a href="/games/shimabiraki">しまびらき</a>
+        <a href="/games/machinami">まちなみタイル</a>
+        <a href="/games/chaturanga">チャトランガ</a>
+        <a href="/games/brazilian">ブラジル式チェッカー</a>
+        <a href="/games/tablut">タブルート</a>
+        <a href="/games/chinesecheckers">チャイニーズチェッカー</a>
+        <a href="/games/dominoes">ドミノ</a>
+        <a href="/games/minibridge">ミニブリッジ</a>
+        <a href="/games/twotenjack">ツーテンジャック</a>
+        <a href="/games/goninkan">ゴニンカン</a>
+        <a href="/games/casino">カシノ</a>
+        <a href="/games/crazyeights">クレイジーエイト</a>
+        <a href="/games/ur">ウルのゲーム</a>
+        <a href="/games/baghchal">バグチャル</a>
+        <a href="/games/musashi">十六むさし</a>
+        <a href="/games/janggi">チャンギ</a>
+        <a href="/games/makruk">マークルック</a>
+        <a href="/games/daut">ダウト</a>
+        <a href="/games/fiftyone">51</a>
+        <a href="/games/pinochle">ピノクル</a>
+        <a href="/games/hanaawase">花合わせ</a>
+        <a href="/games/liarsdice">ライアーズダイス</a>
+        <a href="/games/xiangqi">中国象棋</a>
+        <a href="/games/jungle">闘獣棋</a>
+        <a href="/games/renju">連珠</a>
+        <a href="/games/konane">コナネ</a>
+        <a href="/games/pachisi">パチーシ</a>
+        <a href="/games/napoleon">ナポレオン</a>
+        <a href="/games/euchre">ユーカー</a>
+        <a href="/games/cribbage">クリベッジ</a>
+        <a href="/games/gofish">ゴーフィッシュ</a>
+        <a href="/games/dobon">ドボン</a>
+        <a href="/games/chess">チェス</a>
+        <a href="/games/shogi">将棋</a>
+        <a href="/games/checkers">チェッカー</a>
+        <a href="/games/go9">9路囲碁</a>
+        <a href="/games/hasami">はさみ将棋</a>
+        <a href="/games/tenohira">てのひら将棋</a>
+        <a href="/games/hearts">ハーツ</a>
+        <a href="/games/spades">スペード</a>
+        <a href="/games/ginrummy">ジンラミー</a>
+        <a href="/games/speed">スピード</a>
+        <a href="/games/minishogi">ミニ将棋</a>
+        <a href="/games/obake">おばけ合戦</a>
+        <a href="/games/blokus">かどつなぎ</a>
+        <a href="/games/hex">ヘックス</a>
+        <a href="/games/connect4">四目並べ</a>
+        <a href="/games/gomoku">五目並べ</a>
+        <a href="/games/marubatsu">まるばつ</a>
+        <a href="/games/daifugo">大富豪</a>
+        <a href="/games/babanuki">ババ抜き</a>
+        <a href="/games/sevens">7並べ</a>
+        <a href="/games/sugoroku">すごろく</a>
+        <a href="/games/poko-light">ポコっとライト</a>
+        <a href="/games/solitaire">ソリティア</a>
+        <a href="/games/hitblow">ヒットアンドブロー</a>
+        <a href="/games/yacht">ヤッツィー</a>
+        <a href="/games/blackjack">ブラックジャック</a>
+        <a href="/games/tripeaks">トライピークス</a>
+        <a href="/games/pyramid">ピラミッド</a>
+        <a href="/games/picross">お絵かきロジック</a>
+        <a href="/games/15puzzle">15パズル</a>
+        <a href="/games/2048">2048</a>
+        <a href="/games/mine">マインスイーパ</a>
+        <a href="/games/sudoku">ナンプレ</a>
+        <a href="/games/freecell">フリーセル</a>
+        <a href="/games/spider">スパイダーソリティア</a>
+        <a href="/games/neko">ねこさがし</a>
+      </div>
+      <div class="site-nav-col">
+        <p>ゲームを探す</p>
+        <a href="/list/">収録ゲーム一覧</a>
+        <a href="/list/hitori">ひとりで遊べる</a>
+        <a href="/list/minna">みんなで遊べる</a>
+        <a href="/list/online">オンライン対戦</a>
+        <a href="/list/trump">トランプゲーム</a>
+        <a href="/list/party">ブラフ・パーティー</a>
+      </div>
+      <div class="site-nav-col">
+        <p>ルール・攻略</p>
+        <a href="/blog/daifugo-rules.html">大富豪のルール完全ガイド</a>
+        <a href="/blog/sevens-rules.html">7並べのルールと勝ち方</a>
+        <a href="/blog/babanuki-rules.html">ババ抜きのルールとコツ</a>
+        <a href="/blog/pageone-rules.html">ページワンのルール</a>
+        <a href="/blog/trump-games-guide.html">トランプゲームの選び方</a>
+        <a href="/blog/friends-online-boardgame.html">友達と遊ぶ方法</a>
+        <a href="/blog/hitori-himatsubushi-game.html">ひとりの暇つぶしゲーム14選</a>
+      </div>
+      <div class="site-nav-col">
+        <p>サイト情報</p>
+        <a href="/research">研究室</a>
+        <a href="/blog/">ブログ</a>
+        <a href="/about">企業情報</a>
+        <a href="/privacy-policy">プライバシーポリシー</a>
+        <a href="/terms">利用規約</a>
+        <a href="/contact">お問い合わせ</a>
+      </div>
+  </nav>
+  <!-- /site-nav -->
+  <footer>
+    <p class="footer-logo">ボドゲ広場</p>
+    <div class="footer-links">
+      <a href="/">トップ</a>
+      <a href="/blog/">ブログ</a>
+      <a href="/about">運営者情報</a>
+      <a href="/privacy-policy">プライバシーポリシー</a>
+      <a href="/terms">利用規約</a>
+      <a href="/contact">お問い合わせ</a>
+    </div>
+    <p class="footer-copy">© 2026 ボドゲ広場</p>
+  </footer>
+</body>
+</html>

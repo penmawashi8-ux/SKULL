@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<!-- ゲーム本体（iframe埋め込み用）。SEO上の正規ページは /games/hanaawase 側。 -->
+<meta name="robots" content="noindex" />
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+<title>花合わせ｜ボドゲ広場</title>
+<link rel="stylesheet" href="/play/lib/cardtable.css">
+<style>
+.hk { display: inline-block; padding: 0; border: 0; background: none; border-radius: 6px; line-height: 0; } .hk svg { width: 100%; aspect-ratio: 60 / 96; display: block; } button.hk { cursor: pointer; }
+.hf { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } .hf .seat { min-width: 0; padding: 4px 2px; } .gt { display: flex; flex-wrap: wrap; gap: 3px 5px; min-height: 30px; margin-top: 4px; align-content: flex-start; } .gp { display: inline-flex; align-items: center; } .gp b { font-size: 10px; background: rgba(163, 36, 59, .14); padding: 2px 5px; border-radius: 8px; } .hk.mi { width: 18px; } .hk.mi + .hk.mi { margin-left: -4px; } .yk { margin: 3px 0 0; font-size: 11px; font-weight: 900; color: #a3243b; } .ha.mine .gt { min-height: 34px; } .ha.mine .hk.mi { width: 21px; }
+.ff { display: flex; gap: 8px; align-items: flex-start; margin: 8px 0; padding: 8px; border-radius: 12px; background: rgba(163, 36, 59, .12); min-height: 158px; } .pi { width: 42px; text-align: center; } .pi .hk { width: 40px; } .pi small { font-size: 11px; font-weight: 700; } .fi { flex: 1; display: flex; flex-wrap: wrap; gap: 5px; align-content: flex-start; } .fi .hk { width: 42px; } .fi .hk.can { outline: 3px solid #f0b429; outline-offset: 1px; } .fi .hk.new { box-shadow: 0 0 0 2px #4a3524; } .fi .hk.up { transform: translateY(-4px) rotate(4deg); box-shadow: 0 0 0 3px #2f7d4f; }
+#hand { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; } #hand .hk { width: 100%; max-width: 54px; } #hand .hk.ok { box-shadow: 0 0 0 3px #2f7d4f; } #hand .hk.sel { transform: translateY(-7px); outline: 3px solid #f0b429; outline-offset: 1px; } #hand.hidden { display: none; } .tip { font-size: 12px; margin-top: 6px; }
+</style>
+</head>
+<body>
+<!-- 画面は /play/lib/cardtable.js が組み立てる。ルールとCPUは engine.js -->
+<!-- あそびかた（/play/lib/rules.js が読む） -->
+<template id="rules-body">
+<p class="goal">花札で遊ぶ3人の勝負です。同じ月の札を合わせて取り、<b>札の点</b>と<b>役</b>で競います。</p>
+  <h3>すすめかた</h3>
+  <ol>
+    <li>3人に7枚ずつ配り、場に6枚を表で並べます。</li>
+    <li>手札から1枚出します。場に同じ月の札があれば、2枚とも取ります。無ければ、出した札は場に残ります。</li>
+    <li>続けて山から1枚めくり、同じように合わせます。</li>
+    <li>場に同じ月が2枚あるときは、どちらかを選びます。3枚あるときは、全部取れます。</li>
+    <li>手札が無くなったら1回が終わり。3回の合計で競います。</li>
+  </ol>
+  <h3>点の数え方</h3>
+  <ul>
+    <li>光20点、タネ10点、短冊5点、カス1点です。全部で264点なので、1人あたり<b>88点</b>が基準です。88点をこえたぶんがプラス、足りないぶんがマイナスになります。</li>
+    <li>役ができると、ほかの2人から、その点をもらいます。</li>
+  </ul>
+  <h3>おもな役</h3>
+  <ul>
+    <li><b>五光200</b>（光5枚）、<b>四光60</b>（雨のほかの光4枚）、<b>松桐坊主20</b>（松・月・桐の光）。</li>
+    <li><b>赤短40</b>（松・梅・桜の短冊）、<b>青短40</b>（牡丹・菊・紅葉の短冊）、<b>草短20</b>（藤・菖蒲・萩の短冊）、<b>七短40・六短30</b>（雨のほかの短冊を7枚・6枚）。</li>
+    <li><b>表菅原30</b>（松の鶴・梅のうぐいす・桜の幕）、<b>猪鹿蝶20</b>。</li>
+    <li><b>のみ30</b>（桜の幕・月・さかずき）、<b>花見で一杯20</b>（幕・さかずき）、<b>月見で一杯20</b>（月・さかずき）。</li>
+    <li><b>藤島・雨島・桐島 各20</b>（その月の4枚）。</li>
+  </ul>
+  <h3>このサイトの決まり</h3>
+  <ul>
+    <li>役は相手のぶんも打ち消しません。役ができても、手札が無くなるまで続けます。</li>
+    <li>はじめの場に同じ月が4枚あるときは、配り直します。</li>
+  </ul>
+</template>
+
+<script src="/play/lib/icons.js"></script>
+<script src="/play/lib/sfx.js"></script>
+<script src="/play/lib/peerjs.min.js"></script>
+<script src="/play/lib/p2p.js"></script>
+<script src="/play/lib/resume.js"></script>
+<script src="/play/lib/hana.js"></script>
+<script src="/play/lib/cardtable.js"></script>
+<script src="/play/hanaawase/engine.js"></script>
+<script>
+(() => {
+  'use strict';
+  const E = window.HanaAwase;
+  const esc = (t) => String(t).replace(/[&<>"]/g, ''), RK = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'], SN = ['スペード', 'ハート', 'ダイヤ', 'クラブ'], ico = (x, s) => '<i class="su s' + s + '">' + x.suitSvg(s) + '</i>';
+  const on = (x, p) => (x.phase === 'play' && !x.holding && E.actors(x.S).includes(p) ? ' on' : ''), others = (x) => Array.from({ length: E.n - 1 }, (_, i) => (x.me + i + 1) % E.n);
+
+  const PL = ['松', '梅', '桜', '藤', '菖蒲', '牡丹', '萩', '芒', '菊', '紅葉', '柳（雨）', '桐'], TN = { H: '光', T: 'タネ', S: '短冊', K: 'カス' }, nm = (c) => (E.mon(c) + 1) + '月の' + PL[E.mon(c)], GR = ['H', 'T', 'S', 'K'];
+  const hk = (c, o) => { o = o || {}; const t = o.key !== undefined ? 'button' : 'span'; return '<' + t + (o.key !== undefined ? ' data-k="' + o.key + '"' : '') + ' class="hk ' + (o.cls || '') + '" aria-label="' + (c < 0 ? '裏の札' : nm(c) + 'の' + TN[E.KIND[c]]) + '"><svg><use href="#k' + (c < 0 ? 'back' : c) + '"/></svg></' + t + '>'; };
+  const open = (S) => S.ph === 'end', pl = (v) => (v > 0 ? '+' + v : String(v));
+  const got = (S, p, me) => GR.map((k) => { const l = S.g[p].filter((c) => E.KIND[c] === k).sort((a, b) => a - b); return l.length ? '<span class="gp">' + (k === 'K' && !me ? '<b>カス' + l.length + '</b>' : l.map((c) => hk(c, { cls: 'mi' })).join('')) + '</span>' : ''; }).join('');
+  const seat = (x, p) => { const S = x.S, y = E.yaku(S.g[p]); return '<div class="ha' + (p === x.me ? ' mine' : '') + '"><div class="seat' + on(x, p) + '">' + esc(x.names[p]) + '<small>札 ' + E.pts(S.g[p]) + '点・合計 ' + pl(S.sc[p]) + '</small></div><div class="gt">' + got(S, p, p === x.me) + '</div>' + (y.length ? '<p class="yk">' + y.map((z) => z[0]).join('・') + '</p>' : '') + '</div>'; };
+  const res = (x) => { const m = x.S.sum; return '<table class="sumtable"><tr><th></th><th>札−88</th><th>役</th><th>この回</th><th>合計</th></tr>' + [0, 1, 2].map((p) => '<tr' + (p === x.me ? ' class="me"' : '') + '><td>' + esc(x.names[p]) + '</td><td>' + pl(m.v[p] - 88) + '</td><td>' + (m.y[p].map((z) => z[0] + z[1]).join('<br />') || '−') + '</td><td>' + pl(m.add[p]) + '</td><td>' + pl(x.S.sc[p]) + '</td></tr>').join('') + '</table><p class="tip">役の点は、ほかの2人からもらいます。</p>'; };
+  BGCards({
+    id: 'hanaawase', en: 'Hana-awase', title: '花合わせ', sub: '花札のいちばん古い遊び方。同じ月を合わせて、役を作ります。<br />3人で遊びます。足りない席にはCPUが入ります。',
+    engine: E, levels: ['よわい', 'ふつう', 'つよい'],
+    options: [{ key: 'long', name: '6回勝負', tag: '長めの勝負', def: false, desc: '3回ではなく、6回の合計で競います。' }],
+    board(x) {
+      const S = x.S, me = x.me, L = x.can && S.ph !== 'play' ? E.same(S, S.card) : [], sel = x.sel[0] !== undefined ? E.same(S, +x.sel[0]) : [], a = S.act;
+      return '<div class="hf">' + others(x).map((p) => seat(x, p)).join('') + '</div><div class="ff"><div class="pi">' + hk(-1) + '<small>山 ' + S.pile.length + '</small></div><div class="fi">' + S.f.slice().sort((p, q) => p - q).map((c) => hk(c, L.includes(c) ? { key: c, cls: 'can' } : { cls: sel.includes(c) ? 'can' : a && !a.t.length && a.c === c ? 'new' : '' })).join('') + (S.card >= 0 ? hk(S.card, { cls: 'up' }) : '') + '</div></div>' + seat(x, me);
+    },
+    hand: (x) => x.S.h[x.me].map((c) => hk(c, { key: c, cls: (x.sel.includes(String(c)) ? 'sel ' : '') + (x.can && x.S.ph === 'play' && E.same(x.S, c).length ? 'ok' : '') })).join(''),
+    acts: (x) => (x.can && x.S.ph === 'play' && x.sel.length ? [{ k: 'go', t: E.same(x.S, +x.sel[0]).length ? 'この札で取る' : 'この札を場に置く', go: true }] : []),
+    press(x, k) { const S = x.S; if (k === 'go') return { move: +x.sel[0] }; if (S.ph !== 'play') return E.ok(S, x.me, +k) ? { move: +k } : { bad: '光っている場札から、取る札を選んでください' }; if (x.sel[0] === k) return { move: +k }; return S.h[x.me].includes(+k) ? { sel: [k] } : { bad: '手札を選んでください' }; },
+    say(x) {
+      const S = x.S, a = S.act, n = x.names[S.turn]; if (open(S)) return '札が無くなりました'; const w = a ? (a.p === x.me ? 'あなたは' : x.names[a.p] + 'は') + (a.t.length ? nm(a.c) + 'を取りました。' : nm(a.c) + 'を場に置きました。') : '';
+      if (S.ph === 'flip') return w; if (S.ph === 'pick1' || S.ph === 'pick2') return x.can ? (S.ph === 'pick2' ? '山から' + nm(S.card) + 'が出ました。' : '') + 'どちらを取りますか？' : n + 'が選んでいます'; return x.can ? (x.sel.length ? 'もう一度タップすると出します' : w + 'あなたの番です') : w + n + 'の番です';
+    },
+    hold: (S) => (S.ph === 'end' ? 1500 : 0), sound: (a, S, p, m) => (m === 'next' ? 'deal' : S.act && S.act !== a.act && S.act.t.length ? 'collect' : 'place'), wait: () => 850,
+    summary: (x) => (open(x.S) ? { title: (x.S.deal + 1) + '回目の結果', html: res(x) } : null), finalHtml: (r, x, table) => res(x) + table(r),
+    note: (x) => x.S.deal + 1 + '/' + E.rounds(x.opt) + '回目。緑のふちは、いま取れる札です。',
+  });
+})();
+</script>
+<!-- 駄菓子屋レトロ: もとの指定を後ろから塗り替える -->
+<style>:root{--g-strong:#a3243b;--g-on:#ffffff;--g-pale:#f3d9dc}</style>
+<link rel="stylesheet" href="/play/lib/theme-b.css">
+<script src="/play/lib/fit.js"></script>
+<script src="/play/lib/icons-auto.js"></script>
+<script src="/play/lib/rules.js"></script>
+</body>
+</html>

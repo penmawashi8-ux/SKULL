@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs><clipPath id="c-makruk"><circle cx="60" cy="60" r="49.8"/></clipPath></defs>
+  <circle cx="62" cy="63" r="52" fill="#4a3524" opacity="0.26"/>
+  <circle cx="60" cy="60" r="52" fill="#f8dfc2" stroke="#4a3524" stroke-width="4.5"/>
+  <path d="M30 98H74L70 86H34ZM37 86C32 70 44 66 44 54H60C60 66 72 70 67 86ZM42 54H62L58 44H46ZM47 44C47 34 52 34 52 20C52 34 57 34 57 44Z" fill="#b0561f" stroke="#4a3524" stroke-width="4.200" stroke-linejoin="round"/><path d="M40 72H64" stroke="#fffaf0" stroke-width="3.500" stroke-linecap="round"/><path d="M74 98C68 82 76 66 88 66C100 66 104 82 98 98Z" fill="#fffaf0" stroke="#4a3524" stroke-width="4" stroke-linejoin="round"/><path d="M86 72V92M80 78H92M80 86H92" stroke="#4a3524" stroke-width="2.600" stroke-linecap="round"/>
+</svg>

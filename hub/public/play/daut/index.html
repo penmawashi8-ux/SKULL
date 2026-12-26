@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<!-- ゲーム本体（iframe埋め込み用）。SEO上の正規ページは /games/daut 側。 -->
+<meta name="robots" content="noindex" />
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+<title>ダウト｜ボドゲ広場</title>
+<link rel="stylesheet" href="/play/lib/cardtable.css">
+<style>
+.fr { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; } .fr .seat { min-width: 0; padding: 4px 2px; } .mid { display: flex; justify-content: center; align-items: center; gap: 16px; margin: 10px 0; text-align: center; } .mid small { display: block; font-size: 11px; margin-top: 4px; } .pl { position: relative; width: 104px; height: 88px; display: flex; align-items: center; justify-content: center; } .pl .ct.back { position: absolute; } .nm b { display: block; font-size: 46px; line-height: 1; font-weight: 900; } .nm small { font-size: 12px; font-weight: 700; }
+.tb { height: 7px; border-radius: 4px; background: rgba(74, 53, 36, .15); margin: 0 0 8px; overflow: hidden; } .tb i { display: block; height: 100%; background: #c43d5b; transform-origin: left; animation: tb linear forwards; } @keyframes tb { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+.seat.by { background: #ffe2a6; } .seat.lost { background: #e3d3bf; } .seat em { display: block; font-style: normal; font-weight: 900; font-size: 12px; color: #b3261e; }
+</style>
+</head>
+<body>
+<!-- 画面は /play/lib/cardtable.js が組み立てる。ルールとCPUは engine.js -->
+<!-- あそびかた（/play/lib/rules.js が読む） -->
+<template id="rules-body">
+<p class="goal">手札をいちばん先に出し切った人の勝ちです。<b>うそ</b>をついて、ちがう札を出してもかまいません。</p>
+  <h3>すすめかた</h3>
+  <ol>
+    <li>4人に13枚ずつ配ります。</li>
+    <li>順番に「A」「2」「3」…と数を進めながら、1枚ずつ<b>伏せて</b>出します。Kの次はAにもどります。</li>
+    <li>自分の番の数を持っていなくても、必ず1枚出します。つまり、うそをつくことになります。持っていても、わざとちがう札を出せます。</li>
+    <li>うそだと思ったら「<b>ダウト！</b>」。いちばん先に言った人が有効です。</li>
+  </ol>
+  <h3>ダウトのあと</h3>
+  <ul>
+    <li>出した札を表にします。<b>うそだったら</b>出した人が、<b>本当だったら</b>ダウトと言った人が、たまった札を全部引き取ります。</li>
+    <li>次の人が、次の数から続けます。</li>
+  </ul>
+  <h3>このサイトの決まり</h3>
+  <ul>
+    <li>ダウトと言えるのは、札が出てから7秒間です。だれも言わなければ、次の人の番になります。設定で20秒にできます。</li>
+    <li>30周しても決まらないときは、手札の少ない順に順位が付きます。</li>
+  </ul>
+</template>
+
+<script src="/play/lib/icons.js"></script>
+<script src="/play/lib/sfx.js"></script>
+<script src="/play/lib/peerjs.min.js"></script>
+<script src="/play/lib/p2p.js"></script>
+<script src="/play/lib/resume.js"></script>
+<script src="/play/lib/cardtable.js"></script>
+<script src="/play/daut/engine.js"></script>
+<script>
+(() => {
+  'use strict';
+  const E = window.Daut;
+  const esc = (t) => String(t).replace(/[&<>"]/g, ''), RK = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'], SN = ['スペード', 'ハート', 'ダイヤ', 'クラブ'], ico = (x, s) => '<i class="su s' + s + '">' + x.suitSvg(s) + '</i>';
+  const on = (x, p) => (x.phase === 'play' && !x.holding && E.actors(x.S).includes(p) ? ' on' : ''), others = (x) => Array.from({ length: E.n - 1 }, (_, i) => (x.me + i + 1) % E.n);
+  let key = -1, t0 = 0;
+  const lim = (S) => (S.opt0.slow ? 20 : 7), said = (S) => RK[S.num], fresh = (x) => x.S.sum && x.holding;
+  const seat = (x, p) => { const S = x.S, m = S.sum, f = fresh(x); return '<div class="seat' + on(x, p) + (S.ph === 'call' && S.by === p ? ' by' : '') + (f && m.w === p ? ' lost' : '') + '">' + esc(x.names[p]) + '<small>残り ' + S.h[p].length + '枚</small>' + (f && m.who === p ? '<em>ダウト！</em>' : '') + '</div>'; };
+  BGCards({
+    id: 'daut', en: 'Doubt', title: 'ダウト', sub: '伏せて出した札は、本当にその数？<br />4人で遊びます。足りない席にはCPUが入ります。',
+    engine: E, levels: ['よわい', 'ふつう', 'つよい'], unit: '残った札',
+    options: [{ key: 'slow', name: 'ゆっくり考える', tag: '20秒', def: false, desc: 'ダウトと言える時間を、7秒から20秒にのばします。' }],
+    board(x) {
+      const S = x.S, m = S.sum, f = fresh(x), n = f ? m.n : S.pile.length, call = S.ph === 'call' && !f; if (S.ph === 'call' && key !== S.tn) { key = S.tn; t0 = Date.now(); }
+      const st = Array.from({ length: Math.min(n, 9) }, (_, i) => '<span class="ct back" style="transform:translate(' + ((i * 37) % 23 - 11) + 'px,' + ((i * 53) % 13 - 6) + 'px) rotate(' + ((i * 71) % 50 - 25) + 'deg)"></span>').join('');
+      return '<div class="fr">' + others(x).map((p) => seat(x, p)).join('') + '</div><div class="mid"><div class="pl">' + (f ? x.card(m.c, { cls: 'big ' + (m.lie ? 'hot' : 'ok') }) : st || '<span class="ct none"></span>') + '</div><div class="nm"><small>' + (f ? '言った数' : call ? esc(x.names[S.by]) + 'の札は' : '次に出す数') + '</small><b>' + (f ? RK[m.num] : said(S)) + '</b><small>山 ' + n + '枚</small></div></div><div class="tb">' + (call ? '<i style="animation-duration:' + lim(S) + 's;animation-delay:-' + (Date.now() - t0) + 'ms"></i>' : '') + '</div>' + seat(x, x.me);
+    },
+    hand(x) { const S = x.S, go = x.can && S.ph === 'play'; return S.h[x.me].map((c) => x.card(c, { key: c, cls: go ? (E.rk(c) === S.num ? 'ok' : '') : 'dim' })).join(''); },
+    acts: (x) => (x.can && x.S.ph === 'call' ? [{ k: 'D', t: 'ダウト！', go: true }, { k: 'no', t: '信じる' }] : []),
+    press(x, k) { if (/^\d+$/.test(k)) return x.S.ph === 'play' ? { move: 'p' + k } : { bad: 'ダウトと言うか、信じるかを選んでください' }; return { move: k }; },
+    say(x) {
+      const S = x.S, m = S.sum, n = x.names[S.turn]; if (fresh(x)) return (m.who === x.me ? 'あなたの' : x.names[m.who] + 'の') + 'ダウト！ ' + (m.lie ? 'うそでした。' : '本当でした。') + (m.w === x.me ? 'あなた' : x.names[m.w]) + 'が' + m.n + '枚引き取ります';
+      if (S.ph === 'call') return S.by === x.me ? '「' + said(S) + '」と言って出しました' : x.can ? x.names[S.by] + 'が「' + said(S) + '」。信じますか？' : x.names[S.by] + 'が「' + said(S) + '」と言って出しました';
+      return x.can ? '「' + said(S) + '」の番です。' + (S.h[x.me].some((c) => E.rk(c) === S.num) ? '1枚出してください' : '持っていないので、うそをつきましょう') : n + 'の番です';
+    },
+    hold: (S, was) => (S.sum && (!was || !was.sum || was.sum.tn !== S.sum.tn) ? 2300 : 0), sound: (a, S, p, m, me) => (m === 'D' ? 'collect' : m[0] === 'p' ? 'place' : p === me ? 'pick' : ''), wait: (l, S) => (S.ph === 'call' ? 600 + Math.random() * 900 : 900),
+    finalHtml: (r, x, table) => (x.S.tn >= E.MAX ? '<p>30周したので、残った札の少ない順です。</p>' : '') + table(r),
+    note: (x) => (x.S.tn >= 80 ? 'あと' + Math.ceil((E.MAX - x.S.tn) / 4) + '周で終わりです。' : '') + '緑のふちは、いま出すと本当になる札です。だれが何を引き取ったかを、よく見ておきましょう。',
+  });
+})();
+</script>
+<!-- 駄菓子屋レトロ: もとの指定を後ろから塗り替える -->
+<style>:root{--g-strong:#8c2f4a;--g-on:#ffffff;--g-pale:#f6d3dc}</style>
+<link rel="stylesheet" href="/play/lib/theme-b.css">
+<script src="/play/lib/fit.js"></script>
+<script src="/play/lib/icons-auto.js"></script>
+<script src="/play/lib/rules.js"></script>
+</body>
+</html>

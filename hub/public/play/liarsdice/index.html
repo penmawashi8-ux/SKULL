@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<!-- ゲーム本体（iframe埋め込み用）。SEO上の正規ページは /games/liarsdice 側。 -->
+<meta name="robots" content="noindex" />
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+<title>ライアーズダイス｜ボドゲ広場</title>
+<link rel="stylesheet" href="/play/lib/cardtable.css">
+<style>
+.fr { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; } .fr .seat { min-width: 0; padding: 4px 2px; } .mid { display: flex; justify-content: center; align-items: center; gap: 16px; margin: 10px 0; text-align: center; } .mid small { display: block; font-size: 11px; margin-top: 4px; } .die { width: 22px; height: 22px; } .die rect { fill: #fffdf6; stroke: #4a3524; stroke-width: 1.3; } .die circle { fill: #33261b; } .die.hid rect { fill: #b98d5c; } .die text { font-size: 12px; font-weight: 900; fill: #fff6e2; } .die.hot rect { fill: #ffe27a; stroke: #b3261e; stroke-width: 1.8; } .dl { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; margin-top: 5px; min-height: 22px; } .fr .die { width: 18px; height: 18px; } .fr + .now + .ls .die { width: 38px; height: 38px; } .ls.gone { opacity: .45; } .seat.by { background: #ffe2a6; } .seat.lost { background: #ffb39b; }
+.now { text-align: center; margin: 12px 0; padding: 8px; border-radius: 12px; background: rgba(106, 75, 42, .13); font-size: 13px; font-weight: 700; min-height: 84px; } .now small { display: block; font-size: 11px; } .now p { margin: 2px 0 0; color: #b3261e; } .bid { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; } .bid .die { width: 34px; height: 34px; } .bid b { font-size: 32px; line-height: 1.1; }
+.pk { margin-top: 10px; } .fs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; } .fs button { padding: 5px 0; border: 2px solid transparent; border-radius: 9px; background: rgba(255, 255, 255, .5); cursor: pointer; } .fs button.sel { border-color: #4a3524; background: #ffd273; } .fs .die { width: 30px; height: 30px; display: block; margin: auto; } .qs { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 8px; } .qs b { font-size: 20px; min-width: 92px; text-align: center; } .qs .ctl-btn { flex: 0 0 54px; font-size: 20px; }
+</style>
+</head>
+<body>
+<!-- 画面は /play/lib/cardtable.js が組み立てる。ルールとCPUは engine.js -->
+<!-- あそびかた（/play/lib/rules.js が読む） -->
+<template id="rules-body">
+<p class="goal">さいころをかくして、<b>全員のさいころの中にいくつあるか</b>を言い合います。最後までさいころが残った人の勝ちです。</p>
+  <h3>すすめかた</h3>
+  <ol>
+    <li>4人が5個ずつ、さいころをふります。見えるのは自分のぶんだけです。</li>
+    <li>順番に「<b>4の目が、全部で5個以上ある</b>」のように宣言します。</li>
+    <li>次の人は、<b>個数をふやす</b>か、同じ個数で<b>目を大きくする</b>か、「<b>うそだ！</b>」と言うかを選びます。</li>
+    <li>「うそだ！」で、全員のさいころを開きます。宣言した数だけ<b>無ければ宣言した人</b>が、<b>あれば疑った人</b>が、さいころを1個失います。</li>
+    <li>失った人から、次の回を始めます。さいころが無くなった人は、ぬけます。</li>
+  </ol>
+  <h3>1の目</h3>
+  <ul>
+    <li><b>1は、なんの目にでもなります。</b>「4が5個」なら、4と1を合わせて数えます。「1が3個」と宣言したときは、1だけを数えます。</li>
+  </ul>
+  <h3>めやす</h3>
+  <ul>
+    <li>1をふくめると、どの目も平均して<b>全体の3分の1</b>あります。20個なら、7個くらいです。</li>
+  </ul>
+</template>
+
+<script src="/play/lib/icons.js"></script>
+<script src="/play/lib/sfx.js"></script>
+<script src="/play/lib/peerjs.min.js"></script>
+<script src="/play/lib/p2p.js"></script>
+<script src="/play/lib/resume.js"></script>
+<script src="/play/lib/cardtable.js"></script>
+<script src="/play/liarsdice/engine.js"></script>
+<script>
+(() => {
+  'use strict';
+  const E = window.LiarsDice;
+  const esc = (t) => String(t).replace(/[&<>"]/g, ''), RK = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'], SN = ['スペード', 'ハート', 'ダイヤ', 'クラブ'], ico = (x, s) => '<i class="su s' + s + '">' + x.suitSvg(s) + '</i>';
+  const on = (x, p) => (x.phase === 'play' && !x.holding && E.actors(x.S).includes(p) ? ' on' : ''), others = (x) => Array.from({ length: E.n - 1 }, (_, i) => (x.me + i + 1) % E.n);
+  let q = 1, f = 2, k0 = '';
+  const DOT = { 1: [[10, 10]], 2: [[5.500, 5.500], [14.500, 14.500]], 3: [[5.500, 5.500], [10, 10], [14.500, 14.500]], 4: [[5.500, 5.500], [14.500, 5.500], [5.500, 14.500], [14.500, 14.500]], 5: [[5.500, 5.500], [14.500, 5.500], [10, 10], [5.500, 14.500], [14.500, 14.500]], 6: [[5.500, 5], [14.500, 5], [5.500, 10], [14.500, 10], [5.500, 15], [14.500, 15]] };
+  const die = (v, c) => '<svg class="die ' + (c || '') + '" viewBox="0 0 20 20" aria-label="' + (v || 'かくれたさいころ') + '"><rect x="1" y="1" width="18" height="18" rx="4"/>' + (v ? DOT[v].map(([x, y]) => '<circle cx="' + x + '" cy="' + y + '" r="' + (v === 1 ? 3 : 1.900) + '"' + (v === 1 ? ' fill="#c1352f"' : '') + '/>').join('') : '<text x="10" y="14.500" text-anchor="middle">?</text>') + '</svg>';
+  const open = (S) => S.ph === 'end', hit = (S, v) => S.bid && (v === S.bid[1] || (E.wild(S, S.bid[1]) && v === 1)), bid = (b) => '<span class="bid">' + die(b[1]) + '<b>' + b[0] + '</b>個以上</span>';
+  const seat = (x, p) => { const S = x.S, m = S.sum, l = S.log.filter((z) => z[0] === p).pop(); return '<div class="ls' + (S.n[p] || (m && m.w === p) ? '' : ' gone') + '"><div class="seat' + on(x, p) + (S.who === p ? ' by' : '') + (open(S) && m.w === p ? ' lost' : '') + '">' + esc(x.names[p]) + '<small>' + (l ? DIEN[l[2]] + 'が' + l[1] + '個' : S.n[p] ? 'さいころ' + S.n[p] + '個' : 'ぬけました') + '</small></div><div class="dl">' + S.d[p].map((v) => (p === x.me || open(S) ? die(v, open(S) && hit(S, v) ? 'hot' : '') : die(0, 'hid'))).join('') + '</div></div>'; }, DIEN = ['', '1', '2', '3', '4', '5', '6'];
+  const kind = (x) => { const m = x.S.sum; return DIEN[m.bid[1]] + 'は' + m.c + '個。' + (m.lie ? x.names[m.who] + 'のうそでした' : '宣言は本当でした'); };
+  const fix = (S) => { const k = S.deal + ':' + S.log.length; if (k === k0) return; k0 = k; if (!S.bid) { q = Math.max(1, Math.ceil(E.total(S) / 4)); f = 2; } else if (S.bid[1] < 6) { q = S.bid[0]; f = S.bid[1] + 1; } else { q = Math.min(E.total(S), S.bid[0] + 1); f = 2; } };
+  BGCards({
+    id: 'liarsdice', en: "Liar's Dice", title: 'ライアーズダイス', sub: '「4の目が、全部で7個ある」。それは本当？ さいころの心理戦です。<br />4人で遊びます。足りない席にはCPUが入ります。',
+    engine: E, levels: ['よわい', 'ふつう', 'つよい'], unit: '残ったさいころ',
+    options: [{ key: 'few', name: '1人3個ずつ', tag: '短い勝負', def: false, desc: 'さいころを5個ではなく3個ずつで始めます。' }, { key: 'plain', name: '1を特別にしない', tag: 'シンプル', def: false, desc: '1の目を、なんの目にでもなる目として数えません。' }],
+    board(x) {
+      const S = x.S; if (x.can) fix(S); const pick = x.can && S.ph === 'play';
+      return '<div class="fr">' + others(x).map((p) => seat(x, p)).join('') + '</div><div class="now">' + (S.bid ? '<small>' + esc(x.names[S.who]) + 'の宣言</small>' + bid(S.bid) : '<span>最初の宣言を待っています</span>') + (open(S) ? '<p>' + kind(x) + '</p>' : '<small>さいころは全部で ' + E.total(S) + '個</small>') + '</div>' + seat(x, x.me) + (pick ? '<div class="pk"><div class="fs">' + [1, 2, 3, 4, 5, 6].map((v) => '<button data-k="f' + v + '" class="' + (v === f ? 'sel' : '') + '" aria-label="' + v + 'の目">' + die(v) + '</button>').join('') + '</div><div class="qs"><button class="ctl-btn" data-k="q-" aria-label="個数を減らす">−</button><b>' + q + '個以上</b><button class="ctl-btn" data-k="q+" aria-label="個数をふやす">＋</button></div></div>' : '');
+    },
+    hand: () => '',
+    acts: (x) => (!x.can ? [] : [{ k: 'go', t: DIEN[f] + 'が' + q + '個以上ある', go: true, off: !E.ok(x.S, x.me, 'b' + q + '-' + f) }].concat(x.S.bid ? [{ k: 'L', t: 'うそだ！' }] : [])),
+    press(x, k) { const S = x.S; if (k === 'L') return { move: 'L' }; if (k === 'go') return E.ok(S, x.me, 'b' + q + '-' + f) ? { move: 'b' + q + '-' + f } : { bad: '前の宣言より、個数か目を大きくしてください' }; if (k[0] === 'f') f = +k[1]; else q = Math.max(1, Math.min(E.total(S), q + (k === 'q+' ? 1 : -1))); return { sel: [k + q + f] }; },
+    say(x) { const S = x.S, n = x.names[S.turn]; if (open(S)) return (S.sum.by === x.me ? 'あなた' : x.names[S.sum.by]) + 'が「うそだ！」'; return x.can ? (S.bid ? '上げるか、「うそだ！」と言うか選んでください' : 'あなたから宣言してください') : S.n[x.me] ? n + 'が考えています' : 'あなたはぬけました。' + n + 'の番です'; },
+    hold: (S) => (S.ph === 'end' ? 3200 : 0), sound: (a, S, p, m) => (p < 0 ? 'deal' : m === 'L' ? 'collect' : 'place'), wait: (l, S) => (S.bid ? 1300 : 900),
+    note: (x) => (x.opt.plain ? '' : '赤い1の目は、なんの目にでもなります。') + '宣言は、自分のさいころもふくめて全員の合計です。',
+  });
+})();
+</script>
+<!-- 駄菓子屋レトロ: もとの指定を後ろから塗り替える -->
+<style>:root{--g-strong:#6a4b2a;--g-on:#ffffff;--g-pale:#f0dfc4}</style>
+<link rel="stylesheet" href="/play/lib/theme-b.css">
+<script src="/play/lib/fit.js"></script>
+<script src="/play/lib/icons-auto.js"></script>
+<script src="/play/lib/rules.js"></script>
+</body>
+</html>

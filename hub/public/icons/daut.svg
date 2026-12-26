@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs><clipPath id="c-daut"><circle cx="60" cy="60" r="49.8"/></clipPath></defs>
+  <circle cx="62" cy="63" r="52" fill="#4a3524" opacity="0.26"/>
+  <circle cx="60" cy="60" r="52" fill="#f6d3dc" stroke="#4a3524" stroke-width="4.5"/>
+  <g transform="rotate(-14 41.0 73.0)"><rect x="24" y="50" width="34" height="46" rx="3.5" fill="#8c2f4a" stroke="#4a3524" stroke-width="3.5"/><g transform="translate(24 50)"></g></g><g transform="rotate(4 55.0 73.0)"><rect x="38" y="50" width="34" height="46" rx="3.5" fill="#8c2f4a" stroke="#4a3524" stroke-width="3.5"/><g transform="translate(38 50)"></g></g><path d="M46 60 64 62M45 72 63 74M44 84 62 86" stroke="#fffaf0" stroke-width="3.500" stroke-linecap="round" opacity=".8"/><path d="M58 20H94C101 20 104 24 104 30V48C104 54 101 58 94 58H76L64 68 66 58H58C52 58 49 54 49 48V30C49 24 52 20 58 20Z" fill="#fffaf0" stroke="#4a3524" stroke-width="4.500" stroke-linejoin="round"/><text x="76" y="52" font-family="Zen Maru Gothic, Hiragino Kaku Gothic ProN, sans-serif" font-size="36" font-weight="900" fill="#c1352f" text-anchor="middle">?</text>
+</svg>

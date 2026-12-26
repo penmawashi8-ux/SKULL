@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<!-- ゲーム本体（iframe埋め込み用）。SEO上の正規ページは /games/musashi 側。 -->
+<meta name="robots" content="noindex" />
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+<title>十六むさし｜ボドゲ広場</title>
+<link rel="stylesheet" href="/play/lib/table.css">
+<style>
+.board-wrap.cross .sq.last { fill: #ffe27a; } .board-wrap.cross .sq.chk { fill: #f2a08e; } .gl { fill: none; stroke: #4a3524; stroke-width: .7; }
+</style>
+</head>
+<body>
+<!-- 画面は /play/lib/table.js が組み立てる。ルールとCPUは engine.js -->
+<!-- あそびかた（/play/lib/rules.js が読む） -->
+<template id="rules-body">
+<p class="goal"><b>子</b>16個で<b>親</b>1つを追いかける、江戸時代の盤ゲームです。子は親を<b>動けなくすれば</b>勝ち。親は子を減らして、<b>4個以下</b>にすれば勝ちです。</p>
+  <h3>すすめかた</h3>
+  <ol>
+    <li>親はまん中、子はまわりに並びます。親から始めます。</li>
+    <li>親も子も、線にそって、となりの空いた点へ1つ動きます。</li>
+    <li>親が動いて、2つの子の<b>ちょうどまん中に入る</b>と、両どなりの子を2つとも取れます。まっすぐ向かい合う2つだけです。何組もいっぺんに取れることもあります。</li>
+    <li>子は、親を取れません。まわりをふさいで、動けなくします。</li>
+  </ol>
+  <h3>牛部屋</h3>
+  <ul>
+    <li>下の三角の所を「<b>牛部屋</b>」といいます。入り口は、四角の下の辺のまん中1か所だけ。親を追いこむと、出口をふさぐだけで勝てます。</li>
+  </ul>
+  <h3>引き分けはありません</h3>
+  <ul>
+    <li>同じ局面が3回出るか、60手ずつ子が取られないままなら、追いこめなかったことになり、<b>親の勝ち</b>です。</li>
+  </ul>
+  <h3>このサイトの決まり</h3>
+  <ul>
+    <li>昔の遊びなので、決まりは土地によって少しずつちがいます。「何個まで減ったら親の勝ちか」と、くり返しの数え方は、このサイトで決めました。</li>
+  </ul>
+</template>
+
+<script src="/play/lib/icons.js"></script>
+<script src="/play/lib/sfx.js"></script>
+<script src="/play/lib/peerjs.min.js"></script>
+<script src="/play/lib/p2p.js"></script>
+<script src="/play/lib/resume.js"></script>
+<script src="/play/lib/search.js"></script>
+<script src="/play/musashi/engine.js"></script>
+<script src="/play/lib/table.js"></script>
+<script>
+(() => {
+  'use strict';
+  const E = window.Musashi, GRID = Array(49).fill(-1); E.XY.forEach(([x, y], i) => { GRID[y * 7 + x + 1] = i; }); const CELL = E.XY.map(([x, y]) => y * 7 + x + 1);
+  const name = (i) => (i > 24 ? '牛部屋の' + (i < 28 ? ['左上', '入り口', '右上'][i - 25] : ['左はし', '左', 'まん中', '右', '右はし'][i - 28]) : (i % 5 + 1) + 'の' + '一二三四五'[(i / 5) | 0]);
+  const LINES = (() => { const p = (i) => [E.XY[i][0] * 22 + 32, E.XY[i][1] * 22 + 10].join(' '); let d = ''; for (let a = 0; a < 33; a++) for (const b of E.ADJ[a]) if (b > a) d += 'M' + p(a) + 'L' + p(b); return d; })();
+  const near = (S) => { const f = S.indexOf(1); let n = 0; for (const x of E.ADJ[f]) if (!S[x]) n = Math.max(n, E.takes(S, x).length); return n; };
+  BGTable({
+    id: 'musashi', en: 'Juroku Musashi', title: '十六むさし', sub: '親1つを、16個の子で追いつめる。江戸の子どもも遊んだ盤ゲームです。<br />先に3本取った…とはならず、親はなかなかつかまりません。',
+    engine: { ...E, steps: (m) => [CELL[m & 63], CELL[m >> 6]] }, engineUrl: '/play/musashi/engine.js', cols: 7, rows: 7, cw: 22, ch: 22, look: 'cross', noFlip: true, sides: ['親', '子'], levels: ['よわい', 'ふつう', 'つよい', '最強'],
+    skip: (c) => GRID[c] < 0,
+    under: () => '<path class="gl" d="' + LINES + '"/>',
+    at: (S, c) => S[GRID[c]] || 0,
+    piece: (p) => (p === 1 ? '<circle cx="10" cy="10.900" r="8.700" fill="#33261b"/><circle cx="10" cy="10" r="8.700" fill="#c7372f" stroke="#33261b" stroke-width=".9"/><circle cx="10" cy="10" r="6.900" fill="none" stroke="#ffd873" stroke-width=".8"/><text x="10" y="13.700" text-anchor="middle" font-size="10" font-weight="900" fill="#fffaf0">親</text>' : '<circle cx="10" cy="10.900" r="6.600" fill="#33261b"/><circle cx="10" cy="10" r="6.600" fill="#fffaf0" stroke="#33261b" stroke-width=".9"/><circle cx="10" cy="10" r="3" fill="#5b4a8c"/>'),
+    took: (S, N) => E.kids(N) < E.kids(S),
+    alert({ S }) { const n = near(S); return !n ? '' : S[33] ? '親が、次に' + n + '個取れる形です' : n + '個取れる所があります'; },
+    why: ({ S }, c) => (S[GRID[c]] === S[33] + 1 ? 'その駒は、いま動けません' : ''),
+    moveName(m, S) { const n = S[33] ? 0 : E.takes(E.apply(S.map((v, i) => (i === 33 ? 1 : v)), m), m >> 6).length; return (S[33] ? '子を' : '親を') + name(m >> 6) + 'へ' + (n ? '。子を' + n + '個取りました' : ''); },
+    info: ({ S }, p) => (p ? '残り ' + E.kids(S) + '個' : '取った子 ' + (16 - E.kids(S)) + '個'),
+    note: ({ S, mode, mySide }) => (S[34] >= 80 ? 'あと' + Math.ceil((120 - S[34]) / 2) + '手ずつ、子が取られなければ、親の勝ちになります。' : (mode === 'pvp' ? '' : 'あなたは' + (mySide ? '子です。親を、下の三角（牛部屋）へ追いこみましょう。' : '親です。2つの子のまん中に入ると、両方取れます。')) + '子が4個以下になると、親の勝ちです。'),
+    reason: (r) => ({ few: '子が4個以下になりました。', shut: '親が、動けなくなりました。', stuck: '子は、動かせる手がありません。', rep: '同じ局面が3回出ました。追いこめなかったので、親の勝ちです。', long: '60手ずつ、子が取られませんでした。追いこめなかったので、親の勝ちです。' }[r.why]),
+  });
+})();
+</script>
+<!-- 駄菓子屋レトロ: もとの指定を後ろから塗り替える -->
+<style>:root{--g-strong:#5b4a8c;--g-on:#ffffff;--g-pale:#e2dcf2}</style>
+<link rel="stylesheet" href="/play/lib/theme-b.css">
+<script src="/play/lib/fit.js"></script>
+<script src="/play/lib/icons-auto.js"></script>
+<script src="/play/lib/rules.js"></script>
+</body>
+</html>

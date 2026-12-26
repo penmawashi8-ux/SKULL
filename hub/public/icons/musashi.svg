@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs><clipPath id="c-musashi"><circle cx="60" cy="60" r="49.8"/></clipPath></defs>
+  <circle cx="62" cy="63" r="52" fill="#4a3524" opacity="0.26"/>
+  <circle cx="60" cy="60" r="52" fill="#e2dcf2" stroke="#4a3524" stroke-width="4.5"/>
+  <path d="M30 18H90V72H30ZM60 18V72M30 45H90M30 18 90 72M90 18 30 72M60 72 36 102H84ZM60 72V102M48 87H72" fill="#f7f2ff" stroke="#4a3524" stroke-width="3.200" stroke-linejoin="round"/><circle cx="30" cy="18" r="6.500" fill="#fffaf0" stroke="#4a3524" stroke-width="3"/><circle cx="60" cy="18" r="6.500" fill="#fffaf0" stroke="#4a3524" stroke-width="3"/><circle cx="90" cy="18" r="6.500" fill="#fffaf0" stroke="#4a3524" stroke-width="3"/><circle cx="30" cy="45" r="6.500" fill="#fffaf0" stroke="#4a3524" stroke-width="3"/><circle cx="90" cy="45" r="6.500" fill="#fffaf0" stroke="#4a3524" stroke-width="3"/><circle cx="30" cy="72" r="6.500" fill="#fffaf0" stroke="#4a3524" stroke-width="3"/><circle cx="90" cy="72" r="6.500" fill="#fffaf0" stroke="#4a3524" stroke-width="3"/><circle cx="60" cy="47" r="13" fill="#5b4a8c" stroke="#4a3524" stroke-width="4.200"/><circle cx="60" cy="47" r="5" fill="#f0b429"/>
+</svg>

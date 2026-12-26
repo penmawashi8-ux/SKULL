@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs><clipPath id="c-janggi"><circle cx="60" cy="60" r="49.8"/></clipPath></defs>
+  <circle cx="62" cy="63" r="52" fill="#4a3524" opacity="0.26"/>
+  <circle cx="60" cy="60" r="52" fill="#d5ebdc" stroke="#4a3524" stroke-width="4.5"/>
+  <path d="M24 24H96V96H24ZM60 24V96M24 60H96M24 24 96 96M96 24 24 96" fill="none" stroke="#4a3524" stroke-width="3.200" opacity=".6"/><path d="M68.1 59H83.9L95 70.1V85.9L83.9 97H68.1L57 85.9V70.1Z" fill="#fffaf0" stroke="#4a3524" stroke-width="4.500" stroke-linejoin="round"/><text x="76" y="85.98" font-family="Zen Maru Gothic, Hiragino Kaku Gothic ProN, sans-serif" font-size="21.849999999999998" font-weight="900" fill="#c1352f" text-anchor="middle">漢</text><path d="M37.8 21H60.2L76 36.8V59.2L60.2 75H37.8L22 59.2V36.8Z" fill="#fffaf0" stroke="#4a3524" stroke-width="4.500" stroke-linejoin="round"/><text x="49" y="59.34" font-family="Zen Maru Gothic, Hiragino Kaku Gothic ProN, sans-serif" font-size="31.049999999999997" font-weight="900" fill="#2f7a5b" text-anchor="middle">楚</text>
+</svg>

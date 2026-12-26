@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<!-- ゲーム本体（iframe埋め込み用）。SEO上の正規ページは /games/pinochle 側。 -->
+<meta name="robots" content="noindex" />
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+<title>ピノクル｜ボドゲ広場</title>
+<link rel="stylesheet" href="/play/lib/cardtable.css">
+<style>
+.su { display: inline-block; width: 14px; height: 14px; vertical-align: -2px; margin: 0 1px; } .su svg { width: 100%; height: 100%; fill: currentColor; } .s1, .s2 { color: #c1352f; } .op { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px; min-height: 36px; margin: 5px 0; } .ct.tiny { width: 25px; font-size: 12px; border-width: 1.5px; border-radius: 3px; } .ct.tiny svg { margin-top: 0; } .bk { font-size: 12px; font-weight: 700; margin-left: 6px; }
+.tb { display: grid; grid-template-columns: 1fr 104px; gap: 8px; margin: 6px 0; padding: 8px; border-radius: 12px; background: rgba(74, 90, 31, .16); min-height: 116px; } .tr { display: flex; align-items: center; justify-content: center; gap: 10px; } .tr .up { transform: translateY(-8px); } .tr .dn { transform: translateY(8px); } .tr .ct { width: 58px; font-size: 23px; } .st { text-align: center; } .st small { display: block; font-size: 11px; font-weight: 700; } .sk { display: inline-flex; margin: 4px 0; } .sk .ct + .ct { margin-left: -14px; } .fin { margin-top: 22px; line-height: 1.5; } .ct.shown { border-bottom-width: 6px; border-bottom-color: #7c9a2e; } #acts { flex-wrap: wrap; } #acts .ctl-btn { flex: 1 1 42%; }
+</style>
+</head>
+<body>
+<!-- 画面は /play/lib/cardtable.js が組み立てる。ルールとCPUは engine.js -->
+<!-- あそびかた（/play/lib/rules.js が読む） -->
+<template id="rules-body">
+<p class="goal">2人で遊ぶ、48枚のトランプです。<b>役（メルド）</b>を見せた点と、取った札の点を合わせて、先に<b>500点</b>をこえた人の勝ちです。</p>
+  <h3>札と強さ</h3>
+  <ul>
+    <li>9・J・Q・K・10・A を2組ずつ使います。強さは <b>A・10・K・Q・J・9</b> の順で、10がKより強いことに注意してください。</li>
+  </ul>
+  <h3>すすめかた</h3>
+  <ol>
+    <li>12枚ずつ配り、1枚を表にします。そのマークが切り札です。</li>
+    <li>1枚ずつ出して、強いほうが2枚とも取ります。山があるうちは、<b>どの札を出してもかまいません</b>。</li>
+    <li>取った人は、手札の<b>役を1つ</b>見せて点にできます。見せた札は、そのあとも出せます。</li>
+    <li>取った人から順に、山から1枚ずつ引きます。</li>
+    <li>山が無くなったら、役は見せられません。残り12枚は、<b>同じマークがあれば必ず出し</b>、無ければ切り札を出します。切り札には、勝てる切り札があれば出します。</li>
+  </ol>
+  <h3>役の点</h3>
+  <ul>
+    <li><b>ラン150</b>（切り札のA・10・K・Q・J）、<b>切り札のマリッジ40</b>（KとQ）、<b>マリッジ20</b>（ほかのマークのKとQ）。</li>
+    <li><b>ピノクル40</b>（スペードのQとダイヤのJ）、<b>ダブルピノクル300</b>（それを2組）。</li>
+    <li>4つのマークをそろえて、<b>A 100・K 80・Q 60・J 40</b>。</li>
+    <li>切り札の<b>9</b>は10点。表になっている札と取りかえられます。</li>
+    <li>同じ仲間の役に、同じ札は使い回せません。マリッジを見せてから、A・10・Jを足してランにするのは、かまいません。</li>
+  </ul>
+  <h3>取った札の点</h3>
+  <ul>
+    <li>A 11、10は10、K 4、Q 3、J 2、9は0。最後の1組を取ると、おまけに10点。1回の合計は250点です。</li>
+  </ul>
+</template>
+
+<script src="/play/lib/icons.js"></script>
+<script src="/play/lib/sfx.js"></script>
+<script src="/play/lib/peerjs.min.js"></script>
+<script src="/play/lib/p2p.js"></script>
+<script src="/play/lib/resume.js"></script>
+<script src="/play/lib/cardtable.js"></script>
+<script src="/play/pinochle/engine.js"></script>
+<script>
+(() => {
+  'use strict';
+  const E = window.Pinochle;
+  const esc = (t) => String(t).replace(/[&<>"]/g, ''), RK = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'], SN = ['スペード', 'ハート', 'ダイヤ', 'クラブ'], ico = (x, s) => '<i class="su s' + s + '">' + x.suitSvg(s) + '</i>';
+  const on = (x, p) => (x.phase === 'play' && !x.holding && E.actors(x.S).includes(p) ? ' on' : ''), others = (x) => Array.from({ length: E.n - 1 }, (_, i) => (x.me + i + 1) % E.n);
+
+  const cd = (x, c, o) => x.card(c < 0 ? c : E.face(c), o), cn = (x, c) => x.cname(E.face(c)), open = (S) => S.ph === 'end';
+  const seat = (x, p) => { const S = x.S; return '<div class="seat' + on(x, p) + '">' + esc(x.names[p]) + '<small>' + S.sc[p] + '点・この回 役' + S.ml[p] + '＋札' + S.got[p] + '</small></div>'; };
+  const res = (x) => { const m = x.S.sum; return '<table class="sumtable"><tr><th></th><th>役</th><th>札</th><th>この回</th><th>合計</th></tr>' + [x.me, x.me ^ 1].map((p) => '<tr' + (p === x.me ? ' class="me"' : '') + '><td>' + esc(x.names[p]) + '</td><td>' + m.ml[p] + '</td><td>' + m.got[p] + '</td><td>' + m.add[p] + '</td><td>' + x.S.sc[p] + '</td></tr>').join('') + '</table>'; };
+  BGCards({
+    id: 'pinochle', en: 'Pinochle', title: 'ピノクル', sub: '役を見せて点をかせぐ、2人用のトランプ。<br />スペードのQとダイヤのJが、特別な組です。',
+    engine: E, levels: ['よわい', 'ふつう', 'つよい'],
+    options: [{ key: 'long', name: '1000点勝負', tag: '本式', def: false, desc: '500点ではなく、1000点を先にこえた人の勝ちにします。' }],
+    board(x) {
+      const S = x.S, me = x.me, o = me ^ 1, t = S.last ? S.last.t : S.t, w = S.last ? S.last.w : -1, dn = S.down[o], left = S.pile.length + (S.up >= 0 ? 1 : 0);
+      return seat(x, o) + '<div class="op">' + dn.slice().sort((a, b) => a % 24 - b % 24).map((c) => cd(x, c, { cls: 'tiny' })).join('') + '<span class="bk">' + (dn.length ? 'ほか ' : '手札 ') + (S.h[o].length - dn.length) + '枚</span></div><div class="tb"><div class="tr">' + t.map(([p, c]) => '<span class="' + (p === me ? 'dn' : 'up') + '">' + cd(x, c, { cls: 'big' + (p === w ? ' hot' : '') }) + '</span>').join('') + '</div><div class="st"><small>切り札 ' + ico(x, S.tr) + '</small>' + (S.up >= 0 ? '<span class="sk">' + cd(x, S.up, {}) + (S.pile.length ? cd(x, -1, {}) : '') + '</span><small>山 ' + left + '枚</small>' : '<small class="fin">山なし<br />マークを<br />合わせる</small>') + '</div></div>' + seat(x, me);
+    },
+    hand(x) { const S = x.S, go = x.can && S.ph === 'play', L = go ? E.plays(S.h[x.me], S.t.length ? S.t[0][1] : undefined, S.tr, E.strict(S)) : null; return S.h[x.me].map((c) => cd(x, c, { key: c, cls: (go ? (!L.includes(c) ? 'dim' : L.length < S.h[x.me].length ? 'ok' : '') : '') + (S.down[x.me].includes(c) ? ' shown' : '') })).join(''); },
+    acts(x) { const S = x.S; if (!x.can || S.ph !== 'meld') return []; return (E.dixes(S, x.me).length ? [{ k: 'x', t: '切り札の9 +10' + (E.st(S.up) ? '（' + RK[E.face(S.up) % 13] + 'と交換）' : ''), go: true }] : []).concat(E.melds(S, x.me).map((m) => ({ k: 'm' + m.i, t: (m.s !== undefined ? SN[m.s] + 'の' : '') + m.n + ' +' + m.v, go: true })), [{ k: 'no', t: '見せない' }]); },
+    press(x, k) { const S = x.S; if (/^\d+$/.test(k)) { if (S.ph !== 'play') return { bad: '見せる役を選んでください' }; return E.ok(S, x.me, 'p' + k) ? { move: 'p' + k } : { bad: E.su(+k) !== E.su(S.t[0][1]) && S.h[x.me].some((c) => E.su(c) === E.su(S.t[0][1])) ? SN[E.su(S.t[0][1])] + 'を出してください' : '出せるのは、明るい札だけです' }; } return { move: k }; },
+    say(x) {
+      const S = x.S, a = S.act, n = x.names[S.turn], who = (p) => (p === x.me ? 'あなた' : x.names[p]); if (open(S)) return 'この回は終わりです'; const w = a && a[1][0] === 'm' ? who(a[0]) + 'が' + a[2] + 'を見せて +' + a[3] + '。' : a && a[1] === 'x' ? who(a[0]) + 'が切り札の9で +10。' : ''; if (S.ph === 'draw') return w || who(S.turn) + 'が取りました';
+      if (S.ph === 'meld') return x.can ? w + '取りました！ 役を1つ見せられます' : n + 'が役を選んでいます'; return x.can ? w + (S.t.length ? x.names[S.t[0][0]] + 'は' + cn(x, S.t[0][1]) + '。あなたの番です' : 'あなたから出してください') : w + n + 'の番です';
+    },
+    hold: (S, was) => (S.ph === 'end' ? 1500 : S.act && S.act[1][0] === 'm' && was && was.ph === 'meld' ? 1300 : S.last && was && !was.last && S.up < 0 ? 900 : 0), sound: (a, S, p, m) => (p < 0 ? (m === 'draw' ? 'pick' : 'deal') : m[0] === 'p' ? (S.last ? 'collect' : 'place') : m === 'no' ? 'pick' : 'collect'), wait: (l, S) => (S.ph === 'meld' ? 700 : S.last ? 1100 : 800),
+    summary: (x) => (open(x.S) ? { title: 'この回の点', html: res(x) } : null), finalHtml: (r, x, table) => res(x) + table(r),
+    note: (x) => E.goal(x.opt) + '点を先にこえた人の勝ちです。強さは A・10・K・Q・J・9 の順。' + (E.strict(x.S) ? '' : '下線の付いた札は、もう見せた札です。'),
+  });
+})();
+</script>
+<!-- 駄菓子屋レトロ: もとの指定を後ろから塗り替える -->
+<style>:root{--g-strong:#4a5a1f;--g-on:#ffffff;--g-pale:#e3e8c4}</style>
+<link rel="stylesheet" href="/play/lib/theme-b.css">
+<script src="/play/lib/fit.js"></script>
+<script src="/play/lib/icons-auto.js"></script>
+<script src="/play/lib/rules.js"></script>
+</body>
+</html>

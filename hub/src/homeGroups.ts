@@ -5,9 +5,9 @@ import type { Game } from './games'
 import { maxPlayers } from './gameLists'
 
 export const GROUPS: { label: string; ids: string[] }[] = [
-  { label: 'ボードゲーム', ids: ['shogi', 'chess', 'go9', 'tenohira', 'hasami', 'xiangqi', 'chaturanga', 'jungle', 'renju', 'konane', 'checkers', 'brazilian', 'tablut', 'chinesecheckers', 'backgammon', 'pachisi', 'dominoes', 'kabe', 'kaisen', 'shimabiraki', 'machinami', 'reversi', 'gomoku', 'connect4', 'marubatsu', 'hex', 'blokus', 'mancala', 'morris', 'minishogi', 'obake', 'sugoroku'] },
-  { label: 'トランプ・花札', ids: ['daifugo', 'speed', 'babanuki', 'sevens', 'hearts', 'spades', 'napoleon', 'goninkan', 'twotenjack', 'minibridge', 'casino', 'dobon', 'crazyeights', 'gofish', 'euchre', 'cribbage', 'ginrummy', 'shinkei', 'page-one', 'pig-tail', 'koikoi'] },
-  { label: 'だまし合い・予想', ids: ['bomb', 'coup', 'keiba'] },
+  { label: 'ボードゲーム', ids: ['shogi', 'chess', 'go9', 'tenohira', 'hasami', 'xiangqi', 'janggi', 'makruk', 'chaturanga', 'jungle', 'renju', 'konane', 'checkers', 'brazilian', 'tablut', 'baghchal', 'musashi', 'chinesecheckers', 'backgammon', 'pachisi', 'ur', 'dominoes', 'kabe', 'kaisen', 'shimabiraki', 'machinami', 'reversi', 'gomoku', 'connect4', 'marubatsu', 'hex', 'blokus', 'mancala', 'morris', 'minishogi', 'obake', 'sugoroku'] },
+  { label: 'トランプ・花札', ids: ['daifugo', 'speed', 'babanuki', 'sevens', 'hearts', 'spades', 'napoleon', 'goninkan', 'twotenjack', 'minibridge', 'casino', 'dobon', 'crazyeights', 'fiftyone', 'pinochle', 'gofish', 'euchre', 'cribbage', 'ginrummy', 'shinkei', 'page-one', 'pig-tail', 'koikoi', 'hanaawase'] },
+  { label: 'だまし合い・予想', ids: ['bomb', 'coup', 'daut', 'liarsdice', 'keiba'] },
   { label: 'パズル', ids: ['sudoku', 'mine', '2048', 'picross', '15puzzle', 'neko', 'poko-light', 'hitblow'] },
   { label: 'ひとりでトランプ・サイコロ', ids: ['solitaire', 'spider', 'freecell', 'pyramid', 'tripeaks', 'blackjack', 'yacht'] },
 ]
@@ -43,6 +43,11 @@ export const NAME_BREAKS: Record<string, string[]> = {
   twotenjack: ['ツーテン', 'ジャック'],
   goninkan: ['ゴニンカン'],
   crazyeights: ['クレイジー', 'エイト'],
+  makruk: ['マーク', 'ルック'],
+  baghchal: ['バグ', 'チャル'],
+  musashi: ['十六', 'むさし'],
+  ur: ['ウルの', 'ゲーム'],
+  liarsdice: ['ライアーズ', 'ダイス'],
   gofish: ['ゴー', 'フィッシュ'],
   cribbage: ['クリ', 'ベッジ'],
   napoleon: ['ナポ', 'レオン'],
