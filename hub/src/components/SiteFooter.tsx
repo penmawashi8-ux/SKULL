@@ -49,11 +49,14 @@ const headingStyle: React.CSSProperties = {
   marginBottom: '8px',
 }
 
-function Column({ title, children }: { title: string; children: React.ReactNode }) {
+/** wide: 数の多い一覧。横いっぱいに広げて、スマホでは2列に並べる */
+function Column({ title, wide, children }: { title: string; wide?: boolean; children: React.ReactNode }) {
   return (
-    <div style={{ minWidth: '140px' }}>
+    <div style={wide ? { flex: '1 0 100%' } : { minWidth: '140px' }}>
       <p style={headingStyle}>{title}</p>
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
+      <div style={wide
+        ? { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))' }
+        : { display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
         {children}
       </div>
     </div>
@@ -82,7 +85,7 @@ export default function SiteFooter() {
           textAlign: 'left',
         }}
       >
-        <Column title="収録ゲーム">
+        <Column title="収録ゲーム" wide>
           {playable.map(g => (
             <a key={g.id} href={`/games/${g.id}`} style={linkStyle}>
               {g.name}

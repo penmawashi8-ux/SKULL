@@ -210,3 +210,7 @@ footer { border-top: 2px solid var(--ink); background: var(--card); }
 
 /* 長いファイル名が、せまい画面からはみ出さないように */
 .article code, li code, p code { overflow-wrap: anywhere; }
+
+/* 記事の下のゲーム一覧。数が多いので横いっぱいに広げ、スマホでは2列に並べる */
+.site-nav-col:first-child { flex: 1 0 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.site-nav-col:first-child p { grid-column: 1 / -1; }
