@@ -56,6 +56,7 @@
   /** 札 c が、手札のほかの札とあとどれくらいで組になりそうか */
   function hope(c, h, gone) { let v = 0; const live = (x) => (gone.has(x) ? 0 : 1); const r = rk(c), s = su(c); const same = h.filter((x) => x !== c && rk(x) === r).length; if (same) { let l = 0; for (let q = 0; q < 4; q++) { const x = q * 13 + r; if (!h.includes(x)) l += live(x); } v += l * 2.2; } for (const [a, b] of [[-1, 1], [1, 2], [-2, -1]]) { const cs = [a, b].map((d) => { const k = r + d; return k < 0 || k > 13 || (k === 13 && r < 11) ? -1 : s * 13 + k % 13; }); if (cs.includes(-1)) continue; const have = cs.filter((x) => h.includes(x)).length; if (have === 1) v += live(cs.find((x) => !h.includes(x))) * 1.7; } if (r === 5 || r === 7) v += live(s * 13 + 6) * 1.2; return v; }
   const seenOf = (S, p) => { const g = new Set(S.disc); for (const t of S.tab) for (const c of t.c) g.add(c); for (const c of S.h[p]) g.add(c); return g; };
+  const MISS = 0.35;                                                 // ふつうのCPUが、考えずに捨てる割合。出た札も数えない
   const W0 = { hold: 0, hope: 1, feed: 2.5, pon: 1 };
   function think(S, p, lv, opt, o) {
     const rnd = (o && o.rnd) || Math.random, W = { ...W0, ...((o && o.W) || {}) }, h = S.h[p]; 
@@ -66,7 +67,7 @@
       if (S.open[p]) for (const [c, i] of r0.lay) if (fits(S.tab[i], c)) return 'a' + c + '>' + i;
       if (S.open[p]) for (const c of h) if (h.length > 1) { const i = S.tab.findIndex((t) => fits(t, c)); if (i >= 0 && lv > 1) return 'a' + c + '>' + i; }
     }
-    const L = r0.left.length ? r0.left : h; if (L.length === 1) return 'x' + L[0]; if (lv === 1) return 'x' + L[Math.floor(rnd() * L.length)]; const gone = seenOf(S, p), late = Math.max(0, 5 - low) * 0.5;
+    const L = r0.left.length ? r0.left : h; if (L.length === 1) return 'x' + L[0]; if (lv === 1) return 'x' + L[Math.floor(rnd() * L.length)]; if (lv === 2 && rnd() < MISS) return 'x' + L[Math.floor(rnd() * L.length)]; const gone = lv > 2 ? seenOf(S, p) : new Set(h), late = Math.max(0, 5 - low) * 0.5;
     const nx = (p + 1) % N, val = (c) => { let v = pt(c) * (1 + late * 0.4) - hope(c, h, gone) * W.hope * (lv > 2 ? 1 : 0.6); if (rk(c) === 6) v -= 40; if (lv > 2) { if (S.open[nx] && S.tab.some((t) => fits(t, c))) v -= W.feed; let k = 0; for (let q = 0; q < 4; q++) if (!gone.has(q * 13 + rk(c))) k++; if (k >= 2) v -= W.feed * 0.5; } return v + rnd() * 0.1; };
     return 'x' + L.map((c) => [val(c), c]).sort((x, y) => y[0] - x[0])[0][1];
   }

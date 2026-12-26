@@ -36,6 +36,6 @@
       } i++; k++;
     } return k ? v / k : 0;
   }
-  function think(S, p, lv, opt, o) { const v = sum(S.h[p]), rnd = (o && o.rnd) || Math.random; if (lv === 1) return rnd() < 0.5 ? 'h' : 's'; if (lv === 2) return v <= 5 ? 'h' : 's'; const n = (o && o.w) || 1500; return value(S, p, 'h', n, rnd) >= value(S, p, 's', n, rnd) ? 'h' : 's'; }
+  function think(S, p, lv, opt, o) { const v = sum(S.h[p]), rnd = (o && o.rnd) || Math.random; if (lv === 1 || (lv === 2 && rnd() < 0.5)) return rnd() < 0.5 ? 'h' : 's'; if (lv === 2) return v <= 5 ? 'h' : 's'; const n = (o && o.w) || 1500; return value(S, p, 'h', n, rnd) >= value(S, p, 's', n, rnd) ? 'h' : 's'; }
   root.OichoKabu = { n: N, start, actors, ok, apply, auto, over, think, num, sum, kuppin, shippin, storm, forced, pay, cmp, times, rounds, value };
 })(typeof window !== 'undefined' ? window : globalThis);

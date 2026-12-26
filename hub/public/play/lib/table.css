@@ -205,3 +205,9 @@ body {
 .stand .info { font-size: 13px; font-weight: 700; }
 .promo-row { flex-wrap: wrap; }
 .menu-count { font-size: 11px; }
+
+/* できない札を押したとき、注意の文がゆれる。同じ注意が続いても気づける */
+@keyframes nudge { 25% { transform: translateX(-5px); } 60% { transform: translateX(4px); } 100% { transform: none; } }
+@keyframes nudge2 { 25% { transform: translateX(-5px); } 60% { transform: translateX(4px); } 100% { transform: none; } }
+.banner.nudge { animation: nudge 0.22s; } .banner.nudge2 { animation: nudge2 0.22s; }
+@media (prefers-reduced-motion: reduce) { .banner.nudge, .banner.nudge2 { animation: none; } }

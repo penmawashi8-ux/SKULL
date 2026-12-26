@@ -6,7 +6,7 @@ const BASE = process.env.BASE || 'https://boardgamecat.com/play/', Q = process.e
 const st = (p) => p.evaluate(() => __cards.state());
 async function act(p, soft) {                                       // いまの番なら、1手ぶんタップする
   const q = await p.evaluate(() => { if (!document.getElementById('sum-ov').classList.contains('hidden')) return ['#sum-btn']; if (!__cards.can()) return null; const m = __cards.think(2), g = __cards.id, S = __cards.state().S, k = (x) => `[data-k="${x}"]`; if (m === null || m === undefined) return null;
-    if (g === 'hearts' && Array.isArray(m)) return m.map(k).concat(k('pass')); if (g === 'spades' && S.ph === 'bid') return [k('b' + Math.min(9, m))]; if (g === 'speed') return [k(m >> 1)]; if (g === 'ginrummy' && /^[dk]\d/.test(m)) return [k(m.slice(1)), k(m[0])]; return [k(m)]; });
+    if (g === 'hearts' && Array.isArray(m)) return m.map(k).concat(k('pass')); if (g === 'spades' && S.ph === 'bid') return [k('b' + Math.min(9, m))]; if (g === 'speed') return [k(m >> 1)]; if (g === 'ginrummy' && /^[dk]\d/.test(m)) return [k(m.slice(1)), k(m[0])]; if (g === 'sevenbridge') { const c = String(m).slice(1).split(/[,>]/); if (m[0] === 'm') return c.map(k).concat(k('meld')); if (m[0] === 'x') return [k(c[0]), k('drop')]; if (m[0] === 'a') return [k(c[0]), k('t' + c[1])]; } if (g === 'poker' && m[0] === 'd') return m.slice(1).split(',').filter(Boolean).map(k).concat(k('go')); return [k(m)]; });
   if (!q) return 0; for (const s of q) await p.locator('#game:not(.hidden) ' + s + ', #sum-ov:not(.hidden) ' + s).first()[soft ? 'dispatchEvent' : 'tap'](...(soft ? ['click', {}, { timeout: 3000 }] : [{ timeout: 3000 }])).catch((e) => { if (!/speed/.test(p.url())) throw e; }); return 1;
 }
 async function run(b, g, mode) {

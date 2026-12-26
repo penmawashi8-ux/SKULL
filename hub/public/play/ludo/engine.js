@@ -20,7 +20,8 @@
     S.ph = 'roll'; if (!again) { S.turn = (t + 1) % 4; S.six = 0; S.tn++; } return S;
   }
   const prog = (S, p) => S.pos[p].reduce((a, x) => a + x + 1, 0), done = (S, p) => S.pos[p].every((x) => x === HOME);
-  function over(S) { const w = [0, 1, 2, 3].find((p) => done(S, p)); if (w === undefined) return null; const pr = [0, 1, 2, 3].map((p) => prog(S, p)); return { score: S.pos.map((a) => a.filter((x) => x === HOME).length), rank: pr.map((v, p) => (p === w ? 0 : 1 + pr.filter((x, q) => q !== w && x > v).length)) }; }
+  function over(S) { const w = [0, 1, 2, 3].find((p) => done(S, p)); if (w === undefined) return null; const pr = [0, 1, 2, 3].map((p) => S.pos[p].filter((x) => x === HOME).length * 1000 + prog(S, p));      // 上がった駒の数、同じなら進んだ数
+    return { score: S.pos.map((a) => a.filter((x) => x === HOME).length), rank: pr.map((v, p) => (p === w ? 0 : 1 + pr.filter((x, q) => q !== w && x > v).length)) }; }
   const auto = (S) => (!over(S) && stuck(S) ? { m: 'no', ms: 1000 } : null);
 
   /* ── CPU ── */

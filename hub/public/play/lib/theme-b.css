@@ -159,6 +159,11 @@ body {
 
 /* ── 結果 ── */
 .overlay { background: rgba(74, 53, 36, 0.55); }
+/* 中身が画面より長いとき（順位表・低い画面・横向き）は、重なる画面の中を送れるようにする。
+ * まん中寄せの flex のままだと、上と下が切れて「メニューにもどる」に指が届かなかった。
+ * 余白を auto にすると、短いときはまん中、長いときは上から順に並ぶ。 */
+.overlay.overlay { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
+.overlay.overlay > * { margin: auto; }
 .result {
   background: var(--card);
   color: var(--ink);
@@ -277,3 +282,8 @@ html.in-frame .screen { padding-top: 10px; padding-bottom: 16px; }
    盤をつづけて押していた指が「メニューにもどる」に当たって、結果を見ないまま消えてしまうため */
 @keyframes bg-tapguard { from, 99% { pointer-events: none; } to { pointer-events: auto; } }
 #overlay:not(.hidden) > * { animation: bg-tapguard .4s linear; }
+
+/* 結果が長くて送るときも、ボタンはいつも下に見えているようにする */
+@media (min-height: 480px) {
+  .overlay .result-btns { position: sticky; bottom: -1px; background: inherit; z-index: 2; }
+}

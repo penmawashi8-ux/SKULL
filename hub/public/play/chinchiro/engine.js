@@ -26,6 +26,6 @@
   const kid = {}, vs = (d, pure) => { const k = d.k + d.v + pure; return k in kid ? kid[k] : (kid[k] = child(d, 3, pure)); };
   /** 親が、あと n 回ふれるときの、子1人あたりの平均の点 */
   function boss(n, pure) { if (!n) return -vs(NONE, pure); const nx = boss(n - 1, pure); let v = 0; for (const { r, n: w } of ONE) { const now = -vs(r, pure); v += w * (r.k === 'none' ? nx : r.k === 'pt' && !pure && n > 1 ? Math.max(now, nx) : now); } return v / 216; }
-  function think(S, p, lv, opt, o) { if (S.ph === 'roll') return 'r'; const r = read(S.dice), rnd = (o && o.rnd) || Math.random; if (lv === 1) return rnd() < 0.5 ? 'k' : 'r'; if (lv === 2) return r.v >= 4 ? 'k' : 'r'; const n = 3 - S.n; return p === S.d ? (-vs(r, false) >= boss(n, false) ? 'k' : 'r') : pay(r, S.res[S.d]) >= child(S.res[S.d], n, false) ? 'k' : 'r'; }
+  function think(S, p, lv, opt, o) { if (S.ph === 'roll') return 'r'; const r = read(S.dice), rnd = (o && o.rnd) || Math.random; if (lv === 1 || (lv === 2 && rnd() < 0.5)) return rnd() < 0.5 ? 'k' : 'r'; if (lv === 2) return r.v >= 4 ? 'k' : 'r'; const n = 3 - S.n; return p === S.d ? (-vs(r, false) >= boss(n, false) ? 'k' : 'r') : pay(r, S.res[S.d]) >= child(S.res[S.d], n, false) ? 'k' : 'r'; }
   root.Chinchiro = { n: N, start, actors, ok, apply, auto, over, think, read, pay, flat, child, boss, vs, ONE, NONE, rounds };
 })(typeof window !== 'undefined' ? window : globalThis);

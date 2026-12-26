@@ -1,0 +1,8 @@
+// CPUの強さの段階に、ちゃんと差があるか。node levels.cjs <ゲーム> [秒] ：となり合う段階どうしで戦わせる
+const L = require('../lib/engine.cjs'), id = process.argv[2], sec = +process.argv[3] || 45, NM = { surakarta: 'Surakarta', fanorona: 'Fanorona', asalto: 'Asalto', threemorris: 'ThreeMorris', ludo: 'Ludo', sevenbridge: 'SevenBridge', poker: 'Poker', whist: 'Whist', oichokabu: 'OichoKabu', chinchiro: 'Chinchiro' }, E = L(id, NM[id]), seed = () => Math.floor(Math.random() * 2 ** 31), out = [];
+const table = !E.actors, prs = table ? [[2, 1], [3, 2], [4, 3]] : [[2, 1], [3, 2]];
+for (const [hi, lo] of prs) { const t = Date.now(); let w = 0, n = 0, d = 0; while (Date.now() - t < sec * 1000 / prs.length) { const s = n % 2, o = { seed: seed(), ...(id === 'threemorris' ? { mid: true, free: false } : {}) };
+    if (table) { const H = [E.start(o)]; let r; while (!(r = E.result(H, o)) && H.length < 300) { const S = H[H.length - 1], p = E.turn ? E.turn(S) : S[{ surakarta: 36, fanorona: 45, asalto: 33 }[id]] ?? (H.length - 1) % 2; H.push(E.apply(S, E.think(H, o, p === s ? hi : lo))); } if (!r || r.w < 0) d++; else if (r.w === s) w++; }
+    else { let S = E.start(o); const h = (p) => (id === 'whist' ? p % 2 === s : p === n % 4); while (!E.over(S)) { const x = E.actors(S), a = E.auto(S); if (!x.length) { S = E.apply(S, -1, a.m); continue; } const p = x[0]; S = E.apply(S, p, E.think(S, p, h(p) ? hi : lo, o, { w: 40 })); } const r = E.over(S).rank; if (r[id === 'whist' ? s : n % 4] === 0) w++; } n++; }
+  out.push(`強さ${hi}が${lo}に ${(100 * w / n).toFixed(0)}%勝ち（${n}局${d ? '、引き分け' + d : ''}）`); }
+console.log(id, table || id === 'whist' ? '[五分なら50%]' : '[五分なら25%]', out.join(' / '));

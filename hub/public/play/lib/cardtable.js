@@ -103,7 +103,7 @@
     }
     function press(k) {
       if (!can()) return; const r = g.press(ctx(), k); if (!r) return;
-      if (r.bad) { sfx('bad'); $('banner').textContent = r.bad; return; }
+      if (r.bad) { sfx('bad'); const b = $('banner'); b.textContent = r.bad; b.className = 'banner bad ' + (b.classList.contains('nudge') ? 'nudge2' : 'nudge'); return; }   // 同じ注意が続いても、押すたびにゆれて分かる
       if (r.sel) { sel = r.sel; sfx('pick'); draw(); return; }
       play(r.move);
     }
