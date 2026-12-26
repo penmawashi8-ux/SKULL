@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<!-- ゲーム本体（iframe埋め込み用）。SEO上の正規ページは /games/chinesecheckers 側。 -->
+<meta name="robots" content="noindex" />
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+<title>チャイニーズチェッカー｜ボドゲ広場</title>
+<link rel="stylesheet" href="/play/lib/table.css">
+<style>
+.board-wrap.star6 { background: #efdcb8; } .board-wrap.star6 .sq { fill: transparent; stroke: none; } .tri { stroke: #4a3524; stroke-width: .8; stroke-linejoin: round; } .tri.r { fill: #f3b8a8; } .tri.b { fill: #b8d2ec; } .tri.n { fill: #f3e6c8; } .net { stroke: #b98d5c; stroke-width: .7; } .hole { fill: #fff8ea; stroke: #8a6a4c; stroke-width: .9; } .trail { fill: none; stroke: #f0b429; stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; opacity: .9; pointer-events: none; } .board-wrap.star6 .selring { fill: rgba(143, 208, 180, .8); rx: 10px; }
+</style>
+</head>
+<body>
+<!-- 画面は /play/lib/table.js が組み立てる。ルールとCPUは engine.js -->
+<!-- あそびかた（/play/lib/rules.js が読む） -->
+<template id="rules-body">
+<p class="goal">自分の玉10個を、向かいの<b>三角の陣</b>へ先に全部運んだら勝ちです。</p>
+  <h3>すすめかた</h3>
+  <ol>
+    <li>1回の番に、玉を1つだけ動かします。</li>
+    <li>となりの空いた穴へ、<b>1歩</b>動けます。6つの向きの、どれでもかまいません。</li>
+    <li>となりに玉があって、その向こうが空いていれば、<b>飛びこえ</b>られます。自分の玉も相手の玉も飛べます。</li>
+    <li>飛んだ先でまた飛べるなら、<b>何回でも</b>続けられます。着きたい穴を1回タップするだけで、とちゅうは自動で進みます。</li>
+  </ol>
+  <h3>だいじなこと</h3>
+  <ul>
+    <li>飛びこえた玉は、取られません。盤の玉は、最後まで減りません。</li>
+    <li>1歩動いてから飛ぶことや、飛んでから1歩動くことはできません。</li>
+    <li>玉を1列に並べて「はしご」を作ると、後ろの玉が一気に進めます。</li>
+  </ul>
+  <h3>じゃまをしたとき</h3>
+  <ul>
+    <li>相手が自分の陣に玉を残していても、残りの穴を全部うめ、そのうち6つ以上が自分の玉なら勝ちです。いつまでも居すわって負けをのばすことは、できません。</li>
+    <li>150手ずつ指しても決まらないときは、引き分けです。</li>
+  </ul>
+</template>
+
+<script src="/play/lib/icons.js"></script>
+<script src="/play/lib/sfx.js"></script>
+<script src="/play/lib/peerjs.min.js"></script>
+<script src="/play/lib/p2p.js"></script>
+<script src="/play/lib/resume.js"></script>
+<script src="/play/lib/search.js"></script>
+<script src="/play/chinesecheckers/engine.js"></script>
+<script src="/play/lib/table.js"></script>
+<script>
+(() => {
+  'use strict';
+  const E = window.ChineseCheckers, pair = (x) => { const a = E.AT[x.last[0]], b = E.AT[x.last[1]]; return a | b << 7; };
+  const tri = (xy, a, b, c, k) => { const P = [a, b, c].map((i) => xy(E.GRID[i])).map(([x, y]) => [x + 10, y + 10]), m = [0, 1].map((j) => (P[0][j] + P[1][j] + P[2][j]) / 3); return '<path class="tri ' + k + '" d="M' + P.map((p) => p.map((v, j) => (m[j] + (v - m[j]) * 1.38).toFixed(1)).join(' ')).join('L') + 'Z"/>'; };
+  BGTable({
+    id: 'chinesecheckers', en: 'Chinese Checkers', title: 'チャイニーズチェッカー', sub: '玉をぴょんぴょん飛ばして、星の反対側へ引っこし。<br />道を作るのがうまい人が勝ちます。',
+    engine: E, engineUrl: '/play/chinesecheckers/engine.js', cols: 25, rows: 17, cw: 10, ch: 17.3, pad: 6, look: 'star6', sides: ['赤', '青'], levels: ['よわい', 'ふつう', 'つよい', '最強'],
+    skip: (c) => E.AT[c] === undefined,
+    under(x, xy) {
+      const g = E.GRID, at = (r, c) => E.AT[r * 25 + c]; let h = tri(xy, at(0, 12), at(3, 9), at(3, 15), 'b') + tri(xy, at(16, 12), at(13, 9), at(13, 15), 'r') + tri(xy, at(4, 0), at(4, 6), at(7, 3), 'n') + tri(xy, at(4, 18), at(4, 24), at(7, 21), 'n') + tri(xy, at(12, 0), at(12, 6), at(9, 3), 'n') + tri(xy, at(12, 18), at(12, 24), at(9, 21), 'n');
+      let d = ''; for (let i = 0; i < 121; i++) for (const j of E.N1[i]) if (j > i) { const a = xy(g[i]), b = xy(g[j]); d += 'M' + (a[0] + 10) + ' ' + (a[1] + 10) + 'L' + (b[0] + 10) + ' ' + (b[1] + 10); } h += '<path class="net" d="' + d + '"/>';
+      for (let i = 0; i < 121; i++) { const p = xy(g[i]); h += '<circle class="hole" cx="' + (p[0] + 10) + '" cy="' + (p[1] + 10) + '" r="5.600"/>'; } return h;
+    },
+    at: (S, c) => S[E.AT[c]],
+    piece: (p) => '<circle cx="10" cy="10.900" r="7.600" fill="#2b1d12" opacity=".5"/><circle cx="10" cy="10" r="7.600" fill="' + (p === 1 ? '#d2402f' : '#2f6fb0') + '" stroke="#2b1d12" stroke-width=".8"/><circle cx="7.600" cy="7.400" r="2.100" fill="#fff" opacity=".7"/>',
+    above(x, xy) { if (x.H.length < 2 || x.last.length < 2) return ''; const P = E.path(x.H[x.H.length - 2], pair(x)).map((i) => xy(E.GRID[i])).map(([a, b]) => (a + 10) + ' ' + (b + 10)); return '<path class="trail" d="M' + P.join('L') + '"/>'; },
+    took: () => false,
+    why: ({ S }, c) => (S[E.AT[c]] === S[121] + 1 ? 'その玉は、いま動けません' : ''),
+    moveName(m, S) { const p = E.path(S, m), n = p.length - 1; return n === 1 && E.N1[p[0]].includes(p[1]) ? '1歩動かしました' : n > 1 ? n + '回続けて飛びました' : '1回飛びました'; },
+    info: ({ S }, p) => '着いた玉 ' + E.GOAL[p].filter((i) => S[i] === p + 1).length + '/10・残り <b>' + E.need(S, p) + '歩</b>分',
+    note: ({ S, mode, mySide }) => (S[122] >= 240 ? 'あと' + Math.ceil((E.LIMIT - S[122]) / 2) + '手ずつで、引き分けになります。' : (mode === 'pvp' ? '' : 'あなたは' + (mySide ? '青' : '赤') + 'です。') + '上の三角をめざします。「残り」は、1歩ずつ進んだときの歩数です。'),
+    reason: (r, W, O) => ({ all: W + 'の玉が、全部向こうの陣に着きました。', block: W + 'が、空いている穴を全部うめました。', stuck: O + 'は、動かせる玉がありません。', long: '150手ずつ指しても、決まりませんでした。' }[r.why]),
+  });
+})();
+</script>
+<!-- 駄菓子屋レトロ: もとの指定を後ろから塗り替える -->
+<style>:root{--g-strong:#7b3f8c;--g-on:#ffffff;--g-pale:#ead8ef}</style>
+<link rel="stylesheet" href="/play/lib/theme-b.css">
+<script src="/play/lib/fit.js"></script>
+<script src="/play/lib/icons-auto.js"></script>
+<script src="/play/lib/rules.js"></script>
+</body>
+</html>

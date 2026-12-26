@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<!-- ゲーム本体（iframe埋め込み用）。SEO上の正規ページは /games/minibridge 側。 -->
+<meta name="robots" content="noindex" />
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+<title>ミニブリッジ｜ボドゲ広場</title>
+<link rel="stylesheet" href="/play/lib/cardtable.css">
+<style>
+.su { display: inline-block; width: 14px; height: 14px; vertical-align: -2px; margin: 0 1px; } .su svg { width: 100%; height: 100%; fill: currentColor; } .s1, .s2 { color: #c1352f; } .trick { height: 112px; } .trick .p1, .trick .p3 { top: 25px; } .trick .ct { width: 40px; font-size: 16px; } .seat small b { font-size: 12px; } .inf { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; margin-top: 7px; } .inf b { font-size: 17px; } .call { text-align: center; padding-top: 32px; } .call small { display: block; font-size: 11px; } .call b { font-size: 16px; } .cap { font-size: 12px; font-weight: 700; margin: 8px 0 4px; text-align: center; } .dum { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #fffaf0; border: 2px solid #4a3524; border-radius: 10px; padding: 6px; } .dum.on { background: #fff0c4; border-color: #f0b429; } .dum > div { display: flex; min-height: 44px; } .dum .ct { margin-right: 3px; } .dum .n5 .ct { margin-right: -3px; } .dum .n6 .ct { margin-right: -8px; } .dum .n7 .ct { margin-right: -12px; } .dum .n8 .ct, .dum .n9 .ct { margin-right: -16px; } .dum .n10 .ct, .dum .n11 .ct, .dum .n12 .ct, .dum .n13 .ct { margin-right: -21px; } .dum small { font-size: 11px; } .ct.mini { width: 32px; font-size: 14px; border-width: 1.5px; border-radius: 4px; } .ct.tp { border-bottom: 5px solid #1f5d57; } .ct-act .ctl-btn { flex: 1 1 28%; padding-left: 4px; padding-right: 4px; }
+</style>
+</head>
+<body>
+<!-- 画面は /play/lib/cardtable.js が組み立てる。ルールとCPUは engine.js -->
+<!-- あそびかた（/play/lib/rules.js が読む） -->
+<template id="rules-body">
+<p class="goal">向かいの人と組んで、13回の勝負のうち「何回取る」と<b>約束した回数</b>を取るゲームです。4回の合計点で勝ち負けが決まります。</p>
+  <h3>約束を決めるまで</h3>
+  <ol>
+    <li>4人に13枚ずつ配ります。A=4点、K=3点、Q=2点、J=1点と数えて、全員が自分の点を言います。</li>
+    <li>合計が多い組が攻めです。その2人の片方が<b>宣言者</b>、もう1人が<b>ダミー</b>になります。</li>
+    <li>ダミーの手札を、全員に見えるように広げます。</li>
+    <li>宣言者は2人の手札26枚を見て、<b>切り札のマーク</b>（なしも選べます）と、取る回数の約束を決めます。</li>
+  </ol>
+  <h3>札の出し方</h3>
+  <ul>
+    <li>宣言者の左の人から出します。最初の札と同じマークがあれば、必ず出します。</li>
+    <li>ダミーの札も、宣言者が選びます。ダミーの人は見ているだけです。</li>
+  </ul>
+  <h3>約束の回数</h3>
+  <ul>
+    <li><b>ふつう</b>：7回。どのマークでも同じです。</li>
+    <li><b>ゲーム</b>：切り札なしは9回、スペードとハートは10回、ダイヤとクラブは11回。</li>
+    <li><b>スモールスラム</b>は12回、<b>グランドスラム</b>は13回です。</li>
+  </ul>
+  <h3>点</h3>
+  <ul>
+    <li>6回を超えた1回につき、スペードとハートは30点、ダイヤとクラブは20点。切り札なしは30点で、最初の1回だけ40点です。</li>
+    <li>約束を守ると、ふつうは50点、ゲームは300点がたされます。スモールスラムは、さらに500点、グランドスラムは1000点です。</li>
+    <li>守れないと、足りない1回につき50点が相手に入ります。</li>
+  </ul>
+  <h3>このサイトの決まり</h3>
+  <ul>
+    <li>点が20点ずつに分かれたときは、配り直します。</li>
+    <li>はじめの設定では、あなたの組が攻めるとき、いつもあなたが宣言者です。設定を切ると、組の中で点の多い人になります。</li>
+  </ul>
+</template>
+
+<script src="/play/lib/icons.js"></script>
+<script src="/play/lib/sfx.js"></script>
+<script src="/play/lib/peerjs.min.js"></script>
+<script src="/play/lib/p2p.js"></script>
+<script src="/play/lib/resume.js"></script>
+<script src="/play/lib/trick.js"></script>
+<script src="/play/lib/cardtable.js"></script>
+<script src="/play/minibridge/engine.js"></script>
+<script>
+(() => {
+  'use strict';
+  const E = window.MiniBridge;
+
+  const esc = (t) => String(t).replace(/[&<>"]/g, ''), SN = ['スペード', 'ハート', 'ダイヤ', 'クラブ'], ico = (x, s) => '<i class="su s' + s + '">' + x.suitSvg(s) + '</i>';
+
+  const cross = (x, info, mid) => { const S = x.S, seat = (p) => '<div class="seat' + (x.phase === 'play' && !x.holding && S.ph !== 'end' && S.turn === p ? ' on' : '') + '">' + esc(x.names[p]) + '<small>' + info(p) + '</small></div>', at = (r) => [0, 1, 2, 3].find((p) => x.rel(p) === r);
+    const t = S.last ? S.last.t : S.t, w = S.last ? S.last.w : -1;
+    return '<div class="cross"><div style="grid-area:t">' + seat(at(2)) + '</div><div style="grid-area:l">' + seat(at(1)) + '</div><div style="grid-area:c" class="trick">' + (mid || t.map(([p, c]) => x.card(c, { cls: 'p' + x.rel(p) + (p === w ? ' hot' : '') })).join('')) + '</div><div style="grid-area:r">' + seat(at(3)) + '</div><div style="grid-area:b">' + seat(at(0)) + '</div></div>'; };
+
+  const DN = SN.concat('切り札なし'), GN = ['ふつう', 'ゲーム', 'スモールスラム', 'グランドスラム'], team = (x, a) => (a === x.me % 2 ? 'あなたの組' : '相手の組'), con = (S) => DN[S.con[0]] + 'で' + E.need(...S.con) + '回', role = (S, p) => (p === S.decl ? '宣言者' : p === S.dum ? 'ダミー' : '守り');
+  const sc = (x) => '<table class="sumtable">' + [x.me % 2, 1 - x.me % 2].map((a) => '<tr' + (a === x.me % 2 ? ' class="me"' : '') + '><td>' + team(x, a) + '</td><td>' + x.S.sc[a] + '点</td></tr>').join('') + '</table>';
+  const res = (x) => { const m = x.S.sum; return '<p>' + team(x, m.a) + 'は、' + con(x.S) + 'の約束に対して<b>' + m.n + '回</b>取りました。' + (m.v > 0 ? '約束を守って、' + m.v + '点です。' : m.need - m.n + '回足りず、' + team(x, 1 - m.a) + 'に' + -m.v + '点入ります。') + '</p>' + sc(x); };
+  const dummy = (x) => { const S = x.S, p = S.dum, on = x.can && S.ph === 'play' && S.turn === p, L = on ? E.plays(S.h[p], S.t) : []; if (p === x.me || S.ph === 'end') return ''; return '<p class="cap">' + (p % 2 === x.me % 2 ? '味方' : '相手') + '（' + esc(x.names[p]) + '）の広げた手札' + (on ? '：ここから1枚選びます' : '') + '</p><div class="dum' + (on ? ' on' : '') + '">' + [0, 1, 3, 2].map((s) => { const c = S.h[p].filter((y) => E.su(y) === s); return '<div class="n' + c.length + '">' + (c.length ? c.map((y) => x.card(y, { key: y, cls: 'mini' + (on ? (L.includes(y) ? ' ok' : ' dim') : '') })).join('') : '<small>' + SN[s] + 'なし</small>') + '</div>'; }).join('') + '</div>'; };
+  BGCards({
+    id: 'minibridge', en: 'Mini Bridge', title: 'ミニブリッジ', sub: 'むずかしい競りをなくした、入門用のブリッジ。<br />味方の手札を広げて、2人分の札を1人で操ります。',
+    engine: E, levels: ['よわい', 'ふつう', 'つよい'], unit: '点',
+    options: [{ key: 'mine', name: 'いつも自分が宣言者', tag: 'ひとり向け', def: true, desc: 'あなたの組が攻めるとき、点に関係なくあなたが宣言者になります。オンラインで3人以上が集まるときは、切るのがおすすめです。' }, { key: 'ally', name: '2人なら味方', tag: 'オンライン', def: false, desc: 'オンラインに2人だけで集まったとき、向かい合わせに座って、2人組でCPUの組と戦います。' }, { key: 'long', name: '8回勝負', tag: '長めの勝負', def: false, desc: '4回ではなく、8回続けます。' }],
+    seatsFor: (n, o) => (n === 2 && o.ally ? [0, 2] : [0, 1, 2, 3].slice(0, n)),
+    board(x) {
+      const S = x.S, mid = S.ph === 'con' ? '<div class="call"><small>攻めは</small><b>' + team(x, S.decl % 2) + '</b><small>2人で' + (S.hcp[S.decl] + S.hcp[S.dum]) + '点</small></div>' : ''; const a = S.decl % 2;
+      return cross(x, (p) => '<b>' + S.hcp[p] + '点</b>・' + role(S, p), mid) + '<div class="inf">' + (S.con ? '<span>' + (S.tr < 4 ? ico(x, S.tr) : '') + con(S) + '</span><span>攻め <b>' + S.won[a] + '</b>/' + E.need(...S.con) + '</span><span>守り <b>' + S.won[1 - a] + '</b></span>' : '<span>約束を決めるところです</span>') + '</div>' + dummy(x);
+    },
+    hand(x) { const S = x.S, on = S.ph === 'play' && x.can && S.turn === x.me, L = on ? E.plays(S.h[x.me], S.t) : null; return S.h[x.me].map((c) => x.card(c, { key: c, cls: (L ? (L.includes(c) ? 'ok' : 'dim') : S.ph === 'play' && x.can ? 'dim' : '') + (E.su(c) === S.tr ? ' tp' : '') })).join(''); },
+    acts(x) {
+      const S = x.S; if (S.ph !== 'con' || !x.can) return []; const d = x.sel[0], n = (s) => S.h[S.decl].concat(S.h[S.dum]).filter((c) => E.su(c) === s).length; if (d === undefined) return [0, 1, 2, 3].map((s) => ({ k: 'd' + s, t: SN[s] + ' ' + n(s) + '枚' })).concat({ k: 'd4', t: '切り札なし' });
+      return [0, 1, 2, 3].map((g) => ({ k: 'g' + g, t: GN[g] + '（' + E.need(d, g) + '回）', go: g < 2 })).concat({ k: 'back', t: 'マークを選び直す' });
+    },
+    press(x, k) {
+      const S = x.S; if (S.ph === 'con') { if (k[0] === 'd') return { sel: [+k[1]] }; if (k === 'back') return { sel: [] }; if (k[0] === 'g' && x.sel.length) return { move: 'c' + x.sel[0] + k[1] }; return { bad: '先に、下のボタンで約束を決めてください' }; }
+      const c = +k; if (E.ok(S, x.me, c)) return { move: c }; if (!S.h[S.turn].includes(c)) return { bad: S.turn === x.me ? '今は、自分の手札から出します' : '今は、広げた手札から出します' }; return { bad: '最初の札と同じマークを出してください' };
+    },
+    say(x) {
+      const S = x.S; if (S.ph === 'end') return S.sum.v > 0 ? '約束を守りました！' : '約束の回数に届きませんでした'; if (S.last) return x.names[S.last.w] + 'が取りました'; if (S.ph === 'con') return x.can ? (x.sel.length ? DN[x.sel[0]] + 'で、何回取りますか？' : '切り札のマークを選んでください') : x.names[S.decl] + 'が約束を決めています';
+      const go = !S.k && !S.t.length ? con(S) + 'の約束です。' : ''; return go + (x.can ? (S.turn === x.me ? 'あなたの番です' : '広げた手札から出してください') : x.names[S.turn] + 'の番です');
+    },
+    hold: (S, was) => (S.ph === 'end' ? 1700 : S.last ? 1000 : was.ph === 'con' && S.ph === 'play' ? 1300 : 0), sound: (a, S, p) => (p < 0 ? 'deal' : a.ph === 'con' ? 'pick' : S.last ? 'collect' : 'place'), wait: (l, S) => (S.ph === 'con' ? 1100 : 560),
+    summary: (x) => (x.S.ph === 'end' ? { title: x.S.deal + 1 + '回目：' + (x.S.sum.v > 0 ? '約束どおり' : '約束やぶり'), html: res(x) } : null),
+    title2: (r, me) => (r.team === me % 2 ? 'あなたの組の勝ち！' : 'あなたの組の負け…'), finalHtml: (r, x) => res(x),
+    note: (x) => { const S = x.S; return S.ph === 'con' && x.can ? '目安は、2人で25点あればゲーム、8枚以上あるスペードかハートが切り札の候補です。' : '向かいの' + x.names[(x.me + 2) % 4] + 'が味方です。' + (S.deal + 1) + '/' + E.rounds(x.opt) + '回目・あなたの組 ' + S.sc[x.me % 2] + '点、相手 ' + S.sc[1 - x.me % 2] + '点'; },
+  });
+})();
+</script>
+<!-- 駄菓子屋レトロ: もとの指定を後ろから塗り替える -->
+<style>:root{--g-strong:#1f5d57;--g-on:#ffffff;--g-pale:#cfe5df}</style>
+<link rel="stylesheet" href="/play/lib/theme-b.css">
+<script src="/play/lib/fit.js"></script>
+<script src="/play/lib/icons-auto.js"></script>
+<script src="/play/lib/rules.js"></script>
+</body>
+</html>

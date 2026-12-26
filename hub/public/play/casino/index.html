@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<!-- ゲーム本体（iframe埋め込み用）。SEO上の正規ページは /games/casino 側。 -->
+<meta name="robots" content="noindex" />
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+<title>カシノ｜ボドゲ広場</title>
+<link rel="stylesheet" href="/play/lib/cardtable.css">
+<style>
+.su { display: inline-block; width: 14px; height: 14px; vertical-align: -2px; margin: 0 1px; } .su svg { width: 100%; height: 100%; fill: currentColor; } .s1, .s2 { color: #c1352f; } 
+.opp { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 46px; } .backs { display: flex; } .backs .ct { margin-left: -6px; } .stt { font-size: 13px; font-weight: 700; } .stt b { font-size: 18px; } .seat b { font-size: 14px; }
+.fld { display: flex; flex-wrap: wrap; gap: 9px 7px; justify-content: center; align-items: center; min-height: 164px; margin: 8px 0; padding: 10px 4px; border-radius: 12px; background: #e9c98d; border: 2px dashed #a0641f; } .fld p { font-size: 13px; } .cap { text-align: center; margin: 0 0 8px; }
+.ct.mini { width: 34px; font-size: 14px; border-width: 1.5px; border-radius: 4px; } .bld { position: relative; display: inline-flex; align-items: center; background: #fff0c4; border: 2px solid #4a3524; border-radius: 9px; padding: 5px 26px 14px 5px; cursor: pointer; font-family: inherit; color: #4a3524; } .bld .mini + .mini { margin-left: -17px; } .bld b { position: absolute; right: 5px; top: 12px; font-size: 21px; } .bld small { position: absolute; left: 0; right: 0; bottom: 1px; font-size: 9.500px; font-weight: 700; } .bld.sel { box-shadow: 0 0 0 3px #f0b429; transform: translateY(-5px); } .bld.hot { box-shadow: 0 0 0 3px #f0b429; }
+.hand { grid-template-columns: repeat(4, 1fr); max-width: 280px; margin: 0 auto; } .hand .ct { max-width: 58px; font-size: 23px; } #sum-body .sumtable td, #sum-body .sumtable th { padding: 4px; }
+</style>
+</head>
+<body>
+<!-- 画面は /play/lib/cardtable.js が組み立てる。ルールとCPUは engine.js -->
+<!-- あそびかた（/play/lib/rules.js が読む） -->
+<template id="rules-body">
+<p class="goal">手札の1枚で、場の札を<b>取り集める</b>ゲームです。札の枚数や、特別な札で点が付き、先に11点で勝ちです。</p>
+  <h3>すすめかた</h3>
+  <ol>
+    <li>2人に4枚ずつ配り、場に4枚を表で並べます。</li>
+    <li>自分の番に、手札を1枚使って、次のどれか1つをします。</li>
+    <li>手札が無くなったら、また4枚ずつ配ります。場にはたしません。52枚を使い切ったら点を数えます。</li>
+  </ol>
+  <h3>できること</h3>
+  <ul>
+    <li><b>取る</b>：手札と<b>同じ数</b>の札や、<b>たして同じ数</b>になる札を取ります。いくつも一度に取れます。8なら、場の8と、5+3と、6+2を全部取れます。</li>
+    <li><b>積む</b>：手札を場の札に重ねて、合計の数を決めます。手札に9があるとき、場の4に5を重ねて「9」にすれば、次の番に9で取れます。</li>
+    <li><b>置く</b>：何もできないか、したくないときは、1枚を場に置きます。</li>
+  </ul>
+  <h3>だいじなきまり</h3>
+  <ul>
+    <li>Aは1です。J・Q・Kは、同じ絵の札だけを取れます。</li>
+    <li>積んだ札は、その数の札でしか取れません。<b>相手にも取られます。</b></li>
+    <li>自分が積んだ札があるうちは、「置く」はできません。</li>
+    <li>最後に場に残った札は、最後に取った人の物になります。</li>
+  </ul>
+  <h3>点</h3>
+  <ul>
+    <li>取った枚数が多い：<b>3点</b>（26枚ずつなら無し）。スペードが多い：1点。</li>
+    <li>ダイヤの10：<b>2点</b>。スペードの2：1点。Aは1枚で1点。</li>
+    <li>場の札を全部取る「総取り」：1回で1点。</li>
+  </ul>
+  <h3>このサイトの決まり</h3>
+  <ul>
+    <li>すでに積んである札に、さらに重ねて数を変えることはできません。</li>
+  </ul>
+</template>
+
+<script src="/play/lib/icons.js"></script>
+<script src="/play/lib/sfx.js"></script>
+<script src="/play/lib/peerjs.min.js"></script>
+<script src="/play/lib/p2p.js"></script>
+<script src="/play/lib/resume.js"></script>
+<script src="/play/lib/cardtable.js"></script>
+<script src="/play/casino/engine.js"></script>
+<script>
+(() => {
+  'use strict';
+  const E = window.Casino, RK = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+
+  const esc = (t) => String(t).replace(/[&<>"]/g, ''), SN = ['スペード', 'ハート', 'ダイヤ', 'クラブ'], ico = (x, s) => '<i class="su s' + s + '">' + x.suitSvg(s) + '</i>';
+
+  // 選んだものは「h札」「f札」（手札・場の札）として持つ
+  const hc = (x) => { const s = x.sel.find((k) => k[0] === 'h'); return s ? +s.slice(1) : -1; }, fs = (x) => x.sel.filter((k) => k[0] === 'f').map((k) => +k.slice(1));
+  const val = (x) => { const c = hc(x), f = fs(x); return E.num(c) + f.reduce((a, i) => a + E.num(i), 0); };
+  const seat = (x, p) => { const S = x.S; return '<div class="seat' + (x.phase === 'play' && !x.holding && S.ph !== 'end' && S.turn === p ? ' on' : '') + '">' + esc(x.names[p]) + '<small>取った札 <b>' + S.got[p].length + '</b>枚・総取り ' + S.sw[p] + '</small></div>'; };
+  const tab = (x) => { const S = x.S, a = [x.me, 1 - x.me]; return '<table class="sumtable"><tr><th></th>' + a.map((p) => '<th>' + esc(x.names[p]) + '</th>').join('') + '</tr>' + S.sum.rows[0].map((r, i) => '<tr><td>' + r[0] + '</td>' + a.map((p) => { const y = S.sum.rows[p][i]; return '<td>' + (y[1] ? y[1] + ' ' : '') + (y[2] ? '<b>+' + y[2] + '</b>' : y[1] ? '' : '—') + '</td>'; }).join('') + '</tr>').join('') + '<tr class="me"><td>この回</td>' + a.map((p) => '<td><b>' + S.sum.add[p] + '点</b></td>').join('') + '</tr><tr><td>合計</td>' + a.map((p) => '<td><b>' + S.sc[p] + '点</b></td>').join('') + '</tr></table>'; };
+  const did = (x) => { const a = x.S.act; if (!a) return ''; const n = x.names[a.p]; return a.k === 't' ? n + 'が' + x.cname(a.c) + 'を置きました。' : a.k === 'b' ? n + 'が' + a.v + 'に積みました。' : n + 'が' + x.cname(a.c) + 'で' + a.got.length + '枚取りました' + (a.sweep ? '。総取り！' : '。'); };
+  BGCards({
+    id: 'casino', en: 'Cassino', title: 'カシノ', sub: '場の札を、たし算で取り集めるヨーロッパのトランプ。<br />「積む」と「取る」のかけ引きが、この遊びの心ぞうです。',
+    engine: E, levels: ['よわい', 'ふつう', 'つよい'], unit: '点',
+    options: [{ key: 'long', name: '21点まで', tag: '長めの勝負', def: false, desc: '11点ではなく、21点まで続けます。' }],
+    board(x) {
+      const S = x.S, f = fs(x), o = 1 - x.me, a = S.act, on = x.can, tb = S.tb.map((y) => { const k = 'f' + y.c[0], s = f.includes(y.c[0]) ? ' sel' : '', nw = a && y.c.includes(a.c) && a.k !== 'c' ? ' hot' : ''; if (!y.v) return x.card(y.c[0], { key: k, cls: s + nw }); return '<button class="bld' + s + nw + '" data-k="' + k + '" aria-label="積んだ' + y.v + '">' + y.c.map((c) => x.card(c, { cls: 'mini' })).join('') + '<b>' + y.v + '</b><small>' + (y.by === x.me ? 'あなた' : '相手') + '</small></button>'; }).join('');
+      return '<div class="opp">' + seat(x, o) + '<div class="backs">' + S.h[o].map(() => x.card(-1, { cls: 'sm' })).join('') + '</div><div class="stt">山 <b>' + S.deck.length + '</b></div></div><div class="fld' + (on ? ' on' : '') + '">' + (tb || '<p>場に札がありません</p>') + '</div>' + (x.holding && a && a.k === 'c' ? '<p class="cap">' + [a.c].concat(a.got).map((c) => x.card(c, { cls: 'mini' + (c === a.c ? ' hot' : '') })).join(' ') + '</p>' : '') + '<div class="opp">' + seat(x, x.me) + '<div class="stt">点 <b>' + S.sc[x.me] + '</b> 対 <b>' + S.sc[o] + '</b></div></div>';
+    },
+    hand: (x) => x.S.h[x.me].map((c) => x.card(c, { key: 'h' + c, cls: x.sel.includes('h' + c) ? 'sel' : '' })).join(''),
+    acts(x) {
+      if (!x.can) return []; const c = hc(x), f = fs(x); if (c < 0) return [{ k: 'none', t: '手札を1枚えらんでください', off: true }]; const S = x.S; if (!f.length) { const T = E.takes(S.tb, E.num(c)).filter((a) => a.length); return [{ k: 't', t: '場に置く', off: !E.ok(S, x.me, 't' + c) }].concat(T.length ? [{ k: 'auto', t: '取れる札を選ぶ', go: true }] : []); }
+      const v = val(x), cap = E.ok(S, x.me, 'c' + c + ':' + f.join()), b = E.ok(S, x.me, 'b' + c + ':' + v + ':' + f.join()); return [{ k: 'c', t: '取る（' + f.length + '山）', go: cap, off: !cap }, { k: 'b', t: v <= 10 ? '積んで' + v + 'にする' : '積む', go: b, off: !b }];
+    },
+    press(x, k) {
+      const S = x.S, c = hc(x), f = fs(x); if (k[0] === 'h') return { sel: (x.sel.includes(k) ? [] : [k]).concat(x.sel.filter((y) => y[0] === 'f')) }; if (k[0] === 'f') return { sel: x.sel.includes(k) ? x.sel.filter((y) => y !== k) : x.sel.concat(k) };
+      if (k === 'auto') { const w = (a) => a.reduce((s, i) => s + E.item(S, i).c.length * 2 + E.item(S, i).c.reduce((q, z) => q + (E.su(z) ? 0 : 1) + (E.rk(z) ? 0 : 6) + (z === 35 ? 12 : 0), 0), 0), T = E.takes(S.tb, E.num(c)).filter((a) => a.length).sort((a, b) => w(b) - w(a)); return { sel: ['h' + c].concat(T[0].map((i) => 'f' + i)) }; }
+      const m = k === 't' ? 't' + c : k === 'c' ? 'c' + c + ':' + f.join() : 'b' + c + ':' + val(x) + ':' + f.join(), y = E.why(S, x.me, m); return y ? { bad: y } : { move: m };
+    },
+    say(x) {
+      const S = x.S, a = S.act; if (S.ph === 'end') return did(x) + (a.rest ? '残りの' + a.rest.length + '枚は、' + x.names[S.taker] + 'の物です' : ''); if (x.holding) return did(x); if (!x.can) return x.names[S.turn] + 'の番です'; const c = hc(x), f = fs(x);
+      if (c >= 0 && f.length) { const v = val(x), cap = E.why(S, x.me, 'c' + c + ':' + f.join()), b = E.why(S, x.me, 'b' + c + ':' + v + ':' + f.join()); return !cap ? '取れます' + (b ? '' : '（積むこともできます）') : !b ? v + 'に積めます' : v <= 10 && !f.some((i) => E.item(S, i).v) && b.startsWith('手札に') ? b : cap; }
+      if (c >= 0) return '取る札か、重ねる札を場から選びます'; return (a && a.p !== x.me ? did(x) : '') + (a && a.deal ? '新しく4枚ずつ配りました。' : '') + 'あなたの番です';
+    },
+    hold: (S) => (S.ph === 'end' ? 1900 : S.act.k === 'c' ? 1350 : S.act.k === 'b' ? 900 : 350), sound: (a, S, p) => (p < 0 ? 'deal' : S.act.k === 'c' ? 'collect' : 'place'), wait: () => 900,
+    summary: (x) => (x.S.ph === 'end' ? { title: 'この回の点', html: tab(x) } : null), finalHtml: (r, x) => tab(x),
+    note: (x) => '点になる札：ダイヤの10（2点）、スペードの2、A。先に' + E.goal(x.opt) + '点で勝ち。',
+  });
+})();
+</script>
+<!-- 駄菓子屋レトロ: もとの指定を後ろから塗り替える -->
+<style>:root{--g-strong:#a0641f;--g-on:#ffffff;--g-pale:#f6e1bd}</style>
+<link rel="stylesheet" href="/play/lib/theme-b.css">
+<script src="/play/lib/fit.js"></script>
+<script src="/play/lib/icons-auto.js"></script>
+<script src="/play/lib/rules.js"></script>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<!-- ゲーム本体（iframe埋め込み用）。SEO上の正規ページは /games/dominoes 側。 -->
+<meta name="robots" content="noindex" />
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+<title>ドミノ｜ボドゲ広場</title>
+<link rel="stylesheet" href="/play/lib/cardtable.css">
+<style>
+.tops { display: flex; justify-content: space-between; gap: 5px; } .tops .seat { flex: 1; min-width: 0; padding: 3px 2px; } .seat b { font-size: 14px; } .dline { display: block; width: 100%; height: auto; margin: 8px 0 4px; }
+.dm rect { fill: #fffdf6; stroke: #2b1d12; stroke-width: .7; } .dm path { stroke: #8a7a66; stroke-width: .6; fill: none; } .dm circle { fill: #22303c; } .dm.hot rect { fill: #ffe9a8; stroke: #d08a10; stroke-width: 1; }
+.ends { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 700; } .ends b { font-size: 21px; } .ends .tsc { font-size: 12px; } .ends .tsc b { font-size: 16px; }
+.hand { grid-template-columns: repeat(7, 1fr); } .dt { background: none; border: none; padding: 2px; cursor: pointer; border-radius: 8px; touch-action: manipulation; } .dt svg { display: block; width: 100%; max-width: 40px; margin: 0 auto; } .dt.ok { box-shadow: 0 0 0 2px #1f6b4f; background: #cfe6dc; } .dt.dim { opacity: .5; } .dt.sel { transform: translateY(-7px); box-shadow: 0 0 0 3px #f0b429; }
+.lft { display: flex; align-items: center; gap: 6px; margin: 4px 0; text-align: left; } .lft small { width: 82px; font-weight: 700; } .row { display: inline-flex; gap: 2px; } .row svg { width: 15px; }
+</style>
+</head>
+<body>
+<!-- 画面は /play/lib/cardtable.js が組み立てる。ルールとCPUは engine.js -->
+<!-- あそびかた（/play/lib/rules.js が読む） -->
+<template id="rules-body">
+<p class="goal">同じ数どうしをつないで、手持ちの牌を<b>先に出し切った組</b>が勝ちます。向かいの人が味方です。</p>
+  <h3>すすめかた</h3>
+  <ol>
+    <li>28枚の牌を、4人で7枚ずつ分けます。山は残りません。</li>
+    <li>1回目は<b>6と6の牌</b>を持つ人から始めます。2回目からは、前の回に勝った人が、好きな牌で始めます。</li>
+    <li>列の<b>右はしか左はし</b>と同じ数がある牌を、1枚つなぎます。</li>
+    <li>つなげる牌が無いときだけ、パスします。パスは自動で進みます。</li>
+  </ol>
+  <h3>回の終わりと点</h3>
+  <ul>
+    <li>だれかが7枚を出し切ったら、その回は終わりです。<b>相手の組の2人</b>に残った牌の目を全部たした数が、点になります。</li>
+    <li>4人ともつなげなくなったら、手札の目が<b>少ない組</b>の勝ちです。同じなら、その回を始めた人の組が勝ちます。</li>
+    <li>先に100点になった組が、勝負に勝ちます。設定で200点にできます。</li>
+  </ul>
+  <h3>だいじなこと</h3>
+  <ul>
+    <li>どの数も、牌は7枚ずつあります。何枚出たかを数えると、相手が持たない数が分かります。</li>
+    <li>だれかがパスしたら、その人は両はしの数を1枚も持っていません。画面に「無い数」として出ます。</li>
+  </ul>
+</template>
+
+<script src="/play/lib/icons.js"></script>
+<script src="/play/lib/sfx.js"></script>
+<script src="/play/lib/peerjs.min.js"></script>
+<script src="/play/lib/p2p.js"></script>
+<script src="/play/lib/resume.js"></script>
+<script src="/play/lib/trick.js"></script>
+<script src="/play/lib/cardtable.js"></script>
+<script src="/play/dominoes/engine.js"></script>
+<script>
+(() => {
+  'use strict';
+  const E = window.Dominoes, esc = (t) => String(t).replace(/[&<>"]/g, ''), team = (x, a) => (a === x.me % 2 ? 'あなたの組' : '相手の組');
+  const PIP = [[], [4], [0, 8], [0, 4, 8], [0, 2, 6, 8], [0, 2, 4, 6, 8], [0, 3, 6, 2, 5, 8]];
+  // 牌の半分。lie が真なら、横に寝かせた向き
+  const half = (n, x, y, lie) => PIP[n].map((i) => { let a = i % 3, b = (i / 3) | 0; if (lie) [a, b] = [b, 2 - a]; return '<circle cx="' + (x + 2.3 + a * 2.7) + '" cy="' + (y + 2.3 + b * 2.7) + '" r="1.050"/>'; }).join('');
+  const tile = (a, b, x1, y1, x2, y2, cls) => { const lie = y1 === y2, x = Math.min(x1, x2), y = Math.min(y1, y2), w = lie ? 20 : 10, h = lie ? 10 : 20; return '<g class="dm ' + (cls || '') + '"><rect x="' + (x + 0.35) + '" y="' + (y + 0.35) + '" width="' + (w - 0.7) + '" height="' + (h - 0.7) + '" rx="1.600"/><path d="' + (lie ? 'M' + (x + 10) + ' ' + (y + 1.6) + 'v6.800' : 'M' + (x + 1.6) + ' ' + (y + 10) + 'h6.800') + '"/>' + half(a, x1, y1, lie) + half(b, x2, y2, lie) + '</g>'; };
+  // 列はヘビのように折れながら進む。14マスごとに1段下がり、折れ目の牌は縦になる
+  const cell = (k) => { const s = Math.floor(k / 14), o = k % 14, r = s % 2; return o === 13 ? [r ? 0 : 120, (2 * s + 1) * 10] : [(r ? 12 - o : o) * 10, 2 * s * 10]; };
+  const line = (x) => { const S = x.S, n = S.line.length; if (!n) return ''; let off = 17 - S.left; if (off < 0) off = 0; if (off + n > 34) off = 34 - n; const a = S.act, hot = a && a[1] !== 'no' ? parseInt(a[1], 10) : -1; return S.line.map(([p, q, c], i) => { const u = cell((off + i) * 2), v = cell((off + i) * 2 + 1); return tile(p, q, u[0], u[1], v[0], v[1], c === hot ? 'hot' : ''); }).join(''); };
+  const seat = (x, p) => { const S = x.S; return '<div class="seat' + (x.phase === 'play' && !x.holding && S.ph !== 'end' && S.turn === p ? ' on' : '') + '">' + esc(x.names[p]) + '<small>' + (p === x.me ? '' : p % 2 === x.me % 2 ? '味方・' : '敵・') + '残り <b>' + S.h[p].length + '</b>枚' + (S.no[p].length && S.ph !== 'end' ? '<br>無い数 ' + S.no[p].slice().sort().join('・') : '') + '</small></div>'; };
+  const at = (x, r) => (x.me + r) % 4, sc = (x) => '<table class="sumtable">' + [x.me % 2, 1 - x.me % 2].map((a) => '<tr' + (a === x.me % 2 ? ' class="me"' : '') + '><td>' + team(x, a) + '</td><td>' + x.S.sc[a] + '点</td></tr>').join('') + '</table>';
+  const mini = (h) => '<span class="row">' + h.map((c) => '<svg viewBox="0 0 10 20">' + tile(E.T[c][0], E.T[c][1], 0, 0, 0, 10) + '</svg>').join('') + '</span>';
+  const last = (x) => { const S = x.S, m = S.sum; return '<p>' + (m.q >= 0 ? esc(x.names[m.q]) + 'が出し切りました。' : 'だれもつなげなくなりました。残りの目は、' + team(x, x.me % 2) + ' ' + m.t[x.me % 2] + '、相手の組 ' + m.t[1 - x.me % 2] + 'です。') + '<b>' + team(x, m.a) + 'に' + m.add + '点。</b></p>' + [0, 1, 2, 3].map((r) => at(x, r)).filter((p) => S.h[p].length).map((p) => '<div class="lft"><small>' + esc(x.names[p]) + ' ' + m.v[p] + '</small>' + mini(S.h[p]) + '</div>').join('') + sc(x); };
+  BGCards({
+    id: 'dominoes', en: 'Dominoes', title: 'ドミノ', sub: '並べて倒すのではなく、つないで遊ぶのが本当のドミノ。<br />向かいの人と組んで、数のつながりを読み合います。',
+    engine: E, levels: ['よわい', 'ふつう', 'つよい'], unit: '点',
+    options: [{ key: 'ally', name: '2人なら味方', tag: 'オンライン', def: false, desc: 'オンラインに2人だけで集まったとき、向かい合わせに座って、2人組でCPUの組と戦います。' }, { key: 'long', name: '200点まで', tag: '長めの勝負', def: false, desc: '100点ではなく、200点まで続けます。' }],
+    seatsFor: (n, o) => (n === 2 && o.ally ? [0, 2] : [0, 1, 2, 3].slice(0, n)),
+    board(x) { const S = x.S; return '<div class="tops">' + seat(x, at(x, 1)) + seat(x, at(x, 2)) + seat(x, at(x, 3)) + '</div><svg class="dline" viewBox="-1 -1 132 92" aria-label="ドミノの列">' + line(x) + '</svg><div class="ends"><span>左はし <b>' + (S.ends ? S.ends[0] : '—') + '</b></span><span class="tsc">' + team(x, x.me % 2) + ' <b>' + S.sc[x.me % 2] + '</b> 対 <b>' + S.sc[1 - x.me % 2] + '</b></span><span>右はし <b>' + (S.ends ? S.ends[1] : '—') + '</b></span></div>'; },
+    hand(x) { const S = x.S, L = x.can ? E.plays(S, x.me) : [], can = (c) => L.some((m) => parseInt(m, 10) === c); return S.h[x.me].map((c) => '<button class="dt' + (x.sel[0] === c ? ' sel' : '') + (x.can ? (can(c) ? ' ok' : ' dim') : '') + '" data-k="' + c + '" aria-label="' + E.T[c].join('と') + '"><svg viewBox="0 0 10 20">' + tile(E.T[c][0], E.T[c][1], 0, 0, 0, 10) + '</svg></button>').join(''); },
+    acts: (x) => (x.can && x.sel.length ? [{ k: 'L', t: '左はし（' + x.S.ends[0] + '）へ', go: true }, { k: 'R', t: '右はし（' + x.S.ends[1] + '）へ', go: true }] : []),
+    press(x, k) {
+      const S = x.S; if (k === 'L' || k === 'R') return x.sel.length ? { move: x.sel[0] + k } : null; const c = +k, M = E.plays(S, x.me).filter((m) => parseInt(m, 10) === c);
+      if (!M.length) return { bad: S.line.length ? 'その牌は、両はしの数（' + S.ends[0] + 'と' + S.ends[1] + '）につながりません' : '1回目は、6と6の牌から始めます' }; if (M.length === 1) return { move: M[0] }; if (S.ends[0] === S.ends[1]) return { move: c + 'R' }; return { sel: x.sel[0] === c ? [] : [c] };
+    },
+    say(x) {
+      const S = x.S, a = S.act; if (S.ph === 'end') return S.sum.q >= 0 ? x.names[S.sum.q] + 'が出し切りました！' : 'だれもつなげません'; if (x.sel.length) return 'どちらのはしに、つなぎますか？'; const p = a && a[1] === 'no' ? x.names[a[0]] + 'はパス。' : '';
+      if (!E.actors(S).length) return x.names[S.turn] + 'は、つなげる牌がありません'; return p + (x.can ? (S.line.length ? 'あなたの番です' : S.win < 0 ? '6と6の牌から始めます' : 'あなたから始めます') : x.names[S.turn] + 'の番です');
+    },
+    hold: (S) => (S.ph === 'end' ? 1600 : 0), sound: (a, S, p, m) => (m === 'next' ? 'deal' : m === 'no' ? 'pick' : S.ph === 'end' ? 'collect' : 'place'), wait: () => 850,
+    summary: (x) => (x.S.ph === 'end' ? { title: team(x, x.S.sum.a) + 'の勝ち', html: last(x) } : null),
+    title2: (r, me) => (r.team === me % 2 ? 'あなたの組の勝ち！' : 'あなたの組の負け…'), finalHtml: (r, x) => last(x),
+    note: (x) => '向かいの' + x.names[(x.me + 2) % 4] + 'が味方です。先に' + E.goal(x.opt) + '点で勝ち。どの数の牌も、7枚ずつあります。',
+  });
+})();
+</script>
+<!-- 駄菓子屋レトロ: もとの指定を後ろから塗り替える -->
+<style>:root{--g-strong:#44546a;--g-on:#ffffff;--g-pale:#dbe2ea}</style>
+<link rel="stylesheet" href="/play/lib/theme-b.css">
+<script src="/play/lib/fit.js"></script>
+<script src="/play/lib/icons-auto.js"></script>
+<script src="/play/lib/rules.js"></script>
+</body>
+</html>

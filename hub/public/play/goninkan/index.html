@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<!-- ゲーム本体（iframe埋め込み用）。SEO上の正規ページは /games/goninkan 側。 -->
+<meta name="robots" content="noindex" />
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+<title>ゴニンカン｜ボドゲ広場</title>
+<link rel="stylesheet" href="/play/lib/cardtable.css">
+<style>
+.su { display: inline-block; width: 14px; height: 14px; vertical-align: -2px; margin: 0 1px; } .su svg { width: 100%; height: 100%; fill: currentColor; } .s1, .s2 { color: #c1352f; } 
+.pent { position: relative; height: 262px; } .pent .seat { position: absolute; width: 31%; min-width: 0; padding: 3px 2px; font-size: 11.500px; } .pent .seat small { font-size: 10.500px; } .seat.kan { border-color: #2f5f8a; border-width: 3px; } .seat.kan small b { color: #2f5f8a; }
+.pent .q1 { left: 0; top: 98px; } .pent .seat.q2 { left: 14%; top: 0; } .pent .seat.q3 { right: 14%; top: 0; } .pent .seat.q4 { right: 0; top: 98px; } .pent .seat.q0 { left: 34.500%; bottom: 0; }
+.mid5 { position: absolute; left: 50%; top: 62px; width: 128px; height: 136px; margin-left: -64px; } .mid5 > .ct { position: absolute; width: 40px; font-size: 16px; } .mid5 .q0 { left: 44px; bottom: -4px; top: auto; z-index: 2; } .mid5 .q1 { left: 0; top: 58px; } .mid5 .q2 { left: 20px; top: 0; } .mid5 .q3 { left: 67px; top: 0; } .mid5 .q4 { left: 86px; top: 58px; }
+.call { text-align: center; padding-top: 16px; } .call small { display: block; font-size: 11px; } .call b { font-size: 14px; }
+.bar { position: relative; display: flex; justify-content: space-between; height: 13px; border: 2px solid #4a3524; border-radius: 9px; background: #fffaf0; overflow: hidden; margin-top: 8px; } .bar i { background: #2f5f8a; } .bar i.o { background: #c98a3a; } .bar u { position: absolute; left: 56.250%; top: 0; bottom: 0; width: 2px; background: #4a3524; }
+.inf { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 700; margin-top: 4px; } .inf b { font-size: 18px; } .hand { grid-template-columns: repeat(5, 1fr); } .ct.tp { border-bottom: 6px solid #2f5f8a; }
+.ct.jk { color: #7b3f8c; } .ct.jk svg { width: 66%; margin: 0; } .ct.jk em { font-size: 8px; font-style: normal; letter-spacing: 0; margin-top: 3px; }
+</style>
+</head>
+<body>
+<!-- 画面は /play/lib/cardtable.js が組み立てる。ルールとCPUは engine.js -->
+<!-- あそびかた（/play/lib/rules.js が読む） -->
+<template id="rules-body">
+<p class="goal">A・K・Q・Jの<b>絵札16枚</b>を、2人の組と3人の組で取り合います。2人の組は、<b>9枚</b>取れば勝ちです。</p>
+  <h3>組の決まり方</h3>
+  <ul>
+    <li><b>切り札のA</b>を持つ人と、<b>ジョーカー</b>を持つ人が「関係」の2人組。残りの3人が「無関係」の組です。だれが関係かは、最初に全員に見せます。</li>
+    <li>切り札は、クラブ、ダイヤ、ハート、スペードの順に、1回ごとに変わります。4回で終わりです。</li>
+  </ul>
+  <h3>すすめかた</h3>
+  <ol>
+    <li>50枚を5人に10枚ずつ配ります。2の札は、スペードだけを使います。</li>
+    <li>切り札のAを持つ人が、自分から出す（<b>行く</b>）か、味方から出してもらう（<b>来い</b>）かを選びます。</li>
+    <li>1枚ずつ出して、いちばん強い札の人が取ります。最初の札と同じマークがあれば、必ず出します。</li>
+    <li>強さは、ジョーカー、切り札、最初の札のマークの順。同じマークでは A・K・Q・J・10…です。</li>
+  </ol>
+  <h3>ジョーカー</h3>
+  <ul>
+    <li>同じマークを持っていても、いつでも出せます。ただし<b>最初の回と最後の回</b>には出せません。</li>
+    <li>手札が2枚になっても残っていたら、必ず出します。</li>
+    <li>自分から始めるときに出すなら、みんなが出すマークを決められます。</li>
+  </ul>
+  <h3>点</h3>
+  <ul>
+    <li>関係が勝つと、関係の2人が+3点、無関係の3人が−2点。負けると、逆になります。</li>
+    <li>絵札を16枚全部取るか、1枚も取れなかったときは、点が2倍になります。</li>
+  </ul>
+  <h3>このサイトの決まり</h3>
+  <ul>
+    <li>青森の大会では、勝った組がそのまま2戦め・3戦めへ進みます。ここでは分かりやすいように、1回ごとに組を作り直します。</li>
+    <li>1人が切り札のAとジョーカーの両方を持ったら、配り直します。</li>
+  </ul>
+</template>
+
+<script src="/play/lib/icons.js"></script>
+<script src="/play/lib/sfx.js"></script>
+<script src="/play/lib/peerjs.min.js"></script>
+<script src="/play/lib/p2p.js"></script>
+<script src="/play/lib/resume.js"></script>
+<script src="/play/lib/trick.js"></script>
+<script src="/play/lib/cardtable.js"></script>
+<script src="/play/goninkan/engine.js"></script>
+<script>
+(() => {
+  'use strict';
+  const E = window.Goninkan;
+
+  const esc = (t) => String(t).replace(/[&<>"]/g, ''), SN = ['スペード', 'ハート', 'ダイヤ', 'クラブ'], ico = (x, s) => '<i class="su s' + s + '">' + x.suitSvg(s) + '</i>';
+
+  const cd = (x, c, o) => { o = o || {}; if (c !== E.JK) return x.card(c, o); const t = o.key !== undefined ? 'button data-k="' + o.key + '"' : 'span'; return '<' + t + ' aria-label="ジョーカー" class="ct jk ' + (o.cls || '') + '"><svg viewBox="0 0 20 20"><path d="M3 13.500C1.500 9 3 6 5.500 5.500 6.500 7.500 8 8.500 10 4c2 4.500 3.500 3.500 4.500 1.500C17 6 18.500 9 17 13.500Z"/><circle cx="3" cy="6.500" r="1.500"/><circle cx="10" cy="3" r="1.500"/><circle cx="17" cy="6.500" r="1.500"/><path d="M4 15h12v2.500H4Z"/></svg><em>JOKER</em></' + t.split(' ')[0] + '>'; };
+  const sg = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v), side = (S, p) => (E.inn(S, p) ? '関係' : '無関係'), out = (S) => S.won.reduce((a, b) => a + b, 0) - E.pics(S);
+  const seat = (x, p) => { const S = x.S; return '<div class="seat q' + x.rel(p) + (x.phase === 'play' && !x.holding && S.ph !== 'end' && S.turn === p ? ' on' : '') + (E.inn(S, p) ? ' kan' : '') + '">' + esc(x.names[p]) + '<small><b>' + side(S, p) + '</b><br>絵札 ' + S.won[p] + '・' + sg(S.sc[p]) + '点</small></div>'; };
+  const tab = (x) => { const S = x.S, m = S.sum; return '<p>' + esc(x.names[S.a]) + 'と' + esc(x.names[S.j]) + 'の「関係」は、絵札を<b>' + m.n + '枚</b>取りました。' + (m.win ? '9枚に届いたので、関係の勝ちです。' : '9枚に届かず、無関係の勝ちです。') + (m.x > 1 ? '点は2倍になります。' : '') + '</p><table class="sumtable"><tr><th></th><th>組</th><th>この回</th><th>合計</th></tr>' + [0, 1, 2, 3, 4].map((p) => '<tr' + (p === x.me ? ' class="me"' : '') + '><td>' + esc(x.names[p]) + '</td><td>' + side(S, p) + '</td><td>' + sg(m.add[p]) + '</td><td>' + sg(S.sc[p]) + '</td></tr>').join('') + '</table>'; };
+  BGCards({
+    id: 'goninkan', en: 'Gonin-kan', title: 'ゴニンカン', sub: '青森の津軽で大会も開かれてきた、5人のトランプ。<br />2人対3人で、絵札を取り合います。',
+    engine: E, levels: ['よわい', 'ふつう', 'つよい'], unit: '点',
+    options: [{ key: 'long', name: '8回勝負', tag: '長めの勝負', def: false, desc: '4回ではなく、8回続けます。切り札が2周します。' }],
+    board(x) {
+      const S = x.S, t = S.last ? S.last.t : S.t, w = S.last ? S.last.w : -1, ld = S.last ? S.last.lead : S.lead; let mid = t.map(([p, c]) => cd(x, c, { cls: 'q' + x.rel(p) + (p === w ? ' hot' : '') })).join('');
+      if (S.ph === 'lead') mid = '<div class="call"><small>切り札のA</small><b>' + esc(x.names[S.a]) + '</b><small>ジョーカー</small><b>' + esc(x.names[S.j]) + '</b><small>この2人が「関係」</small></div>';
+      const n = E.pics(S), o = out(S), bar = '<div class="bar"><i style="width:' + n / 16 * 100 + '%"></i><i class="o" style="width:' + o / 16 * 100 + '%"></i><u></u></div><div class="inf"><span>関係 <b>' + n + '</b>/9</span><span>切り札 ' + ico(x, S.tr) + '</span>' + (t.length && t[0][1] === E.JK ? '<span>指定 ' + ico(x, ld) + '</span>' : '') + '<span>無関係 <b>' + o + '</b>/8</span></div>';
+      return '<div class="pent">' + [1, 2, 3, 4].map((r) => seat(x, (x.me + r) % 5)).join('') + '<div class="mid5">' + mid + '</div>' + seat(x, x.me) + '</div>' + bar;
+    },
+    hand(x) { const S = x.S, h = S.h[x.me], L = S.ph === 'play' && x.can ? E.plays(h, S.t, S.lead, S.k) : null; return h.map((c) => cd(x, c, { key: c, cls: (L ? (L.includes(c) ? 'ok' : 'dim') : '') + (E.su(c) === S.tr ? ' tp' : '') + (x.sel[0] === c ? ' sel' : '') })).join(''); },
+    acts(x) { const S = x.S; if (!x.can) return []; if (S.ph === 'lead') return [{ k: 'iku', t: '行く（自分から出す）', go: true }, { k: 'koi', t: '来い（味方から出す）', go: true }]; return x.sel[0] === E.JK ? [0, 1, 2, 3].map((s) => ({ k: 'j' + s, t: SN[s], go: s === S.tr })) : []; },
+    press(x, k) {
+      const S = x.S; if (S.ph === 'lead') return /^\d+$/.test(k) ? { bad: '先に、「行く」か「来い」を選んでください' } : { move: k }; if (k[0] === 'j') return { move: k }; const c = +k;
+      if (c === E.JK && !S.t.length && E.plays(S.h[x.me], S.t, S.lead, S.k).includes(c)) return { sel: x.sel[0] === c ? [] : [c] }; if (E.ok(S, x.me, c)) return { move: c };
+      if (c === E.JK) return { bad: S.k ? 'ジョーカーは、最後の回には出せません' : 'ジョーカーは、最初の回には出せません' }; return { bad: S.h[x.me].includes(E.JK) && S.h[x.me].length === 2 ? '手札が2枚になったので、ジョーカーを出します' : '最初の札と同じマークを出してください' };
+    },
+    say(x) {
+      const S = x.S, n = x.names[S.turn]; if (S.ph === 'end') return S.sum.win ? '関係の勝ち！' : '無関係の勝ち！'; if (S.last) return x.names[S.last.w] + 'が取りました（絵札' + S.last.v + '枚）'; if (x.sel[0] === E.JK) return 'みんなに出してもらうマークを選びます';
+      if (S.ph === 'lead') return x.can ? 'あなたが切り札のA。どちらから出しますか？' : n + 'が、出す順番を決めています'; const a = S.act && S.act[1] === 'iku' ? '「行く」。' : S.act && S.act[1] === 'koi' ? '「来い」。' : ''; return a + (x.can ? (S.t.length ? 'あなたの番です' : 'あなたから出します') : n + 'の番です');
+    },
+    hold: (S) => (S.ph === 'end' ? 1700 : S.last ? 1100 : S.act && S.ph === 'play' && !S.t.length ? 700 : 0), sound: (a, S, p) => (p < 0 ? 'deal' : a.ph === 'lead' ? 'pick' : S.last ? 'collect' : 'place'), wait: (l, S) => (S.ph === 'lead' ? 1500 : 520),
+    summary: (x) => (x.S.ph === 'end' ? { title: x.S.sum.win ? '関係の勝ち' : '無関係の勝ち', html: tab(x) } : null), finalHtml: (r, x, table) => tab(x) + table(r),
+    note: (x) => { const S = x.S; return (E.inn(S, x.me) ? '味方は' + x.names[x.me === S.a ? S.j : S.a] + 'です。2人で絵札を9枚取ります。' : 'あなたは無関係。3人で絵札を8枚取れば勝ちです。') + ' ' + (S.deal + 1) + '/' + E.rounds(x.opt) + '回目'; },
+  });
+})();
+</script>
+<!-- 駄菓子屋レトロ: もとの指定を後ろから塗り替える -->
+<style>:root{--g-strong:#2f5f8a;--g-on:#ffffff;--g-pale:#cfe1f0}</style>
+<link rel="stylesheet" href="/play/lib/theme-b.css">
+<script src="/play/lib/fit.js"></script>
+<script src="/play/lib/icons-auto.js"></script>
+<script src="/play/lib/rules.js"></script>
+</body>
+</html>

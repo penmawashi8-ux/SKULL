@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<!-- ゲーム本体（iframe埋め込み用）。SEO上の正規ページは /games/tablut 側。 -->
+<meta name="robots" content="noindex" />
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+<title>タブルート｜ボドゲ広場</title>
+<link rel="stylesheet" href="/play/lib/table.css">
+<style>
+.board-wrap.taf .sq { fill: #ecd9ae; } .board-wrap.taf .sq.exit { fill: #dcebc4; } .board-wrap.taf .sq.camp { fill: #c9d3de; } .board-wrap.taf .sq.throne { fill: #d79a63; } .board-wrap.taf .sq.last { fill: #ffe27a; } .thx { stroke: #6b3d1c; stroke-width: 1.4; pointer-events: none; }
+</style>
+</head>
+<body>
+<!-- 画面は /play/lib/table.js が組み立てる。ルールとCPUは engine.js -->
+<!-- あそびかた（/play/lib/rules.js が読む） -->
+<template id="rules-body">
+<p class="goal">守りは、まん中の<b>王さま</b>を盤のはしまで逃がせば勝ち。攻めは、王さまを<b>つかまえれば</b>勝ちです。</p>
+  <h3>すすめかた</h3>
+  <ol>
+    <li>攻めは16個、守りは8個と王さまです。攻めから始めます。</li>
+    <li>どの駒も、たてか横にどこまでも進めます。ほかの駒は飛びこえられません。</li>
+    <li>相手の駒を、自分の駒で<b>両側からはさむ</b>と取れます。ななめでは取れません。</li>
+    <li>自分から間に入った駒は、取られません。</li>
+  </ol>
+  <h3>玉座（まん中の×）</h3>
+  <ul>
+    <li>玉座には、王さましか入れません。ほかの駒は、通りぬけることもできません。</li>
+    <li>空いた玉座は「かべ」になり、玉座と敵の駒にはさまれても取られます。</li>
+  </ul>
+  <h3>王さまのつかまえ方</h3>
+  <ul>
+    <li>玉座にいるとき：4方を全部ふさぐ。</li>
+    <li>玉座のとなりにいるとき：残りの3方をふさぐ。</li>
+    <li>それより外：ふつうの駒と同じで、両側からはさむ。</li>
+  </ul>
+  <h3>逃げ道の合図</h3>
+  <ul>
+    <li>次の手で王さまがはしに出られるとき、画面で知らせます。昔の人は、道が1本なら「ライチ」、2本なら「トゥイチュ」と言って知らせました。</li>
+    <li>同じ局面が3回出たとき、50手ずつ何も取らなかったときは、引き分けです。</li>
+  </ul>
+</template>
+
+<script src="/play/lib/icons.js"></script>
+<script src="/play/lib/sfx.js"></script>
+<script src="/play/lib/peerjs.min.js"></script>
+<script src="/play/lib/p2p.js"></script>
+<script src="/play/lib/resume.js"></script>
+<script src="/play/lib/search.js"></script>
+<script src="/play/tablut/engine.js"></script>
+<script src="/play/lib/table.js"></script>
+<script>
+(() => {
+  'use strict';
+  const E = window.Tablut, sq = (c) => 'ABCDEFGHI'[c % 9] + (9 - ((c / 9) | 0)), cnt = (S, k) => S.slice(0, 81).filter((x) => x === k).length, CAMP = new Set([3, 4, 5, 13, 27, 36, 45, 37, 35, 44, 53, 43, 75, 76, 77, 67]);
+  BGTable({
+    id: 'tablut', en: 'Tablut', title: 'タブルート', sub: '王さまを逃がす側と、つかまえる側。人数のちがう2組が戦う、<br />北の国の古い盤ゲームです。',
+    engine: E, engineUrl: '/play/tablut/engine.js', cols: 9, rows: 9, look: 'taf', sides: ['攻め', '守り'], levels: ['よわい', 'ふつう', 'つよい', '最強'],
+    sq: (c) => (c === E.C ? 'throne' : E.EDGE[c] && !CAMP.has(c) ? 'exit' : CAMP.has(c) ? 'camp' : ''),
+    at: (S, c) => S[c],
+    piece(p) {
+      if (p === 1) return '<circle cx="10" cy="10.900" r="7" fill="#0f1a28"/><circle cx="10" cy="9.800" r="7" fill="#33475f" stroke="#0f1a28" stroke-width=".9"/><path d="M6.500 7.500 10 5.500l3.500 2v3.400c0 1.900-1.700 3.100-3.500 3.900-1.800-.8-3.500-2-3.500-3.900Z" fill="#6d87a6" stroke="#0f1a28" stroke-width=".7"/>';
+      const k = p === 3; return '<circle cx="10" cy="10.900" r="' + (k ? 8.300 : 7) + '" fill="#4a3524"/><circle cx="10" cy="9.800" r="' + (k ? 8.300 : 7) + '" fill="' + (k ? '#ffd873' : '#fff8ea') + '" stroke="#4a3524" stroke-width=".9"/>' + (k ? '<path d="M5.600 13.600 4.700 7l2.900 2.300L10 5l2.400 4.300L15.300 7l-.9 6.600Z" fill="#b3261e" stroke="#4a3524" stroke-width=".8" stroke-linejoin="round"/>' : '<circle cx="10" cy="9.800" r="3.600" fill="none" stroke="#b98d5c" stroke-width="1.200"/>');
+    },
+    above(x, xy) { const p = xy(E.C); return x.S[E.C] ? '' : '<path class="thx" d="M' + (p[0] + 4) + ' ' + (p[1] + 4) + 'l12 12m0-12l-12 12"/>'; },
+    took: (S, N, m) => E.took(S, m).length > 0,
+    alert({ S }) { const n = E.ways(S); if (!n) return ''; return S[81] ? '王さまが外に出られます！' : n > 1 ? '王さまの逃げ道が' + n + '本あります！' : '王さまの逃げ道が1本あります！ふさいでください'; },
+    why: ({ S }, c) => (S[c] && (S[c] > 1 ? 1 : 0) === S[81] ? 'その駒は、いま動けません' : ''),
+    moveName(m, S) { const n = E.took(S, m).length; return (S[m & 127] === 3 ? '王さまを' : '駒を') + sq(m >> 7) + 'へ' + (n ? '。' + n + '個取りました' : ''); },
+    info: ({ S }, p) => (p ? '残り ' + cnt(S, 2) + '個と王さま' : '残り ' + cnt(S, 1) + '個'),
+    note: ({ S, mode, mySide }) => (S[82] >= 70 ? 'あと' + Math.ceil((100 - S[82]) / 2) + '手ずつ、駒を取らないと引き分けになります。' : (mode === 'pvp' ? '' : 'あなたは' + (mySide ? '守り。王さまを、はしの明るいマスへ逃がします。' : '攻め。王さまを、はしに出さずにつかまえます。'))),
+    reason: (r, W, O) => ({ king: '王さまが、つかまりました。', out: '王さまが、盤のはしに逃げました。', stuck: O + 'は、動かせる駒がありません。', rep: '同じ局面が3回出ました。', long: '50手ずつ、駒を取りませんでした。' }[r.why]),
+  });
+})();
+</script>
+<!-- 駄菓子屋レトロ: もとの指定を後ろから塗り替える -->
+<style>:root{--g-strong:#3d5a80;--g-on:#ffffff;--g-pale:#d5e0ec}</style>
+<link rel="stylesheet" href="/play/lib/theme-b.css">
+<script src="/play/lib/fit.js"></script>
+<script src="/play/lib/icons-auto.js"></script>
+<script src="/play/lib/rules.js"></script>
+</body>
+</html>

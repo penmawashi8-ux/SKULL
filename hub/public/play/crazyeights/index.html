@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<!-- ゲーム本体（iframe埋め込み用）。SEO上の正規ページは /games/crazyeights 側。 -->
+<meta name="robots" content="noindex" />
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+<title>クレイジーエイト｜ボドゲ広場</title>
+<link rel="stylesheet" href="/play/lib/cardtable.css">
+<style>
+.su { display: inline-block; width: 14px; height: 14px; vertical-align: -2px; margin: 0 1px; } .su svg { width: 100%; height: 100%; fill: currentColor; } .s1, .s2 { color: #c1352f; } .opp { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; } .backs { display: flex; padding-left: 10px; } .backs .ct { margin-left: -9px; } .seat b { font-size: 15px; } .mid { display: flex; justify-content: center; align-items: center; gap: 20px; margin: 12px 0; } .stk { background: none; border: none; font-family: inherit; color: inherit; text-align: center; padding: 0; cursor: pointer; } .stk small { display: block; font-size: 11px; font-weight: 700; margin-top: 6px; } .ct.big { width: 66px; font-size: 27px; } .now .su { display: block; width: 50px; height: 50px; margin: 0 auto; padding: 9px; box-sizing: border-box; background: #fffaf0; border: 2px solid #4a3524; border-radius: 50%; } .ct.wild { background: #ffe9a8; } .ct.dim.wild { background: #e9d9a8; } .ct.mini { width: 31px; font-size: 13px; border-width: 1.5px; border-radius: 4px; margin: 1px; } .lft { text-align: left; margin: 4px 0; } .lft small { font-weight: 700; }
+</style>
+</head>
+<body>
+<!-- 画面は /play/lib/cardtable.js が組み立てる。ルールとCPUは engine.js -->
+<!-- あそびかた（/play/lib/rules.js が読む） -->
+<template id="rules-body">
+<p class="goal">手札を先に出し切って、<b>相手の手札の点</b>をもらいます。合計100点で勝ちです。</p>
+  <h3>すすめかた</h3>
+  <ol>
+    <li>2人に7枚ずつ配り、山の1枚を表にします。</li>
+    <li>表の札と<b>同じマーク</b>か<b>同じ数</b>の札を、1枚出します。</li>
+    <li>出せる札が無ければ、<b>出せる札が来るまで</b>山から引きます。出せるときは、引けません。</li>
+    <li>山が無くなったら、出せない人はパスします。2人とも出せなくなったら、その回は終わりです。</li>
+  </ol>
+  <h3>8の札</h3>
+  <ul>
+    <li><b>8</b>は、どんな札の上にも出せます。出した人が、次のマークを決めます。</li>
+    <li>そのかわり、手札に残ると1枚で<b>50点</b>も取られます。</li>
+  </ul>
+  <h3>点</h3>
+  <ul>
+    <li>相手の手札に残った札の点が、出し切った人に入ります。8は50点、J・Q・Kは10点、ほかは数字どおりです。</li>
+    <li>2人とも出せずに終わったときは、手札の点が少ないほうが、差の分だけもらいます。</li>
+  </ul>
+  <h3>ページワン・ドボンとのちがい</h3>
+  <ul>
+    <li>特別な札は8だけです。言わなければいけない言葉も、割りこみもありません。2人の読み合いだけで勝負します。</li>
+  </ul>
+</template>
+
+<script src="/play/lib/icons.js"></script>
+<script src="/play/lib/sfx.js"></script>
+<script src="/play/lib/peerjs.min.js"></script>
+<script src="/play/lib/p2p.js"></script>
+<script src="/play/lib/resume.js"></script>
+<script src="/play/lib/trick.js"></script>
+<script src="/play/lib/cardtable.js"></script>
+<script src="/play/crazyeights/engine.js"></script>
+<script>
+(() => {
+  'use strict';
+  const E = window.CrazyEights;
+
+  const esc = (t) => String(t).replace(/[&<>"]/g, ''), SN = ['スペード', 'ハート', 'ダイヤ', 'クラブ'], ico = (x, s) => '<i class="su s' + s + '">' + x.suitSvg(s) + '</i>';
+
+  const seat = (x, p) => { const S = x.S; return '<div class="seat' + (x.phase === 'play' && !x.holding && S.ph !== 'end' && S.turn === p ? ' on' : '') + '">' + esc(x.names[p]) + '<small>手札 <b>' + S.h[p].length + '</b>枚・<b>' + S.sc[p] + '</b>点</small></div>'; };
+  const tab = (x) => { const S = x.S, m = S.sum; return '<p>' + (m.w < 0 ? '2人とも出せず、手札の点も同じでした。点は動きません。' : m.block ? '2人とも出せなくなりました。手札の点が少ない' + esc(x.names[m.w]) + 'に、差の<b>' + m.add + '点</b>が入ります。' : esc(x.names[m.w]) + 'が出し切りました。<b>' + m.add + '点</b>もらいます。') + '</p>' + [x.me, 1 - x.me].filter((p) => S.h[p].length).map((p) => '<p class="lft"><small>' + esc(x.names[p]) + ' ' + m.v[p] + '点</small><br>' + S.h[p].map((c) => x.card(c, { cls: 'mini' })).join('') + '</p>').join('') + '<table class="sumtable">' + [x.me, 1 - x.me].map((p) => '<tr' + (p === x.me ? ' class="me"' : '') + '><td>' + esc(x.names[p]) + '</td><td>' + S.sc[p] + '点</td></tr>').join('') + '</table>'; };
+  BGCards({
+    id: 'crazyeights', en: 'Crazy Eights', title: 'クレイジーエイト', sub: '8はいつでも出せる、でも残すと50点の大やけど。<br />2人で読み合う、アメリカ生まれのトランプです。',
+    engine: E, levels: ['よわい', 'ふつう', 'つよい'], unit: '点',
+    options: [{ key: 'long', name: '200点まで', tag: '長めの勝負', def: false, desc: '100点ではなく、200点まで続けます。' }],
+    board(x) { const S = x.S, o = 1 - x.me, t = E.top(S); return '<div class="opp">' + seat(x, o) + '<div class="backs">' + S.h[o].slice(0, 14).map(() => x.card(-1, { cls: 'sm' })).join('') + '</div></div><div class="mid"><button class="stk" data-k="st" aria-label="山から引く">' + x.card(S.pile.length ? -1 : -2, { cls: 'big' + (x.can && E.ok(S, x.me, 'st') ? ' hot' : '') }) + '<small>山 ' + S.pile.length + '枚</small></button><div class="stk">' + x.card(t, { cls: 'big' }) + '<small>場の札</small></div><div class="stk now"><i class="su s' + S.suit + '">' + x.suitSvg(S.suit) + '</i><small>いまのマーク</small></div></div><div class="opp">' + seat(x, x.me) + '</div>'; },
+    hand(x) { const S = x.S, L = x.can ? E.plays(S, x.me) : null; return S.h[x.me].map((c) => x.card(c, { key: c, cls: (x.sel[0] === c ? 'sel' : '') + (L ? (L.includes(c) ? ' ok' : ' dim') : '') + (E.rk(c) === 7 ? ' wild' : '') })).join(''); },
+    acts(x) { const S = x.S; if (!x.can) return []; if (x.sel.length) return [0, 1, 2, 3].map((s) => ({ k: 's' + s, t: SN[s], go: s === E.many(S.h[x.me].filter((c) => c !== x.sel[0])) })); return E.ok(S, x.me, 'st') ? [{ k: 'st', t: '山から引く', go: true }] : []; },
+    press(x, k) {
+      const S = x.S; if (k === 'st') return E.ok(S, x.me, 'st') ? { move: 'st' } : { bad: '出せる札があるので、引けません' }; if (k[0] === 's') return x.sel.length ? { move: 'p' + x.sel[0] + k } : null; const c = +k;
+      if (!E.plays(S, x.me).includes(c)) return { bad: '出せるのは、' + SN[S.suit] + (E.rk(E.top(S)) === 7 ? '' : 'か、同じ数の札') + 'か、8です' }; if (E.rk(c) !== 7) return { move: 'p' + c }; if (S.h[x.me].length === 1) return { move: 'p' + c + 's' + E.su(c) }; return { sel: x.sel[0] === c ? [] : [c] };
+    },
+    say(x) {
+      const S = x.S, a = S.act, n = a && x.names[a[0]]; if (S.ph === 'end') return S.sum.block ? '2人とも出せません' : n + 'が出し切りました！'; if (x.sel.length) return '次のマークを選んでください'; if (!E.actors(S).length) return x.names[S.turn] + 'は出せないので、パスします';
+      const d = !a || a[0] === x.me ? '' : a[1] === 'st' ? '' : a[1] === 'no' ? n + 'はパス。' : E.rk(a[2]) === 7 ? n + 'は8で' + SN[S.suit] + 'に変えました。' : ''; if (!x.can) return a && a[1] === 'st' && a[0] === S.turn ? n + 'が' + a[2] + '枚引きました' : x.names[S.turn] + 'の番です'; return d + (E.plays(S, x.me).length ? 'あなたの番です' : '出せる札がありません。山から引いてください');
+    },
+    hold: (S) => (S.ph === 'end' ? 1600 : 0), sound: (a, S, p, m) => (m === 'next' ? 'deal' : m === 'st' || m === 'no' ? 'pick' : S.ph === 'end' ? 'collect' : 'place'), wait: (l, S) => (S.act && S.act[1] === 'st' && S.act[0] === S.turn ? 420 : 850),
+    summary: (x) => (x.S.ph === 'end' ? { title: x.S.sum.w < 0 ? '引き分けの回' : x.names[x.S.sum.w] + 'の勝ち', html: tab(x) } : null), finalHtml: (r, x) => tab(x),
+    note: (x) => '8を手札に残すと50点取られます。先に' + E.goal(x.opt) + '点で勝ち。',
+  });
+})();
+</script>
+<!-- 駄菓子屋レトロ: もとの指定を後ろから塗り替える -->
+<style>:root{--g-strong:#b0452f;--g-on:#ffffff;--g-pale:#fbd9c6}</style>
+<link rel="stylesheet" href="/play/lib/theme-b.css">
+<script src="/play/lib/fit.js"></script>
+<script src="/play/lib/icons-auto.js"></script>
+<script src="/play/lib/rules.js"></script>
+</body>
+</html>

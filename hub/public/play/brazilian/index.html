@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<!-- ゲーム本体（iframe埋め込み用）。SEO上の正規ページは /games/brazilian 側。 -->
+<meta name="robots" content="noindex" />
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+<title>ブラジル式チェッカー｜ボドゲ広場</title>
+<link rel="stylesheet" href="/play/lib/table.css">
+<style>
+.must { fill: none; stroke: #f0b429; stroke-width: 1.6; pointer-events: none; }
+</style>
+</head>
+<body>
+<!-- 画面は /play/lib/table.js が組み立てる。ルールとCPUは engine.js -->
+<!-- あそびかた（/play/lib/rules.js が読む） -->
+<template id="rules-body">
+<p class="goal">相手の駒を<b>全部取る</b>か、<b>動けなくしたら</b>勝ちです。</p>
+  <h3>すすめかた</h3>
+  <ol>
+    <li>白から始めます。使うのは、濃い色のマスだけです。</li>
+    <li>ふつうの駒は、ななめ前に1マス進みます。</li>
+    <li>ななめのとなりに相手の駒がいて、その向こうが空いていれば、飛びこえて取ります。<b>後ろ向きにも取れます。</b></li>
+    <li>飛んだ先からまた取れるなら、続けて飛びます。通るマスを順にタップしてください。</li>
+  </ol>
+  <h3>英米式とのちがい</h3>
+  <ul>
+    <li>取れるときは必ず取り、しかも<b>いちばん多く取れる手</b>しか選べません。</li>
+    <li><b>王さま</b>は、ななめにどこまでも走れます。遠くの駒も取れて、その向こうの好きなマスに止まれます。</li>
+    <li>王さまになれるのは、いちばん奥の段で<b>止まった</b>ときだけです。取りながら通りすぎても、なれません。</li>
+    <li>取った駒は、動き終わってからまとめて消えます。同じ駒を2回飛ぶことはできません。</li>
+  </ul>
+  <h3>引き分け</h3>
+  <ul>
+    <li>同じ局面が3回出たとき。おたがい20手ずつ、王さまだけが動いて、何も取らなかったとき。</li>
+  </ul>
+</template>
+
+<script src="/play/lib/icons.js"></script>
+<script src="/play/lib/sfx.js"></script>
+<script src="/play/lib/peerjs.min.js"></script>
+<script src="/play/lib/p2p.js"></script>
+<script src="/play/lib/resume.js"></script>
+<script src="/play/lib/search.js"></script>
+<script src="/play/brazilian/engine.js"></script>
+<script src="/play/lib/table.js"></script>
+<script>
+(() => {
+  'use strict';
+  const E = window.Brazilian, sq = (c) => 'ABCDEFGH'[c & 7] + (8 - (c >> 3)), cnt = (S, p, k) => S.slice(0, 64).filter((x) => x && x >> 2 === p && (!k || (x & 3) === k)).length;
+  BGTable({
+    id: 'brazilian', en: 'Brazilian Draughts', title: 'ブラジル式チェッカー', sub: '王さまが盤のはしからはしまで走る、切れ味のするどいチェッカー。<br />「いちばん多く取る」決まりが、わなになります。',
+    engine: E, engineUrl: '/play/brazilian/engine.js', cols: 8, rows: 8, look: 'light', sides: ['白', '黒'], levels: ['よわい', 'ふつう', 'つよい', '最強'],
+    options: [{ key: 'free', name: '取り方は自由', tag: 'やさしい', def: false, desc: 'いちばん多く取れる手でなくても、取る手ならどれを選んでもよくします。取れるときに必ず取るのは、同じです。' }],
+    at: (S, c) => S[c],
+    piece: (p) => { const w = !(p >> 2), a = w ? '#fffaf0' : '#2d4a3c', b = w ? '#3a2a1c' : '#12241b', l = w ? '#c9ad84' : '#7fa08c'; return '<ellipse cx="10" cy="11.200" rx="7.600" ry="7.200" fill="' + b + '"/><circle cx="10" cy="9.800" r="7.400" fill="' + a + '" stroke="' + b + '" stroke-width=".9"/><circle cx="10" cy="9.800" r="5.200" fill="none" stroke="' + l + '" stroke-width=".9"/>' + ((p & 3) === 2 ? '<path d="M6.400 12.600 5.600 7.600l2.500 1.900L10 6.400l1.900 3.100 2.500-1.900-.8 5Z" fill="#f0b429" stroke="' + b + '" stroke-width=".7" stroke-linejoin="round"/>' : ''); },
+    above(x, xy) {
+      if (x.phase !== 'play' || x.sel.length || (x.mode !== 'pvp' && E.turn(x.S) !== x.mySide)) return ''; const L = E.legal(x.S, x.H, x.opt); if (!L.length || !(L[0] >> 12)) return '';
+      return [...new Set(L.map((m) => m & 63))].map((c) => { const p = xy(c); return '<circle class="must" cx="' + (p[0] + 10) + '" cy="' + (p[1] + 10) + '" r="9"/>'; }).join('');
+    },
+    took: (S, N, m) => m >> 12 > 0,
+    alert: ({ S }, L) => { if (!L.length || !(L[0] >> 12)) return ''; const n = Math.max(...L.map((m) => E.info(S, m).cap.length)); return n > 1 ? n + '個取れる手があります（必ず取ります）' : '取れる駒があります（必ず取ります）'; },
+    why({ S, H, opt }, c) { if (!S[c] || S[c] >> 2 !== S[64]) return ''; const L = E.legal(S, H, opt); return L.length && L[0] >> 12 ? (opt.free ? '取れるときは、取る手しか指せません' : 'いちばん多く取れる手しか指せません') : 'その駒は、いま動けません'; },
+    moveName(m, S) { const j = E.info(S, m); return sq(j.path[0]) + 'から' + sq(j.path[j.path.length - 1]) + 'へ' + (j.cap.length ? '。' + j.cap.length + '個取りました' : ''); },
+    info: ({ S }, p) => '残り ' + cnt(S, p) + '個' + (cnt(S, p, 2) ? '（王さま' + cnt(S, p, 2) + '）' : ''),
+    note: ({ S, mode, mySide }) => (S[65] >= 20 ? 'あと' + Math.ceil((40 - S[65]) / 2) + '手ずつ、王さまだけが動くと引き分けになります。' : mode === 'pvp' ? '' : 'あなたは' + (mySide ? '黒' : '白') + 'です。下から上へ進みます。'),
+    reason: (r, W, O) => ({ all: O + 'の駒が、なくなりました。', stuck: O + 'は、動かせる駒がありません。', rep: '同じ局面が3回出ました。', twenty: '20手ずつ、王さまだけが動きました。' }[r.why]),
+  });
+})();
+</script>
+<!-- 駄菓子屋レトロ: もとの指定を後ろから塗り替える -->
+<style>:root{--g-strong:#1f6b4f;--g-on:#ffffff;--g-pale:#d3e8d6}</style>
+<link rel="stylesheet" href="/play/lib/theme-b.css">
+<script src="/play/lib/fit.js"></script>
+<script src="/play/lib/icons-auto.js"></script>
+<script src="/play/lib/rules.js"></script>
+</body>
+</html>

@@ -92,7 +92,8 @@
   global.BGTable = function (g) {
     const E = g.engine, C = 20, cols = g.cols, rows = g.rows;
     g.options = g.options || []; g.pad = g.pad || 0;
-    g.W = cols * C + g.pad * 2; g.Hh = rows * C + g.pad * 2;
+    const CW = g.cw || C, CH = g.ch || C, off = (c) => g.skip && g.skip(c);            // cw・ch は、六角の盤など、升目の間かくがちがうとき。skip は使わない升目
+    g.W = (cols - 1) * CW + C + g.pad * 2; g.Hh = (rows - 1) * CH + C + g.pad * 2;
     page(g);
     const sfx = (n, a) => { try { bgSfx.play(n, a); } catch (e) { /* 音が出ないだけ */ } };
 
@@ -103,7 +104,7 @@
     let sel = [], asking = null, busy = false, epoch = 0, net = null, over = null, L = [], ending = false;
 
     const flip = (c) => (view ? cols * rows - 1 - c : c);
-    const xy = (c) => { const v = flip(c); return [g.pad + v % cols * C, g.pad + Math.floor(v / cols) * C]; };
+    const xy = (c) => { const v = flip(c); return [g.pad + v % cols * CW, g.pad + Math.floor(v / cols) * CH]; };
     const nameOf = (p) => (mode === 'pvp' ? g.sides[p] : p === mySide ? 'あなた' : mode === 'cpu' ? 'CPU' : '相手');
     const turn = () => E.turn(S);
     const canAct = () => phase === 'play' && !busy && !asking && (mode === 'pvp' || turn() === mySide);
@@ -120,14 +121,14 @@
       const chk = g.check && phase !== 'menu' ? g.check(S) : -1;
       let h = g.under ? g.under(c0, xy) : '';
       for (let c = 0; c < n; c++) {
-        const [x, y] = xy(c), r = Math.floor(c / cols);
+        if (off(c)) continue; const [x, y] = xy(c), r = Math.floor(c / cols);
         h += '<rect class="sq' + ((r + c % cols) % 2 ? ' dark' : '') + (g.sq ? ' ' + g.sq(c, S) : '') + (last.includes(c) ? ' last' : '') + (c === chk ? ' chk' : '') + '" x="' + x + '" y="' + y + '" width="20" height="20"/>';
       }
       for (const s of sel) if (typeof s === 'number') { const [x, y] = xy(s); h += '<rect class="selring" x="' + x + '" y="' + y + '" width="20" height="20"/>'; }
-      for (let c = 0; c < n; c++) { const p = g.at(S, c); if (p) { const [x, y] = xy(c); h += '<g class="pc' + (last[last.length - 1] === c ? ' new' : '') + '" transform="translate(' + x + ' ' + y + ')">' + g.piece(p, c0, c) + '</g>'; } }
+      for (let c = 0; c < n; c++) { const p = off(c) ? 0 : g.at(S, c); if (p) { const [x, y] = xy(c); h += '<g class="pc' + (last[last.length - 1] === c ? ' new' : '') + '" transform="translate(' + x + ' ' + y + ')">' + g.piece(p, c0, c) + '</g>'; } }
       if (g.above) h += g.above(c0, xy);
       if (!g.oneTap) for (const c of next) if (typeof c === 'number') { const [x, y] = xy(c); h += g.at(S, c) ? '<circle class="ring" cx="' + (x + 10) + '" cy="' + (y + 10) + '" r="9"/>' : '<circle class="dot" cx="' + (x + 10) + '" cy="' + (y + 10) + '" r="3"/>'; }
-      for (let c = 0; c < n; c++) { const [x, y] = xy(c); h += '<rect class="hit" data-c="' + c + '" x="' + x + '" y="' + y + '" width="20" height="20"/>'; }
+      for (let c = 0; c < n; c++) { if (off(c)) continue; const [x, y] = xy(c); h += '<rect class="hit" data-c="' + c + '" x="' + x + '" y="' + y + '" width="20" height="20"/>'; }
       $('board').innerHTML = h;
       for (const [id, p] of [['stand-top', view ^ 1], ['stand-bot', view]]) {
         let s = '<p>' + nameOf(p) + (g.hand ? '<br />持ち駒' : mode === 'pvp' ? '' : '<br />（' + g.sides[p] + '）') + '</p>';
