@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs><clipPath id="c-tablut"><circle cx="60" cy="60" r="49.8"/></clipPath></defs>
+  <circle cx="62" cy="63" r="52" fill="#4a3524" opacity="0.26"/>
+  <circle cx="60" cy="60" r="52" fill="#d5e0ec" stroke="#4a3524" stroke-width="4.5"/>
+  <rect x="21" y="21" width="78" height="78" rx="7" fill="#ecd9ae" stroke="#4a3524" stroke-width="4"/><circle cx="36" cy="36" r="8.500" fill="#3d5a80" stroke="#4a3524" stroke-width="3.200"/><circle cx="60" cy="34" r="8.500" fill="#3d5a80" stroke="#4a3524" stroke-width="3.200"/><circle cx="34" cy="60" r="8.500" fill="#3d5a80" stroke="#4a3524" stroke-width="3.200"/><circle cx="36" cy="84" r="8.500" fill="#3d5a80" stroke="#4a3524" stroke-width="3.200"/><circle cx="60" cy="86" r="8.500" fill="#3d5a80" stroke="#4a3524" stroke-width="3.200"/><circle cx="84" cy="84" r="8.500" fill="#3d5a80" stroke="#4a3524" stroke-width="3.200"/><path d="M72 60H93M85 51 94 60 85 69" fill="none" stroke="#c1352f" stroke-width="5.500" stroke-linecap="round" stroke-linejoin="round"/><circle cx="58" cy="60" r="14" fill="#ffd873" stroke="#4a3524" stroke-width="4"/><path d="M51 66 49 55 55 59 58 52 61 59 67 55 65 66Z" fill="#c1352f" stroke="#4a3524" stroke-width="2" stroke-linejoin="round"/>
+</svg>

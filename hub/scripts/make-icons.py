@@ -62,6 +62,16 @@ THEME = {
     'machinami':  ('#f3dcc8', '#9c4a1f'),
     'minishogi':  ('#f0dfb8', '#7a4a12'),
     'koikoi':     ('#f3d9dc', '#a3243b'),
+    'chaturanga': ('#f3dcc0', '#8a4b2a'),
+    'brazilian': ('#d3e8d6', '#1f6b4f'),
+    'tablut': ('#d5e0ec', '#3d5a80'),
+    'chinesecheckers': ('#ead8ef', '#7b3f8c'),
+    'dominoes': ('#dbe2ea', '#44546a'),
+    'minibridge': ('#cfe5df', '#1f5d57'),
+    'twotenjack': ('#f4d5d6', '#8c3b4a'),
+    'goninkan': ('#cfe1f0', '#2f5f8a'),
+    'casino': ('#f6e1bd', '#a0641f'),
+    'crazyeights': ('#fbd9c6', '#b0452f'),
     'xiangqi': ('#f4d3c9', '#9c2f2a'),
     'jungle': ('#d2e8d3', '#2f6b4a'),
     'renju': ('#d9dfee', '#3b4a6b'),
@@ -696,6 +706,61 @@ def draw(gid, accent):
         # 2枚の札をたした数が、水しぶきになって落ちる
         return (f'<path d="M60 98C34 98 20 88 22 76C30 82 34 78 33 68C42 76 47 72 48 62H72C73 72 78 76 87 68C86 78 90 82 98 76C100 88 86 98 60 98Z" fill="#8fc6e6" stroke="{INK}" stroke-width="4.500" stroke-linejoin="round"/>'
                 + card(29, 24, 26, 37, -10, body=txt(13, 25, '3', 19)) + card(65, 24, 26, 37, 10, body=txt(13, 25, '4', 19, A)) + f'<path d="M54 50H66M60 44V56" stroke="{INK}" stroke-width="4.500" stroke-linecap="round"/>')
+
+    if gid == 'chaturanga':
+        # 車輪の駒（車）と、古い盤の×印
+        return (f'<rect x="22" y="22" width="76" height="76" rx="6" fill="#f0d9b0" stroke="{INK}" stroke-width="4"/><path d="M60 22V98M22 60H98" stroke="{INK}" stroke-width="2.600"/><path d="M31 31 51 51M51 31 31 51M69 69 89 89M89 69 69 89" stroke="{INK}" stroke-width="2.600" opacity=".45"/>'
+                f'<circle cx="60" cy="58" r="26" fill="{A}" stroke="{INK}" stroke-width="4.500"/><circle cx="60" cy="58" r="17" fill="#f6dcc0" stroke="{INK}" stroke-width="3"/><path d="M60 41V75M43 58H77M48 46 72 70M72 46 48 70" stroke="{INK}" stroke-width="3.200"/><circle cx="60" cy="58" r="5" fill="{A}" stroke="{INK}" stroke-width="3"/>')
+    if gid == 'brazilian':
+        # 王さまが、ななめに遠くまで走る
+        return (f'<rect x="22" y="22" width="76" height="76" rx="7" fill="#f3e2c0" stroke="{INK}" stroke-width="4"/>' + ''.join(f'<rect x="{24 + 18 * c}" y="{24 + 18 * r}" width="18" height="18" fill="#b98d5c"/>' for r in range(4) for c in range(4) if (r + c) % 2)
+                + f'<path d="M46 74 84 36" stroke="#f0b429" stroke-width="5" stroke-linecap="round"/><path d="M72 32 88 32 88 48" fill="none" stroke="#f0b429" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>'
+                + f'<circle cx="38" cy="82" r="17" fill="{A}" stroke="{INK}" stroke-width="4.500"/><path d="M29 90 27 75 34 80 38 72 42 80 49 75 47 90Z" fill="#f0b429" stroke="{INK}" stroke-width="2.600" stroke-linejoin="round"/>')
+    if gid == 'tablut':
+        # まん中の王と、囲む駒。1本だけ開いた逃げ道
+        out = f'<rect x="21" y="21" width="78" height="78" rx="7" fill="#ecd9ae" stroke="{INK}" stroke-width="4"/>'
+        for x, y in ((36, 36), (60, 34), (34, 60), (36, 84), (60, 86), (84, 84)):
+            out += f'<circle cx="{x}" cy="{y}" r="8.500" fill="{A}" stroke="{INK}" stroke-width="3.200"/>'
+        return out + f'<path d="M72 60H93M85 51 94 60 85 69" fill="none" stroke="#c1352f" stroke-width="5.500" stroke-linecap="round" stroke-linejoin="round"/><circle cx="58" cy="60" r="14" fill="#ffd873" stroke="{INK}" stroke-width="4"/><path d="M51 66 49 55 55 59 58 52 61 59 67 55 65 66Z" fill="#c1352f" stroke="{INK}" stroke-width="2" stroke-linejoin="round"/>'
+    if gid == 'chinesecheckers':
+        # 六角の星の盤と、飛ぶ玉
+        out = f'<path d="M60 14 74 38H102L88 61 102 84H74L60 108 46 84H18L32 61 18 38H46Z" fill="#efdcb8" stroke="{INK}" stroke-width="4.500" stroke-linejoin="round"/>'
+        for x, y, c in ((60, 28, '#2f6fb0'), (52, 43, '#2f6fb0'), (68, 43, '#2f6fb0'), (60, 94, '#c1352f'), (52, 79, '#c1352f'), (44, 61, CARD), (76, 61, CARD), (68, 79, CARD)):
+            out += f'<circle cx="{x}" cy="{y}" r="6.300" fill="{c}" stroke="{INK}" stroke-width="2.600"/>'
+        return out + f'<circle cx="60" cy="61" r="7" fill="#c1352f" stroke="{INK}" stroke-width="2.800"/><path d="M43 52C48 42 70 42 77 51" fill="none" stroke="{A}" stroke-width="4.500" stroke-linecap="round"/>'
+    if gid == 'dominoes':
+        # つながった2枚の牌
+        def tile(x, y, a, b, rot):
+            P = {1: ((0, 0),), 3: ((-6, -6), (0, 0), (6, 6)), 5: ((-6, -6), (6, -6), (0, 0), (-6, 6), (6, 6)), 6: ((-6, -7), (-6, 0), (-6, 7), (6, -7), (6, 0), (6, 7))}
+            g = f'<g transform="translate({x} {y}) rotate({rot})"><rect x="-14" y="-28" width="28" height="56" rx="5" fill="{CARD}" stroke="{INK}" stroke-width="4"/><path d="M-9 0H9" stroke="{INK}" stroke-width="2.600"/>'
+            for n, dy in ((a, -14), (b, 14)):
+                for px, py in P[n]:
+                    g += f'<circle cx="{px}" cy="{py * .9 + dy:.1f}" r="2.700" fill="{A if n == 5 else INK}"/>'
+            return g + '</g>'
+        return tile(40, 53, 3, 5, 0) + tile(70, 81, 5, 6, -90) + tile(84, 38, 1, 3, 12)
+    if gid == 'minibridge':
+        # 広げて見せた味方の手札と、橋
+        out = ''
+        for i, (r, col, sh) in enumerate((('A', INK, SPADE), ('K', A, HEART), ('Q', INK, CLUB))):
+            out += card(24 + 20 * i, 22, 30, 44, 0, body=txt(11, 20, r, 16, col) + suit(sh, 10, 31, .75, col))
+        return out + f'<path d="M16 92H104" stroke="{INK}" stroke-width="6" stroke-linecap="round"/><path d="M22 92C30 68 48 68 60 92C72 68 90 68 98 92" fill="none" stroke="{A}" stroke-width="6" stroke-linecap="round"/><path d="M41 74V92M79 74V92" stroke="{INK}" stroke-width="4.500" stroke-linecap="round"/>'
+    if gid == 'twotenjack':
+        # 宝の2・10・Jと、毒のスペード
+        return (card(16, 38, 31, 46, -12, body=txt(15, 21, '2', 19, A) + suit(HEART, 9, 28, .8, A)) + card(44, 28, 32, 48, 0, body=txt(16, 21, '10', 18, A) + suit(HEART, 10, 29, .8, A)) + card(73, 38, 31, 46, 12, body=txt(15, 21, 'J', 19, INK) + suit(SPADE, 9, 28, .8, INK))
+                + f'<circle cx="60" cy="90" r="12" fill="#f0b429" stroke="{INK}" stroke-width="3.500"/><path d="M53 90H67M60 83V97" stroke="{INK}" stroke-width="3.500" stroke-linecap="round"/>')
+    if gid == 'goninkan':
+        # 2人と3人の組
+        out = f'<path d="M60 18V102" stroke="{INK}" stroke-width="3" stroke-dasharray="4 6"/>'
+        def man(x, y, c, s=1):
+            return f'<path d="M{x - 13 * s} {y + 27 * s}C{x - 13 * s} {y + 6 * s} {x + 13 * s} {y + 6 * s} {x + 13 * s} {y + 27 * s}Z" fill="{c}" stroke="{INK}" stroke-width="3.500" stroke-linejoin="round"/><circle cx="{x}" cy="{y}" r="{8.500 * s}" fill="{CARD}" stroke="{INK}" stroke-width="3.500"/>'
+        return out + man(38, 33, A, .95) + man(38, 67, A, .95) + ''.join(man(82, y, '#d79a3f', .72) for y in (27, 51, 75))
+    if gid == 'casino':
+        # 5と3で8を取る
+        return (card(18, 22, 28, 40, -7, body=txt(14, 26, '5', 23, INK)) + card(74, 22, 28, 40, 7, body=txt(14, 26, '3', 23, INK)) + f'<path d="M54 42H66M60 36V48" stroke="{INK}" stroke-width="4.500" stroke-linecap="round"/>'
+                + f'<path d="M34 68C36 78 40 82 45 84M86 68C84 78 80 82 75 84" fill="none" stroke="{INK}" stroke-width="4" stroke-linecap="round"/>' + card(43, 58, 34, 46, 0, body=txt(17, 32, '8', 30, A)))
+    if gid == 'crazyeights':
+        # 4つのマークに変わる8
+        return (card(36, 24, 48, 68, 0, body=txt(24, 48, '8', 44, A)) + ''.join(f'<circle cx="{x}" cy="{y}" r="13" fill="{CARD}" stroke="{INK}" stroke-width="3.500"/>' + suit(s, x - 4.1, y, .67, c) for x, y, s, c in ((30, 34, SPADE, INK), (90, 34, HEART, '#c1352f'), (30, 84, '<path d="M6.2-7.500 12-.400 6.200 6.700.400-.400Z"/>', '#c1352f'), (90, 84, CLUB, INK))))
 
     raise SystemExit('知らないゲーム: ' + gid)
 

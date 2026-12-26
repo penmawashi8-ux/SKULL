@@ -5,8 +5,8 @@ import type { Game } from './games'
 import { maxPlayers } from './gameLists'
 
 export const GROUPS: { label: string; ids: string[] }[] = [
-  { label: 'ボードゲーム', ids: ['shogi', 'chess', 'go9', 'tenohira', 'hasami', 'xiangqi', 'jungle', 'renju', 'konane', 'checkers', 'backgammon', 'pachisi', 'kabe', 'kaisen', 'shimabiraki', 'machinami', 'reversi', 'gomoku', 'connect4', 'marubatsu', 'hex', 'blokus', 'mancala', 'morris', 'minishogi', 'obake', 'sugoroku'] },
-  { label: 'トランプ・花札', ids: ['daifugo', 'speed', 'babanuki', 'sevens', 'hearts', 'spades', 'napoleon', 'dobon', 'gofish', 'euchre', 'cribbage', 'ginrummy', 'shinkei', 'page-one', 'pig-tail', 'koikoi'] },
+  { label: 'ボードゲーム', ids: ['shogi', 'chess', 'go9', 'tenohira', 'hasami', 'xiangqi', 'chaturanga', 'jungle', 'renju', 'konane', 'checkers', 'brazilian', 'tablut', 'chinesecheckers', 'backgammon', 'pachisi', 'dominoes', 'kabe', 'kaisen', 'shimabiraki', 'machinami', 'reversi', 'gomoku', 'connect4', 'marubatsu', 'hex', 'blokus', 'mancala', 'morris', 'minishogi', 'obake', 'sugoroku'] },
+  { label: 'トランプ・花札', ids: ['daifugo', 'speed', 'babanuki', 'sevens', 'hearts', 'spades', 'napoleon', 'goninkan', 'twotenjack', 'minibridge', 'casino', 'dobon', 'crazyeights', 'gofish', 'euchre', 'cribbage', 'ginrummy', 'shinkei', 'page-one', 'pig-tail', 'koikoi'] },
   { label: 'だまし合い・予想', ids: ['bomb', 'coup', 'keiba'] },
   { label: 'パズル', ids: ['sudoku', 'mine', '2048', 'picross', '15puzzle', 'neko', 'poko-light', 'hitblow'] },
   { label: 'ひとりでトランプ・サイコロ', ids: ['solitaire', 'spider', 'freecell', 'pyramid', 'tripeaks', 'blackjack', 'yacht'] },
@@ -35,6 +35,14 @@ export function matchFilter(game: Game, filter: FilterId): boolean {
 export const NAME_BREAKS: Record<string, string[]> = {
   tenohira: ['てのひら', '将棋'],
   xiangqi: ['中国', '象棋'],
+  chaturanga: ['チャト', 'ランガ'],
+  brazilian: ['ブラジル式', 'チェッカー'],
+  tablut: ['タブルート'],
+  chinesecheckers: ['チャイニーズ', 'チェッカー'],
+  minibridge: ['ミニ', 'ブリッジ'],
+  twotenjack: ['ツーテン', 'ジャック'],
+  goninkan: ['ゴニンカン'],
+  crazyeights: ['クレイジー', 'エイト'],
   gofish: ['ゴー', 'フィッシュ'],
   cribbage: ['クリ', 'ベッジ'],
   napoleon: ['ナポ', 'レオン'],

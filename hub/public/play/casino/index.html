@@ -95,7 +95,7 @@
       if (c >= 0 && f.length) { const v = val(x), cap = E.why(S, x.me, 'c' + c + ':' + f.join()), b = E.why(S, x.me, 'b' + c + ':' + v + ':' + f.join()); return !cap ? '取れます' + (b ? '' : '（積むこともできます）') : !b ? v + 'に積めます' : v <= 10 && !f.some((i) => E.item(S, i).v) && b.startsWith('手札に') ? b : cap; }
       if (c >= 0) return '取る札か、重ねる札を場から選びます'; return (a && a.p !== x.me ? did(x) : '') + (a && a.deal ? '新しく4枚ずつ配りました。' : '') + 'あなたの番です';
     },
-    hold: (S) => (S.ph === 'end' ? 1900 : S.act.k === 'c' ? 1350 : S.act.k === 'b' ? 900 : 350), sound: (a, S, p) => (p < 0 ? 'deal' : S.act.k === 'c' ? 'collect' : 'place'), wait: () => 900,
+    hold: (S) => (S.ph === 'end' ? 1900 : !S.act ? 0 : S.act.k === 'c' ? 1350 : S.act.k === 'b' ? 900 : 350), sound: (a, S, p) => (p < 0 || !S.act ? 'deal' : S.act.k === 'c' ? 'collect' : 'place'), wait: () => 900,
     summary: (x) => (x.S.ph === 'end' ? { title: 'この回の点', html: tab(x) } : null), finalHtml: (r, x) => tab(x),
     note: (x) => '点になる札：ダイヤの10（2点）、スペードの2、A。先に' + E.goal(x.opt) + '点で勝ち。',
   });
