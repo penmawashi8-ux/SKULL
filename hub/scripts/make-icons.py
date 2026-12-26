@@ -22,6 +22,16 @@ POP = '#ffd277'
 
 # ゲームごとの「地の色」と「差し色」。差し色は紙の上で読める濃さにしてある
 THEME = {
+    'surakarta': ('#d3e6ea', '#2f6b7a'),
+    'fanorona': ('#f3ddc4', '#9a4f24'),
+    'asalto': ('#d9e3cf', '#4f6b35'),
+    'threemorris': ('#e4dcf0', '#5f4a8c'),
+    'ludo': ('#fbe3c0', '#b5472a'),
+    'sevenbridge': ('#cde6f1', '#256b8f'),
+    'poker': ('#cdeadb', '#1f5f4a'),
+    'whist': ('#e3daf3', '#5a3f8a'),
+    'oichokabu': ('#f3d9dc', '#a3243b'),
+    'chinchiro': ('#f3dfc2', '#7a4a1c'),
     'bomb':       ('#f6d5cd', '#c0392f'),
     'pig-tail':   ('#f9dce9', '#c0477e'),
     'keiba':      ('#dcecd6', '#2f7f3c'),
@@ -817,6 +827,56 @@ def draw(gid, accent):
         for x, y, r in ((44, 50, 1), (36, 76, .72), (54, 77, .72)):
             out += ''.join(f'<ellipse cx="{x}" cy="{y - 6.5 * r:.1f}" rx="{4.6 * r:.1f}" ry="{6 * r:.1f}" fill="#ffd3de" transform="rotate({72 * k} {x} {y})"/>' for k in range(5)) + f'<circle cx="{x}" cy="{y}" r="{2.800 * r:.1f}" fill="#f0b429"/>'
         return out + '</g>'
+    if gid == 'surakarta':
+        # 四すみの輪と、駒
+        loops = ''.join(f'<path d="{d}" fill="none" stroke="{c}" stroke-width="5"/>' for d, c in (('M48 40A13 13 0 1 0 40 48', '#c43d33'), ('M72 40A13 13 0 1 1 80 48', '#c43d33'), ('M48 80A13 13 0 1 1 40 72', '#c43d33'), ('M72 80A13 13 0 1 0 80 72', '#c43d33')))
+        return loops + f'<path d="M40 40H80V80H40ZM53 40V80M67 40V80M40 53H80M40 67H80" fill="{CARD}" stroke="{INK}" stroke-width="3.500"/>' + ''.join(f'<circle cx="{x}" cy="{y}" r="8.500" fill="{c}" stroke="{INK}" stroke-width="3.500"/>' for x, y, c in ((40, 40, INK), (67, 40, INK), (53, 80, CARD), (80, 80, CARD), (67, 60, A)))
+    if gid == 'fanorona':
+        # 斜めの線の盤と、ならんだ駒
+        out = f'<path d="M20 38H100V82H20ZM40 38V82M60 38V82M80 38V82M20 60H100M20 38 40 60 20 82M40 60 60 38 80 60 60 82ZM100 38 80 60 100 82" fill="{CARD}" stroke="{INK}" stroke-width="2.800" stroke-linejoin="round"/>'
+        for x, y, c in ((20, 38, INK), (40, 38, INK), (60, 38, INK), (80, 38, INK), (100, 38, INK), (20, 60, INK), (40, 60, CARD), (80, 60, INK), (100, 60, CARD), (20, 82, CARD), (40, 82, CARD), (60, 82, CARD), (80, 82, CARD), (100, 82, CARD)):
+            out += f'<circle cx="{x}" cy="{y}" r="7.500" fill="{c}" stroke="{INK}" stroke-width="3"/>'
+        return out + f'<path d="M52 60H67M62 54 68 60 62 66" fill="none" stroke="{A}" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round"/>'
+    if gid == 'asalto':
+        # 砦と、攻めのぼる兵
+        return (f'<path d="M36 62V32H46V40H55V32H65V40H74V32H84V62Z" fill="{A}" stroke="{INK}" stroke-width="4.500" stroke-linejoin="round"/><path d="M53 62V54a7 7 0 0 1 14 0V62Z" fill="{INK}"/><path d="M60 32V16L76 21 60 26" fill="#c1352f" stroke="{INK}" stroke-width="3.500" stroke-linejoin="round"/>'
+                + ''.join(f'<path d="M{x - 9} {y + 11}C{x - 9} {y - 1} {x + 9} {y - 1} {x + 9} {y + 11}Z" fill="{CARD}" stroke="{INK}" stroke-width="3.500" stroke-linejoin="round"/><circle cx="{x}" cy="{y - 4}" r="6" fill="{CARD}" stroke="{INK}" stroke-width="3.500"/>' for x, y in ((28, 78), (49, 84), (71, 84), (92, 78))))
+    if gid == 'threemorris':
+        # 3×3の線と、斜めにそろった3つ
+        return (f'<path d="M30 30H90V90H30ZM60 30V90M30 60H90M30 30 90 90M90 30 30 90" fill="{CARD}" stroke="{INK}" stroke-width="4" stroke-linejoin="round"/><path d="M30 90 90 30" stroke="#f0b429" stroke-width="9" stroke-linecap="round"/>'
+                + ''.join(f'<circle cx="{x}" cy="{y}" r="11" fill="{c}" stroke="{INK}" stroke-width="4"/>' for x, y, c in ((30, 90, A), (60, 60, A), (90, 30, A), (30, 30, CARD), (60, 90, CARD), (90, 60, CARD))))
+    if gid == 'ludo':
+        # 4色の陣と、駒
+        out = f'<rect x="24" y="24" width="72" height="72" rx="6" fill="{CARD}" stroke="{INK}" stroke-width="4.500"/>'
+        for x, y, c in ((26, 26, '#3f8f56'), (66, 26, '#e0a91b'), (26, 66, '#c43d33'), (66, 66, '#3a6fb0')):
+            out += f'<rect x="{x}" y="{y}" width="28" height="28" rx="4" fill="{c}"/><circle cx="{x + 14}" cy="{y + 14}" r="8" fill="{CARD}"/>'
+        out += f'<path d="M54 54 60 60 54 66ZM66 54 60 60 66 66Z" fill="{INK}"/>'
+        return out + f'<path d="M66 100C66 88 74 86 76 76A9 9 0 1 1 88 76C90 86 98 88 98 100Z" fill="{A}" stroke="{INK}" stroke-width="4" stroke-linejoin="round"/>'
+    if gid == 'sevenbridge':
+        # 6・7・8 の組
+        return (card(17, 38, 30, 46, -14, body=txt(15, 23, '6', 21, '#c1352f') + suit(HEART, 9, 34, 1, '#c1352f')) + card(73, 38, 30, 46, 14, body=txt(15, 23, '8', 21, '#c1352f') + suit(HEART, 9, 34, 1, '#c1352f'))
+                + card(42, 26, 36, 56, 0, body=txt(18, 29, '7', 28, '#c1352f') + suit(HEART, 10, 43, 1.250, '#c1352f')) + f'<path d="M32 98C46 90 74 90 88 98" fill="none" stroke="{A}" stroke-width="6" stroke-linecap="round"/>')
+    if gid == 'poker':
+        # 扇にひらいた5枚
+        out = ''
+        for k, (r, sp, c) in enumerate((('10', SPADE, INK), ('J', SPADE, INK), ('Q', SPADE, INK), ('K', SPADE, INK), ('A', SPADE, INK))):
+            out += f'<g transform="rotate({(k - 2) * 17} 60 112)"><rect x="45" y="28" width="30" height="48" rx="4.500" fill="{CARD}" stroke="{INK}" stroke-width="4"/>' + txt(53 if r != '10' else 54, 43, r, 13, c) + suit(sp, 48.5, 52, .75, c) + '</g>'
+        return out
+    if gid == 'whist':
+        # 4人の札が、まん中で出会う
+        return (card(48, 18, 24, 34, 0, body=txt(12, 23, 'K', 18, INK)) + card(80, 44, 24, 34, 90, body=txt(12, 23, '9', 18, '#c1352f')) + card(16, 44, 24, 34, 90, body=txt(12, 23, '4', 18, '#c1352f'))
+                + f'<g><rect x="44" y="50" width="32" height="46" rx="4.500" fill="{A}" stroke="{INK}" stroke-width="4.500"/>' + txt(60, 72, 'A', 22, CARD) + suit(SPADE, 53, 83, 1.1, CARD) + '</g>')
+    if gid == 'oichokabu':
+        # 花札2枚と「9」
+        return (f'<g transform="rotate(-9 42 56)"><rect x="24" y="26" width="38" height="58" rx="5" fill="{CARD}" stroke="{INK}" stroke-width="4.500"/><path d="M26 74C34 58 52 58 60 74V82H26Z" fill="{INK}"/><circle cx="43" cy="44" r="10" fill="#f0b429"/></g>'
+                + f'<g transform="rotate(9 78 56)"><rect x="58" y="26" width="38" height="58" rx="5" fill="{A}" stroke="{INK}" stroke-width="4.500"/>' + ''.join(f'<ellipse cx="77" cy="45" rx="4.200" ry="10" fill="#fff3d6" transform="rotate({k * 45} 77 52)"/>' for k in range(8)) + '<circle cx="77" cy="52" r="5" fill="#f0b429"/></g>'
+                + f'<circle cx="60" cy="88" r="15" fill="{CARD}" stroke="{INK}" stroke-width="4.500"/>' + txt(60, 96, '9', 23, '#c1352f'))
+    if gid == 'chinchiro':
+        # どんぶりと、3つのさいころ
+        def die(x, y, r, P, c=INK, z=2.600):
+            return f'<g transform="translate({x} {y}) rotate({r})"><rect x="-12" y="-12" width="24" height="24" rx="5" fill="{CARD}" stroke="{INK}" stroke-width="4"/>' + ''.join(f'<circle cx="{a}" cy="{b}" r="{z}" fill="{c}"/>' for a, b in P) + '</g>'
+        return (die(38, 42, -14, ((-5, -5), (5, -5), (-5, 5), (5, 5))) + die(82, 42, 16, ((-5, -5), (5, -5), (0, 0), (-5, 5), (5, 5))) + die(60, 34, 4, ((0, 0),), '#c1352f', 5)
+                + f'<path d="M18 56H102C102 80 86 96 74 98H46C34 96 18 80 18 56Z" fill="#f6ecd8" stroke="{INK}" stroke-width="4.500" stroke-linejoin="round"/><path d="M24 68C44 76 76 76 96 68" fill="none" stroke="#2f6fb0" stroke-width="5"/><path d="M46 98H74V103H46Z" fill="{A}" stroke="{INK}" stroke-width="3.500" stroke-linejoin="round"/>')
     if gid == 'liarsdice':
         # カップの下からのぞくさいころ
         def die(x, y, r, P):

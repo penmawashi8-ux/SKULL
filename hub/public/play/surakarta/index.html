@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<!-- ゲーム本体（iframe埋め込み用）。SEO上の正規ページは /games/surakarta 側。 -->
+<meta name="robots" content="noindex" />
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+<title>スラカルタ｜ボドゲ広場</title>
+<link rel="stylesheet" href="/play/lib/table.css">
+<style>
+.board-wrap.cross .sq.last { fill: #ffe27a; } .gl { fill: none; stroke: #4a3524; stroke-width: .7; stroke-linecap: round; } .can1 { fill: none; stroke: #f0b429; stroke-width: 1.5; pointer-events: none; } .lp { fill: none; stroke-width: 1.7; } .way { fill: none; stroke: #f0b429; stroke-width: 2.6; opacity: .9; stroke-linejoin: round; pointer-events: none; }
+</style>
+</head>
+<body>
+<!-- 画面は /play/lib/table.js が組み立てる。ルールとCPUは engine.js -->
+<!-- あそびかた（/play/lib/rules.js が読む） -->
+<template id="rules-body">
+<p class="goal">ジャワ島の町の名が付いた盤ゲームです。駒は<b>角の輪</b>をぐるりと回って、相手を取ります。相手の駒を全部取れば勝ちです。</p>
+  <h3>すすめかた</h3>
+  <ol>
+    <li>駒は12個ずつ。自分に近い2段に並びます。</li>
+    <li>ふつうの手は、たて・横・ななめの、となりの空いた点へ1つ動かすだけです。このとき、相手は取れません。</li>
+    <li><b>取る手</b>は、線の上をまっすぐ走ります。盤のはしまで行ったら、<b>角の輪を回って</b>別の線に入り、そのまま走り続けます。</li>
+    <li>輪を<b>1つ以上</b>回ったあと、はじめにぶつかった駒が敵なら、取ってその点に止まります。</li>
+  </ol>
+  <h3>だいじなこと</h3>
+  <ul>
+    <li>輪を1つも回らずに、敵を取ることはできません。となりにいる敵でも、まっすぐには取れません。</li>
+    <li>途中に駒があると、通れません。自分の駒でも同じです。</li>
+    <li>輪は2種類あります。青い線どうし、赤い線どうしがつながっています。<b>四すみの4つの点</b>は輪につながらないので、そこの駒は取られず、取ることもできません。</li>
+    <li>取れるときに、取らなくてもかまいません。</li>
+  </ul>
+  <h3>終わり方</h3>
+  <ul>
+    <li>40手ずつ、1つも取られないとき。同じ局面が3回出たとき。このときは、<b>残った駒が多いほう</b>の勝ちです。同じ数なら引き分けです。</li>
+  </ul>
+</template>
+
+<script src="/play/lib/icons.js"></script>
+<script src="/play/lib/sfx.js"></script>
+<script src="/play/lib/peerjs.min.js"></script>
+<script src="/play/lib/p2p.js"></script>
+<script src="/play/lib/resume.js"></script>
+<script src="/play/lib/search.js"></script>
+<script src="/play/surakarta/engine.js"></script>
+<script src="/play/lib/table.js"></script>
+<script>
+(() => {
+  'use strict';
+  const E = window.Surakarta, D = '#33261b', PAD = 33, sq = (c) => 'ABCDEF'[c % 6] + (6 - ((c / 6) | 0)), BL = '#2f6fb0', RD = '#cf4a34';
+  const p0 = (i) => PAD + 10 + i * 20, A = p0(0), Z = p0(5);
+  const loop = (k) => { const a = p0(k), z = p0(5 - k), r = k * 20; return 'M' + A + ' ' + a + 'A' + r + ' ' + r + ' 0 1 1 ' + a + ' ' + A + 'M' + z + ' ' + A + 'A' + r + ' ' + r + ' 0 1 1 ' + Z + ' ' + a + 'M' + Z + ' ' + z + 'A' + r + ' ' + r + ' 0 1 1 ' + z + ' ' + Z + 'M' + a + ' ' + Z + 'A' + r + ' ' + r + ' 0 1 1 ' + A + ' ' + z + 'M' + A + ' ' + a + 'H' + Z + 'M' + A + ' ' + z + 'H' + Z + 'M' + a + ' ' + A + 'V' + Z + 'M' + z + ' ' + A + 'V' + Z; };
+  const pc = (p) => '<circle cx="10" cy="10.900" r="7.500" fill="' + D + '" opacity=".45"/><circle cx="10" cy="10" r="7.500" fill="' + (p === 1 ? '#fff6e2' : '#3b3f46') + '" stroke="' + D + '" stroke-width="1"/>' + (p === 1 ? '<path d="M10 4.700c-3 1.500-4.300 4.600-3.700 9.300M10 4.700c3 1.500 4.300 4.600 3.700 9.300M10 4.700V15" fill="none" stroke="#c9a86a" stroke-width="1" stroke-linecap="round"/>' : '<circle cx="7.700" cy="7.400" r="1.700" fill="#8b939c"/>');
+  BGTable({
+    id: 'surakarta', en: 'Surakarta', title: 'スラカルタ', sub: 'インドネシア・ジャワ島の盤ゲーム。<br />角の輪をぐるりと回って、思わぬ所から取りに行きます。',
+    engine: E, engineUrl: '/play/surakarta/engine.js', cols: 6, rows: 6, pad: PAD, look: 'cross', sides: ['先手', '後手'], levels: ['よわい', 'ふつう', 'つよい', '最強'],
+    under(x, xy) {
+      let h = '<path class="gl" d="M' + A + ' ' + A + 'H' + Z + 'V' + Z + 'H' + A + 'Z"/><path class="lp" stroke="' + BL + '" d="' + loop(1) + '"/><path class="lp" stroke="' + RD + '" d="' + loop(2) + '"/>';
+      return h;
+    },
+    at: (S, c) => S[c], piece: (p) => pc(p),
+    above(x, xy) {
+      const H = x.H, S = x.S; if (H.length < 2 || x.phase === 'menu') return ''; const P = H[H.length - 2], [f, t] = x.last; let h = '';
+      if (P[t] && P[f] && P[t] !== P[f]) {                       // いま取った道すじを、線でなぞる
+        const o = []; E.hits(P, f, o); const w = o.filter((z) => z[0] === t).sort((a, b) => a[1].length - b[1].length)[0];
+        if (w) { const q = [f].concat(w[1]).map((c) => xy(c).map((v) => v + 10)); let d = 'M' + q[0].join(' '); for (let i = 1; i < q.length; i++) { const [a, b] = [q[i - 1], q[i]], far = Math.abs(a[0] - b[0]) > 1 && Math.abs(a[1] - b[1]) > 1; if (far) { const r = Math.abs(a[0] - b[0]), m = PAD + 60, hor = Math.abs(a[0] - m) > 45 && Math.abs(a[0] - m) >= Math.abs(b[0] - m), cx = a[0] === A || a[0] === Z ? (hor ? a[0] : b[0]) : b[0], cy = cx === a[0] ? b[1] : a[1], cr = (a[0] - cx) * (b[1] - cy) - (a[1] - cy) * (b[0] - cx); d += 'A' + r + ' ' + r + ' 0 1 ' + (cr > 0 ? 0 : 1) + ' ' + b.join(' '); } else d += 'L' + b.join(' '); } h += '<path class="way" d="' + d + '"/>'; }
+      } return h;
+    },
+    took: (S, N, m) => m >> 12 > 0,
+    alert: ({ S }) => { const n = E.threat(S, S[36] ^ 1); return n ? 'ねらわれている駒が' + n + '個あります' : ''; },
+    why: ({ S }, c) => (S[c] === S[36] + 1 ? 'その駒は、いま動けません' : ''),
+    moveName: (m, S) => sq(m & 63) + 'から' + sq(m >> 6 & 63) + 'へ' + (m >> 12 ? '。輪を回って取りました' : ''),
+    info: ({ S }, p) => '残りの駒 ' + E.count(S, p + 1) + '個',
+    note: ({ S, mode, mySide }) => (S[37] >= 50 ? 'あと' + Math.ceil((E.LONG - S[37]) / 2) + '手ずつ取られないと、残った駒の数で決まります。' : (mode === 'pvp' ? '' : 'あなたは' + (mySide ? '黒' : '白') + 'です。') + '駒をタップすると、行ける点が光ります。取れる敵は、輪で囲まれます。'),
+    reason: (r, W, O) => ({ all: O + 'の駒を、全部取りました。', stuck: O + 'は、動かせる駒がありません。', rep: '同じ局面が3回出ました。' + (r.w < 0 ? '残った駒は同じ数です。' : W + 'のほうが、駒が多く残りました。'), long: '40手ずつ、1つも取られませんでした。' + (r.w < 0 ? '残った駒は同じ数です。' : W + 'のほうが、駒が多く残りました。') }[r.why]),
+  });
+})();
+</script>
+<!-- 駄菓子屋レトロ: もとの指定を後ろから塗り替える -->
+<style>:root{--g-strong:#2f5d8a;--g-on:#ffffff;--g-pale:#d3e3f2}</style>
+<link rel="stylesheet" href="/play/lib/theme-b.css">
+<script src="/play/lib/fit.js"></script>
+<script src="/play/lib/icons-auto.js"></script>
+<script src="/play/lib/rules.js"></script>
+</body>
+</html>

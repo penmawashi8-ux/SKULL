@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>おいちょかぶは、いくつで引くのが正しいか｜全部の札を数えた答え - ボドゲ広場</title>
+  <meta name="description" content="花札で9をめざす「おいちょかぶ」。4・5・6のとき、もう1枚引くべきか。40枚の札の出方を全部数えると、4と5は引く、6は止める。ただし「3と3」「8と8」の6だけは、引くほうが得でした。" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://boardgamecat.com/blog/oichokabu-complete-analysis.html" />
+  <meta property="og:title" content="おいちょかぶは、いくつで引くのが正しいか｜全部の札を数えた答え - ボドゲ広場" />
+  <meta property="og:description" content="花札で9をめざす「おいちょかぶ」。4・5・6のとき、もう1枚引くべきか。40枚の札の出方を全部数えると、4と5は引く、6は止める。ただし「3と3」「8と8」の6だけは、引くほうが得でした。" />
+  <meta property="og:image" content="https://boardgamecat.com/og-image.png" />
+  <meta property="og:locale" content="ja_JP" />
+  <link rel="canonical" href="https://boardgamecat.com/blog/oichokabu-complete-analysis.html" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5436923510883200" crossorigin="anonymous"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "おいちょかぶは、いくつで引くのが正しいか｜全部の札を数えた答え",
+  "description": "花札で9をめざす「おいちょかぶ」。4・5・6のとき、もう1枚引くべきか。40枚の札の出方を全部数えると、4と5は引く、6は止める。ただし「3と3」「8と8」の6だけは、引くほうが得でした。",
+  "url": "https://boardgamecat.com/blog/oichokabu-complete-analysis.html",
+  "datePublished": "2026-12-26",
+  "dateModified": "2026-12-26",
+  "inLanguage": "ja",
+  "author": {
+    "@type": "Person",
+    "name": "ねこまる",
+    "url": "https://boardgamecat.com/about"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "ボドゲ広場",
+    "url": "https://boardgamecat.com"
+  },
+  "about": {
+    "@type": "Game",
+    "name": "おいちょかぶ",
+    "url": "https://boardgamecat.com/games/oichokabu"
+  }
+}
+  </script>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #fffaf0; color: #4a3524; font-family: 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif; line-height: 1.8; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    header { background: #fffaf0; border-bottom: 2px solid rgba(74,53,36,0.17); padding: 14px 20px; position: sticky; top: 0; z-index: 10;  }
+    .header-inner { max-width: 720px; margin: 0 auto; display: flex; align-items: center; gap: 8px; }
+    .breadcrumb-link { font-size: 12px; color: #543f2b; }
+    .breadcrumb-link:hover { color: #633a18; }
+    .sep { color: #4c4235; font-size: 12px; }
+    .current-bc { font-size: 12px; color: #543f2b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .container { max-width: 720px; margin: 0 auto; padding: 0 20px 80px; }
+    .article-header { padding: 36px 0 28px; }
+    .tag { display: inline-block; font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: #633a18; background: #fb923c1a; border: 1px solid #fb923c4d; padding: 3px 10px; border-radius: 20px; margin-bottom: 14px; }
+    h1 { font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; font-size: 24px; font-weight: 900; color: #4a3524; line-height: 1.55; margin-bottom: 14px; }
+    .meta { font-size: 11px; color: #543f2b; }
+    .divider { height: 1px; background: linear-gradient(to right, transparent, rgba(74,53,36,0.24), transparent); margin: 0 0 28px; }
+    .lead { font-size: 14px; color: #856d42; background: #fffaf0; border-left: 3px solid #c6732f; padding: 14px 16px; border-radius: 0 8px 8px 0; margin-bottom: 32px; line-height: 1.8; }
+    .toc { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin-bottom: 32px; }
+    .toc-title { font-size: 11px; letter-spacing: 0.15em; color: #633a18; margin-bottom: 10px; font-weight: 700; }
+    .toc ol { padding-left: 20px; margin: 0; }
+    .toc li { font-size: 13px; color: #514328; margin-bottom: 5px; }
+    .toc a:hover { color: #4a3524; }
+    h2 { font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; font-size: 18px; font-weight: 700; color: #4a3524; margin: 36px 0 12px; padding-left: 12px; border-left: 3px solid #c6732f; line-height: 1.5; scroll-margin-top: 70px; }
+    h3 { font-size: 15px; font-weight: 700; color: #514328; margin: 24px 0 8px; }
+    p { font-size: 14px; color: #514328; margin-bottom: 16px; line-height: 1.85; }
+    ul, ol { padding-left: 22px; margin-bottom: 16px; }
+    li { font-size: 14px; color: #514328; margin-bottom: 6px; line-height: 1.8; }
+    strong { color: #514328; }
+    .info-box { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin: 20px 0; }
+    .info-box-title { font-size: 11px; letter-spacing: 0.15em; color: #633a18; margin-bottom: 10px; font-weight: 700; }
+    .table-wrap { overflow-x: auto; margin: 20px 0 28px; }
+    .card-table { width: 100%; border-collapse: collapse; min-width: 460px; }
+    .card-table th { font-size: 11px; letter-spacing: 0.1em; color: #633a18; font-weight: 700; padding: 8px 12px; border-bottom: 1px solid #fb923c40; text-align: left; white-space: nowrap; }
+    .card-table td { font-size: 13px; color: #514328; padding: 10px 12px; border-bottom: 1px solid rgba(74,53,36,0.14); line-height: 1.6; vertical-align: top; white-space: nowrap; }
+    .card-table tr:last-child td { border-bottom: none; }
+    .card-num { font-weight: 700; color: #633a18; font-size: 14px; white-space: nowrap; }
+    .hi { color: #633a18; font-weight: 700; }
+    .tip-box { background: #fb923c12; border: 1px solid #fb923c33; border-radius: 14px; padding: 16px 18px; margin: 24px 0; }
+    .tip-label { font-size: 10px; letter-spacing: 0.2em; color: #633a18; font-weight: 700; margin-bottom: 8px; }
+    .tip-box p { font-size: 13px; color: #514328; margin: 0; }
+    .warn-box { background: #fffaf0; border: 1px solid rgba(198, 161, 47, 0.2); border-radius: 14px; padding: 16px 18px; margin: 20px 0; }
+    .warn-label { font-size: 10px; letter-spacing: 0.2em; color: #534314; font-weight: 700; margin-bottom: 8px; }
+    .warn-box p { font-size: 13px; color: #514328; margin: 0; }
+    .diagram { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 12px; padding: 16px 18px; margin: 18px 0; font-size: 14px; line-height: 1.7; color: #856d42; overflow-x: auto; white-space: pre; }
+    .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 5px; font-size: 12px; }
+    .bar-label { width: 58px; text-align: right; color: #543f2b; flex-shrink: 0; }
+    .bar-track { flex: 1; background: #fffaf0; border-radius: 4px; height: 14px; overflow: hidden; }
+    .bar-fill { background: #2f5f8f; height: 100%; border-radius: 4px; }
+    .bar-val { width: 92px; color: #543f2b; font-size: 11px; flex-shrink: 0; }
+    .cta { display: block; background: #ad5a29; color: #fffaf0; text-align: center; padding: 18px 24px; border-radius: 999px; font-weight: 700; font-size: 16px; margin: 36px 0 20px; box-shadow: 3px 3px 0 #4a3524; transition: opacity 0.2s; font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; }
+    .cta:hover { opacity: 0.9; }
+    .cta-sub { font-size: 11px; font-weight: 400; opacity: 0.8; display: block; margin-top: 4px; }
+    .author-box { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin: 32px 0; }
+    .author-label { font-size: 9px; letter-spacing: 0.2em; color: #543f2b; font-weight: 700; margin-bottom: 6px; }
+    .author-name { font-size: 14px; font-weight: 700; color: #4a3524; margin-bottom: 6px; }
+    .author-bio { font-size: 13px; color: #543f2b; line-height: 1.75; margin: 0; }
+    .related { margin-top: 48px; padding-top: 28px; border-top: 1px solid rgba(74,53,36,0.19); }
+    .related-title { font-size: 11px; letter-spacing: 0.2em; color: #543f2b; margin-bottom: 14px; }
+    .related-list { display: flex; flex-direction: column; gap: 10px; }
+    .related-link { background: #fffaf0; border: 1px solid rgba(74,53,36,0.19); border-radius: 14px; padding: 12px 16px; font-size: 13px; color: #856d42; transition: border-color 0.2s; }
+    .related-link:hover { border-color: #fb923c4d; color: #4a3524; }
+    footer { border-top: 2px solid rgba(74,53,36,0.14); padding: 32px 20px; text-align: center; }
+    .footer-logo { font-size: 11px; color: #4e4113; letter-spacing: 0.2em; margin-bottom: 10px; }
+    .footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 20px; margin-bottom: 14px; }
+    .footer-links a { font-size: 11px; color: #543f2b; white-space: nowrap; }
+    .footer-links a:hover { color: #514328; }
+    .footer-copy { font-size: 11px; color: #4f4335; }
+    .site-nav { max-width: 900px; margin: 0 auto 28px; display: flex; flex-wrap: wrap;
+      gap: 24px 40px; text-align: left; }
+    .site-nav-col { min-width: 140px; }
+    .site-nav-col p { font-size: 11px; letter-spacing: 0.12em; color: #543f2b;
+      font-weight: 700; margin-bottom: 8px; }
+    .site-nav-col a { display: block; font-size: 12px; color: #543f2b;
+      line-height: 1.9; white-space: nowrap; }
+    .site-nav-col a:hover { color: #514328; }
+  </style>
+  <!-- retro-theme -->
+  <link rel="stylesheet" href="/blog/article.css" />
+  <style>:root { --accent: #2f5f8f; }</style>
+  <!-- retro-theme -->
+
+  
+  
+  
+  
+  
+  
+  <!-- breadcrumb-jsonld -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ボドゲ広場","item":"https://boardgamecat.com/"},{"@type":"ListItem","position":2,"name":"ブログ","item":"https://boardgamecat.com/blog/"},{"@type":"ListItem","position":3,"name":"おいちょかぶは、いくつで引くのが正しいか｜全部の札を数えた答え","item":"https://boardgamecat.com/blog/oichokabu-complete-analysis.html"}]}</script>
+  <!-- /breadcrumb-jsonld -->
+</head>
+<body>
+  <style>
+    /* この記事の表は列が多いので、せまい画面でも横に出さずに収める */
+    .card-table { min-width: 0; }
+    .card-table th, .card-table td { padding-left: 7px; padding-right: 7px; }
+    .card-table th { letter-spacing: 0.04em; }
+    .card-table td.card-num { white-space: nowrap; }
+    .card-table th, .card-table td { white-space: normal; }
+    .obfig { padding: 14px 8px; }
+    .kgrid td, .kgrid th { padding: 7px 2px; text-align: center; font-size: 12px; }
+    .card-table.kgrid { min-width: 0; }
+    .knote { font-size: 13px; }
+    .obfig text { font-size: 12px; fill: #514328; }
+  </style>
+
+  <header>
+    <div class="header-inner">
+      <a href="/" class="breadcrumb-link">ボドゲ広場</a>
+      <span class="sep">/</span>
+      <a href="/blog/" class="breadcrumb-link">ブログ</a>
+      <span class="sep">/</span>
+      <span class="current-bc">おいちょかぶは、いくつで引くのが正しいか</span>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="article-header">
+      <span class="tag">データ解析</span>
+      <h1>おいちょかぶは、<br>いくつで引くのが正しいか</h1>
+      <p class="meta">2026.12.26 ｜ ボドゲ広場</p>
+    </div>
+    <div class="divider"></div>
+
+    <div class="lead">おいちょかぶで選べるのは、2枚の合計が4・5・6のときだけです。3以下は必ず引き、7以上は引けません。では、その3つの数で、引くのと止めるのとどちらが得なのか。40枚の札の出方を全部数えました。<strong>4と5は引く。6は止める。ただし、同じ数2枚の6だけは引く。</strong></div>
+<div class="toc"><p class="toc-title">この記事の内容</p><ol><li><a href="#kotae">先に答え</a></li><li><a href="#kazoe">全部、数えられる</a></li><li><a href="#hiku">4・5・6で、引くか止めるか</a></li><li><a href="#zorome">同じ数が2枚なら、話が変わる</a></li><li><a href="#oya">親は、いくつで引くか</a></li><li><a href="#kensan">検算</a></li><li><a href="#kotsu">遊ぶときのヒント</a></li><li><a href="#data">計算の条件と、分からないこと</a></li></ol></div>
+<h2 id="kotae">先に答え</h2>
+<div class="info-box"><p class="info-box-title">この記事で分かること</p><ul><li><strong>4と5は、引く。</strong>5で止めると平均−0.393点、引けば−0.289点です。</li><li><strong>6は、止める。</strong>止めれば−0.177点、引くと−0.287点まで下がります。</li><li><strong>「3と3」「8と8」の6だけは、引く。</strong>3枚目がそろえばアラシで、3点や5点になるからです。</li><li><strong>親と子は、ほぼ互角。</strong>2人とも正しく打つと、損も得もありません。</li></ul></div>
+
+<h2 id="kazoe">全部、数えられる</h2>
+<p>おいちょかぶは、親と子が1対1でくらべる遊びです。使う札は40枚、1人が持つのは多くて3枚。子の2枚、親の2枚、それぞれの引く1枚まで、出方を全部数えられます。調べたかぎり、この計算をのせた資料は見つかりませんでした。それなら、自分たちで数えるしかありません。</p>
+<p>役の点は土地によってちがうので（<a href="https://ja.wikipedia.org/wiki/%E3%81%8A%E3%81%84%E3%81%A1%E3%82%87%E3%81%8B%E3%81%B6">Wikipedia</a>）、このサイトの決まりで計算します。アラシ（同じ数3枚）は3点、3が3枚なら5点、4と1のシッピンは2点、親の9と1のクッピンは2点です。</p>
+
+<h2 id="hiku">4・5・6で、引くか止めるか</h2>
+<p>親が「5以下なら引く」とき、子の平均の点です。0なら互角、マイナスは損を表します。</p>
+<div class="table-wrap"><table class="card-table"><thead><tr><th>2枚の合計</th><th>止める</th><th>引く</th><th>正しいのは</th></tr></thead><tbody><tr><td>4</td><td class="card-num">−0.505点</td><td class="card-num">−0.294点</td><td class="card-num">引く</td></tr><tr><td>5</td><td class="card-num">−0.393点</td><td class="card-num">−0.289点</td><td class="card-num">引く</td></tr><tr><td>6</td><td class="card-num">−0.177点</td><td class="card-num">−0.287点</td><td class="card-num">止める</td></tr></tbody></table></div>
+<p>どれを選んでもマイナスです。4・5・6は、もともと弱い手だからです。その中で、少しでも損の小さいほうを選びます。</p>
+<p>引いたときの点が4・5・6でほとんど同じなのは、もう1枚足すと、1の位がほぼ何にでもなるからです。引けば、前の数は関係なくなる。だから<strong>「今の手が、引き直した平均より上かどうか」</strong>だけを考えればよく、その境目が5と6のあいだにあるのです。</p>
+
+<h2 id="zorome">同じ数が2枚なら、話が変わる</h2>
+<p>2枚が同じ数なら、3枚目もそろうとアラシになります。</p>
+<div class="table-wrap"><table class="card-table"><thead><tr><th>2枚</th><th>合計</th><th>止める</th><th>引く</th><th>正しいのは</th></tr></thead><tbody><tr><td>2と2</td><td class="card-num">4</td><td class="card-num">−0.505点</td><td class="card-num">−0.139点</td><td class="card-num">引く</td></tr><tr><td>7と7</td><td class="card-num">4</td><td class="card-num">−0.513点</td><td class="card-num">−0.071点</td><td class="card-num">引く</td></tr><tr><td>3と3</td><td class="card-num">6</td><td class="card-num">−0.180点</td><td class="card-num">−0.135点</td><td class="card-num">引く</td></tr><tr><td>8と8</td><td class="card-num">6</td><td class="card-num">−0.187点</td><td class="card-num">−0.114点</td><td class="card-num">引く</td></tr></tbody></table></div>
+<p>そろう割合は、残り38枚のうち2枚。めったに起きません。それでも3点や5点は大きく、6で引くのを得に変えてしまいます。「6は止める」の、たった2つの例外です。</p>
+
+<h2 id="oya">親は、いくつで引くか</h2>
+<p>親の引き方と子の引き方を、いろいろ組み合わせました。数字は、子から見た1回の平均の点です。</p>
+<div class="table-wrap"><table class="card-table"><thead><tr><th></th><th>子：4以下で引く</th><th>子：5以下で引く</th><th>子：6以下で引く</th></tr></thead><tbody><tr><td>親：3以下で引く</td><td class="card-num">+0.031点</td><td class="card-num">+0.033点</td><td class="card-num">+0.012点</td></tr><tr><td>親：4以下で引く</td><td class="card-num">+0.001点</td><td class="card-num">+0.010点</td><td class="card-num">−0.006点</td></tr><tr><td>親：5以下で引く</td><td class="card-num">−0.009点</td><td class="card-num">−0.000点</td><td class="card-num">−0.009点</td></tr><tr><td>親：6以下で引く</td><td class="card-num">+0.005点</td><td class="card-num">+0.008点</td><td class="card-num">−0.000点</td></tr></tbody></table></div>
+<p>子がどれを選んでも、親は5以下で引くのがいちばん子に厳しくなります。子も5以下で引くのがいちばんよい。おたがいに「5以下で引く」と、子の点は−0.0004点。<strong>ほとんど、ぴったり互角</strong>です。</p>
+<p>ただし、実際の親は、3人の子の3枚目を見てから決められます。計算より、親のほうが少し得をするはずです。親が1回ごとに回るのは、そのためです。</p>
+
+<h2 id="kensan">検算</h2>
+<p>数え方がまちがっていないか、別のプログラムで札を切って、4,000,000回ためしました。子の平均は+0.0001点。数えた答え−0.0004点との差は、くじのぶれの中に収まっています。子の勝ちは44.0%、負けは44.0%、残りは引き分けでした。</p>
+
+<h2 id="kotsu">遊ぶときのヒント</h2>
+<ol><li><strong>5までは引く、6は止める。</strong>まずこれだけ覚えれば十分です。</li><li><strong>3と3、8と8は引く。</strong></li><li><strong>親のときは、子の3枚目を見る。</strong>3人とも強そうなら、6でも引く手があります。</li><li><strong>負けても気にしない。</strong>正しく打っても、勝ちと負けは同じくらい来ます。</li></ol>
+
+<h2 id="data">計算の条件と、分からないこと</h2>
+<p>ほかの2人の子の札は、見えていないものとして計算しました。実際には3枚目が表になるので、それを使えばほんの少し得ができます。このサイトの「つよい」CPUは、見えている札も考えに入れて引きます。</p>
+<p>シッピンやクッピンの点を変えたり、アラシを無しにしたりすると、答えは変わります。アラシが無ければ、「3と3」「8と8」で引く理由も無くなります。</p>
+<h3>計算に使ったもの</h3><ul><li><code>hub/public/play/oichokabu/engine.js</code> — ルールとCPU（ゲームと同じもの）</li><li><code>hub/analysis/oichokabu/exact.cjs</code> — 札の出方を全部数える</li><li><code>hub/analysis/oichokabu/check.cjs</code> — 札を切ってためす検算</li></ul>
+<a href="/games/oichokabu" class="cta">おいちょかぶであそぶ<span class="cta-sub">無料・登録不要。お金は使わず、点だけで競う。CPU3段階、オンラインで最大4人</span></a>
+
+
+
+
+
+
+
+    <div class="author-box">
+      <p class="author-label">この記事について</p>
+      <p class="author-name">ボドゲ広場</p>
+      <p class="author-bio">このサイトで遊べるゲームを、自分たちで解析して書いています。計算結果の数字は、すべて公開しているプログラムの出力です。先行研究は、本文に出どころを書いています。読み切れなかったものは、読み切れなかったと書いています。</p>
+    </div>
+
+    <div class="related">
+      <p class="related-title">関連記事</p>
+      <div class="related-list">
+        <a class="related-link" href="/blog/hanaawase-complete-analysis.html">花合わせの解析</a>
+        <a class="related-link" href="/blog/koikoi-complete-analysis.html">こいこいの解析</a>
+        <a class="related-link" href="/blog/blackjack-complete-analysis.html">ブラックジャックの解析</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- site-nav -->
+  <nav class="site-nav">
+      <div class="site-nav-col">
+        <p>収録ゲーム</p>
+        <a href="/games/bomb">BOMB</a>
+        <a href="/games/pig-tail">ぶたのしっぽ</a>
+        <a href="/games/keiba">バーチャル競馬</a>
+        <a href="/games/page-one">ページワン</a>
+        <a href="/games/coup">謀略</a>
+        <a href="/games/shinkei">神経衰弱</a>
+        <a href="/games/koikoi">花札 こいこい</a>
+        <a href="/games/reversi">リバーシ</a>
+        <a href="/games/mancala">マンカラ</a>
+        <a href="/games/morris">ナインメンズモリス</a>
+        <a href="/games/backgammon">バックギャモン</a>
+        <a href="/games/kabe">かべで通せんぼ</a>
+        <a href="/games/kaisen">海戦ゲーム</a>
+        <a href="/games/shimabiraki">しまびらき</a>
+        <a href="/games/machinami">まちなみタイル</a>
+        <a href="/games/chaturanga">チャトランガ</a>
+        <a href="/games/brazilian">ブラジル式チェッカー</a>
+        <a href="/games/tablut">タブルート</a>
+        <a href="/games/chinesecheckers">チャイニーズチェッカー</a>
+        <a href="/games/dominoes">ドミノ</a>
+        <a href="/games/minibridge">ミニブリッジ</a>
+        <a href="/games/twotenjack">ツーテンジャック</a>
+        <a href="/games/goninkan">ゴニンカン</a>
+        <a href="/games/casino">カシノ</a>
+        <a href="/games/crazyeights">クレイジーエイト</a>
+        <a href="/games/ur">ウルのゲーム</a>
+        <a href="/games/baghchal">バグチャル</a>
+        <a href="/games/musashi">十六むさし</a>
+        <a href="/games/janggi">チャンギ</a>
+        <a href="/games/makruk">マークルック</a>
+        <a href="/games/daut">ダウト</a>
+        <a href="/games/fiftyone">51</a>
+        <a href="/games/pinochle">ピノクル</a>
+        <a href="/games/hanaawase">花合わせ</a>
+        <a href="/games/liarsdice">ライアーズダイス</a>
+        <a href="/games/surakarta">スラカルタ</a>
+        <a href="/games/fanorona">ファノロナ</a>
+        <a href="/games/asalto">アサルト</a>
+        <a href="/games/threemorris">スリーメンズモリス</a>
+        <a href="/games/ludo">ルドー</a>
+        <a href="/games/sevenbridge">セブンブリッジ</a>
+        <a href="/games/poker">ドローポーカー</a>
+        <a href="/games/whist">ホイスト</a>
+        <a href="/games/oichokabu">おいちょかぶ</a>
+        <a href="/games/chinchiro">チンチロリン</a>
+        <a href="/games/xiangqi">中国象棋</a>
+        <a href="/games/jungle">闘獣棋</a>
+        <a href="/games/renju">連珠</a>
+        <a href="/games/konane">コナネ</a>
+        <a href="/games/pachisi">パチーシ</a>
+        <a href="/games/napoleon">ナポレオン</a>
+        <a href="/games/euchre">ユーカー</a>
+        <a href="/games/cribbage">クリベッジ</a>
+        <a href="/games/gofish">ゴーフィッシュ</a>
+        <a href="/games/dobon">ドボン</a>
+        <a href="/games/chess">チェス</a>
+        <a href="/games/shogi">将棋</a>
+        <a href="/games/checkers">チェッカー</a>
+        <a href="/games/go9">9路囲碁</a>
+        <a href="/games/hasami">はさみ将棋</a>
+        <a href="/games/tenohira">てのひら将棋</a>
+        <a href="/games/hearts">ハーツ</a>
+        <a href="/games/spades">スペード</a>
+        <a href="/games/ginrummy">ジンラミー</a>
+        <a href="/games/speed">スピード</a>
+        <a href="/games/minishogi">ミニ将棋</a>
+        <a href="/games/obake">おばけ合戦</a>
+        <a href="/games/blokus">かどつなぎ</a>
+        <a href="/games/hex">ヘックス</a>
+        <a href="/games/connect4">四目並べ</a>
+        <a href="/games/gomoku">五目並べ</a>
+        <a href="/games/marubatsu">まるばつ</a>
+        <a href="/games/daifugo">大富豪</a>
+        <a href="/games/babanuki">ババ抜き</a>
+        <a href="/games/sevens">7並べ</a>
+        <a href="/games/sugoroku">すごろく</a>
+        <a href="/games/poko-light">ポコっとライト</a>
+        <a href="/games/solitaire">ソリティア</a>
+        <a href="/games/hitblow">ヒットアンドブロー</a>
+        <a href="/games/yacht">ヤッツィー</a>
+        <a href="/games/blackjack">ブラックジャック</a>
+        <a href="/games/tripeaks">トライピークス</a>
+        <a href="/games/pyramid">ピラミッド</a>
+        <a href="/games/picross">お絵かきロジック</a>
+        <a href="/games/15puzzle">15パズル</a>
+        <a href="/games/2048">2048</a>
+        <a href="/games/mine">マインスイーパ</a>
+        <a href="/games/sudoku">ナンプレ</a>
+        <a href="/games/freecell">フリーセル</a>
+        <a href="/games/spider">スパイダーソリティア</a>
+        <a href="/games/neko">ねこさがし</a>
+      </div>
+      <div class="site-nav-col">
+        <p>ゲームを探す</p>
+        <a href="/list/">収録ゲーム一覧</a>
+        <a href="/list/hitori">ひとりで遊べる</a>
+        <a href="/list/minna">みんなで遊べる</a>
+        <a href="/list/online">オンライン対戦</a>
+        <a href="/list/trump">トランプゲーム</a>
+        <a href="/list/party">ブラフ・パーティー</a>
+      </div>
+      <div class="site-nav-col">
+        <p>ルール・攻略</p>
+        <a href="/blog/daifugo-rules.html">大富豪のルール完全ガイド</a>
+        <a href="/blog/sevens-rules.html">7並べのルールと勝ち方</a>
+        <a href="/blog/babanuki-rules.html">ババ抜きのルールとコツ</a>
+        <a href="/blog/pageone-rules.html">ページワンのルール</a>
+        <a href="/blog/trump-games-guide.html">トランプゲームの選び方</a>
+        <a href="/blog/friends-online-boardgame.html">友達と遊ぶ方法</a>
+        <a href="/blog/hitori-himatsubushi-game.html">ひとりの暇つぶしゲーム14選</a>
+      </div>
+      <div class="site-nav-col">
+        <p>サイト情報</p>
+        <a href="/research">研究室</a>
+        <a href="/blog/">ブログ</a>
+        <a href="/about">企業情報</a>
+        <a href="/privacy-policy">プライバシーポリシー</a>
+        <a href="/terms">利用規約</a>
+        <a href="/contact">お問い合わせ</a>
+      </div>
+  </nav>
+  <!-- /site-nav -->
+  <footer>
+    <p class="footer-logo">ボドゲ広場</p>
+    <div class="footer-links">
+      <a href="/">トップ</a>
+      <a href="/blog/">ブログ</a>
+      <a href="/about">運営者情報</a>
+      <a href="/privacy-policy">プライバシーポリシー</a>
+      <a href="/terms">利用規約</a>
+      <a href="/contact">お問い合わせ</a>
+    </div>
+    <p class="footer-copy">© 2026 ボドゲ広場</p>
+  </footer>
+</body>
+</html>

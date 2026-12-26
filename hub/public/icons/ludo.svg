@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs><clipPath id="c-ludo"><circle cx="60" cy="60" r="49.8"/></clipPath></defs>
+  <circle cx="62" cy="63" r="52" fill="#4a3524" opacity="0.26"/>
+  <circle cx="60" cy="60" r="52" fill="#fbe3c0" stroke="#4a3524" stroke-width="4.5"/>
+  <rect x="24" y="24" width="72" height="72" rx="6" fill="#fffaf0" stroke="#4a3524" stroke-width="4.500"/><rect x="26" y="26" width="28" height="28" rx="4" fill="#3f8f56"/><circle cx="40" cy="40" r="8" fill="#fffaf0"/><rect x="66" y="26" width="28" height="28" rx="4" fill="#e0a91b"/><circle cx="80" cy="40" r="8" fill="#fffaf0"/><rect x="26" y="66" width="28" height="28" rx="4" fill="#c43d33"/><circle cx="40" cy="80" r="8" fill="#fffaf0"/><rect x="66" y="66" width="28" height="28" rx="4" fill="#3a6fb0"/><circle cx="80" cy="80" r="8" fill="#fffaf0"/><path d="M54 54 60 60 54 66ZM66 54 60 60 66 66Z" fill="#4a3524"/><path d="M66 100C66 88 74 86 76 76A9 9 0 1 1 88 76C90 86 98 88 98 100Z" fill="#b5472a" stroke="#4a3524" stroke-width="4" stroke-linejoin="round"/>
+</svg>

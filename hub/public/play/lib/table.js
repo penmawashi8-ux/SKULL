@@ -65,7 +65,7 @@
   <div class="board-wrap ${g.look || ''}"><svg id="board" viewBox="0 0 ${g.W} ${g.Hh}" aria-label="盤"></svg></div>
   <div class="stand" id="stand-bot"></div>
   <div class="ctl-row">
-    ${g.pass ? '<button class="ctl-btn" id="pass-btn"><span>パス</span></button>' : ''}
+    ${g.pass ? '<button class="ctl-btn" id="pass-btn"><span>' + (g.passLabel || 'パス') + '</span></button>' : ''}
     <button class="ctl-btn" id="undo-btn" data-icon="undo:14"><span>1手もどす</span></button>
     <button class="ctl-btn warn" id="resign-btn" data-icon="flag:14"><span>投了する</span></button>
   </div>
@@ -143,6 +143,7 @@
     function update() {
       const b = $('banner'), n = moves.length, prev = n ? nameOf(E.turn(H[n - 1])) + 'が ' + g.moveName(moves[n - 1], H[n - 1], H, n) + '。' : '';
       L = phase === 'play' ? E.legal(S, H, opt) : [];
+      if (g.grab && !sel.length && canAct()) { const f = new Set(L.filter((m) => m !== 'pass').map((m) => steps(m)[0])); if (f.size === 1) sel = [...f]; }   // 続けて動かす途中なら、その駒を選んでおく
       let t, k = '';
       if (phase === 'over') { t = $('result-title').textContent; k = 'bonus'; }
       else if (mode !== 'pvp' && turn() !== mySide) t = nameOf(turn()) + (mode === 'cpu' ? 'が考えています…' : 'の番です');
@@ -184,7 +185,7 @@
     });
     $('undo-btn').addEventListener('click', () => {
       if ($('undo-btn').disabled) return;
-      moves.length = Math.max(0, moves.length - (mode === 'cpu' ? 2 : 1));
+      do moves.pop(); while (mode === 'cpu' && moves.length && E.turn(H[moves.length]) !== mySide);   // 1回の番に何度も動くゲームもある
       replay(); sel = []; unsure(); sfx('pick'); update(); cpuTurn();
     });
     const setLabel = (t) => { $('resign-btn').querySelector('span:last-child').textContent = t; };

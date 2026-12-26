@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<!-- ゲーム本体（iframe埋め込み用）。SEO上の正規ページは /games/fanorona 側。 -->
+<meta name="robots" content="noindex" />
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+<title>ファノロナ｜ボドゲ広場</title>
+<link rel="stylesheet" href="/play/lib/table.css">
+<style>
+.board-wrap.cross .sq.last { fill: #ffe27a; } .gl { fill: none; stroke: #4a3524; stroke-width: .7; stroke-linecap: round; } .can1 { fill: none; stroke: #f0b429; stroke-width: 1.5; pointer-events: none; }
+</style>
+</head>
+<body>
+<!-- 画面は /play/lib/table.js が組み立てる。ルールとCPUは engine.js -->
+<!-- あそびかた（/play/lib/rules.js が読む） -->
+<template id="rules-body">
+<p class="goal">マダガスカル島の盤ゲームです。1手で<b>何個もいっぺんに取れます</b>。相手の石を全部取れば勝ちです。</p>
+  <h3>すすめかた</h3>
+  <ol>
+    <li>石は22個ずつ。白から始めます。</li>
+    <li>石は、線にそって、となりの空いた点へ1つ動きます。ななめの線がある点と、ない点があります。</li>
+    <li>動いた向きの線の上で、敵の石を取ります。取り方は2つです。
+      <br /><b>近づいて取る</b>：動いた先の、すぐ前にいる敵を取る。
+      <br /><b>離れて取る</b>：動く前に、すぐうしろにいた敵を取る。</li>
+    <li>そのとき、とぎれずに並んでいる敵は<b>全部まとめて</b>取れます。</li>
+  </ol>
+  <h3>だいじなこと</h3>
+  <ul>
+    <li><b>取れるときは、必ず取ります。</b>どこにも取れる手が無いときだけ、ただ動かせます。</li>
+    <li>取ったあと、同じ石でまだ取れるなら、続けて取れます。<b>やめてもかまいません</b>。</li>
+    <li>続けて取るときは、同じ向きに続けて動けず、その番に通った点にももどれません。</li>
+    <li>前とうしろの両方が取れるときは、どちらか一方を選びます。</li>
+  </ul>
+  <h3>引き分け</h3>
+  <ul>
+    <li>同じ局面が3回出たとき。50手ずつ、1つも取れなかったとき。</li>
+  </ul>
+</template>
+
+<script src="/play/lib/icons.js"></script>
+<script src="/play/lib/sfx.js"></script>
+<script src="/play/lib/peerjs.min.js"></script>
+<script src="/play/lib/p2p.js"></script>
+<script src="/play/lib/resume.js"></script>
+<script src="/play/lib/search.js"></script>
+<script src="/play/fanorona/engine.js"></script>
+<script src="/play/lib/table.js"></script>
+<script>
+(() => {
+  'use strict';
+  const E = window.Fanorona, sq = (c) => 'abcdefghi'[c % 9] + (5 - ((c / 9) | 0)), D = '#33261b';
+  const LINES = (() => { const p = (c) => [10 + c % 9 * 21, 10 + ((c / 9) | 0) * 21].join(' '); let d = ''; for (let a = 0; a < 45; a++) for (const b of E.TO[a]) if (b > a) d += 'M' + p(a) + 'L' + p(b); return d; })();
+  const stone = (p) => '<circle cx="10" cy="10.800" r="7.800" fill="' + D + '" opacity=".45"/><circle cx="10" cy="10" r="7.800" fill="' + (p === 1 ? '#fffaf0' : '#3a3f45') + '" stroke="' + D + '" stroke-width="1"/><path d="M5.200 8.600a5.200 5.200 0 0 1 4-3.600" fill="none" stroke="' + (p === 1 ? '#d9cbb0' : '#8b939c') + '" stroke-width="1.300" stroke-linecap="round"/>';
+  const ways = { 1: '近づいて取る', 2: '離れて取る' };
+  BGTable({
+    id: 'fanorona', en: 'Fanorona', title: 'ファノロナ', sub: 'マダガスカル島の盤ゲーム。<br />1手で5個、10個と取れる、ほかにない気持ちよさです。',
+    engine: E, engineUrl: '/play/fanorona/engine.js', cols: 9, rows: 5, cw: 21, ch: 21, look: 'cross', sides: ['白', '黒'], levels: ['よわい', 'ふつう', 'つよい', '最強'], pass: true, passLabel: 'ここで止める', grab: true,
+    under: () => '<path class="gl" d="' + LINES + '"/>',
+    at: (S, c) => S[c], piece: (p) => stone(p),
+    choose: (ms, S) => ({ title: 'どちらの石を取りますか？', text: '両方いっぺんには取れません', items: ms.map((m) => ({ x: 3 - S[m & 63], label: ways[m >> 12] + '（' + E.taken(S, m).length + '個）' })) }),
+    above(x, xy) { const S = x.S; if (x.phase !== 'play' || x.sel.length || (x.mode !== 'pvp' && S[45] !== x.mySide)) return ''; const L = E.legal(S); if (!L.some((m) => m >> 12)) return ''; return [...new Set(L.filter((m) => m !== 'pass').map((m) => m & 63))].map((c) => { const p = xy(c); return '<circle class="can1" cx="' + (p[0] + 10) + '" cy="' + (p[1] + 10) + '" r="9.200"/>'; }).join(''); },
+    took: (S, N, m) => m !== 'pass' && m >> 12 > 0,
+    alert: ({ S }, L) => (S[46] >= 0 ? 'まだ取れます。続けるか、ここで止めるかを選んでください' : L.some((m) => m >> 12) ? '取れる石があります' : ''),
+    why: ({ S }, c) => (S[c] !== S[45] + 1 ? '' : E.legal(S).some((m) => m >> 12) ? '取れるときは、必ず取ります。黄色い輪の石を動かしてください' : 'その石は、いま動けません'),
+    moveName: (m, S) => { if (m === 'pass') return '取るのを止めました'; const n = E.taken(S, m).length; return sq(m >> 6 & 63) + 'へ' + (n ? '。' + n + '個取りました' : ''); },
+    info: ({ S }, p) => '残りの石 ' + E.count(S, p + 1) + '個',
+    note: ({ S, mode, mySide }) => (S[49] >= 70 ? 'あと' + Math.ceil((100 - S[49]) / 2) + '手ずつ、取れないと引き分けになります。' : (mode === 'pvp' ? '' : 'あなたは' + (mySide ? '黒' : '白') + 'です。') + '黄色い輪の石で、敵を取れます。石をタップしてから、行き先をタップします。'),
+    reason: (r, W, O) => ({ all: O + 'の石を、全部取りました。', stuck: O + 'は、動かせる石がありません。', rep: '同じ局面が3回出ました。', long: '50手ずつ、1つも取れませんでした。' }[r.why]),
+  });
+})();
+</script>
+<!-- 駄菓子屋レトロ: もとの指定を後ろから塗り替える -->
+<style>:root{--g-strong:#1f6b6a;--g-on:#ffffff;--g-pale:#cfeae6}</style>
+<link rel="stylesheet" href="/play/lib/theme-b.css">
+<script src="/play/lib/fit.js"></script>
+<script src="/play/lib/icons-auto.js"></script>
+<script src="/play/lib/rules.js"></script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<!-- ゲーム本体（iframe埋め込み用）。SEO上の正規ページは /games/ludo 側。 -->
+<meta name="robots" content="noindex" />
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+<title>ルドー｜ボドゲ広場</title>
+<link rel="stylesheet" href="/play/lib/cardtable.css">
+<style>
+.lb { width: 100%; max-width: 400px; height: auto; display: block; margin: 5px auto; } .lr { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .lr .seat { min-width: 0; padding: 3px 4px; border-width: 3px; }
+.can { cursor: pointer; } .halo { fill: none; stroke: #f0b429; stroke-width: 1.8; animation: hl 1s infinite alternate; } @keyframes hl { to { stroke: #fff; } }
+.throw { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; margin-top: 6px; font-size: 13px; font-weight: 700; } .die { width: 36px; }
+</style>
+</head>
+<body>
+<!-- 画面は /play/lib/cardtable.js が組み立てる。ルールとCPUは engine.js -->
+<!-- あそびかた（/play/lib/rules.js が読む） -->
+<template id="rules-body">
+<p class="goal">自分の駒を全部、盤を1周させて、まん中に入れた人の勝ちです。4人で競います。</p>
+  <h3>すすめかた</h3>
+  <ol>
+    <li>さいころを1つふって、駒を1つ選び、目の数だけ進めます。</li>
+    <li>待っている駒は、<b>6が出たとき</b>だけ、自分の色の出口に出せます。</li>
+    <li>時計まわりに1周し、自分の色の道に入って、まん中まで進めば上がりです。上がるには、<b>ちょうどの目</b>がいります。</li>
+    <li><b>6が出たら、もう1回</b>ふれます。ただし、3回続けて6が出ると、3回目は動かせず、番が終わります。</li>
+  </ol>
+  <h3>取ると、とりで</h3>
+  <ul>
+    <li>ほかの色の駒が1つだけいるマスに止まると、その駒を<b>ふり出しにもどせます</b>。</li>
+    <li>同じ色の駒が2つ重なると<b>とりで</b>です。取られず、ほかの色の駒はその先へ通れません。</li>
+    <li>自分の色の道に入った駒は、もう取られません。</li>
+    <li>動かせる駒があるときは、必ず動かします。</li>
+  </ul>
+  <h3>このサイトの決まり</h3>
+  <ul>
+    <li>駒は1人2つ。設定で、昔ながらの4つにできます。4つのときは、3倍くらい時間がかかります。</li>
+    <li>1人が上がった所で終わりです。2位から下は、駒の進んだ数で決めます。</li>
+  </ul>
+</template>
+
+<script src="/play/lib/icons.js"></script>
+<script src="/play/lib/sfx.js"></script>
+<script src="/play/lib/peerjs.min.js"></script>
+<script src="/play/lib/p2p.js"></script>
+<script src="/play/lib/resume.js"></script>
+<script src="/play/lib/cardtable.js"></script>
+<script src="/play/ludo/engine.js"></script>
+<script>
+(() => {
+  'use strict';
+  const E = window.Ludo, esc = (t) => String(t).replace(/[&<>"]/g, ''), COL = ['#e0a91b', '#3a6fb0', '#c43d33', '#2f7d4f'], CN = ['黄', '青', '赤', '緑'], D = '#33261b';
+  // 盤は15×15の升目。手前の席の出口（左下の腕）から時計まわりに13マスぶんを作り、席のぶんだけ90度ずつ回す
+  const Q = [[13, 6], [12, 6], [11, 6], [10, 6], [9, 6], [8, 5], [8, 4], [8, 3], [8, 2], [8, 1], [8, 0], [7, 0], [6, 0]];
+  const rot = ([r, c], k) => { for (; k > 0; k--) [r, c] = [c, 14 - r]; return [r, c]; };
+  const seatK = (p, me) => (p - me + 4) % 4, xy = (code, me) => { let a, p; if (code < 52) { p = (code / 13) | 0; a = Q[code % 13]; } else { p = ((code - 100) / 10) | 0; a = [13 - (code - 100) % 10, 7]; } return rot(a, seatK(p, me)); };
+  const YARD = [[10.900, 1.900], [10.900, 3.600], [12.600, 1.900], [12.600, 3.600]], CODES = Array.from({ length: 52 }, (_, i) => i).concat([0, 1, 2, 3].flatMap((p) => Array.from({ length: 5 }, (_, i) => 100 + p * 10 + i)));
+  const pawn = (x, y, p, o) => '<g' + (o.k !== undefined ? ' data-k="' + o.k + '" class="can" role="button" aria-label="駒を動かす"' : '') + ' transform="translate(' + x.toFixed(2) + ' ' + y.toFixed(2) + ')">' + (o.k !== undefined ? '<circle cx="5" cy="5" r="7.500" fill="#fff" opacity=".01"/><circle class="halo" cx="5" cy="5" r="5.600"/>' : '') + '<ellipse cx="5" cy="8.500" rx="3.700" ry="1.700" fill="' + D + '" opacity=".5"/><path d="M1.700 8.200C2 6 3.300 5.300 3.700 4.500a2.300 2.300 0 1 1 2.600 0C6.700 5.300 8 6 8.300 8.200Z" fill="' + COL[p] + '" stroke="' + D + '" stroke-width=".8" stroke-linejoin="round"/>' + (o.n > 1 ? '<text x="5" y="8" text-anchor="middle" font-size="5.200" font-weight="900" fill="#fff" stroke="' + D + '" stroke-width="1.200" paint-order="stroke">' + o.n + '</text>' : '') + '</g>';
+  const DOT = [[], [[10, 10]], [[5.500, 5.500], [14.500, 14.500]], [[5.500, 5.500], [10, 10], [14.500, 14.500]], [[5.500, 5.500], [14.500, 5.500], [5.500, 14.500], [14.500, 14.500]], [[5.500, 5.500], [14.500, 5.500], [10, 10], [5.500, 14.500], [14.500, 14.500]], [[5.500, 5], [14.500, 5], [5.500, 10], [14.500, 10], [5.500, 15], [14.500, 15]]];
+  const die = (v) => '<svg class="die" viewBox="0 0 20 20" aria-label="さいころ ' + v + '"><rect x="1" y="1" width="18" height="18" rx="4" fill="#fffaf0" stroke="' + D + '" stroke-width="1.300"/>' + DOT[v].map(([x, y]) => '<circle cx="' + x + '" cy="' + y + '" r="' + (v === 1 ? 3 : 1.900) + '" fill="' + (v === 1 ? '#c1352f' : D) + '"/>').join('') + '</svg>';
+  BGCards({
+    id: 'ludo', en: 'Ludo', title: 'ルドー', sub: '6が出たら出発。追いこして、追い返して、まん中をめざすすごろくです。<br />4人で遊びます。足りない席にはCPUが入ります。',
+    engine: E, levels: ['よわい', 'ふつう', 'つよい'], unit: '上がった駒',
+    options: [{ key: 'four', name: '駒を4つずつ', tag: '長めの勝負', def: false, desc: '昔からの数です。2つのときの3倍ほど時間がかかります。' }],
+    seatsFor: (n) => (n === 2 ? [0, 2] : [0, 1, 2, 3].slice(0, n)),
+    board(x) {
+      const S = x.S, me = x.me; let h = '';
+      for (let p = 0; p < 4; p++) { const [r, c] = rot([11.500, 2.500], seatK(p, me)); h += '<rect x="' + (c * 10 - 22) + '" y="' + (r * 10 - 22) + '" width="54" height="54" rx="8" fill="' + COL[p] + '" fill-opacity=".28" stroke="' + COL[p] + '" stroke-width="1.600"/>'; }
+      for (const c of CODES) { const [r, k] = xy(c, me), own = c >= 100 ? ((c - 100) / 10) | 0 : c % 13 === 0 ? c / 13 : -1; h += '<rect x="' + k * 10 + '" y="' + r * 10 + '" width="10" height="10" fill="' + (own >= 0 ? COL[own] : '#fffaf0') + '"' + (own >= 0 ? ' fill-opacity=".5"' : '') + ' stroke="#4a3524" stroke-width=".7"/>'; }
+      for (let p = 0; p < 4; p++) { const T = [[90, 60], [90, 90], [75, 75]].map(([r, c]) => { let a = [r, c]; for (let k = seatK(p, me); k > 0; k--) a = [a[1], 150 - a[0]]; return a[1] + ' ' + a[0]; }); h += '<path d="M' + T.join('L') + 'Z" fill="' + COL[p] + '" fill-opacity=".75" stroke="#4a3524" stroke-width=".7"/>'; const n = S.pos[p].filter((z) => z === E.HOME).length; if (n) { let a = [83.500, 75]; for (let k = seatK(p, me); k > 0; k--) a = [a[1], 150 - a[0]]; h += '<text x="' + a[1] + '" y="' + (a[0] + 2.500) + '" text-anchor="middle" font-size="7" font-weight="900" fill="#fff" stroke="' + D + '" stroke-width="1.300" paint-order="stroke">' + n + '</text>'; } }
+      const L = x.can && S.ph === 'move' ? E.moves(S) : [], at = {}; let pw = '';
+      if (S.act && S.act[1] === 'm' && S.act[5] < E.HOME) { const [r, k] = xy(E.cell(S.act[2], S.act[5]), me); h += '<rect x="' + k * 10 + '" y="' + r * 10 + '" width="10" height="10" fill="#ffd273" opacity=".85"/>'; }
+      for (let p = 0; p < 4; p++) { const g = {}; S.pos[p].forEach((z, i) => { if (z === E.HOME) return; if (z < 0) { const [r, c] = rot(S.pos[p].length === 2 ? [11.750, i ? 3.600 : 1.900] : YARD[i], seatK(p, me)); pw += pawn(c * 10, r * 10, p, { k: p === S.turn && L.some((j) => S.pos[p][j] < 0) ? L.find((j) => S.pos[p][j] < 0) : undefined }); return; } (g[z] = g[z] || []).push(i); }); for (const z in g) { const c = E.cell(p, +z); (at[c] = at[c] || []).push({ p, i: g[z], k: p === S.turn ? g[z].find((i) => L.includes(i)) : undefined }); } }
+      for (const c in at) { const [r, k] = xy(+c, me); at[c].forEach((g, n) => { const d = at[c].length > 1 ? (n % 2 ? 2 : -2) : 0; pw += pawn(k * 10 + d, r * 10 - 0.5, g.p, { n: g.i.length, k: g.k }); }); }
+      const seat = (p) => '<div class="seat' + (x.phase === 'play' && S.turn === p ? ' on' : '') + '" style="border-color:' + COL[p] + '">' + esc(x.names[p]) + '<small>' + CN[p] + '・上がり ' + S.pos[p].filter((z) => z === E.HOME).length + '/' + S.pos[p].length + '</small></div>', s = [0, 1, 2, 3].map((k) => seat((me + k) % 4));
+      return '<div class="lr">' + s[1] + s[2] + '</div><svg class="lb" viewBox="-1 -1 152 152" aria-label="盤">' + h + pw + '</svg><div class="lr">' + s[0] + s[3] + '</div><div class="throw">' + (S.v ? die(S.v) + '<b>' + esc(x.names[S.ph === 'move' ? S.turn : S.act[0]]) + 'の目</b>' : '<span>さいころをふって始めます</span>') + '</div>';
+    },
+    hand: () => '',
+    acts: (x) => (x.can && x.S.ph === 'roll' ? [{ k: 'r', t: 'さいころをふる', go: true }] : []),
+    press(x, k) { const m = k === 'r' ? k : +k; return E.ok(x.S, x.me, m) ? { move: m } : { bad: x.S.ph === 'roll' ? '先に、さいころをふってください' : 'その駒は、いま動かせません' }; },
+    say(x) {
+      const S = x.S, a = S.act, n = x.names[S.turn], w = S.turn === x.me ? '' : n + 'は'; if (S.ph === 'move') { if (E.lost(S)) return w + '6が3回続きました。番が終わります'; if (!E.moves(S).length) return w + S.v + '。動かせる駒がありません'; return x.can ? S.v + 'が出ました。動かす駒を選んでください' : n + 'は' + S.v; }
+      const hit = a && a[1] === 'm' && a[6] ? x.names[a[0]] + 'が駒を追い返しました！' : a && a[1] === 'm' && a[5] === E.HOME ? x.names[a[0]] + 'の駒が上がりました！' : ''; return x.can ? hit + (a && a[0] === x.me && S.six ? '6が出たので、もう1回ふれます' : 'あなたの番です') : hit || n + 'の番です';
+    },
+    hold: (S) => (S.act && S.act[1] === 'm' && (S.act[6] || S.act[5] === E.HOME) ? 900 : 0), sound: (a, S, p, m) => (m === 'r' ? 'deal' : S.act[6] || S.act[5] === E.HOME ? 'collect' : S.act[1] === 'm' ? 'place' : 'pick'), wait: (l, S) => (S.ph === 'roll' ? 420 : 560),
+    note: (x) => 'あなたは' + CN[x.me] + 'です。6で出発、時計まわりに進みます。数字の付いた駒は、2つ重なった「とりで」です。',
+  });
+})();
+</script>
+<!-- 駄菓子屋レトロ: もとの指定を後ろから塗り替える -->
+<style>:root{--g-strong:#2f7a4a;--g-on:#ffffff;--g-pale:#d3edd8}</style>
+<link rel="stylesheet" href="/play/lib/theme-b.css">
+<script src="/play/lib/fit.js"></script>
+<script src="/play/lib/icons-auto.js"></script>
+<script src="/play/lib/rules.js"></script>
+</body>
+</html>

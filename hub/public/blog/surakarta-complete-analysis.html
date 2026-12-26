@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>スラカルタの取り方をぜんぶ数える｜輪を1回通れば届く手が8割 - ボドゲ広場</title>
+  <meta name="description" content="輪を回って駒を取るジャワ島の盤ゲーム「スラカルタ」。いちばん遠くまで届く8つの点、輪を何回まわって取るのか、先手と後手の差を、400局の対戦と計算で調べました。" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://boardgamecat.com/blog/surakarta-complete-analysis.html" />
+  <meta property="og:title" content="スラカルタの取り方をぜんぶ数える｜輪を1回通れば届く手が8割 - ボドゲ広場" />
+  <meta property="og:description" content="輪を回って駒を取るジャワ島の盤ゲーム「スラカルタ」。いちばん遠くまで届く8つの点、輪を何回まわって取るのか、先手と後手の差を、400局の対戦と計算で調べました。" />
+  <meta property="og:image" content="https://boardgamecat.com/og-image.png" />
+  <meta property="og:locale" content="ja_JP" />
+  <link rel="canonical" href="https://boardgamecat.com/blog/surakarta-complete-analysis.html" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5436923510883200" crossorigin="anonymous"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "スラカルタの取り方をぜんぶ数える｜輪を1回通れば届く手が8割",
+  "description": "輪を回って駒を取るジャワ島の盤ゲーム「スラカルタ」。いちばん遠くまで届く8つの点、輪を何回まわって取るのか、先手と後手の差を、400局の対戦と計算で調べました。",
+  "url": "https://boardgamecat.com/blog/surakarta-complete-analysis.html",
+  "datePublished": "2026-12-26",
+  "dateModified": "2026-12-26",
+  "inLanguage": "ja",
+  "author": {
+    "@type": "Person",
+    "name": "ねこまる",
+    "url": "https://boardgamecat.com/about"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "ボドゲ広場",
+    "url": "https://boardgamecat.com"
+  },
+  "about": {
+    "@type": "Game",
+    "name": "スラカルタ",
+    "url": "https://boardgamecat.com/games/surakarta"
+  }
+}
+  </script>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #fffaf0; color: #4a3524; font-family: 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif; line-height: 1.8; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    header { background: #fffaf0; border-bottom: 2px solid rgba(74,53,36,0.17); padding: 14px 20px; position: sticky; top: 0; z-index: 10;  }
+    .header-inner { max-width: 720px; margin: 0 auto; display: flex; align-items: center; gap: 8px; }
+    .breadcrumb-link { font-size: 12px; color: #543f2b; }
+    .breadcrumb-link:hover { color: #633a18; }
+    .sep { color: #4c4235; font-size: 12px; }
+    .current-bc { font-size: 12px; color: #543f2b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .container { max-width: 720px; margin: 0 auto; padding: 0 20px 80px; }
+    .article-header { padding: 36px 0 28px; }
+    .tag { display: inline-block; font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: #633a18; background: #fb923c1a; border: 1px solid #fb923c4d; padding: 3px 10px; border-radius: 20px; margin-bottom: 14px; }
+    h1 { font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; font-size: 24px; font-weight: 900; color: #4a3524; line-height: 1.55; margin-bottom: 14px; }
+    .meta { font-size: 11px; color: #543f2b; }
+    .divider { height: 1px; background: linear-gradient(to right, transparent, rgba(74,53,36,0.24), transparent); margin: 0 0 28px; }
+    .lead { font-size: 14px; color: #856d42; background: #fffaf0; border-left: 3px solid #c6732f; padding: 14px 16px; border-radius: 0 8px 8px 0; margin-bottom: 32px; line-height: 1.8; }
+    .toc { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin-bottom: 32px; }
+    .toc-title { font-size: 11px; letter-spacing: 0.15em; color: #633a18; margin-bottom: 10px; font-weight: 700; }
+    .toc ol { padding-left: 20px; margin: 0; }
+    .toc li { font-size: 13px; color: #514328; margin-bottom: 5px; }
+    .toc a:hover { color: #4a3524; }
+    h2 { font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; font-size: 18px; font-weight: 700; color: #4a3524; margin: 36px 0 12px; padding-left: 12px; border-left: 3px solid #c6732f; line-height: 1.5; scroll-margin-top: 70px; }
+    h3 { font-size: 15px; font-weight: 700; color: #514328; margin: 24px 0 8px; }
+    p { font-size: 14px; color: #514328; margin-bottom: 16px; line-height: 1.85; }
+    ul, ol { padding-left: 22px; margin-bottom: 16px; }
+    li { font-size: 14px; color: #514328; margin-bottom: 6px; line-height: 1.8; }
+    strong { color: #514328; }
+    .info-box { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin: 20px 0; }
+    .info-box-title { font-size: 11px; letter-spacing: 0.15em; color: #633a18; margin-bottom: 10px; font-weight: 700; }
+    .table-wrap { overflow-x: auto; margin: 20px 0 28px; }
+    .card-table { width: 100%; border-collapse: collapse; min-width: 460px; }
+    .card-table th { font-size: 11px; letter-spacing: 0.1em; color: #633a18; font-weight: 700; padding: 8px 12px; border-bottom: 1px solid #fb923c40; text-align: left; white-space: nowrap; }
+    .card-table td { font-size: 13px; color: #514328; padding: 10px 12px; border-bottom: 1px solid rgba(74,53,36,0.14); line-height: 1.6; vertical-align: top; white-space: nowrap; }
+    .card-table tr:last-child td { border-bottom: none; }
+    .card-num { font-weight: 700; color: #633a18; font-size: 14px; white-space: nowrap; }
+    .hi { color: #633a18; font-weight: 700; }
+    .tip-box { background: #fb923c12; border: 1px solid #fb923c33; border-radius: 14px; padding: 16px 18px; margin: 24px 0; }
+    .tip-label { font-size: 10px; letter-spacing: 0.2em; color: #633a18; font-weight: 700; margin-bottom: 8px; }
+    .tip-box p { font-size: 13px; color: #514328; margin: 0; }
+    .warn-box { background: #fffaf0; border: 1px solid rgba(198, 161, 47, 0.2); border-radius: 14px; padding: 16px 18px; margin: 20px 0; }
+    .warn-label { font-size: 10px; letter-spacing: 0.2em; color: #534314; font-weight: 700; margin-bottom: 8px; }
+    .warn-box p { font-size: 13px; color: #514328; margin: 0; }
+    .diagram { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 12px; padding: 16px 18px; margin: 18px 0; font-size: 14px; line-height: 1.7; color: #856d42; overflow-x: auto; white-space: pre; }
+    .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 5px; font-size: 12px; }
+    .bar-label { width: 58px; text-align: right; color: #543f2b; flex-shrink: 0; }
+    .bar-track { flex: 1; background: #fffaf0; border-radius: 4px; height: 14px; overflow: hidden; }
+    .bar-fill { background: #2f5f8f; height: 100%; border-radius: 4px; }
+    .bar-val { width: 92px; color: #543f2b; font-size: 11px; flex-shrink: 0; }
+    .cta { display: block; background: #ad5a29; color: #fffaf0; text-align: center; padding: 18px 24px; border-radius: 999px; font-weight: 700; font-size: 16px; margin: 36px 0 20px; box-shadow: 3px 3px 0 #4a3524; transition: opacity 0.2s; font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; }
+    .cta:hover { opacity: 0.9; }
+    .cta-sub { font-size: 11px; font-weight: 400; opacity: 0.8; display: block; margin-top: 4px; }
+    .author-box { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin: 32px 0; }
+    .author-label { font-size: 9px; letter-spacing: 0.2em; color: #543f2b; font-weight: 700; margin-bottom: 6px; }
+    .author-name { font-size: 14px; font-weight: 700; color: #4a3524; margin-bottom: 6px; }
+    .author-bio { font-size: 13px; color: #543f2b; line-height: 1.75; margin: 0; }
+    .related { margin-top: 48px; padding-top: 28px; border-top: 1px solid rgba(74,53,36,0.19); }
+    .related-title { font-size: 11px; letter-spacing: 0.2em; color: #543f2b; margin-bottom: 14px; }
+    .related-list { display: flex; flex-direction: column; gap: 10px; }
+    .related-link { background: #fffaf0; border: 1px solid rgba(74,53,36,0.19); border-radius: 14px; padding: 12px 16px; font-size: 13px; color: #856d42; transition: border-color 0.2s; }
+    .related-link:hover { border-color: #fb923c4d; color: #4a3524; }
+    footer { border-top: 2px solid rgba(74,53,36,0.14); padding: 32px 20px; text-align: center; }
+    .footer-logo { font-size: 11px; color: #4e4113; letter-spacing: 0.2em; margin-bottom: 10px; }
+    .footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 20px; margin-bottom: 14px; }
+    .footer-links a { font-size: 11px; color: #543f2b; white-space: nowrap; }
+    .footer-links a:hover { color: #514328; }
+    .footer-copy { font-size: 11px; color: #4f4335; }
+    .site-nav { max-width: 900px; margin: 0 auto 28px; display: flex; flex-wrap: wrap;
+      gap: 24px 40px; text-align: left; }
+    .site-nav-col { min-width: 140px; }
+    .site-nav-col p { font-size: 11px; letter-spacing: 0.12em; color: #543f2b;
+      font-weight: 700; margin-bottom: 8px; }
+    .site-nav-col a { display: block; font-size: 12px; color: #543f2b;
+      line-height: 1.9; white-space: nowrap; }
+    .site-nav-col a:hover { color: #514328; }
+  </style>
+  <!-- retro-theme -->
+  <link rel="stylesheet" href="/blog/article.css" />
+  <style>:root { --accent: #2f5f8f; }</style>
+  <!-- retro-theme -->
+
+  
+  
+  
+  
+  
+  
+  <!-- breadcrumb-jsonld -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ボドゲ広場","item":"https://boardgamecat.com/"},{"@type":"ListItem","position":2,"name":"ブログ","item":"https://boardgamecat.com/blog/"},{"@type":"ListItem","position":3,"name":"スラカルタの取り方をぜんぶ数える｜輪を1回通れば届く手が8割","item":"https://boardgamecat.com/blog/surakarta-complete-analysis.html"}]}</script>
+  <!-- /breadcrumb-jsonld -->
+</head>
+<body>
+  <style>
+    /* この記事の表は列が多いので、せまい画面でも横に出さずに収める */
+    .card-table { min-width: 0; }
+    .card-table th, .card-table td { padding-left: 7px; padding-right: 7px; }
+    .card-table th { letter-spacing: 0.04em; }
+    .card-table td.card-num { white-space: nowrap; }
+    .card-table th, .card-table td { white-space: normal; }
+    .obfig { padding: 14px 8px; }
+    .kgrid td, .kgrid th { padding: 7px 2px; text-align: center; font-size: 12px; }
+    .card-table.kgrid { min-width: 0; }
+    .knote { font-size: 13px; }
+    .obfig text { font-size: 12px; fill: #514328; }
+  </style>
+
+  <header>
+    <div class="header-inner">
+      <a href="/" class="breadcrumb-link">ボドゲ広場</a>
+      <span class="sep">/</span>
+      <a href="/blog/" class="breadcrumb-link">ブログ</a>
+      <span class="sep">/</span>
+      <span class="current-bc">スラカルタの取り方をぜんぶ数える</span>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="article-header">
+      <span class="tag">データ解析</span>
+      <h1>スラカルタの取り方を、<br>ぜんぶ数える</h1>
+      <p class="meta">2026.12.26 ｜ ボドゲ広場</p>
+    </div>
+    <div class="divider"></div>
+
+    <div class="lead">スラカルタの駒は、四すみの輪をぐるりと回って、盤の反対側の相手を取ります。目がなれないうちは、どこがどこにつながっているのか、さっぱり分かりません。でも、道は2本しかありません。数えてみると、<strong>強い点は8つだけ</strong>。取る手の80.1%は、輪を1回まわるだけの手でした。</div>
+<div class="toc"><p class="toc-title">この記事の内容</p><ol><li><a href="#kotae">先に答え</a></li><li><a href="#michi">道は、2本しかない</a></li><li><a href="#nankai">何回まわって取るのか</a></li><li><a href="#kangae">何を考えると、強くなるか</a></li><li><a href="#sente">先手は有利か</a></li><li><a href="#kotsu">遊ぶときのヒント</a></li><li><a href="#data">計算の条件と、分からないこと</a></li></ol></div>
+<h2 id="kotae">先に答え</h2>
+<div class="info-box"><p class="info-box-title">この記事で分かること</p><ul><li><strong>いちばん強いのは、2本の道が交わる8つの点。</strong>空いた盤なら、ほかの35点のうち31点へ取りに行けます。角の4点は0です。</li><li><strong>取る手の80.1%は、輪1回。</strong>4回まわる手も1.2%だけありました。</li><li><strong>道を考えないと勝てない。</strong>駒の数だけを見る人は、同じだけ先を読んでも勝率9.6%です。</li><li><strong>先手が少し有利。</strong>400局で、先手の勝ち160・後手の勝ち116・引き分け124でした。</li></ul></div>
+
+<h2 id="michi">道は、2本しかない</h2>
+<p>スラカルタの盤には、線が12本あります。このうち輪につながるのは、はしから2本目と3本目だけです。2本目どうしは小さい輪でつながって、ひとまわりの道になります。3本目どうしは大きい輪でつながって、もう1本の道になります。</p>
+<div class="info-box"><p class="info-box-title">空いた盤で、そこから取れる点の数</p><svg viewBox="-12 -12 224 224" style="width:100%;max-width:340px;height:auto;display:block;margin:0 auto" role="img" aria-label="それぞれの点から取れる点の数"><path d="M64 40A24 24 0 1 0 40 64" fill="none" stroke="#c1352f" stroke-width="2.5"/><path d="M136 40A24 24 0 1 1 160 64" fill="none" stroke="#c1352f" stroke-width="2.5"/><path d="M64 160A24 24 0 1 1 40 136" fill="none" stroke="#c1352f" stroke-width="2.5"/><path d="M136 160A24 24 0 1 0 160 136" fill="none" stroke="#c1352f" stroke-width="2.5"/><path d="M88 40A48 48 0 1 0 40 88" fill="none" stroke="#2f6b7a" stroke-width="2.5"/><path d="M112 40A48 48 0 1 1 160 88" fill="none" stroke="#2f6b7a" stroke-width="2.5"/><path d="M88 160A48 48 0 1 1 40 112" fill="none" stroke="#2f6b7a" stroke-width="2.5"/><path d="M112 160A48 48 0 1 0 160 112" fill="none" stroke="#2f6b7a" stroke-width="2.5"/><path d="M40 40H160M40 40V160" stroke="#4a3524" stroke-width="2.5"/><path d="M40 64H160M64 40V160" stroke="#c1352f" stroke-width="2.5"/><path d="M40 88H160M88 40V160" stroke="#2f6b7a" stroke-width="2.5"/><path d="M40 112H160M112 40V160" stroke="#2f6b7a" stroke-width="2.5"/><path d="M40 136H160M136 40V160" stroke="#c1352f" stroke-width="2.5"/><path d="M40 160H160M160 40V160" stroke="#4a3524" stroke-width="2.5"/><circle cx="40" cy="40" r="8.5" fill="#4a3524" stroke="#4a3524" stroke-width="2"/><text x="40" y="43.5" text-anchor="middle" font-size="9" font-weight="700" fill="#fffaf0">0</text><circle cx="64" cy="40" r="8.5" fill="#fffaf0" stroke="#4a3524" stroke-width="2"/><text x="64" y="43.5" text-anchor="middle" font-size="9" font-weight="700" fill="#4a3524">19</text><circle cx="88" cy="40" r="8.5" fill="#fffaf0" stroke="#4a3524" stroke-width="2"/><text x="88" y="43.5" text-anchor="middle" font-size="9" font-weight="700" fill="#4a3524">19</text><circle cx="112" cy="40" r="8.5" fill="#fffaf0" stroke="#4a3524" stroke-width="2"/><text x="112" y="43.5" text-anchor="middle" font-size="9" font-weight="700" fill="#4a3524">19</text><circle cx="136" cy="40" r="8.5" fill="#fffaf0" stroke="#4a3524" stroke-width="2"/><text x="136" y="43.5" text-anchor="middle" font-size="9" font-weight="700" fill="#4a3524">19</text><circle cx="160" cy="40" r="8.5" fill="#4a3524" stroke="#4a3524" stroke-width="2"/><text x="160" y="43.5" text-anchor="middle" font-size="9" font-weight="700" fill="#fffaf0">0</text><circle cx="40" cy="64" r="8.5" fill="#fffaf0" stroke="#4a3524" stroke-width="2"/><text x="40" y="67.5" text-anchor="middle" font-size="9" font-weight="700" fill="#4a3524">19</text><circle cx="64" cy="64" r="8.5" fill="#fffaf0" stroke="#4a3524" stroke-width="2"/><text x="64" y="67.5" text-anchor="middle" font-size="9" font-weight="700" fill="#4a3524">19</text><circle cx="88" cy="64" r="8.5" fill="#f0b429" stroke="#4a3524" stroke-width="2"/><text x="88" y="67.5" text-anchor="middle" font-size="9" font-weight="700" fill="#4a3524">31</text><circle cx="112" cy="64" r="8.5" fill="#f0b429" stroke="#4a3524" stroke-width="2"/><text x="112" y="67.5" text-anchor="middle" font-size="9" font-weight="700" fill="#4a3524">31</text><circle cx="136" cy="64" r="8.5" fill="#fffaf0" stroke="#4a3524" stroke-width="2"/><text x="136" y="67.5" text-anchor="middle" font-size="9" font-weight="700" fill="#4a3524">19</text><circle cx="160" cy="64" r="8.5" fill="#fffaf0" stroke="#4a3524" stroke-width="2"/><text x="160" y="67.5" text-anchor="middle" font-size="9" font-weight="700" fill="#4a3524">19</text><circle cx="40" cy="88" r="8.5" fill="#fffaf0" stroke="#4a3524" stroke-width="2"/><text x="40" y="91.5" text-anchor="middle" font-size="9" font-weight="700" fill="#4a3524">19</text><circle cx="64" cy="88" r="8.5" fill="#f0b429" stroke="#4a3524" stroke-width="2"/><text x="64" y="91.5" text-anchor="middle" font-size="9" font-weight="700" fill="#4a3524">31</text><circle cx="88" cy="88" r="8.5" fill="#fffaf0" stroke="#4a3524" stroke-width="2"/><text x="88" y="91.5" text-anchor="middle" font-size="9" font-weight="700" fill="#4a3524">19</text><circle cx="112" cy="88" r="8.5" fill="#fffaf0" stroke="#4a3524" stroke-width="2"/><text x="112" y="91.5" text-anchor="middle" font-size="9" font-weight="700" fill="#4a3524">19</text><circle cx="136" cy="88" r="8.5" fill="#f0b429" stroke="#4a3524" stroke-width="2"/><text x="136" y="91.5" text-anchor="middle" font-size="9" font-weight="700" fill="#4a3524">31</text><circle cx="160" cy="88" r="8.5" fill="#fffaf0" stroke="#4a3524" stroke-width="2"/><text x="160" y="91.5" text-anchor="middle" font-size="9" font-weight="700" fill="#4a3524">19</text><circle cx="40" cy="112" r="8.5" fill="#fffaf0" stroke="#4a3524" stroke-width="2"/><text x="40" y="115.5" text-anchor="middle" font-size="9" font-weight="700" fill="#4a3524">19</text><circle cx="64" cy="112" r="8.5" fill="#f0b429" stroke="#4a3524" stroke-width="2"/><text x="64" y="115.5" text-anchor="middle" font-size="9" font-weight="700" fill="#4a3524">31</text><circle cx="88" cy="112" r="8.5" fill="#fffaf0" stroke="#4a3524" stroke-width="2"/><text x="88" y="115.5" text-anchor="middle" font-size="9" font-weight="700" fill="#4a3524">19</text><circle cx="112" cy="112" r="8.5" fill="#fffaf0" stroke="#4a3524" stroke-width="2"/><text x="112" y="115.5" text-anchor="middle" font-size="9" font-weight="700" fill="#4a3524">19</text><circle cx="136" cy="112" r="8.5" fill="#f0b429" stroke="#4a3524" stroke-width="2"/><text x="136" y="115.5" text-anchor="middle" font-size="9" font-weight="700" fill="#4a3524">31</text><circle cx="160" cy="112" r="8.5" fill="#fffaf0" stroke="#4a3524" stroke-width="2"/><text x="160" y="115.5" text-anchor="middle" font-size="9" font-weight="700" fill="#4a3524">19</text><circle cx="40" cy="136" r="8.5" fill="#fffaf0" stroke="#4a3524" stroke-width="2"/><text x="40" y="139.5" text-anchor="middle" font-size="9" font-weight="700" fill="#4a3524">19</text><circle cx="64" cy="136" r="8.5" fill="#fffaf0" stroke="#4a3524" stroke-width="2"/><text x="64" y="139.5" text-anchor="middle" font-size="9" font-weight="700" fill="#4a3524">19</text><circle cx="88" cy="136" r="8.5" fill="#f0b429" stroke="#4a3524" stroke-width="2"/><text x="88" y="139.5" text-anchor="middle" font-size="9" font-weight="700" fill="#4a3524">31</text><circle cx="112" cy="136" r="8.5" fill="#f0b429" stroke="#4a3524" stroke-width="2"/><text x="112" y="139.5" text-anchor="middle" font-size="9" font-weight="700" fill="#4a3524">31</text><circle cx="136" cy="136" r="8.5" fill="#fffaf0" stroke="#4a3524" stroke-width="2"/><text x="136" y="139.5" text-anchor="middle" font-size="9" font-weight="700" fill="#4a3524">19</text><circle cx="160" cy="136" r="8.5" fill="#fffaf0" stroke="#4a3524" stroke-width="2"/><text x="160" y="139.5" text-anchor="middle" font-size="9" font-weight="700" fill="#4a3524">19</text><circle cx="40" cy="160" r="8.5" fill="#4a3524" stroke="#4a3524" stroke-width="2"/><text x="40" y="163.5" text-anchor="middle" font-size="9" font-weight="700" fill="#fffaf0">0</text><circle cx="64" cy="160" r="8.5" fill="#fffaf0" stroke="#4a3524" stroke-width="2"/><text x="64" y="163.5" text-anchor="middle" font-size="9" font-weight="700" fill="#4a3524">19</text><circle cx="88" cy="160" r="8.5" fill="#fffaf0" stroke="#4a3524" stroke-width="2"/><text x="88" y="163.5" text-anchor="middle" font-size="9" font-weight="700" fill="#4a3524">19</text><circle cx="112" cy="160" r="8.5" fill="#fffaf0" stroke="#4a3524" stroke-width="2"/><text x="112" y="163.5" text-anchor="middle" font-size="9" font-weight="700" fill="#4a3524">19</text><circle cx="136" cy="160" r="8.5" fill="#fffaf0" stroke="#4a3524" stroke-width="2"/><text x="136" y="163.5" text-anchor="middle" font-size="9" font-weight="700" fill="#4a3524">19</text><circle cx="160" cy="160" r="8.5" fill="#4a3524" stroke="#4a3524" stroke-width="2"/><text x="160" y="163.5" text-anchor="middle" font-size="9" font-weight="700" fill="#fffaf0">0</text></svg></div>
+<p>赤が小さい輪の道、青が大きい輪の道です。2本の道が交わる8点（黄色）にいる駒は、どちらの道にも乗れます。いっぽう、角の4点はどちらにも乗っていません。<strong>取られることもないかわりに、取ることもできない</strong>場所です。</p>
+<p>このふしぎな取り方について、ゲームの歴史の研究家R.C.ベルの本には、記録に残るほかのどの盤ゲームにも見つからない、と書かれています（<a href="https://en.wikipedia.org/wiki/Surakarta_(game)">Wikipedia</a>）。</p>
+
+<h2 id="nankai">何回まわって取るのか</h2>
+<p>同じ強さのCPUどうしを400局戦わせ、取った6,561回を全部調べました。</p>
+<div class="info-box"><p class="info-box-title">取るまでに通った輪の数</p><svg viewBox="0 0 340 128" role="img" aria-label="取るまでに通った輪の数" font-size="13" fill="#4a3524" style="width:100%;max-width:560px;height:auto;display:block"><text x="0" y="20">1回</text><path d="M60 5h172.2q4 0 4 4v13q0 4 -4 4H60z" fill="#2f6b7a"/><text x="243.2" y="20" font-weight="700" stroke="#fffaf0" stroke-width="4" paint-order="stroke">80.1%</text><text x="0" y="52">2回</text><path d="M60 37h29.6q4 0 4 4v13q0 4 -4 4H60z" fill="#2f6b7a"/><text x="100.6" y="52" font-weight="700" stroke="#fffaf0" stroke-width="4" paint-order="stroke">15.3%</text><text x="0" y="84">3回</text><path d="M60 69h3.6q4 0 4 4v13q0 4 -4 4H60z" fill="#2f6b7a"/><text x="74.6" y="84" font-weight="700" stroke="#fffaf0" stroke-width="4" paint-order="stroke">3.5%</text><text x="0" y="116">4回</text><path d="M60 101h1.0q4 0 4 4v13q0 4 -4 4H60z" fill="#2f6b7a"/><text x="72.0" y="116" font-weight="700" stroke="#fffaf0" stroke-width="4" paint-order="stroke">1.2%</text></svg></div>
+<p>輪を1回だけ見ておけば、ほとんどの手は分かります。はじめのうちは「この駒から、輪を1つ回ったらどこへ出るか」だけをたどれば十分です。盤が空いてくると、2回・3回とまわる手が出てきます。</p>
+<p>最初の取り合いは、平均15手目に起きました。始まりの形では、動かせる手が16通りあって、取れる手は1つもありません。</p>
+
+<h2 id="kangae">何を考えると、強くなるか</h2>
+<p>CPUの考え方を1つだけ変えて、ふつうのCPUと240局ずつ戦わせました。引き分けは半分の勝ちとしています。</p>
+<div class="info-box"><p class="info-box-title">ふつうのCPUに対する勝率</p><svg viewBox="0 0 340 96" role="img" aria-label="ふつうのCPUに対する勝率" font-size="13" fill="#4a3524" style="width:100%;max-width:560px;height:auto;display:block"><path d="M203.0 0v96" stroke="#4a3524" stroke-width="1.5" stroke-dasharray="3 3"/><text x="0" y="20">駒の数だけ</text><path d="M126 5h10.8q4 0 4 4v13q0 4 -4 4H126z" fill="#2f6b7a"/><text x="147.8" y="20" font-weight="700" stroke="#fffaf0" stroke-width="4" paint-order="stroke">9.6%</text><text x="0" y="52">線をもっと重く</text><path d="M126 37h57.9q4 0 4 4v13q0 4 -4 4H126z" fill="#2f6b7a"/><text x="194.9" y="52" font-weight="700" stroke="#fffaf0" stroke-width="4" paint-order="stroke">40.2%</text><text x="0" y="84">届く先だけを重く</text><path d="M126 69h58.2q4 0 4 4v13q0 4 -4 4H126z" fill="#2f6b7a"/><text x="195.2" y="84" font-weight="700" stroke="#fffaf0" stroke-width="4" paint-order="stroke">40.4%</text></svg></div>
+<p>駒の数だけを見るCPUは、まるで勝てませんでした。取れる手が見えてから動くのでは、もう遅いのです。道の上に駒をならべておくこと。それがこのゲームの攻めであり、守りです。</p>
+<p>かといって、線や届く先ばかりを重く見すぎても、勝率は4割ほどに下がりました。駒の数をまず大事にして、同じくらいなら道の上を選ぶ。そのくらいのつり合いが、いちばんよかったのです。</p>
+
+<h2 id="sente">先手は有利か</h2>
+<p>最初の4手をくじで決めて、同じ強さで戦わせました。先手の勝ちが40.0%、後手の勝ちが29.0%、引き分けが31.0%です。先手が少し得をしています。</p>
+<p>引き分けの多くは、同じ形をくり返して、駒の数も同じだったものです。先を深く読むCPUと浅いCPUを戦わせると、深いほうが勝率92.5%でした。運の入らない、力の出るゲームです。</p>
+<p>スラカルタは、コンピュータの大会「コンピュータオリンピアード」の種目にもなっています。それでも、最善どうしでどうなるかは、まだ分かっていません。</p>
+
+<h2 id="kotsu">遊ぶときのヒント</h2>
+<ol><li><strong>黄色の8点を取り合う。</strong>自分の駒をここに残し、相手の駒はここから追い出します。</li><li><strong>取る前に、取り返されないかをたどる。</strong>自分が動いたあとの線も、道になります。</li><li><strong>道のとちゅうに駒を1つはさむ。</strong>それだけで取られなくなります。</li><li><strong>負けそうな駒は角へ。</strong>角は取られません。ただし、角ばかりでは勝てません。</li></ol>
+
+<h2 id="data">計算の条件と、分からないこと</h2>
+<p>勝率には、上下に5〜6ポイントほどのぶれがあります。どちらも80手続けて取らなかったときと、同じ形が3回出たときは、駒の多いほうの勝ち（同じ数なら引き分け）です。これはこのサイトの決まりで、本や大会によってちがいます。</p>
+<h3>計算に使ったもの</h3><ul><li><code>hub/public/play/surakarta/engine.js</code> — ルールとCPU（ゲームと同じもの）</li><li><code>hub/analysis/surakarta/count.cjs</code> — 点ごとの届く先</li><li><code>hub/analysis/surakarta/run.cjs</code> — 対戦の実験</li></ul>
+<a href="/games/surakarta" class="cta">スラカルタであそぶ<span class="cta-sub">無料・登録不要。取れる道すじが線で見える。CPU4段階、オンライン対戦対応</span></a>
+
+
+
+
+
+
+
+    <div class="author-box">
+      <p class="author-label">この記事について</p>
+      <p class="author-name">ボドゲ広場</p>
+      <p class="author-bio">このサイトで遊べるゲームを、自分たちで解析して書いています。計算結果の数字は、すべて公開しているプログラムの出力です。先行研究は、本文に出どころを書いています。読み切れなかったものは、読み切れなかったと書いています。</p>
+    </div>
+
+    <div class="related">
+      <p class="related-title">関連記事</p>
+      <div class="related-list">
+        <a class="related-link" href="/blog/fanorona-complete-analysis.html">ファノロナの解析</a>
+        <a class="related-link" href="/blog/konane-complete-analysis.html">コナネの解析</a>
+        <a class="related-link" href="/blog/two-player-online-boardgame.html">2人で遊べる無料ゲーム</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- site-nav -->
+  <nav class="site-nav">
+      <div class="site-nav-col">
+        <p>収録ゲーム</p>
+        <a href="/games/bomb">BOMB</a>
+        <a href="/games/pig-tail">ぶたのしっぽ</a>
+        <a href="/games/keiba">バーチャル競馬</a>
+        <a href="/games/page-one">ページワン</a>
+        <a href="/games/coup">謀略</a>
+        <a href="/games/shinkei">神経衰弱</a>
+        <a href="/games/koikoi">花札 こいこい</a>
+        <a href="/games/reversi">リバーシ</a>
+        <a href="/games/mancala">マンカラ</a>
+        <a href="/games/morris">ナインメンズモリス</a>
+        <a href="/games/backgammon">バックギャモン</a>
+        <a href="/games/kabe">かべで通せんぼ</a>
+        <a href="/games/kaisen">海戦ゲーム</a>
+        <a href="/games/shimabiraki">しまびらき</a>
+        <a href="/games/machinami">まちなみタイル</a>
+        <a href="/games/chaturanga">チャトランガ</a>
+        <a href="/games/brazilian">ブラジル式チェッカー</a>
+        <a href="/games/tablut">タブルート</a>
+        <a href="/games/chinesecheckers">チャイニーズチェッカー</a>
+        <a href="/games/dominoes">ドミノ</a>
+        <a href="/games/minibridge">ミニブリッジ</a>
+        <a href="/games/twotenjack">ツーテンジャック</a>
+        <a href="/games/goninkan">ゴニンカン</a>
+        <a href="/games/casino">カシノ</a>
+        <a href="/games/crazyeights">クレイジーエイト</a>
+        <a href="/games/ur">ウルのゲーム</a>
+        <a href="/games/baghchal">バグチャル</a>
+        <a href="/games/musashi">十六むさし</a>
+        <a href="/games/janggi">チャンギ</a>
+        <a href="/games/makruk">マークルック</a>
+        <a href="/games/daut">ダウト</a>
+        <a href="/games/fiftyone">51</a>
+        <a href="/games/pinochle">ピノクル</a>
+        <a href="/games/hanaawase">花合わせ</a>
+        <a href="/games/liarsdice">ライアーズダイス</a>
+        <a href="/games/surakarta">スラカルタ</a>
+        <a href="/games/fanorona">ファノロナ</a>
+        <a href="/games/asalto">アサルト</a>
+        <a href="/games/threemorris">スリーメンズモリス</a>
+        <a href="/games/ludo">ルドー</a>
+        <a href="/games/sevenbridge">セブンブリッジ</a>
+        <a href="/games/poker">ドローポーカー</a>
+        <a href="/games/whist">ホイスト</a>
+        <a href="/games/oichokabu">おいちょかぶ</a>
+        <a href="/games/chinchiro">チンチロリン</a>
+        <a href="/games/xiangqi">中国象棋</a>
+        <a href="/games/jungle">闘獣棋</a>
+        <a href="/games/renju">連珠</a>
+        <a href="/games/konane">コナネ</a>
+        <a href="/games/pachisi">パチーシ</a>
+        <a href="/games/napoleon">ナポレオン</a>
+        <a href="/games/euchre">ユーカー</a>
+        <a href="/games/cribbage">クリベッジ</a>
+        <a href="/games/gofish">ゴーフィッシュ</a>
+        <a href="/games/dobon">ドボン</a>
+        <a href="/games/chess">チェス</a>
+        <a href="/games/shogi">将棋</a>
+        <a href="/games/checkers">チェッカー</a>
+        <a href="/games/go9">9路囲碁</a>
+        <a href="/games/hasami">はさみ将棋</a>
+        <a href="/games/tenohira">てのひら将棋</a>
+        <a href="/games/hearts">ハーツ</a>
+        <a href="/games/spades">スペード</a>
+        <a href="/games/ginrummy">ジンラミー</a>
+        <a href="/games/speed">スピード</a>
+        <a href="/games/minishogi">ミニ将棋</a>
+        <a href="/games/obake">おばけ合戦</a>
+        <a href="/games/blokus">かどつなぎ</a>
+        <a href="/games/hex">ヘックス</a>
+        <a href="/games/connect4">四目並べ</a>
+        <a href="/games/gomoku">五目並べ</a>
+        <a href="/games/marubatsu">まるばつ</a>
+        <a href="/games/daifugo">大富豪</a>
+        <a href="/games/babanuki">ババ抜き</a>
+        <a href="/games/sevens">7並べ</a>
+        <a href="/games/sugoroku">すごろく</a>
+        <a href="/games/poko-light">ポコっとライト</a>
+        <a href="/games/solitaire">ソリティア</a>
+        <a href="/games/hitblow">ヒットアンドブロー</a>
+        <a href="/games/yacht">ヤッツィー</a>
+        <a href="/games/blackjack">ブラックジャック</a>
+        <a href="/games/tripeaks">トライピークス</a>
+        <a href="/games/pyramid">ピラミッド</a>
+        <a href="/games/picross">お絵かきロジック</a>
+        <a href="/games/15puzzle">15パズル</a>
+        <a href="/games/2048">2048</a>
+        <a href="/games/mine">マインスイーパ</a>
+        <a href="/games/sudoku">ナンプレ</a>
+        <a href="/games/freecell">フリーセル</a>
+        <a href="/games/spider">スパイダーソリティア</a>
+        <a href="/games/neko">ねこさがし</a>
+      </div>
+      <div class="site-nav-col">
+        <p>ゲームを探す</p>
+        <a href="/list/">収録ゲーム一覧</a>
+        <a href="/list/hitori">ひとりで遊べる</a>
+        <a href="/list/minna">みんなで遊べる</a>
+        <a href="/list/online">オンライン対戦</a>
+        <a href="/list/trump">トランプゲーム</a>
+        <a href="/list/party">ブラフ・パーティー</a>
+      </div>
+      <div class="site-nav-col">
+        <p>ルール・攻略</p>
+        <a href="/blog/daifugo-rules.html">大富豪のルール完全ガイド</a>
+        <a href="/blog/sevens-rules.html">7並べのルールと勝ち方</a>
+        <a href="/blog/babanuki-rules.html">ババ抜きのルールとコツ</a>
+        <a href="/blog/pageone-rules.html">ページワンのルール</a>
+        <a href="/blog/trump-games-guide.html">トランプゲームの選び方</a>
+        <a href="/blog/friends-online-boardgame.html">友達と遊ぶ方法</a>
+        <a href="/blog/hitori-himatsubushi-game.html">ひとりの暇つぶしゲーム14選</a>
+      </div>
+      <div class="site-nav-col">
+        <p>サイト情報</p>
+        <a href="/research">研究室</a>
+        <a href="/blog/">ブログ</a>
+        <a href="/about">企業情報</a>
+        <a href="/privacy-policy">プライバシーポリシー</a>
+        <a href="/terms">利用規約</a>
+        <a href="/contact">お問い合わせ</a>
+      </div>
+  </nav>
+  <!-- /site-nav -->
+  <footer>
+    <p class="footer-logo">ボドゲ広場</p>
+    <div class="footer-links">
+      <a href="/">トップ</a>
+      <a href="/blog/">ブログ</a>
+      <a href="/about">運営者情報</a>
+      <a href="/privacy-policy">プライバシーポリシー</a>
+      <a href="/terms">利用規約</a>
+      <a href="/contact">お問い合わせ</a>
+    </div>
+    <p class="footer-copy">© 2026 ボドゲ広場</p>
+  </footer>
+</body>
+</html>

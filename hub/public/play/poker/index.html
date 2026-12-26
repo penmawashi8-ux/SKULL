@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<!-- ゲーム本体（iframe埋め込み用）。SEO上の正規ページは /games/poker 側。 -->
+<meta name="robots" content="noindex" />
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+<title>ドローポーカー｜ボドゲ広場</title>
+<link rel="stylesheet" href="/play/lib/cardtable.css">
+<style>
+.fr { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; } .fr .seat { min-width: 0; padding: 4px 2px; } .seat.oya { border-color: #c1352f; border-width: 3px; } .tag { display: inline-block; font-style: normal; font-size: 10px; font-weight: 900; background: #c1352f; color: #fff; border-radius: 6px; padding: 0 5px; margin-right: 3px; vertical-align: 1px; } .su { display: inline-block; width: 14px; height: 14px; vertical-align: -2px; margin: 0 1px; } .su svg { width: 100%; height: 100%; fill: currentColor; } .s1, .s2 { color: #c1352f; } .backs { display: flex; justify-content: center; margin-top: 5px; min-height: 34px; padding-left: 8px; } .backs .ct { margin-left: -8px; } .ct.tiny { width: 24px; font-size: 11px; border-width: 1.5px; border-radius: 3px; } .ct.tiny svg { margin-top: 0; } .mg { white-space: nowrap; } .mg .ct.tiny { width: 21px; font-size: 10px; } .seat.off { opacity: .55; } .seat.win { background: #ffd273; } .seat .st { font-weight: 900; font-size: 11px; } .seat .st.y { color: #b3261e; }
+.mebar { display: flex; align-items: center; gap: 8px; margin-top: 14px; } .mebar .seat { flex: 1; } .wt { flex: 1; text-align: center; font-size: 12px; font-weight: 700; } .wt b { display: block; font-size: 17px; } #hand { grid-template-columns: repeat(5, 1fr); max-width: 340px; margin: 0 auto; } #hand .ct { max-width: 62px; font-size: 24px; } #acts { flex-wrap: wrap; }
+</style>
+</head>
+<body>
+<!-- 画面は /play/lib/cardtable.js が組み立てる。ルールとCPUは engine.js -->
+<!-- あそびかた（/play/lib/rules.js が読む） -->
+<template id="rules-body">
+<p class="goal">5枚で役を作り、<b>勝負するか、おりるか</b>を選びます。お金もチップも使いません。8回の点の合計で競います。</p>
+  <h3>すすめかた</h3>
+  <ol>
+    <li>4人に5枚ずつ配ります。親の次の人から順に、いらない札を<b>1回だけ</b>取りかえます。何枚でもかまいません。</li>
+    <li>何枚かえたかは、みんなに見えます。</li>
+    <li>順番に「<b>勝負</b>」か「<b>おりる</b>」を言います。</li>
+    <li>「勝負」と言った人だけで手札をくらべ、いちばん強い人が勝ちです。</li>
+  </ol>
+  <h3>点</h3>
+  <ul>
+    <li>おりた人は<b>−1点</b>。勝負して負けた人は<b>−2点</b>。その点が全部、勝った人に入ります。</li>
+    <li>ほかの3人がおりたら、親は何もしなくても勝ちです。</li>
+  </ul>
+  <h3>役（強い順）</h3>
+  <ul>
+    <li><b>ロイヤルストレートフラッシュ</b>：同じマークの A・K・Q・J・10</li>
+    <li><b>ストレートフラッシュ</b>：同じマークで、続く5枚</li>
+    <li><b>フォーカード</b>：同じ数が4枚</li>
+    <li><b>フルハウス</b>：同じ数が3枚と2枚</li>
+    <li><b>フラッシュ</b>：同じマークが5枚</li>
+    <li><b>ストレート</b>：続く5枚</li>
+    <li><b>スリーカード</b>：同じ数が3枚</li>
+    <li><b>ツーペア</b>：同じ数の2枚が2組</li>
+    <li><b>ワンペア</b>：同じ数が2枚</li>
+  </ul>
+  <h3>同じ役のとき</h3>
+  <ul>
+    <li>役の数が大きいほうの勝ち。数は A がいちばん強く、2 がいちばん弱いです。それも同じなら、残りの札でくらべます。</li>
+    <li>全部同じなら、いちばん大事な札のマークで、スペード、ハート、ダイヤ、クラブの順に決めます。</li>
+  </ul>
+</template>
+
+<script src="/play/lib/icons.js"></script>
+<script src="/play/lib/sfx.js"></script>
+<script src="/play/lib/peerjs.min.js"></script>
+<script src="/play/lib/p2p.js"></script>
+<script src="/play/lib/resume.js"></script>
+<script src="/play/lib/cardtable.js"></script>
+<script src="/play/poker/engine.js"></script>
+<script>
+(() => {
+  'use strict';
+  const E = window.Poker;
+  const esc = (t) => String(t).replace(/[&<>"]/g, ''), RK = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'], SN = ['スペード', 'ハート', 'ダイヤ', 'クラブ'], ico = (x, s) => '<i class="su s' + s + '">' + x.suitSvg(s) + '</i>';
+  const on = (x, p) => (x.phase === 'play' && !x.holding && x.S.ph !== 'end' && (E.actors(x.S).includes(p) || (!E.actors(x.S).length && x.S.turn === p)) ? ' on' : ''), others = (x) => Array.from({ length: E.n - 1 }, (_, i) => (x.me + i + 1) % E.n), sg = (v) => (v > 0 ? '+' + v : v < 0 ? '−' + -v : '0');
+  const who = (x, p) => (p === x.me ? 'あなた' : x.names[p]);
+
+  const open = (S) => S.ph === 'end', role = (h) => E.NAME[E.cat(h)], shown = (S, p) => open(S) && S.go[p] === 1 && !S.sum.alone;
+  const seat = (x, p) => { const S = x.S; return '<div class="seat' + on(x, p) + (S.d === p ? ' oya' : '') + (S.go[p] === -1 ? ' off' : '') + (open(S) && S.sum.w === p ? ' win' : '') + '">' + (S.d === p ? '<i class="tag">親</i>' : '') + esc(x.names[p]) + '<small>' + sg(S.sc[p]) + '点・' + (S.dr[p] < 0 ? 'まだ' : S.dr[p] + '枚かえた') + '</small><small class="st ' + (S.go[p] === 1 ? 'y' : '') + '">' + (S.go[p] === 1 ? '勝負' : S.go[p] === -1 ? 'おりた' : '') + (shown(S, p) ? '：' + role(S.h[p]) : '') + '&nbsp;</small></div>'; };
+  const res = (x) => { const m = x.S.sum; return '<table class="sumtable"><tr><th></th><th>手札</th><th>この回</th><th>合計</th></tr>' + [0, 1, 2, 3].map((p) => '<tr' + (p === x.me ? ' class="me"' : '') + '><td>' + esc(x.names[p]) + '</td><td class="mg">' + (shown(x.S, p) || p === x.me ? x.S.h[p].map((c) => x.card(c, { cls: 'tiny' })).join('') + '<br /><small>' + role(x.S.h[p]) + (x.S.go[p] === -1 ? '（おりた）' : '') + '</small>' : '<small>' + (x.S.go[p] === -1 ? 'おりた' : 'ひとりだけ残った') + '</small>') + '</td><td>' + sg(m.add[p]) + '</td><td>' + sg(x.S.sc[p]) + '</td></tr>').join('') + '</table>'; };
+  const kind = (x) => { const m = x.S.sum; return who(x, m.w) + (m.w === x.me ? 'の勝ち！' : 'の勝ち') + (m.alone ? '（ほかはおりました）' : '（' + role(x.S.h[m.w]) + '）'); };
+  BGCards({
+    id: 'poker', en: 'Draw Poker', title: 'ドローポーカー', sub: '1回だけ取りかえて、勝負か、おりるか。<br />お金もチップも使わない、4人のポーカーです。',
+    engine: E, levels: ['よわい', 'ふつう', 'つよい'],
+    options: [{ key: 'long', name: '16回勝負', tag: '長めの勝負', def: false, desc: '8回ではなく、16回の合計で競います。' }],
+    board(x) { const S = x.S, me = x.me; return '<div class="fr">' + others(x).map((p) => '<div>' + seat(x, p) + '<div class="backs">' + S.h[p].map((c) => (shown(S, p) ? x.card(c, { cls: 'tiny' }) : x.card(-1, { cls: 'sm' }))).join('') + '</div></div>').join('') + '</div><div class="mebar">' + seat(x, me) + '<div class="wt">いまの手<b>' + role(S.h[me]) + '</b></div></div>'; },
+    hand: (x) => x.S.h[x.me].map((c) => x.card(c, { key: c, cls: x.sel.includes(String(c)) ? 'sel' : '' })).join(''),
+    acts: (x) => (!x.can ? [] : x.S.ph === 'draw' ? [{ k: 'go', t: x.sel.length ? x.sel.length + '枚とりかえる' : 'とりかえない', go: true }] : [{ k: 'y', t: '勝負', go: true }, { k: 'n', t: 'おりる（−1点）' }]),
+    press(x, k) { if (k === 'go') return { move: 'd' + x.sel.join() }; if (k === 'y' || k === 'n') return { move: k }; if (x.S.ph !== 'draw') return { bad: '「勝負」か「おりる」を選んでください' }; return { sel: x.sel.includes(k) ? x.sel.filter((z) => z !== k) : x.sel.concat([k]) }; },
+    say(x) { const S = x.S, a = S.act, n = x.names[S.turn]; if (open(S)) return kind(x); const w = a && a[0] !== x.me ? x.names[a[0]] + (a[1] === 'd' ? 'は' + (a[2] ? a[2] + '枚かえました。' : 'かえませんでした。') : a[1] === 'y' ? 'は「勝負」。' : 'はおりました。') : ''; return x.can ? w + (S.ph === 'draw' ? 'いらない札を選んでください' : '勝負しますか？') : w + n + 'の番です'; },
+    hold: (S, was) => (S.ph === 'end' ? 2400 : 0), sound: (a, S, p, m) => (p < 0 ? 'deal' : S.ph === 'end' ? 'collect' : m === 'n' ? 'pick' : 'place'), wait: () => 950,
+    summary: (x) => (open(x.S) ? { title: kind(x), html: res(x) } : null), finalHtml: (r, x, table) => res(x) + table(r),
+    note: (x) => x.S.deal + 1 + '/' + E.rounds(x.opt) + '回目。おりると−1点、勝負して負けると−2点です。',
+  });
+})();
+</script>
+<!-- 駄菓子屋レトロ: もとの指定を後ろから塗り替える -->
+<style>:root{--g-strong:#1f5f4a;--g-on:#ffffff;--g-pale:#cdeadb}</style>
+<link rel="stylesheet" href="/play/lib/theme-b.css">
+<script src="/play/lib/fit.js"></script>
+<script src="/play/lib/icons-auto.js"></script>
+<script src="/play/lib/rules.js"></script>
+</body>
+</html>

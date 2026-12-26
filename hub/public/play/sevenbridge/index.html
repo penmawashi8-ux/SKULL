@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<!-- ゲーム本体（iframe埋め込み用）。SEO上の正規ページは /games/sevenbridge 側。 -->
+<meta name="robots" content="noindex" />
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+<title>セブンブリッジ｜ボドゲ広場</title>
+<link rel="stylesheet" href="/play/lib/cardtable.css">
+<style>
+.fr { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; } .fr .seat { min-width: 0; padding: 4px 2px; } .seat.oya { border-color: #c1352f; border-width: 3px; } .tag { display: inline-block; font-style: normal; font-size: 10px; font-weight: 900; background: #c1352f; color: #fff; border-radius: 6px; padding: 0 5px; margin-right: 3px; vertical-align: 1px; } .su { display: inline-block; width: 14px; height: 14px; vertical-align: -2px; margin: 0 1px; } .su svg { width: 100%; height: 100%; fill: currentColor; } .s1, .s2 { color: #c1352f; } .mid { display: flex; justify-content: center; gap: 22px; margin: 10px 0 6px; text-align: center; } .mid small { display: block; font-size: 11px; font-weight: 700; margin-top: 3px; } .mid .cl .ct { box-shadow: 0 0 0 4px #f0b429; }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; min-height: 62px; padding: 6px; border-radius: 12px; background: rgba(37, 107, 143, .15); margin-bottom: 8px; align-content: flex-start; } .ml { display: inline-block; text-align: center; padding: 3px 4px; border: 2px solid transparent; border-radius: 8px; background: rgba(255, 250, 240, .7); font: inherit; color: inherit; } .ml small { display: block; font-size: 10px; font-weight: 700; } .ml.can { border-color: #f0b429; background: #fff0c4; cursor: pointer; } .mc { display: inline-flex; gap: 1px; } .no { font-size: 12px; margin: auto; } .ct.tiny { width: 23px; font-size: 11px; border-width: 1.5px; border-radius: 3px; } .ct.tiny svg { margin-top: 0; } .mg .ct.tiny { width: 20px; font-size: 10px; } #acts { flex-wrap: wrap; } #acts .ctl-btn { flex: 1 1 28%; }
+</style>
+</head>
+<body>
+<!-- 画面は /play/lib/cardtable.js が組み立てる。ルールとCPUは engine.js -->
+<!-- あそびかた（/play/lib/rules.js が読む） -->
+<template id="rules-body">
+<p class="goal">手札を組にして、先に無くした人が上がりです。残った札が点になるので、<b>合計の点が少ない人</b>の勝ちです。</p>
+  <h3>すすめかた</h3>
+  <ol>
+    <li>4人に7枚ずつ配ります。自分の番に、山から1枚引き（自動です）、1枚捨てます。</li>
+    <li>捨てる前に、手札の組を場に出せます。組は、<b>同じ数を3枚以上</b>か、<b>同じマークで続く数を3枚以上</b>です。</li>
+    <li>1回でも組を出した人は、場にある組（人のものでもよい）に、合う札を<b>付け札</b>できます。</li>
+    <li>手札が無くなったら上がりです。</li>
+  </ol>
+  <h3>7は特別</h3>
+  <ul>
+    <li>7は、<b>1枚だけ</b>でも出せます。「6・7」「7・8」や、7が2枚の、<b>2枚の組</b>も出せます。</li>
+    <li>そのかわり、だれかが上がったときに7を持っていると、点が<b>2倍</b>になります。</li>
+  </ul>
+  <h3>ポンとチー</h3>
+  <ul>
+    <li><b>ポン</b>：だれかが捨てた札と同じ数を2枚持っていれば、もらって組を出せます。</li>
+    <li><b>チー</b>：<b>すぐ前の人</b>が捨てた札と、手札2枚で続く数になるとき、もらって組を出せます。ポンのほうが先です。</li>
+    <li>はじめの1周は、どちらもできません。</li>
+  </ul>
+  <h3>点</h3>
+  <ul>
+    <li>A・10・J・Q・K は10点、ほかは数字どおりです。</li>
+    <li>それまで何も出していなかった人が、<b>いきなり全部出して上がる</b>と、ほかの3人の点は2倍になります。</li>
+    <li>4回の合計で競います。</li>
+  </ul>
+  <h3>このサイトの決まり</h3>
+  <ul>
+    <li>Q・K・A と A・2・3 は続きます。K・A・2 は続きません。</li>
+    <li>山が無くなったら、捨て札を1度だけ切り直します。もう一度無くなったら、そこで点を数えます。</li>
+    <li>組や付け札だけで手札が無くなったときは、捨てずに上がれます。</li>
+  </ul>
+</template>
+
+<script src="/play/lib/icons.js"></script>
+<script src="/play/lib/sfx.js"></script>
+<script src="/play/lib/peerjs.min.js"></script>
+<script src="/play/lib/p2p.js"></script>
+<script src="/play/lib/resume.js"></script>
+<script src="/play/lib/cardtable.js"></script>
+<script src="/play/sevenbridge/engine.js"></script>
+<script>
+(() => {
+  'use strict';
+  const E = window.SevenBridge;
+  const esc = (t) => String(t).replace(/[&<>"]/g, ''), RK = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'], SN = ['スペード', 'ハート', 'ダイヤ', 'クラブ'], ico = (x, s) => '<i class="su s' + s + '">' + x.suitSvg(s) + '</i>';
+  const on = (x, p) => (x.phase === 'play' && !x.holding && x.S.ph !== 'end' && (E.actors(x.S).includes(p) || (!E.actors(x.S).length && x.S.turn === p)) ? ' on' : ''), others = (x) => Array.from({ length: E.n - 1 }, (_, i) => (x.me + i + 1) % E.n), sg = (v) => (v > 0 ? '+' + v : v < 0 ? '−' + -v : '0');
+  const who = (x, p) => (p === x.me ? 'あなた' : x.names[p]);
+  let order = 0;
+  const open = (S) => S.ph === 'end', seat = (x, p) => { const S = x.S; return '<div class="seat' + on(x, p) + '">' + esc(x.names[p]) + '<small>手札 ' + S.h[p].length + '・' + S.sc[p] + '点' + (S.open[p] ? '' : '<br />まだ出していない') + '</small></div>'; };
+  const cs = (x) => x.sel.map(Number), lay = (x) => (x.can && x.S.ph === 'play' && x.sel.length === 1 && x.S.open[x.me] ? x.S.tab.map((t, i) => (E.fits(t, +x.sel[0]) ? i : -1)).filter((i) => i >= 0) : []);
+  const res = (x) => { const m = x.S.sum; return '<table class="sumtable"><tr><th></th><th>残った札</th><th>この回</th><th>合計</th></tr>' + [0, 1, 2, 3].map((p) => '<tr' + (p === x.me ? ' class="me"' : '') + '><td>' + esc(x.names[p]) + (m.w === p ? '<br /><small>上がり</small>' : '') + '</td><td class="mg">' + x.S.h[p].map((c) => x.card(c, { cls: 'tiny' })).join('') + '</td><td>' + m.add[p] + (m.w !== p && (m.sev[p] || m.first) ? '<br /><small>' + (m.sev[p] ? '7あり2倍' : '') + (m.sev[p] && m.first ? '・' : '') + (m.first ? 'いきなり2倍' : '') + '</small>' : '') + '</td><td>' + x.S.sc[p] + '</td></tr>').join('') + '</table>'; };
+  const kindT = (x) => { const m = x.S.sum; return m.w < 0 ? '山が無くなりました' : who(x, m.w) + (m.w === x.me ? 'の上がり！' : 'が上がりました') + (m.first ? 'いきなり全部！' : ''); };
+  BGCards({
+    id: 'sevenbridge', en: 'Seven Bridge', title: 'セブンブリッジ', sub: '7は1枚で出せる。でも持ったままだと2倍。<br />日本生まれの、手札を無くすトランプです。4人で遊びます。',
+    engine: E, levels: ['よわい', 'ふつう', 'つよい'], keepSel: (sel, S, me) => sel.filter((c) => S.h[me].includes(+c)),
+    options: [{ key: 'long', name: '8回勝負', tag: '長めの勝負', def: false, desc: '4回ではなく、8回の合計で競います。' }],
+    board(x) {
+      const S = x.S, L = lay(x), t = S.disc[S.disc.length - 1];
+      return '<div class="fr">' + others(x).map((p) => seat(x, p)).join('') + '</div><div class="mid"><div>' + x.card(-1, {}) + '<small>山 ' + S.pile.length + '枚</small></div><div class="' + (S.ph === 'claim' ? 'cl' : '') + '">' + (t === undefined ? '<span class="ct none"></span>' : x.card(t, {})) + '<small>' + (S.from >= 0 ? esc(who(x, S.from)) + 'の捨て札' : 'はじめの札') + '</small></div></div><div class="tabs">' + (S.tab.length ? S.tab.map((m, i) => '<' + (L.includes(i) ? 'button data-k="t' + i + '" class="ml can"' : 'span class="ml"') + '><span class="mc">' + m.c.map((c) => x.card(c, { cls: 'tiny' })).join('') + '</span><small>' + esc(who(x, m.by)) + '</small></' + (L.includes(i) ? 'button' : 'span') + '>').join('') : '<small class="no">まだ、だれも組を出していません</small>') + '</div>' + seat(x, x.me);
+    },
+    hand: (x) => x.S.h[x.me].slice().sort(order ? E.by2 : E.by).map((c) => x.card(c, { key: c, cls: (x.sel.includes(String(c)) ? 'sel' : '') + (c === x.S.got && x.S.turn === x.me && x.S.ph === 'play' ? ' ok' : '') })).join(''),
+    acts(x) {
+      const S = x.S; if (!x.can) return []; if (S.ph === 'claim') { const nm = (a) => a.map((c) => RK[E.rk(c)]).join('・'); return (E.pon(S, x.me) ? [{ k: 'P', t: 'ポン', go: true }] : []).concat(E.chis(S, x.me).map((a) => ({ k: 'C' + a.join(), t: 'チー（' + nm(a) + 'と）', go: true })), [{ k: 'no', t: 'もらわない' }]); }
+      const a = cs(x), k = a.length ? E.kind(a) : null; return [{ k: 'meld', t: '組を出す', go: !!k, off: !k }, { k: 'drop', t: '捨てる', go: a.length === 1 && !k, off: a.length !== 1 }, { k: 'sort', t: order ? 'マーク順' : '数の順' }];
+    },
+    press(x, k) {
+      const S = x.S; if (k === 'sort') { order ^= 1; return { sel: x.sel }; } if (S.ph === 'claim') return E.ok(S, x.me, k) ? { move: k } : { bad: 'ポンかチーをするか、選んでください' }; const a = cs(x);
+      if (k === 'meld') return { move: 'm' + a.join() }; if (k === 'drop') return { move: 'x' + a[0] }; if (k[0] === 't') return { move: 'a' + a[0] + '>' + k.slice(1) }; return { sel: x.sel.includes(k) ? x.sel.filter((z) => z !== k) : x.sel.concat([k]) };
+    },
+    say(x) {
+      const S = x.S, a = S.act, n = x.names[S.turn]; if (open(S)) return kindT(x); let w = ''; if (a && a[0] !== undefined) { const q = a[0] < 0 ? S.turn : a[0], z = who(x, q); if (a[1] === 'P' || a[1] === 'C') w = z + 'が' + (a[1] === 'P' ? 'ポン！ ' : 'チー！ '); else if (q !== x.me) w = a[1] === 'm' ? z + 'が組を出しました。' : a[1] === 'a' ? z + 'が付け札。' : ''; }
+      if (S.ph === 'claim') return x.can ? x.cname(E.top(S)) + 'をもらえます' : 'もらう人がいるか、待っています'; if (S.ph === 'draw') return n + 'の番です'; if (!x.can) return w + n + 'の番です'; const c = cs(x); return w + (c.length > 1 && !E.kind(c) ? 'その札では組になりません' : lay(x).length ? '光っている組に付けられます' : c.length ? '組を出すか、1枚捨てます' : '札を選んでください');
+    },
+    hold: (S) => (S.ph === 'end' ? 1700 : S.act && (S.act[1] === 'P' || S.act[1] === 'C') ? 900 : 0), sound: (a, S, p, m) => (m === 'd' ? 'pick' : m === 'next' ? 'deal' : m === 'no' ? '' : S.ph === 'end' || /^[PCma]/.test(m) ? 'collect' : 'place'), wait: (l, S) => (S.ph === 'claim' ? 450 : 720),
+    summary: (x) => (open(x.S) ? { title: kindT(x), html: res(x) } : null), finalHtml: (r, x, table) => res(x) + table(r),
+    note: (x) => x.S.deal + 1 + '/' + E.rounds(x.opt) + '回目。点は少ないほうが勝ちです。緑のふちは、いま引いた札です。',
+  });
+})();
+</script>
+<!-- 駄菓子屋レトロ: もとの指定を後ろから塗り替える -->
+<style>:root{--g-strong:#256b8f;--g-on:#ffffff;--g-pale:#cde6f1}</style>
+<link rel="stylesheet" href="/play/lib/theme-b.css">
+<script src="/play/lib/fit.js"></script>
+<script src="/play/lib/icons-auto.js"></script>
+<script src="/play/lib/rules.js"></script>
+</body>
+</html>

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<!-- ゲーム本体（iframe埋め込み用）。SEO上の正規ページは /games/oichokabu 側。 -->
+<meta name="robots" content="noindex" />
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+<title>おいちょかぶ｜ボドゲ広場</title>
+<link rel="stylesheet" href="/play/lib/cardtable.css">
+<style>
+.fr { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; } .fr .seat { min-width: 0; padding: 4px 2px; } .seat.oya { border-color: #c1352f; border-width: 3px; } .tag { display: inline-block; font-style: normal; font-size: 10px; font-weight: 900; background: #c1352f; color: #fff; border-radius: 6px; padding: 0 5px; margin-right: 3px; vertical-align: 1px; } .hk { display: inline-block; position: relative; width: 34px; line-height: 0; border-radius: 6px; } .hk svg { width: 100%; aspect-ratio: 60 / 96; display: block; } .hk b { display: block; font-size: 14px; line-height: 1.3; text-align: center; min-height: 18px; } .hd { display: flex; justify-content: center; gap: 3px; margin-top: 6px; min-height: 73px; } .wd { font-size: 12px; font-weight: 700; text-align: center; margin: 2px 0 0; min-height: 34px; line-height: 1.4; } .wd span { font-size: 15px; font-weight: 900; } .pl1 { color: #1f6b4f; } .mi1 { color: #b3261e; }
+.pl.mine { margin-top: 8px; padding: 10px; border-radius: 12px; background: rgba(163, 36, 59, .12); } .mine .seat { max-width: 200px; margin: 0 auto; } .mine .hk { width: 66px; } .mine .hk b { font-size: 20px; } .mine .hd { gap: 8px; min-height: 134px; } .mine .wd { font-size: 16px; min-height: 24px; } .mine .wd span { font-size: 19px; margin-left: 8px; } #hand.hidden { display: none; } @media (max-width: 345px) { .hk { width: 27px; } }
+</style>
+</head>
+<body>
+<!-- 画面は /play/lib/cardtable.js が組み立てる。ルールとCPUは engine.js -->
+<!-- あそびかた（/play/lib/rules.js が読む） -->
+<template id="rules-body">
+<p class="goal">札の数を足して、<b>1の位が9</b>に近い人の勝ちです。親と、3人の子が1対1でくらべます。お金は使わず、点だけで競います。</p>
+  <h3>すすめかた</h3>
+  <ol>
+    <li>花札の1月から10月までの40枚を使います。<b>月の数</b>が、その札の数です。</li>
+    <li>2枚ずつ配ります。たとえば 8 と 5 なら 13 なので、1の位の<b>3</b>です。</li>
+    <li>子から順に、もう1枚引くかを決めます。<b>3以下なら必ず引き、7以上なら引けません</b>。4・5・6のときだけ、自分で選べます。</li>
+    <li>3枚目は、みんなに見えるように置きます。最後に親が引くかを決め、全員の札を開けます。</li>
+  </ol>
+  <h3>勝ち負けと点</h3>
+  <ul>
+    <li>9がいちばん強く、0がいちばん弱いです。勝った子は親から<b>1点</b>もらい、負けた子は親に<b>1点</b>わたします。同じ数なら引き分けです。</li>
+    <li><b>アラシ</b>（3枚とも同じ数）：9よりも強く、<b>3点</b>。3が3枚なら<b>5点</b>。</li>
+    <li><b>シッピン</b>（子の、はじめの2枚が4と1）：その場で勝ち。<b>2点</b>。</li>
+    <li><b>クッピン</b>（親の、はじめの2枚が9と1）：その場で親の勝ち。3人から<b>2点</b>ずつ。シッピンにも勝ちます。</li>
+  </ul>
+  <h3>このサイトの決まり</h3>
+  <ul>
+    <li>親は1回ごとに、左どなりへ回ります。12回の合計で競います。</li>
+    <li>役の点は、土地によってちがいます。ここでは上のとおりに決めました。</li>
+  </ul>
+</template>
+
+<script src="/play/lib/icons.js"></script>
+<script src="/play/lib/sfx.js"></script>
+<script src="/play/lib/peerjs.min.js"></script>
+<script src="/play/lib/p2p.js"></script>
+<script src="/play/lib/resume.js"></script>
+<script src="/play/lib/hana.js"></script>
+<script src="/play/lib/cardtable.js"></script>
+<script src="/play/oichokabu/engine.js"></script>
+<script>
+(() => {
+  'use strict';
+  const E = window.OichoKabu;
+  const esc = (t) => String(t).replace(/[&<>"]/g, ''), RK = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'], SN = ['スペード', 'ハート', 'ダイヤ', 'クラブ'], ico = (x, s) => '<i class="su s' + s + '">' + x.suitSvg(s) + '</i>';
+  const on = (x, p) => (x.phase === 'play' && !x.holding && x.S.ph !== 'end' && (E.actors(x.S).includes(p) || (!E.actors(x.S).length && x.S.turn === p)) ? ' on' : ''), others = (x) => Array.from({ length: E.n - 1 }, (_, i) => (x.me + i + 1) % E.n), sg = (v) => (v > 0 ? '+' + v : v < 0 ? '−' + -v : '0');
+  const who = (x, p) => (p === x.me ? 'あなた' : x.names[p]);
+
+  const YOMI = ['ブタ', 'ピン', 'ニゾウ', 'サンタ', 'ヨツヤ', 'ゴケ', 'ロッポウ', 'シチケン', 'オイチョ', 'カブ'], open = (S) => S.ph === 'end';
+  const hk = (c, cls) => '<span class="hk ' + (cls || '') + '" aria-label="' + (c < 0 ? '裏の札' : E.num(c)) + '"><svg><use href="#k' + (c < 0 ? 'back' : c) + '"/></svg><b>' + (c < 0 ? '' : E.num(c)) + '</b></span>';
+  const word = (S, p) => { const h = S.h[p]; return E.storm(h) ? 'アラシ' : p === S.d && E.kuppin(h) ? 'クッピン' : p !== S.d && E.shippin(h) ? 'シッピン' : E.sum(h) + '（' + YOMI[E.sum(h)] + '）'; };
+  const see = (x, p) => p === x.me || open(x.S) || x.S.done[p] === 2;
+  const seat = (x, p) => { const S = x.S, m = S.sum; return '<div class="pl' + (p === x.me ? ' mine' : '') + '"><div class="seat' + on(x, p) + (S.d === p ? ' oya' : '') + '">' + (S.d === p ? '<i class="tag">親</i>' : '') + esc(x.names[p]) + '<small>合計 ' + sg(S.sc[p]) + '点</small></div><div class="hd">' + S.h[p].map((c, i) => hk(see(x, p) || i === 2 ? c : -1)).join('') + '</div><p class="wd">' + (see(x, p) ? '<b>' + word(S, p) + '</b>' : S.done[p] ? (S.h[p].length > 2 ? '1枚引いた' : '引かない') : '&nbsp;') + (open(S) ? ' <span class="' + (m.add[p] > 0 ? 'pl1' : m.add[p] < 0 ? 'mi1' : '') + '">' + sg(m.add[p]) + '</span>' : '') + '</p></div>'; };
+  const res = (x) => { const S = x.S, m = S.sum; return '<table class="sumtable"><tr><th></th><th>数</th><th>この回</th><th>合計</th></tr>' + [0, 1, 2, 3].map((p) => '<tr' + (p === x.me ? ' class="me"' : '') + '><td>' + (S.d === p ? '<i class="tag">親</i>' : '') + esc(x.names[p]) + '</td><td>' + word(S, p) + '</td><td>' + sg(m.add[p]) + '</td><td>' + sg(S.sc[p]) + '</td></tr>').join('') + '</table>'; };
+  const kind = (x) => { const v = x.S.sum.add[x.me]; return E.kuppin(x.S.h[x.S.d]) ? '親のクッピン！' : v > 0 ? 'この回は +' + v + '点！' : v < 0 ? 'この回は −' + -v + '点' : 'この回は 0点'; };
+  BGCards({
+    id: 'oichokabu', en: 'Oicho-Kabu', title: 'おいちょかぶ', sub: '足して「9」がいちばん強い、花札の遊び。<br />もう1枚引くか、止めるか。お金は使わず、点だけで競います。',
+    engine: E, levels: ['よわい', 'ふつう', 'つよい'],
+    options: [{ key: 'long', name: '24回勝負', tag: '長めの勝負', def: false, desc: '12回ではなく、24回の合計で競います。' }],
+    board: (x) => '<div class="fr">' + others(x).map((p) => seat(x, p)).join('') + '</div>' + seat(x, x.me), hand: () => '',
+    acts: (x) => (x.can ? [{ k: 'h', t: 'もう1枚引く', go: true }, { k: 's', t: '引かない' }] : []), press: (x, k) => ({ move: k }),
+    say(x) { const S = x.S, a = S.act, f = E.forced(S.h[S.turn]); if (open(S)) return kind(x); if (S.turn === x.me) { const v = E.sum(S.h[x.me]); return x.can ? 'いま ' + v + '。もう1枚引きますか？' : 'いま ' + v + '。' + (f === 'h' ? '3以下なので、必ず引きます' : '7以上なので、引けません'); } return (a && a[0] !== x.me ? x.names[a[0]] + (a[1] === 'h' ? 'は1枚引きました。' : 'は引きませんでした。') : '') + x.names[S.turn] + 'の番です'; },
+    hold: (S) => (S.ph === 'end' ? 2200 : 0), sound: (a, S, p, m) => (m === 'next' ? 'deal' : S.ph === 'end' ? 'collect' : m === 'h' ? 'place' : 'pick'), wait: () => 800,
+    summary: (x) => (open(x.S) ? { title: kind(x), html: res(x) } : null), finalHtml: (r, x, table) => res(x) + table(r),
+    note: (x) => x.S.deal + 1 + '/' + E.rounds(x.opt) + '回目・' + (x.S.d === x.me ? 'あなたが親です。3人とくらべます。' : '親は' + x.names[x.S.d] + 'です。'),
+  });
+})();
+</script>
+<!-- 駄菓子屋レトロ: もとの指定を後ろから塗り替える -->
+<style>:root{--g-strong:#a3243b;--g-on:#ffffff;--g-pale:#f3d9dc}</style>
+<link rel="stylesheet" href="/play/lib/theme-b.css">
+<script src="/play/lib/fit.js"></script>
+<script src="/play/lib/icons-auto.js"></script>
+<script src="/play/lib/rules.js"></script>
+</body>
+</html>

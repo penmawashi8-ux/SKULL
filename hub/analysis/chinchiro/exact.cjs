@@ -1,0 +1,10 @@
+// チンチロリンの正確な計算：216通りの目を全部数えて、親と子の平均の点と、ふり直しの損得を出す
+const E = require('../lib/engine.cjs')('chinchiro', 'Chinchiro'), fs = require('fs'), out = { one: {}, three: {}, pure: {}, free: {} };
+for (const { r, n } of E.ONE) { const k = r.k + (r.k === 'pt' ? r.v : r.k === 'storm' && r.v === 1 ? '1' : ''); out.one[k] = (out.one[k] || 0) + n; } const q = out.one.none / 216; for (const k in out.one) out.three[k] = k === 'none' ? q ** 3 : (out.one[k] / 216) * (1 + q + q * q);
+const pt = (v) => ({ k: 'pt', v, s: v, x: 1 });
+for (const [name, pure] of [['pure', true], ['free', false]]) { const o = out[name]; o.boss = E.boss(3, pure); o.left = [1, 2, 3].map((n) => E.boss(n, pure)); o.keep = {}; for (let v = 1; v < 7; v++) o.keep[v] = -E.vs(pt(v), pure); o.kid = {}; for (let d = 2; d < 6; d++) o.kid[d] = [1, 2, 3].map((n) => E.child(pt(d), n, pure)); }
+// 昔どおりの勝ち・負け・引き分けの割合と、引き分けを数え忘れたときの値
+{ let w = 0, l = 0, d = 0, pw = 0, pl = 0; const all = Object.entries(out.three).map(([k, p]) => [k === 'none' ? E.NONE : E.ONE.find((x) => (x.r.k + (x.r.k === 'pt' ? x.r.v : x.r.k === 'storm' && x.r.v === 1 ? '1' : '')) === k).r, p]); for (const [b, p] of all) for (const [c, u] of all) { const v = -E.pay(c, b); if (v > 0) { w += p * u; pw += p * u * v; } else if (v < 0) { l += p * u; pl -= p * u * v; } else d += p * u; } out.wld = { w, l, d, pw, pl, wrong: (pw - pl) / (w + l), sum: w + l + d }; }
+// 検算：同じ決まりを、さいころをふって2000万回ためす
+{ let a = 777; const R = () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }, roll = () => { for (let i = 0; i < 3; i++) { const r = T[Math.floor(R() * 216)]; if (r.k !== 'none') return r; } return E.NONE; }, T = []; for (let x = 1; x < 7; x++) for (let y = 1; y < 7; y++) for (let z = 1; z < 7; z++) T.push(E.read([x, y, z])); let s = 0; const n = 2e7; for (let i = 0; i < n; i++) { const b = roll(); s -= E.pay(roll(), b); } out.sim = { n, v: s / n }; }
+fs.writeFileSync(__dirname + '/exact.json', JSON.stringify(out, null, 1)); console.log(JSON.stringify(out));
