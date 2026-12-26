@@ -207,3 +207,6 @@ footer { border-top: 2px solid var(--ink); background: var(--card); }
 .site-nav-col p { color: var(--ink); font-weight: 700; }
 .site-nav-col a { color: var(--ink-mid); }
 .site-nav-col a:hover { color: var(--ink); text-decoration: underline; }
+
+/* 長いファイル名が、せまい画面からはみ出さないように */
+.article code, li code, p code { overflow-wrap: anywhere; }

@@ -389,7 +389,7 @@ export const games: Game[] = [
     name: 'クレイジーエイト',
     nameEn: 'CRAZY EIGHTS',
     symbol: 'C8',
-    description: '8はいつでも出せて、次のマークを決められる切り札。でも、残すと1枚50点の大やけど。2人だけで読み合う、アメリカ生まれのトランプです。CPU3段階、オンライン対戦対応。',
+    description: '8はいつでも出せて、次のマークを決められる切り札。ほかに出せる札が無くなるまで取っておけるかが勝負です。2人だけで読み合う、アメリカ生まれのトランプです。CPU3段階、オンライン対戦対応。',
     status: 'available',
     url: '/play/crazyeights/',
     accentColor: '#b0452f',

@@ -87,6 +87,17 @@ window.BGP2P = (() => {
     }, BEAT_MS);
     conn.on('close', () => clearInterval(id));
   }
+  // ── 最初の1通を落とさない ──
+  // つながった直後は、待っていた側のほうが先に使える状態になる。そこですぐに送ると、
+  // つないだ側の準備が終わる前に着いて、まれに消える（試験では50回に1回ほど）。
+  // だから、つないだ側が「準備できた」と送り、待っていた側はそれを聞いてから始める。
+  const sayReady = conn => conn.on('open', () => { try { conn.send({ __p2p: 'hi' }); } catch { /* noop */ } });
+  function whenReady(conn, go) {
+    let done = false;
+    const start = () => { if (done || !conn.open) return; done = true; go(); };
+    conn.on('data', d => { if (d && d.__p2p === 'hi') start(); });
+    conn.on('open', () => setTimeout(start, 2000));   // 合図が届かなくても始める
+  }
   // つながりかけのまま固まった相手が、席をふさぎ続けないようにする
   const OPEN_MS = 20000;
   function dropIfStuck(conn, drop) { setTimeout(() => { if (!conn.open) { try { conn.close(); } catch { /* noop */ } drop(); } }, OPEN_MS); }
@@ -94,7 +105,7 @@ window.BGP2P = (() => {
   // 満員の部屋に来た人へ、そう伝えてから切る。だまって切ると、来た人の画面は
   // 「つないでいます…」のまま変わらない。（野良マッチは次の部屋を自分で探すので使わない）
   function refuse(conn) {
-    conn.on('open', () => {
+    whenReady(conn, () => {
       try { conn.send({ __p2p: 'full' }); } catch { /* noop */ }
       setTimeout(() => { try { conn.close(); } catch { /* noop */ } }, 1500);
     });
@@ -119,7 +130,8 @@ window.BGP2P = (() => {
     watch(conn);
     let gone = false;
     const close = () => { if (gone) return; gone = true; if (session.conn === conn) session.conn = null; if (!session.closed && h.onClose) h.onClose(); };
-    conn.on('open', () => h.onConnect && h.onConnect());
+    const go = () => h.onConnect && h.onConnect();
+    if (session.isHost) whenReady(conn, go); else { sayReady(conn); conn.on('open', go); }
     conn.on('data', d => {
       if (!session.isHost && d && d.__p2p === 'full') { giveUpJoin(session, 'この部屋は、もう満員か、始まっています。別の部屋コードで入り直してください。'); return; }
       if (fine(d, session.isHost)) h.onData && h.onData(d);
@@ -215,7 +227,7 @@ window.BGP2P = (() => {
       session.guests.push(conn);
       watch(conn);
       dropIfStuck(conn, () => { if (session.guests[gi] === conn) session.guests[gi] = null; });
-      conn.on('open', () => {
+      whenReady(conn, () => {
         try { conn.send({ __p2p: 'hello' }); } catch { /* noop */ }
         h.onGuestJoin && h.onGuestJoin(gi, session.activeGuests().length);
       });
@@ -286,7 +298,7 @@ window.BGP2P = (() => {
     function open(slot) {
       if (slot >= BOARD || !live()) return;
       const p = peer = new Peer('bgcat-w-' + slot, peerOptions());
-      p.on('connection', c => c.on('open', () => { if (live()) c.send({ here: game }); setTimeout(() => { try { c.close(); } catch { /* noop */ } }, 3000); }));
+      p.on('connection', c => whenReady(c, () => { if (live()) c.send({ here: game }); setTimeout(() => { try { c.close(); } catch { /* noop */ } }, 3000); }));
       p.on('error', e => {
         if (p !== peer) return;
         if (e.type === 'unavailable-id') { drop(); setTimeout(() => open(slot + 1), 400); }   // 先に使っている人がいる
@@ -310,6 +322,7 @@ window.BGP2P = (() => {
       for (let i = 0; i < BOARD; i++) setTimeout(() => {
         if (over) return;
         const c = peer.connect('bgcat-w-' + i, { reliable: true });
+        sayReady(c);
         c.on('data', d => { if (!over && d && typeof d.here === 'string') { h.onFound(d.here); try { c.close(); } catch { /* noop */ } answered(i); } });
         c.on('close', () => answered(i));
       }, i * 200);
@@ -358,6 +371,7 @@ window.BGP2P = (() => {
       peer.on('open', () => {
         if (session.closed) return;
         const conn = peer.connect(slotId(game, ns, slot), { reliable: true });
+        sayReady(conn);
         let gotData = false;
         conn.on('data', d => {
           if (session.closed) return;
@@ -469,6 +483,7 @@ window.BGP2P = (() => {
       peer.on('open', () => {
         if (session.closed) return;
         const conn = peer.connect(slotId(game, ns, slot), { reliable: true });
+        sayReady(conn);
         let gotData = false;
         conn.on('data', d => {
           if (session.closed) return;
