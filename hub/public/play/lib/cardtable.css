@@ -16,7 +16,7 @@ button.ct { cursor: pointer; touch-action: manipulation; }
 .hand { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px 4px; padding: 10px 2px 2px; width: 100%; box-sizing: border-box; }
 .hand .ct { width: 100%; max-width: 54px; justify-self: center; }
 .ctable { width: 100%; background: var(--g-pale); border: 3px solid #4a3524; border-radius: 14px; padding: 10px 8px; box-sizing: border-box; color: #4a3524; }
-.cross { display: grid; grid-template-columns: 1fr 1.25fr 1fr; grid-template-areas: '. t .' 'l c r' '. b .'; gap: 4px; align-items: center; justify-items: center; }
+.cross { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr); grid-template-areas: '. t .' 'l c r' '. b .'; gap: 4px; align-items: center; justify-items: center; }
 .seat { background: #fffaf0; border: 2px solid #4a3524; border-radius: 9px; padding: 4px 8px; font-size: 12px; font-weight: 700; text-align: center; min-width: 74px; line-height: 1.45; box-sizing: border-box; }
 .seat.on { background: #ffd273; }
 .seat small { display: block; font-size: 11px; font-weight: 500; }
@@ -31,3 +31,9 @@ button.ct { cursor: pointer; touch-action: manipulation; }
 .sumtable td:first-child, .sumtable th:first-child { text-align: left; }
 .sumtable tr.me { background: #fff0c4; }
 .ct-act:empty { display: none; }
+
+/* 小さいスマホ：場の札を小さくして、左右の人の点にかぶさらないようにする */
+@media (max-width: 359px) {
+  .cross .trick { width: 110px; } .cross .trick > .ct { width: 35px; font-size: 14px; }
+  .cross .trick > .p0, .cross .trick > .p2 { left: 37px; } .cross .trick > .p1 { left: 0; } .cross .trick > .p3 { right: 0; }
+}
