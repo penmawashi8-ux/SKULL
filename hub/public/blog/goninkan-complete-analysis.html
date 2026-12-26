@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ゴニンカンの「9枚で勝ち」は、ちょうどよい線か｜関係と無関係の勝率を計算 - ボドゲ広場</title>
+  <meta name="description" content="青森のトランプ「ゴニンカン」を2,800回の配りで計算しました。2人組の「関係」が絵札9枚に届いたのは53.4%。2回戦の8枚なら66.9%です。切り札の枚数ごとの勝率と、「行く」「来い」のちがいも調べました。" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://boardgamecat.com/blog/goninkan-complete-analysis.html" />
+  <meta property="og:title" content="ゴニンカンの「9枚で勝ち」は、ちょうどよい線か｜関係と無関係の勝率を計算 - ボドゲ広場" />
+  <meta property="og:description" content="青森のトランプ「ゴニンカン」を2,800回の配りで計算しました。2人組の「関係」が絵札9枚に届いたのは53.4%。2回戦の8枚なら66.9%です。切り札の枚数ごとの勝率と、「行く」「来い」のちがいも調べました。" />
+  <meta property="og:image" content="https://boardgamecat.com/og-image.png" />
+  <meta property="og:locale" content="ja_JP" />
+  <link rel="canonical" href="https://boardgamecat.com/blog/goninkan-complete-analysis.html" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5436923510883200" crossorigin="anonymous"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "ゴニンカンの「9枚で勝ち」は、ちょうどよい線か｜関係と無関係の勝率を計算",
+  "description": "青森のトランプ「ゴニンカン」を2,800回の配りで計算しました。2人組の「関係」が絵札9枚に届いたのは53.4%。2回戦の8枚なら66.9%です。切り札の枚数ごとの勝率と、「行く」「来い」のちがいも調べました。",
+  "url": "https://boardgamecat.com/blog/goninkan-complete-analysis.html",
+  "datePublished": "2026-12-26",
+  "dateModified": "2026-12-26",
+  "inLanguage": "ja",
+  "author": {
+    "@type": "Person",
+    "name": "ねこまる",
+    "url": "https://boardgamecat.com/about"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "ボドゲ広場",
+    "url": "https://boardgamecat.com"
+  },
+  "about": {
+    "@type": "Game",
+    "name": "ゴニンカン",
+    "url": "https://boardgamecat.com/games/goninkan"
+  }
+}
+  </script>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #fffaf0; color: #4a3524; font-family: 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif; line-height: 1.8; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    header { background: #fffaf0; border-bottom: 2px solid rgba(74,53,36,0.17); padding: 14px 20px; position: sticky; top: 0; z-index: 10;  }
+    .header-inner { max-width: 720px; margin: 0 auto; display: flex; align-items: center; gap: 8px; }
+    .breadcrumb-link { font-size: 12px; color: #543f2b; }
+    .breadcrumb-link:hover { color: #633a18; }
+    .sep { color: #4c4235; font-size: 12px; }
+    .current-bc { font-size: 12px; color: #543f2b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .container { max-width: 720px; margin: 0 auto; padding: 0 20px 80px; }
+    .article-header { padding: 36px 0 28px; }
+    .tag { display: inline-block; font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: #633a18; background: #fb923c1a; border: 1px solid #fb923c4d; padding: 3px 10px; border-radius: 20px; margin-bottom: 14px; }
+    h1 { font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; font-size: 24px; font-weight: 900; color: #4a3524; line-height: 1.55; margin-bottom: 14px; }
+    .meta { font-size: 11px; color: #543f2b; }
+    .divider { height: 1px; background: linear-gradient(to right, transparent, rgba(74,53,36,0.24), transparent); margin: 0 0 28px; }
+    .lead { font-size: 14px; color: #856d42; background: #fffaf0; border-left: 3px solid #c6732f; padding: 14px 16px; border-radius: 0 8px 8px 0; margin-bottom: 32px; line-height: 1.8; }
+    .toc { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin-bottom: 32px; }
+    .toc-title { font-size: 11px; letter-spacing: 0.15em; color: #633a18; margin-bottom: 10px; font-weight: 700; }
+    .toc ol { padding-left: 20px; margin: 0; }
+    .toc li { font-size: 13px; color: #514328; margin-bottom: 5px; }
+    .toc a:hover { color: #4a3524; }
+    h2 { font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; font-size: 18px; font-weight: 700; color: #4a3524; margin: 36px 0 12px; padding-left: 12px; border-left: 3px solid #c6732f; line-height: 1.5; scroll-margin-top: 70px; }
+    h3 { font-size: 15px; font-weight: 700; color: #514328; margin: 24px 0 8px; }
+    p { font-size: 14px; color: #514328; margin-bottom: 16px; line-height: 1.85; }
+    ul, ol { padding-left: 22px; margin-bottom: 16px; }
+    li { font-size: 14px; color: #514328; margin-bottom: 6px; line-height: 1.8; }
+    strong { color: #514328; }
+    .info-box { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin: 20px 0; }
+    .info-box-title { font-size: 11px; letter-spacing: 0.15em; color: #633a18; margin-bottom: 10px; font-weight: 700; }
+    .table-wrap { overflow-x: auto; margin: 20px 0 28px; }
+    .card-table { width: 100%; border-collapse: collapse; min-width: 460px; }
+    .card-table th { font-size: 11px; letter-spacing: 0.1em; color: #633a18; font-weight: 700; padding: 8px 12px; border-bottom: 1px solid #fb923c40; text-align: left; white-space: nowrap; }
+    .card-table td { font-size: 13px; color: #514328; padding: 10px 12px; border-bottom: 1px solid rgba(74,53,36,0.14); line-height: 1.6; vertical-align: top; white-space: nowrap; }
+    .card-table tr:last-child td { border-bottom: none; }
+    .card-num { font-weight: 700; color: #633a18; font-size: 14px; white-space: nowrap; }
+    .hi { color: #633a18; font-weight: 700; }
+    .tip-box { background: #fb923c12; border: 1px solid #fb923c33; border-radius: 14px; padding: 16px 18px; margin: 24px 0; }
+    .tip-label { font-size: 10px; letter-spacing: 0.2em; color: #633a18; font-weight: 700; margin-bottom: 8px; }
+    .tip-box p { font-size: 13px; color: #514328; margin: 0; }
+    .warn-box { background: #fffaf0; border: 1px solid rgba(198, 161, 47, 0.2); border-radius: 14px; padding: 16px 18px; margin: 20px 0; }
+    .warn-label { font-size: 10px; letter-spacing: 0.2em; color: #534314; font-weight: 700; margin-bottom: 8px; }
+    .warn-box p { font-size: 13px; color: #514328; margin: 0; }
+    .diagram { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 12px; padding: 16px 18px; margin: 18px 0; font-size: 14px; line-height: 1.7; color: #856d42; overflow-x: auto; white-space: pre; }
+    .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 5px; font-size: 12px; }
+    .bar-label { width: 58px; text-align: right; color: #543f2b; flex-shrink: 0; }
+    .bar-track { flex: 1; background: #fffaf0; border-radius: 4px; height: 14px; overflow: hidden; }
+    .bar-fill { background: #2f5f8f; height: 100%; border-radius: 4px; }
+    .bar-val { width: 92px; color: #543f2b; font-size: 11px; flex-shrink: 0; }
+    .cta { display: block; background: #ad5a29; color: #fffaf0; text-align: center; padding: 18px 24px; border-radius: 999px; font-weight: 700; font-size: 16px; margin: 36px 0 20px; box-shadow: 3px 3px 0 #4a3524; transition: opacity 0.2s; font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; }
+    .cta:hover { opacity: 0.9; }
+    .cta-sub { font-size: 11px; font-weight: 400; opacity: 0.8; display: block; margin-top: 4px; }
+    .author-box { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin: 32px 0; }
+    .author-label { font-size: 9px; letter-spacing: 0.2em; color: #543f2b; font-weight: 700; margin-bottom: 6px; }
+    .author-name { font-size: 14px; font-weight: 700; color: #4a3524; margin-bottom: 6px; }
+    .author-bio { font-size: 13px; color: #543f2b; line-height: 1.75; margin: 0; }
+    .related { margin-top: 48px; padding-top: 28px; border-top: 1px solid rgba(74,53,36,0.19); }
+    .related-title { font-size: 11px; letter-spacing: 0.2em; color: #543f2b; margin-bottom: 14px; }
+    .related-list { display: flex; flex-direction: column; gap: 10px; }
+    .related-link { background: #fffaf0; border: 1px solid rgba(74,53,36,0.19); border-radius: 14px; padding: 12px 16px; font-size: 13px; color: #856d42; transition: border-color 0.2s; }
+    .related-link:hover { border-color: #fb923c4d; color: #4a3524; }
+    footer { border-top: 2px solid rgba(74,53,36,0.14); padding: 32px 20px; text-align: center; }
+    .footer-logo { font-size: 11px; color: #4e4113; letter-spacing: 0.2em; margin-bottom: 10px; }
+    .footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 20px; margin-bottom: 14px; }
+    .footer-links a { font-size: 11px; color: #543f2b; white-space: nowrap; }
+    .footer-links a:hover { color: #514328; }
+    .footer-copy { font-size: 11px; color: #4f4335; }
+    .site-nav { max-width: 900px; margin: 0 auto 28px; display: flex; flex-wrap: wrap;
+      gap: 24px 40px; text-align: left; }
+    .site-nav-col { min-width: 140px; }
+    .site-nav-col p { font-size: 11px; letter-spacing: 0.12em; color: #543f2b;
+      font-weight: 700; margin-bottom: 8px; }
+    .site-nav-col a { display: block; font-size: 12px; color: #543f2b;
+      line-height: 1.9; white-space: nowrap; }
+    .site-nav-col a:hover { color: #514328; }
+  </style>
+  <!-- retro-theme -->
+  <link rel="stylesheet" href="/blog/article.css" />
+  <style>:root { --accent: #2f5f8f; }</style>
+  <!-- retro-theme -->
+
+  
+  
+  
+  
+  
+  
+</head>
+<body>
+  <style>
+    /* この記事の表は列が多いので、せまい画面でも横に出さずに収める */
+    .card-table { min-width: 0; }
+    .card-table th, .card-table td { padding-left: 7px; padding-right: 7px; }
+    .card-table th { letter-spacing: 0.04em; }
+    .card-table td.card-num { white-space: nowrap; }
+    .card-table th, .card-table td { white-space: normal; }
+    .obfig { padding: 14px 8px; }
+    .kgrid td, .kgrid th { padding: 7px 2px; text-align: center; font-size: 12px; }
+    .card-table.kgrid { min-width: 0; }
+    .knote { font-size: 13px; }
+    .obfig text { font-size: 12px; fill: #514328; }
+  </style>
+
+  <header>
+    <div class="header-inner">
+      <a href="/" class="breadcrumb-link">ボドゲ広場</a>
+      <span class="sep">/</span>
+      <a href="/blog/" class="breadcrumb-link">ブログ</a>
+      <span class="sep">/</span>
+      <span class="current-bc">ゴニンカンの「9枚で勝ち」は、ちょうどよい線か</span>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="article-header">
+      <span class="tag">データ解析</span>
+      <h1>ゴニンカンの「9枚で勝ち」は、<br>ちょうどよい線か</h1>
+      <p class="meta">2026.12.26 ｜ ボドゲ広場</p>
+    </div>
+    <div class="divider"></div>
+
+    <div class="lead">ゴニンカンは、青森県の津軽地方で親しまれてきた、5人のトランプです。切り札のAとジョーカーを持つ2人が「関係」、残る3人が「無関係」。2人対3人という、かたよった人数で戦います。それなのに、絵札17枚の半分をこえる9枚を取らなければ、関係は勝てません。きびしすぎないのでしょうか。2,800回の配りで計算すると、<strong>関係の勝ちは53.4%。みごとに五分に近い線でした。</strong></div>
+<div class="toc"><p class="toc-title">この記事の内容</p><ol><li><a href="#kotae">先に答え</a></li><li><a href="#sen">9枚という線を調べる</a></li><li><a href="#kirifuda">勝てるかどうかは、切り札の合計で見える</a></li><li><a href="#ikukoi">「行く」か「来い」か</a></li><li><a href="#joker">ジョーカーは、いつ出てくるのか</a></li><li><a href="#matome">遊ぶときのヒント</a></li><li><a href="#data">計算の条件と、決まりのちがい</a></li></ol></div>
+<h2 id="kotae">先に答え</h2>
+<div class="info-box"><p class="info-box-title">この記事で分かること</p><ul><li><strong>9枚の線は、ほぼ五分です。</strong>関係の勝ちは53.4%でした。</li><li><strong>2回戦の8枚は、関係がかなり楽です。</strong>8枚に届く割合は66.9%になります。</li><li><strong>勝敗を分けるのは、2人の切り札の合計。</strong>4枚だと36.7%、6枚なら70.8%勝てます。</li><li><strong>「行く」と「来い」は、平均するとほとんど差がありません。</strong>手札を見て決めれば十分です。</li></ul></div>
+
+<h2 id="sen">9枚という線を調べる</h2>
+<p>絵札は、J・Q・K・Aの16枚とジョーカーで、合わせて17枚です。関係が9枚取れば勝ち、無関係が8枚取れば関係の負けになります。</p>
+<p>2,800回の配りで、関係が取った絵札は平均<strong>8.8枚</strong>でした。線を1枚ずつ動かすと、勝率は次のように変わります。</p>
+<div class="table-wrap"><table class="card-table"><thead><tr><th>必要な絵札</th><th>関係が届く割合</th></tr></thead><tbody><tr><td>7枚</td><td class="card-num">78.5%</td></tr><tr><td>8枚（2回戦）</td><td class="card-num">66.9%</td></tr><tr><td>9枚（1回戦）</td><td class="card-num">53.4%</td></tr><tr><td>10枚</td><td class="card-num">39.4%</td></tr><tr><td>11枚</td><td class="card-num">27.5%</td></tr></tbody></table></div>
+<p>1枚ちがうだけで、勝率は14ポイントも動きます。五分にいちばん近いのは9枚でした。昔の人が、遊びながらちょうどよい線を見つけたのでしょう。</p>
+<p>1回戦に勝った関係は、同じ組のまま2回戦へ進みます。2回戦が8枚なのは、続けて勝ちやすくなる決まりだと言えます。なお、これは1回ごとに新しく配った場合の計算です。</p>
+
+<h2 id="kirifuda">勝てるかどうかは、切り札の合計で見える</h2>
+<p>関係の2人が最初に持っていた切り札（ジョーカーはのぞく）を合計して、勝率を分けました。</p>
+<div class="info-box"><p class="info-box-title">関係2人の切り札の合計と、勝率</p><svg viewBox="0 0 340 192" role="img" aria-label="関係2人の切り札の合計と、勝率" font-size="13" fill="#4a3524" style="width:100%;max-width:560px;height:auto;display:block"><path d="M195.0 0v192" stroke="#4a3524" stroke-width="1.5" stroke-dasharray="3 3"/><text x="0" y="20">3枚まで</text><path d="M110 5h28.1q4 0 4 4v13q0 4 -4 4H110z" fill="#3d6b5c"/><text x="149.1" y="20" font-weight="700" stroke="#fffaf0" stroke-width="4" paint-order="stroke">18.9%</text><text x="0" y="52">4枚</text><path d="M110 37h58.3q4 0 4 4v13q0 4 -4 4H110z" fill="#3d6b5c"/><text x="179.3" y="52" font-weight="700" stroke="#fffaf0" stroke-width="4" paint-order="stroke">36.7%</text><text x="0" y="84">5枚</text><path d="M110 69h80.6q4 0 4 4v13q0 4 -4 4H110z" fill="#3d6b5c"/><text x="201.6" y="84" font-weight="700" stroke="#fffaf0" stroke-width="4" paint-order="stroke">49.7%</text><text x="0" y="116">6枚</text><path d="M110 101h116.4q4 0 4 4v13q0 4 -4 4H110z" fill="#3d6b5c"/><text x="237.4" y="116" font-weight="700" stroke="#fffaf0" stroke-width="4" paint-order="stroke">70.8%</text><text x="0" y="148">7枚</text><path d="M110 133h137.9q4 0 4 4v13q0 4 -4 4H110z" fill="#3d6b5c"/><text x="258.9" y="148" font-weight="700" stroke="#fffaf0" stroke-width="4" paint-order="stroke">83.5%</text><text x="0" y="180">8枚から</text><path d="M110 165h155.7q4 0 4 4v13q0 4 -4 4H110z" fill="#3d6b5c"/><text x="276.7" y="180" font-weight="700" stroke="#fffaf0" stroke-width="4" paint-order="stroke">93.9%</text></svg></div>
+<p>5枚で五分に近づき、6枚あれば大きく有利です。切り札は全部で13枚なので、<strong>2人で半分近くを持てるか</strong>が分かれ目になります。</p>
+<p>切り札以外のAも、心強い札です。2人合わせて1枚も無いときの勝率は34.6%、2枚あれば68.0%、3枚そろえば82.1%でした。</p>
+
+<h2 id="ikukoi">「行く」か「来い」か</h2>
+<p>切り札のAを持つ人は、最初に自分から出す「行く」か、ジョーカーを持つ味方から出してもらう「来い」かを選びます。同じ配りで両方を最後まで打たせ、くらべました。</p>
+<div class="table-wrap"><table class="card-table"><thead><tr><th>手札の形</th><th>回数</th><th>行く</th><th>来い</th></tr></thead><tbody><tr><td>すべての配り</td><td class="card-num">2,800</td><td class="card-num">52.3%</td><td class="card-num">52.8%</td></tr><tr><td>Aの人の切り札が4枚以上</td><td class="card-num">890</td><td class="card-num">72.8%</td><td class="card-num">74.0%</td></tr><tr><td>Aの人の切り札が2枚まで</td><td class="card-num">959</td><td class="card-num">37.1%</td><td class="card-num">34.6%</td></tr><tr><td>Aの人が、ほかのAも持つ</td><td class="card-num">1,300</td><td class="card-num">57.6%</td><td class="card-num">59.4%</td></tr><tr><td>Aの人に、ほかのAが無い</td><td class="card-num">1,500</td><td class="card-num">47.7%</td><td class="card-num">47.1%</td></tr></tbody></table></div>
+<p>全体では、ほとんど同じ勝率です。どの行も差は数ポイントで、回数から考えると、はっきりした差とまでは言えません。<strong>どちらを選んでも大きな損は無い</strong>、というのが計算の答えです。</p>
+<p>ただし、「行く」か「来い」かは、味方に手札のようすを知らせる声でもあります。よく知った2人なら、数字に出ない意味を持たせられます。</p>
+
+<h2 id="joker">ジョーカーは、いつ出てくるのか</h2>
+<p>ジョーカーは最強の札ですが、最後まで持っていると、出す時を選べなくなります。CPUどうしの対局では、次の回に出ていました。</p>
+<div class="table-wrap"><table class="card-table"><thead><tr><th>出した回</th><th>割合</th></tr></thead><tbody><tr><td>2回目</td><td class="card-num">19.2%</td></tr><tr><td>3回目</td><td class="card-num">16.0%</td></tr><tr><td>4回目</td><td class="card-num">14.5%</td></tr><tr><td>5回目</td><td class="card-num">11.5%</td></tr><tr><td>6回目</td><td class="card-num">9.6%</td></tr><tr><td>7回目</td><td class="card-num">8.2%</td></tr><tr><td>8回目</td><td class="card-num">8.0%</td></tr><tr><td>9回目</td><td class="card-num">13.0%</td></tr></tbody></table></div>
+<p>早い回から終わりぎわまで、広く散らばっています。決まった「出しどき」は無く、<strong>絵札が多く集まった場を見つけたら使う</strong>、という使い方でした。ジョーカーを出した回に取れた絵札は、平均1.5枚（ジョーカーもふくむ）です。</p>
+
+<h2 id="matome">遊ぶときのヒント</h2>
+<ol><li><strong>関係になったら、切り札を数える。</strong>自分が3枚なら、味方に2〜3枚あるかどうかが勝負です。</li><li><strong>無関係は、8枚を分け合って取ればよい。</strong>3人のだれが取っても同じです。味方が勝っている場には、絵札をのせましょう。</li><li><strong>2回戦の無関係は、早めに絵札を集める。</strong>関係に8枚届く割合は66.9%。のんびりしていると間に合いません。</li></ol>
+
+<h2 id="data">計算の条件と、決まりのちがい</h2>
+<p>5人ともCPU「つよい」と同じ考え方で、見えない札を1手につき14通り想像して打っています。2,800回の勝率には、上下に1.8ポイントほどのぶれがあります。</p>
+<p>ゴニンカンには、地域や集まりごとの決まりがあります。<a href="https://ja.wikipedia.org/wiki/%E3%82%B4%E3%83%8B%E3%83%B3%E3%82%AB%E3%83%B3">ウィキペディアの説明</a>には、最後にジョーカーともう1枚が残ったら先にジョーカーを出す、という決まりも紹介されています。決まりがちがえば、数字も変わります。</p>
+<h3>計算に使ったもの</h3><ul><li><code>hub/public/play/goninkan/engine.js</code> — ルールとCPU（ゲームと同じもの）</li><li><code>hub/analysis/goninkan/run.cjs</code> — 対局と、行く・来いの実験</li></ul>
+<a href="/games/goninkan" class="cta">ゴニンカンであそぶ<span class="cta-sub">無料・登録不要。CPU3段階、オンラインは最大5人</span></a>
+
+
+
+
+
+
+
+    <div class="author-box">
+      <p class="author-label">この記事について</p>
+      <p class="author-name">ボドゲ広場</p>
+      <p class="author-bio">このサイトで遊べるゲームを、自分たちで解析して書いています。計算結果の数字は、すべて公開しているプログラムの出力です。先行研究は、本文に出どころを書いています。読み切れなかったものは、読み切れなかったと書いています。</p>
+    </div>
+
+    <div class="related">
+      <p class="related-title">関連記事</p>
+      <div class="related-list">
+        <a class="related-link" href="/blog/napoleon-complete-analysis.html">ナポレオンの副官の選び方</a>
+        <a class="related-link" href="/blog/twotenjack-complete-analysis.html">ツーテンジャックのスペードのA</a>
+        <a class="related-link" href="/blog/trump-games-guide.html">トランプゲームの選び方ガイド</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- site-nav -->
+  <nav class="site-nav">
+      <div class="site-nav-col">
+        <p>収録ゲーム</p>
+        <a href="/games/bomb">BOMB</a>
+        <a href="/games/pig-tail">ぶたのしっぽ</a>
+        <a href="/games/keiba">バーチャル競馬</a>
+        <a href="/games/page-one">ページワン</a>
+        <a href="/games/coup">謀略</a>
+        <a href="/games/shinkei">神経衰弱</a>
+        <a href="/games/koikoi">花札 こいこい</a>
+        <a href="/games/reversi">リバーシ</a>
+        <a href="/games/mancala">マンカラ</a>
+        <a href="/games/morris">ナインメンズモリス</a>
+        <a href="/games/backgammon">バックギャモン</a>
+        <a href="/games/kabe">かべで通せんぼ</a>
+        <a href="/games/kaisen">海戦ゲーム</a>
+        <a href="/games/shimabiraki">しまびらき</a>
+        <a href="/games/machinami">まちなみタイル</a>
+        <a href="/games/xiangqi">中国象棋</a>
+        <a href="/games/jungle">闘獣棋</a>
+        <a href="/games/renju">連珠</a>
+        <a href="/games/konane">コナネ</a>
+        <a href="/games/pachisi">パチーシ</a>
+        <a href="/games/napoleon">ナポレオン</a>
+        <a href="/games/euchre">ユーカー</a>
+        <a href="/games/cribbage">クリベッジ</a>
+        <a href="/games/gofish">ゴーフィッシュ</a>
+        <a href="/games/dobon">ドボン</a>
+        <a href="/games/chess">チェス</a>
+        <a href="/games/shogi">将棋</a>
+        <a href="/games/checkers">チェッカー</a>
+        <a href="/games/go9">9路囲碁</a>
+        <a href="/games/hasami">はさみ将棋</a>
+        <a href="/games/tenohira">てのひら将棋</a>
+        <a href="/games/hearts">ハーツ</a>
+        <a href="/games/spades">スペード</a>
+        <a href="/games/ginrummy">ジンラミー</a>
+        <a href="/games/speed">スピード</a>
+        <a href="/games/minishogi">ミニ将棋</a>
+        <a href="/games/obake">おばけ合戦</a>
+        <a href="/games/blokus">かどつなぎ</a>
+        <a href="/games/hex">ヘックス</a>
+        <a href="/games/connect4">四目並べ</a>
+        <a href="/games/gomoku">五目並べ</a>
+        <a href="/games/marubatsu">まるばつ</a>
+        <a href="/games/daifugo">大富豪</a>
+        <a href="/games/babanuki">ババ抜き</a>
+        <a href="/games/sevens">7並べ</a>
+        <a href="/games/sugoroku">すごろく</a>
+        <a href="/games/poko-light">ポコっとライト</a>
+        <a href="/games/solitaire">ソリティア</a>
+        <a href="/games/hitblow">ヒットアンドブロー</a>
+        <a href="/games/yacht">ヤッツィー</a>
+        <a href="/games/blackjack">ブラックジャック</a>
+        <a href="/games/tripeaks">トライピークス</a>
+        <a href="/games/pyramid">ピラミッド</a>
+        <a href="/games/picross">お絵かきロジック</a>
+        <a href="/games/15puzzle">15パズル</a>
+        <a href="/games/2048">2048</a>
+        <a href="/games/mine">マインスイーパ</a>
+        <a href="/games/sudoku">ナンプレ</a>
+        <a href="/games/freecell">フリーセル</a>
+        <a href="/games/spider">スパイダーソリティア</a>
+        <a href="/games/neko">ねこさがし</a>
+      </div>
+      <div class="site-nav-col">
+        <p>ゲームを探す</p>
+        <a href="/list/">収録ゲーム一覧</a>
+        <a href="/list/hitori">ひとりで遊べる</a>
+        <a href="/list/minna">みんなで遊べる</a>
+        <a href="/list/online">オンライン対戦</a>
+        <a href="/list/trump">トランプゲーム</a>
+        <a href="/list/party">ブラフ・パーティー</a>
+      </div>
+      <div class="site-nav-col">
+        <p>ルール・攻略</p>
+        <a href="/blog/daifugo-rules.html">大富豪のルール完全ガイド</a>
+        <a href="/blog/sevens-rules.html">7並べのルールと勝ち方</a>
+        <a href="/blog/babanuki-rules.html">ババ抜きのルールとコツ</a>
+        <a href="/blog/pageone-rules.html">ページワンのルール</a>
+        <a href="/blog/trump-games-guide.html">トランプゲームの選び方</a>
+        <a href="/blog/friends-online-boardgame.html">友達と遊ぶ方法</a>
+        <a href="/blog/hitori-himatsubushi-game.html">ひとりの暇つぶしゲーム14選</a>
+      </div>
+      <div class="site-nav-col">
+        <p>サイト情報</p>
+        <a href="/research">研究室</a>
+        <a href="/blog/">ブログ</a>
+        <a href="/about">企業情報</a>
+        <a href="/privacy-policy">プライバシーポリシー</a>
+        <a href="/terms">利用規約</a>
+        <a href="/contact">お問い合わせ</a>
+      </div>
+  </nav>
+  <!-- /site-nav -->
+  <footer>
+    <p class="footer-logo">ボドゲ広場</p>
+    <div class="footer-links">
+      <a href="/">トップ</a>
+      <a href="/blog/">ブログ</a>
+      <a href="/about">運営者情報</a>
+      <a href="/privacy-policy">プライバシーポリシー</a>
+      <a href="/terms">利用規約</a>
+      <a href="/contact">お問い合わせ</a>
+    </div>
+    <p class="footer-copy">© 2026 ボドゲ広場</p>
+  </footer>
+</body>
+</html>

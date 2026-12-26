@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>チャイニーズチェッカーは、何手で終わるのか｜長く飛ぶほど早いを計算 - ボドゲ広場</title>
+  <meta name="description" content="2人用のチャイニーズチェッカーを、CPUどうしで1,080局戦わせました。勝った人の手数は平均50手。論文で分かっている最短の対局は、両方で30手です。手数の差がどこで生まれるのか、飛びの長さと、置いていかれた玉から調べました。" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://boardgamecat.com/blog/chinesecheckers-complete-analysis.html" />
+  <meta property="og:title" content="チャイニーズチェッカーは、何手で終わるのか｜長く飛ぶほど早いを計算 - ボドゲ広場" />
+  <meta property="og:description" content="2人用のチャイニーズチェッカーを、CPUどうしで1,080局戦わせました。勝った人の手数は平均50手。論文で分かっている最短の対局は、両方で30手です。手数の差がどこで生まれるのか、飛びの長さと、置いていかれた玉から調べました。" />
+  <meta property="og:image" content="https://boardgamecat.com/og-image.png" />
+  <meta property="og:locale" content="ja_JP" />
+  <link rel="canonical" href="https://boardgamecat.com/blog/chinesecheckers-complete-analysis.html" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5436923510883200" crossorigin="anonymous"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "チャイニーズチェッカーは、何手で終わるのか｜長く飛ぶほど早いを計算",
+  "description": "2人用のチャイニーズチェッカーを、CPUどうしで1,080局戦わせました。勝った人の手数は平均50手。論文で分かっている最短の対局は、両方で30手です。手数の差がどこで生まれるのか、飛びの長さと、置いていかれた玉から調べました。",
+  "url": "https://boardgamecat.com/blog/chinesecheckers-complete-analysis.html",
+  "datePublished": "2026-12-26",
+  "dateModified": "2026-12-26",
+  "inLanguage": "ja",
+  "author": {
+    "@type": "Person",
+    "name": "ねこまる",
+    "url": "https://boardgamecat.com/about"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "ボドゲ広場",
+    "url": "https://boardgamecat.com"
+  },
+  "about": {
+    "@type": "Game",
+    "name": "チャイニーズチェッカー",
+    "url": "https://boardgamecat.com/games/chinesecheckers"
+  }
+}
+  </script>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #fffaf0; color: #4a3524; font-family: 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif; line-height: 1.8; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    header { background: #fffaf0; border-bottom: 2px solid rgba(74,53,36,0.17); padding: 14px 20px; position: sticky; top: 0; z-index: 10;  }
+    .header-inner { max-width: 720px; margin: 0 auto; display: flex; align-items: center; gap: 8px; }
+    .breadcrumb-link { font-size: 12px; color: #543f2b; }
+    .breadcrumb-link:hover { color: #633a18; }
+    .sep { color: #4c4235; font-size: 12px; }
+    .current-bc { font-size: 12px; color: #543f2b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .container { max-width: 720px; margin: 0 auto; padding: 0 20px 80px; }
+    .article-header { padding: 36px 0 28px; }
+    .tag { display: inline-block; font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: #633a18; background: #fb923c1a; border: 1px solid #fb923c4d; padding: 3px 10px; border-radius: 20px; margin-bottom: 14px; }
+    h1 { font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; font-size: 24px; font-weight: 900; color: #4a3524; line-height: 1.55; margin-bottom: 14px; }
+    .meta { font-size: 11px; color: #543f2b; }
+    .divider { height: 1px; background: linear-gradient(to right, transparent, rgba(74,53,36,0.24), transparent); margin: 0 0 28px; }
+    .lead { font-size: 14px; color: #856d42; background: #fffaf0; border-left: 3px solid #c6732f; padding: 14px 16px; border-radius: 0 8px 8px 0; margin-bottom: 32px; line-height: 1.8; }
+    .toc { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin-bottom: 32px; }
+    .toc-title { font-size: 11px; letter-spacing: 0.15em; color: #633a18; margin-bottom: 10px; font-weight: 700; }
+    .toc ol { padding-left: 20px; margin: 0; }
+    .toc li { font-size: 13px; color: #514328; margin-bottom: 5px; }
+    .toc a:hover { color: #4a3524; }
+    h2 { font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; font-size: 18px; font-weight: 700; color: #4a3524; margin: 36px 0 12px; padding-left: 12px; border-left: 3px solid #c6732f; line-height: 1.5; scroll-margin-top: 70px; }
+    h3 { font-size: 15px; font-weight: 700; color: #514328; margin: 24px 0 8px; }
+    p { font-size: 14px; color: #514328; margin-bottom: 16px; line-height: 1.85; }
+    ul, ol { padding-left: 22px; margin-bottom: 16px; }
+    li { font-size: 14px; color: #514328; margin-bottom: 6px; line-height: 1.8; }
+    strong { color: #514328; }
+    .info-box { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin: 20px 0; }
+    .info-box-title { font-size: 11px; letter-spacing: 0.15em; color: #633a18; margin-bottom: 10px; font-weight: 700; }
+    .table-wrap { overflow-x: auto; margin: 20px 0 28px; }
+    .card-table { width: 100%; border-collapse: collapse; min-width: 460px; }
+    .card-table th { font-size: 11px; letter-spacing: 0.1em; color: #633a18; font-weight: 700; padding: 8px 12px; border-bottom: 1px solid #fb923c40; text-align: left; white-space: nowrap; }
+    .card-table td { font-size: 13px; color: #514328; padding: 10px 12px; border-bottom: 1px solid rgba(74,53,36,0.14); line-height: 1.6; vertical-align: top; white-space: nowrap; }
+    .card-table tr:last-child td { border-bottom: none; }
+    .card-num { font-weight: 700; color: #633a18; font-size: 14px; white-space: nowrap; }
+    .hi { color: #633a18; font-weight: 700; }
+    .tip-box { background: #fb923c12; border: 1px solid #fb923c33; border-radius: 14px; padding: 16px 18px; margin: 24px 0; }
+    .tip-label { font-size: 10px; letter-spacing: 0.2em; color: #633a18; font-weight: 700; margin-bottom: 8px; }
+    .tip-box p { font-size: 13px; color: #514328; margin: 0; }
+    .warn-box { background: #fffaf0; border: 1px solid rgba(198, 161, 47, 0.2); border-radius: 14px; padding: 16px 18px; margin: 20px 0; }
+    .warn-label { font-size: 10px; letter-spacing: 0.2em; color: #534314; font-weight: 700; margin-bottom: 8px; }
+    .warn-box p { font-size: 13px; color: #514328; margin: 0; }
+    .diagram { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 12px; padding: 16px 18px; margin: 18px 0; font-size: 14px; line-height: 1.7; color: #856d42; overflow-x: auto; white-space: pre; }
+    .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 5px; font-size: 12px; }
+    .bar-label { width: 58px; text-align: right; color: #543f2b; flex-shrink: 0; }
+    .bar-track { flex: 1; background: #fffaf0; border-radius: 4px; height: 14px; overflow: hidden; }
+    .bar-fill { background: #2f5f8f; height: 100%; border-radius: 4px; }
+    .bar-val { width: 92px; color: #543f2b; font-size: 11px; flex-shrink: 0; }
+    .cta { display: block; background: #ad5a29; color: #fffaf0; text-align: center; padding: 18px 24px; border-radius: 999px; font-weight: 700; font-size: 16px; margin: 36px 0 20px; box-shadow: 3px 3px 0 #4a3524; transition: opacity 0.2s; font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; }
+    .cta:hover { opacity: 0.9; }
+    .cta-sub { font-size: 11px; font-weight: 400; opacity: 0.8; display: block; margin-top: 4px; }
+    .author-box { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin: 32px 0; }
+    .author-label { font-size: 9px; letter-spacing: 0.2em; color: #543f2b; font-weight: 700; margin-bottom: 6px; }
+    .author-name { font-size: 14px; font-weight: 700; color: #4a3524; margin-bottom: 6px; }
+    .author-bio { font-size: 13px; color: #543f2b; line-height: 1.75; margin: 0; }
+    .related { margin-top: 48px; padding-top: 28px; border-top: 1px solid rgba(74,53,36,0.19); }
+    .related-title { font-size: 11px; letter-spacing: 0.2em; color: #543f2b; margin-bottom: 14px; }
+    .related-list { display: flex; flex-direction: column; gap: 10px; }
+    .related-link { background: #fffaf0; border: 1px solid rgba(74,53,36,0.19); border-radius: 14px; padding: 12px 16px; font-size: 13px; color: #856d42; transition: border-color 0.2s; }
+    .related-link:hover { border-color: #fb923c4d; color: #4a3524; }
+    footer { border-top: 2px solid rgba(74,53,36,0.14); padding: 32px 20px; text-align: center; }
+    .footer-logo { font-size: 11px; color: #4e4113; letter-spacing: 0.2em; margin-bottom: 10px; }
+    .footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 20px; margin-bottom: 14px; }
+    .footer-links a { font-size: 11px; color: #543f2b; white-space: nowrap; }
+    .footer-links a:hover { color: #514328; }
+    .footer-copy { font-size: 11px; color: #4f4335; }
+    .site-nav { max-width: 900px; margin: 0 auto 28px; display: flex; flex-wrap: wrap;
+      gap: 24px 40px; text-align: left; }
+    .site-nav-col { min-width: 140px; }
+    .site-nav-col p { font-size: 11px; letter-spacing: 0.12em; color: #543f2b;
+      font-weight: 700; margin-bottom: 8px; }
+    .site-nav-col a { display: block; font-size: 12px; color: #543f2b;
+      line-height: 1.9; white-space: nowrap; }
+    .site-nav-col a:hover { color: #514328; }
+  </style>
+  <!-- retro-theme -->
+  <link rel="stylesheet" href="/blog/article.css" />
+  <style>:root { --accent: #2f5f8f; }</style>
+  <!-- retro-theme -->
+
+  
+  
+  
+  
+  
+  
+</head>
+<body>
+  <style>
+    /* この記事の表は列が多いので、せまい画面でも横に出さずに収める */
+    .card-table { min-width: 0; }
+    .card-table th, .card-table td { padding-left: 7px; padding-right: 7px; }
+    .card-table th { letter-spacing: 0.04em; }
+    .card-table td.card-num { white-space: nowrap; }
+    .card-table th, .card-table td { white-space: normal; }
+    .obfig { padding: 14px 8px; }
+    .kgrid td, .kgrid th { padding: 7px 2px; text-align: center; font-size: 12px; }
+    .card-table.kgrid { min-width: 0; }
+    .knote { font-size: 13px; }
+    .obfig text { font-size: 12px; fill: #514328; }
+  </style>
+
+  <header>
+    <div class="header-inner">
+      <a href="/" class="breadcrumb-link">ボドゲ広場</a>
+      <span class="sep">/</span>
+      <a href="/blog/" class="breadcrumb-link">ブログ</a>
+      <span class="sep">/</span>
+      <span class="current-bc">チャイニーズチェッカーは、何手で終わるのか</span>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="article-header">
+      <span class="tag">データ解析</span>
+      <h1>チャイニーズチェッカーは、<br>何手で終わるのか</h1>
+      <p class="meta">2026.12.26 ｜ ボドゲ広場</p>
+    </div>
+    <div class="divider"></div>
+
+    <div class="lead">玉を次々に飛びこえて、向かいの三角へ10個を運ぶチャイニーズチェッカー。1個ずつ歩くだけなら120歩かかる道のりです。飛べば、どこまで短くできるのでしょうか。CPUどうしで1,080局を戦わせると、<strong>勝った人は平均50手で運び終えていました。</strong>そして、終わりに近づくほど、長くは飛べなくなっていました。</div>
+<div class="toc"><p class="toc-title">この記事の内容</p><ol><li><a href="#kotae">先に答え</a></li><li><a href="#ronbun">論文で分かっている「最短」</a></li><li><a href="#tesuu">本気の対局では、何手かかるか</a></li><li><a href="#tobi">1手で、何回飛んでいるか</a></li><li><a href="#saki">とちゅうの歩数で、勝ち負けは分かるか</a></li><li><a href="#kotsu">遊ぶときのヒント</a></li><li><a href="#data">計算の条件</a></li></ol></div>
+<h2 id="kotae">先に答え</h2>
+<div class="info-box"><p class="info-box-title">この記事で分かること</p><ul><li><strong>勝つまでの手数は、平均50手ほど。</strong>浅く読むCPUでは53手でした。</li><li><strong>論文で知られる最短の対局は、2人合わせて30手。</strong>1人だけで運ぶなら、27手が最短です。</li><li><strong>終わりに近づくほど、飛べなくなります。</strong>1歩だけの手は、はじめの22.7%から、終わりには54.9%へ増えました。</li><li><strong>先手が得かどうかは、はっきりしません。</strong>読む深さを変えると、先手の勝ちが35.2%から54.2%へ動きました。</li></ul></div>
+
+<h2 id="ronbun">論文で分かっている「最短」</h2>
+<p>このゲームの手数は、数学の論文でも調べられています。ジョージ・ベルさんの<a href="https://arxiv.org/abs/0803.1245">「チャイニーズチェッカーのいちばん短い対局と、その仲間の問題」</a>（2009年）によると、次のことが分かっています。</p>
+<ul><li><strong>いちばん短い対局</strong>：両方が協力して進めると、合わせて30手、1人15手で終わる。1979年にデビッド・ファビアンさんが見つけた。それより短いものは無い。</li><li><strong>1人だけで10個を運ぶ</strong>：27手が最短。1971年にオクターブ・レベンスピールさんが見つけた手順で、これより短くはできない。</li></ul>
+<p>1人で運ぶより、2人の対局のほうが短いのがおもしろいところです。相手の玉も、飛び石として使えるからです。</p>
+
+<h2 id="tesuu">本気の対局では、何手かかるか</h2>
+<p>もちろん、ふつうの対局で相手は協力してくれません。このサイトのCPUどうしを、1手に読む局面の数を変えて戦わせました。最初の1手ずつだけは、でたらめに選んでいます。</p>
+<div class="table-wrap"><table class="card-table"><thead><tr><th>1手に読む量</th><th>対局</th><th>勝った人の手数（平均）</th></tr></thead><tbody><tr><td>1,200局面</td><td class="card-num">600局</td><td class="card-num">52.8手</td></tr><tr><td>6,000局面</td><td class="card-num">480局</td><td class="card-num">49.9手</td></tr></tbody></table></div>
+<p>深く読むほど、手数は短くなりました。飛び石を先に並べておき、あとから長く飛ぶ、という段取りができるためです。負けた人に残っていたのは、平均で2.3個・5.3歩分。<strong>数手の差で決まる、せり合いのゲーム</strong>だと分かります。</p>
+<p>先手の勝ちは、1,200局面では35.2%、6,000局面では54.2%でした。浅い読みでは後手が勝ちこし、深い読みでは先手が少し上です。有利な側が読みの深さで入れかわるので、<strong>先手が得なのかどうかは、この実験では決められません</strong>（6,000局面の数字には、上下に4.5ポイントほどのぶれもあります）。</p>
+
+<h2 id="tobi">1手で、何回飛んでいるか</h2>
+<p>対局を3つに分けて、1手の中身を数えました。</p>
+<div class="table-wrap"><table class="card-table"><thead><tr><th></th><th>はじめ</th><th>まん中</th><th>終わり</th></tr></thead><tbody><tr><td>1手で進む歩数</td><td class="card-num">2.93歩</td><td class="card-num">2.22歩</td><td class="card-num">1.69歩</td></tr><tr><td>1歩だけの手</td><td class="card-num">22.7%</td><td class="card-num">37.0%</td><td class="card-num">54.9%</td></tr><tr><td>3回以上飛ぶ手</td><td class="card-num">21.0%</td><td class="card-num">15.5%</td><td class="card-num">6.3%</td></tr></tbody></table></div>
+<div class="info-box"><p class="info-box-title">1歩だけの手の割合</p><svg viewBox="0 0 340 96" role="img" aria-label="1歩だけの手の割合" font-size="13" fill="#4a3524" style="width:100%;max-width:560px;height:auto;display:block"><text x="0" y="20">はじめ</text><path d="M110 5h34.6q4 0 4 4v13q0 4 -4 4H110z" fill="#7a4d8f"/><text x="155.6" y="20" font-weight="700" stroke="#fffaf0" stroke-width="4" paint-order="stroke">22.7%</text><text x="0" y="52">まん中</text><path d="M110 37h58.9q4 0 4 4v13q0 4 -4 4H110z" fill="#7a4d8f"/><text x="179.9" y="52" font-weight="700" stroke="#fffaf0" stroke-width="4" paint-order="stroke">37.0%</text><text x="0" y="84">終わり</text><path d="M110 69h89.3q4 0 4 4v13q0 4 -4 4H110z" fill="#7a4d8f"/><text x="210.3" y="84" font-weight="700" stroke="#fffaf0" stroke-width="4" paint-order="stroke">54.9%</text></svg></div>
+<p>終わりに近づくと、玉がばらばらになり、飛びこえる相手がいなくなります。最後は1歩ずつ歩くしかなく、進む歩数が2.9歩から1.7歩まで落ちました。</p>
+<p>英語版ウィキペディアには、<a href="https://en.wikipedia.org/wiki/Chinese_checkers">「いちばん長く飛べる道を作るか、見つけるのが基本」</a>とあります。計算でも、6回以上続けて飛ぶ手は全部で439回ありました。全体の0.4%という、めずらしい大わざです。</p>
+
+<h2 id="saki">とちゅうの歩数で、勝ち負けは分かるか</h2>
+<p>画面には、両方の「残りの歩数」が出ています。その時点で残りが少ないほうが、最後に勝った割合を調べました。</p>
+<div class="table-wrap"><table class="card-table"><thead><tr><th>2人合わせて</th><th>残りの歩数が少ないほうの勝ち</th></tr></thead><tbody><tr><td>20手のあと</td><td class="card-num">65.7%</td></tr><tr><td>30手のあと</td><td class="card-num">71.4%</td></tr><tr><td>40手のあと</td><td class="card-num">75.5%</td></tr></tbody></table></div>
+<p>20手のあとでも、65.7%は当たります。早めのリードは、そのまま最後まで残りやすいと言えます。</p>
+<p>いっぽう、「いちばん後ろの玉」が前にいるほうの勝ちは、30手のあとで65.1%でした。こちらも手がかりになりますが、歩数ほどではありません。ただし、置いていかれた玉があると最後に1歩ずつ歩くことになるので、放っておくのは危険です。</p>
+
+<h2 id="kotsu">遊ぶときのヒント</h2>
+<ol><li><strong>はじめの数手は、飛び石を作る。</strong>自分だけでなく、相手の玉も使える道を探しましょう。</li><li><strong>まとまって動く。</strong>玉どうしが1つおきに並ぶと、うしろの玉が一気に前へ出られます。</li><li><strong>最後の2〜3個を、はなさない。</strong>1個だけになった玉は、もう歩くしかありません。</li><li><strong>奥のかどから、うめていく。</strong>入口をふさぐと、あとから来た玉が入れなくなります。</li></ol>
+
+<h2 id="data">計算の条件</h2>
+<p>CPUの読みは、いちばん深い設定でも人の名人に届くとはかぎりません。平均の手数は「このCPUの場合」の数字です。最短の30手と27手は論文の結果で、こちらでは計算し直していません。</p>
+<h3>計算に使ったもの</h3><ul><li><code>hub/public/play/chinesecheckers/engine.js</code> — ルールとCPU（ゲームと同じもの）</li><li><code>hub/analysis/chinesecheckers/run.cjs</code> — 対局と、手の中身の集計</li></ul>
+<a href="/games/chinesecheckers" class="cta">チャイニーズチェッカーであそぶ<span class="cta-sub">無料・登録不要。残りの歩数が見える。CPU4段階</span></a>
+
+
+
+
+
+
+
+    <div class="author-box">
+      <p class="author-label">この記事について</p>
+      <p class="author-name">ボドゲ広場</p>
+      <p class="author-bio">このサイトで遊べるゲームを、自分たちで解析して書いています。計算結果の数字は、すべて公開しているプログラムの出力です。先行研究は、本文に出どころを書いています。読み切れなかったものは、読み切れなかったと書いています。</p>
+    </div>
+
+    <div class="related">
+      <p class="related-title">関連記事</p>
+      <div class="related-list">
+        <a class="related-link" href="/blog/konane-complete-analysis.html">コナネの解析</a>
+        <a class="related-link" href="/blog/checkers-complete-analysis.html">チェッカーの解析</a>
+        <a class="related-link" href="/blog/two-player-online-boardgame.html">2人で遊べる無料オンラインボードゲーム</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- site-nav -->
+  <nav class="site-nav">
+      <div class="site-nav-col">
+        <p>収録ゲーム</p>
+        <a href="/games/bomb">BOMB</a>
+        <a href="/games/pig-tail">ぶたのしっぽ</a>
+        <a href="/games/keiba">バーチャル競馬</a>
+        <a href="/games/page-one">ページワン</a>
+        <a href="/games/coup">謀略</a>
+        <a href="/games/shinkei">神経衰弱</a>
+        <a href="/games/koikoi">花札 こいこい</a>
+        <a href="/games/reversi">リバーシ</a>
+        <a href="/games/mancala">マンカラ</a>
+        <a href="/games/morris">ナインメンズモリス</a>
+        <a href="/games/backgammon">バックギャモン</a>
+        <a href="/games/kabe">かべで通せんぼ</a>
+        <a href="/games/kaisen">海戦ゲーム</a>
+        <a href="/games/shimabiraki">しまびらき</a>
+        <a href="/games/machinami">まちなみタイル</a>
+        <a href="/games/xiangqi">中国象棋</a>
+        <a href="/games/jungle">闘獣棋</a>
+        <a href="/games/renju">連珠</a>
+        <a href="/games/konane">コナネ</a>
+        <a href="/games/pachisi">パチーシ</a>
+        <a href="/games/napoleon">ナポレオン</a>
+        <a href="/games/euchre">ユーカー</a>
+        <a href="/games/cribbage">クリベッジ</a>
+        <a href="/games/gofish">ゴーフィッシュ</a>
+        <a href="/games/dobon">ドボン</a>
+        <a href="/games/chess">チェス</a>
+        <a href="/games/shogi">将棋</a>
+        <a href="/games/checkers">チェッカー</a>
+        <a href="/games/go9">9路囲碁</a>
+        <a href="/games/hasami">はさみ将棋</a>
+        <a href="/games/tenohira">てのひら将棋</a>
+        <a href="/games/hearts">ハーツ</a>
+        <a href="/games/spades">スペード</a>
+        <a href="/games/ginrummy">ジンラミー</a>
+        <a href="/games/speed">スピード</a>
+        <a href="/games/minishogi">ミニ将棋</a>
+        <a href="/games/obake">おばけ合戦</a>
+        <a href="/games/blokus">かどつなぎ</a>
+        <a href="/games/hex">ヘックス</a>
+        <a href="/games/connect4">四目並べ</a>
+        <a href="/games/gomoku">五目並べ</a>
+        <a href="/games/marubatsu">まるばつ</a>
+        <a href="/games/daifugo">大富豪</a>
+        <a href="/games/babanuki">ババ抜き</a>
+        <a href="/games/sevens">7並べ</a>
+        <a href="/games/sugoroku">すごろく</a>
+        <a href="/games/poko-light">ポコっとライト</a>
+        <a href="/games/solitaire">ソリティア</a>
+        <a href="/games/hitblow">ヒットアンドブロー</a>
+        <a href="/games/yacht">ヤッツィー</a>
+        <a href="/games/blackjack">ブラックジャック</a>
+        <a href="/games/tripeaks">トライピークス</a>
+        <a href="/games/pyramid">ピラミッド</a>
+        <a href="/games/picross">お絵かきロジック</a>
+        <a href="/games/15puzzle">15パズル</a>
+        <a href="/games/2048">2048</a>
+        <a href="/games/mine">マインスイーパ</a>
+        <a href="/games/sudoku">ナンプレ</a>
+        <a href="/games/freecell">フリーセル</a>
+        <a href="/games/spider">スパイダーソリティア</a>
+        <a href="/games/neko">ねこさがし</a>
+      </div>
+      <div class="site-nav-col">
+        <p>ゲームを探す</p>
+        <a href="/list/">収録ゲーム一覧</a>
+        <a href="/list/hitori">ひとりで遊べる</a>
+        <a href="/list/minna">みんなで遊べる</a>
+        <a href="/list/online">オンライン対戦</a>
+        <a href="/list/trump">トランプゲーム</a>
+        <a href="/list/party">ブラフ・パーティー</a>
+      </div>
+      <div class="site-nav-col">
+        <p>ルール・攻略</p>
+        <a href="/blog/daifugo-rules.html">大富豪のルール完全ガイド</a>
+        <a href="/blog/sevens-rules.html">7並べのルールと勝ち方</a>
+        <a href="/blog/babanuki-rules.html">ババ抜きのルールとコツ</a>
+        <a href="/blog/pageone-rules.html">ページワンのルール</a>
+        <a href="/blog/trump-games-guide.html">トランプゲームの選び方</a>
+        <a href="/blog/friends-online-boardgame.html">友達と遊ぶ方法</a>
+        <a href="/blog/hitori-himatsubushi-game.html">ひとりの暇つぶしゲーム14選</a>
+      </div>
+      <div class="site-nav-col">
+        <p>サイト情報</p>
+        <a href="/research">研究室</a>
+        <a href="/blog/">ブログ</a>
+        <a href="/about">企業情報</a>
+        <a href="/privacy-policy">プライバシーポリシー</a>
+        <a href="/terms">利用規約</a>
+        <a href="/contact">お問い合わせ</a>
+      </div>
+  </nav>
+  <!-- /site-nav -->
+  <footer>
+    <p class="footer-logo">ボドゲ広場</p>
+    <div class="footer-links">
+      <a href="/">トップ</a>
+      <a href="/blog/">ブログ</a>
+      <a href="/about">運営者情報</a>
+      <a href="/privacy-policy">プライバシーポリシー</a>
+      <a href="/terms">利用規約</a>
+      <a href="/contact">お問い合わせ</a>
+    </div>
+    <p class="footer-copy">© 2026 ボドゲ広場</p>
+  </footer>
+</body>
+</html>

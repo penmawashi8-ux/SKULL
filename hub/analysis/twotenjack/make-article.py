@@ -1,5 +1,5 @@
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '../lib')); from article import *
-A = Article(__file__, 'twotenjack', 'ツーテンジャック'); O = A.data(); D = O['対局']; X = O['Aだけ変える']; sg = lambda x: ('+' if x > 0 else '−' if x < 0 else '') + '%.1f点' % abs(x)
+A = Article(__file__, 'twotenjack', 'ツーテンジャック'); O = A.data(); D = O['対局']; X = O['Aだけ変える']; sg = lambda x: ('' if abs(x) < .05 else '+' if x > 0 else '−') + '%.1f点' % abs(x)
 own = lambda k: 100 * D[f'出_{k}_自分'] / D[f'出_{k}_回']; av = lambda k: X[k + '_点'] / X[k + '_n']; top = lambda k: 100 * X[k + '_1位'] / X[k + '_n']; seat = lambda i: D[f'A_席{i}_ほか'] / D[f'A_席{i}']; n = D['n']; N = X['CPU_n']
 assert D['出_♠A_自分'] == D['出_♠A_回'] == D['A_回'] == n and seat(0) < seat(1) < seat(2) < seat(3) and seat(3) > 0 > seat(1) and all(-9 < av(k) < -6 for k in ('すぐ', 'CPU', '待つ')) and own('♠2・10・J') < 20 and own('切2') < 45 < own('切J')
 hi = max(('すぐ', 'CPU', '待つ'), key=av); assert hi != 'すぐ' and max(av(k) for k in ('すぐ', 'CPU', '待つ')) - av('すぐ') < 1.5
@@ -24,6 +24,6 @@ A.write(title='ツーテンジャックのスペードのAは、いつ出すの�
 <p>反対に、切り札の2は10点の宝なのに、自分で取れたのは{f1(own('切2'))}だけでした。切り札の中でいちばん弱く、あとから取られてしまうからです。<strong>切り札の2は、4番目に出せる番まで取っておく</strong>のがよさそうです。</p>'''),
  ('tsukaikata', '手元にスペードのAが来たら', f'''<ol><li><strong>自分から始める番には、出さない。</strong>ほかの札で始めましょう。</li><li><strong>切り札の2・10・Jが出た場をねらう。</strong>15点の損が、5点まで小さくなります。</li><li><strong>スペードが最初に出た場では、毒に気をつける。</strong>自分のあとに出す人が多いほど、毒が集まります。</li></ol>
 <p>スペードのマイナス札6枚を全部集めると、+55点に変わる決まりもあります。{n:,}回の配りで起きたのは{D['逆転']}回（{pct(D['逆転'], n)}）でした。ねらうには少しめずらしい形です。</p>'''),
- ('data', '計算の条件', f'''<p>4人ともCPU「つよい」と同じ考え方です。見えない札を、1手につき12〜16通り想像して打っています。点の平均には、上下に1点ほどのぶれがあります。</p>
+ ('data', '計算の条件', f'''<p>4人ともCPU「つよい」と同じ考え方です。見えない札を、1手につき12〜16通り想像して打っています。持っている人の点の平均には、上下に0.6点ほどのぶれがあります。</p>
 <h3>計算に使ったもの</h3><ul><li><code>hub/public/play/twotenjack/engine.js</code> — ルールとCPU（ゲームと同じもの）</li><li><code>hub/analysis/twotenjack/run.cjs</code> — 出し方の実験</li></ul>''')],
  related=[('/blog/hearts-complete-analysis.html', 'ハーツの解析'), ('/blog/napoleon-complete-analysis.html', 'ナポレオンの副官の選び方'), ('/blog/trump-games-guide.html', 'トランプゲームの選び方ガイド')], cta='無料・登録不要。札の点が見える。CPU3段階、オンラインは最大4人')
