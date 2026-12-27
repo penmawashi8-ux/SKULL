@@ -5,6 +5,8 @@ import { useEffect } from 'react'
 import SiteFooter from '../components/SiteFooter'
 import { useCanonical } from '../useCanonical'
 import { games, type Game } from '../games'
+import { EaseDots } from '../components/Ease'
+import { EASE_LABEL, easeOf } from '../ruleEase'
 import {
   ALL_LIST_DESCRIPTION,
   ALL_LIST_TITLE,
@@ -88,6 +90,9 @@ function GameRow({ game }: { game: Game }) {
       </p>
       <p style={{ fontSize: '11px', color: '#5c4733', marginTop: '8px' }}>
         プレイ人数 {game.players} ／ 目安 {game.duration}
+      </p>
+      <p style={{ fontSize: '11px', color: '#5c4733', marginTop: '4px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+        ルール <EaseDots id={game.id} size={7} /> {EASE_LABEL[easeOf(game.id)]}
       </p>
     </a>
   )

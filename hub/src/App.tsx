@@ -21,10 +21,12 @@ import { searchGames } from './searchWords'
 import { GAME_LISTS } from './gameLists'
 import { RESEARCH_DONE, RESEARCH_TOTAL } from './research'
 import { Icon } from './components/Icon'
+import { EaseDots } from './components/Ease'
+import { easeOf } from './ruleEase'
 
 function FilterBar({ selected, onChange }: { selected: FilterId; onChange: (f: FilterId) => void }) {
   return (
-    <div className="flex gap-1 sm:gap-2 mb-4" role="group" aria-label="ゲームを絞り込む">
+    <div className="flex flex-wrap gap-1 sm:gap-2 mb-2.5" role="group" aria-label="ゲームを絞り込む">
       {FILTERS.map(f => {
         const active = f.id === selected
         return (
@@ -45,6 +47,23 @@ function FilterBar({ selected, onChange }: { selected: FilterId; onChange: (f: F
           </button>
         )
       })}
+    </div>
+  )
+}
+
+/** ルールがとてもかんたんなゲームだけにする。人数の絞り込みと重ねて使える */
+function EasyToggle({ on, onChange }: { on: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 mb-4">
+      <button
+        onClick={() => onChange(!on)}
+        aria-pressed={on}
+        className="font-sans-jp whitespace-nowrap text-[12px] font-bold px-3 py-2 transition-all duration-150 active:scale-95"
+        style={{ borderRadius: '999px', background: on ? '#ffcf4d' : '#fffaf0', color: '#4a3524', border: '2px solid #4a3524', boxShadow: on ? '2px 2px 0 #4a3524' : 'none' }}
+      >
+        ルールがとてもかんたん
+      </button>
+      <a href="/list/kantan" className="font-sans-jp text-[11px] underline py-1.5" style={{ color: '#5c4733' }}>丸が多いほど、ルールがかんたん</a>
     </div>
   )
 }
@@ -80,12 +99,14 @@ function SearchBox({ value, onChange }: { value: string; onChange: (v: string) =
   )
 }
 
+const pick = (g: Game, filter: FilterId, easy: boolean) => matchFilter(g, filter) && (!easy || easeOf(g.id) === 5)
+
 const GRID = 'grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-8 gap-2.5'
 
-function SearchResult({ query, filter, onClear }: { query: string; filter: FilterId; onClear: () => void }) {
+function SearchResult({ query, filter, easy, onClear }: { query: string; filter: FilterId; easy: boolean; onClear: () => void }) {
   const open = GROUPS.flatMap(group => group.ids).map(id => games.find(g => g.id === id)).filter((g): g is Game => g?.status === 'available')
-  const { hit, near } = searchGames(open.filter(g => matchFilter(g, filter)), query)
-  const elsewhere = filter === 'all' ? 0 : searchGames(open, query).hit.length - hit.length
+  const { hit, near } = searchGames(open.filter(g => pick(g, filter, easy)), query)
+  const elsewhere = filter === 'all' && !easy ? 0 : searchGames(open, query).hit.length - hit.length
   const head = 'font-serif-jp font-black text-[14px] mb-2.5'
   return (
     <div className="mb-6" style={{ minHeight: '40vh', color: '#4a3524' }}>
@@ -106,11 +127,11 @@ function SearchResult({ query, filter, onClear }: { query: string; filter: Filte
 }
 
 /** 種類の見出しまで飛ぶ */
-function JumpBar({ filter }: { filter: FilterId }) {
+function JumpBar({ filter, easy }: { filter: FilterId; easy: boolean }) {
   return (
     <nav className="flex flex-wrap gap-x-3.5 gap-y-0.5 mb-4 font-sans-jp text-[12px]" aria-label="種類へ飛ぶ">
       {GROUPS.map((group, i) => {
-        const n = games.filter(g => group.ids.includes(g.id) && g.status === 'available' && matchFilter(g, filter)).length
+        const n = games.filter(g => group.ids.includes(g.id) && g.status === 'available' && pick(g, filter, easy)).length
         return n === 0 ? null : <a key={group.label} href={`#kind-${i + 1}`} className="font-bold underline py-1.5" style={{ color: '#5c4733' }}>{group.label} {n}</a>
       })}
     </nav>
@@ -169,17 +190,18 @@ function GameTile({ game }: { game: Game }) {
       >
         <span>{parts.map((t, i) => <span key={t}>{i > 0 && <wbr />}{t}</span>)}</span>
       </span>
+      <EaseDots id={game.id} />
     </a>
   )
 }
 
-function GameGroups({ filter }: { filter: FilterId }) {
+function GameGroups({ filter, easy }: { filter: FilterId; easy: boolean }) {
   return (
     <>
       {GROUPS.map((group, i) => {
         const items = group.ids
           .map(id => games.find(g => g.id === id))
-          .filter((g): g is Game => g !== undefined && g.status === 'available' && matchFilter(g, filter))
+          .filter((g): g is Game => g !== undefined && g.status === 'available' && pick(g, filter, easy))
         if (items.length === 0) return null
         return (
           <section key={group.label} id={`kind-${i + 1}`} className="mb-6 scroll-mt-20">
@@ -536,6 +558,7 @@ export default function App({ path: pathProp }: { path?: string } = {}) {
 
   useCanonical('/')
   const [filter, setFilter] = useState<FilterId>('all')
+  const [easy, setEasy] = useState(false)
   const [query, setQuery] = useState('')
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [noticeOpen, setNoticeOpen] = useState(false)
@@ -628,7 +651,8 @@ export default function App({ path: pathProp }: { path?: string } = {}) {
         <SearchBox value={query} onChange={setQuery} />
         <div hidden={query.trim() !== ''}><WaitingGames /></div>
         <FilterBar selected={filter} onChange={setFilter} />
-        {query.trim() ? <SearchResult query={query} filter={filter} onClear={() => setFilter('all')} /> : <><JumpBar filter={filter} /><GameGroups filter={filter} /></>}
+        <EasyToggle on={easy} onChange={setEasy} />
+        {query.trim() ? <SearchResult query={query} filter={filter} easy={easy} onClear={() => { setFilter('all'); setEasy(false) }} /> : <><JumpBar filter={filter} easy={easy} /><GameGroups filter={filter} easy={easy} /></>}
 
         {/*
           上の絞り込みはReactのstateなのでURLが増えず、検索エンジンからは

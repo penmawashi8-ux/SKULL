@@ -6,6 +6,8 @@ import { COMMON_FAQ, GAME_CONTENT } from '../gameContent'
 import { gameDescription, gameTitle } from '../gameSeo'
 import { RESEARCH } from '../research'
 import { externalOrigin, handoffUrl, keepAsking, listenForHandoff, type Handoff } from '../gameHandoff'
+import { EaseDots } from '../components/Ease'
+import { EASE_ITEMS, EASE_LABEL, RULES, easeOf } from '../ruleEase'
 import { Icon } from '../components/Icon'
 import { CARD_BG, INK, onColor, readable } from '../readable'
 
@@ -245,6 +247,22 @@ export default function GameEmbed({ gameId }: { gameId: string }) {
                 <span style={{ fontSize: '13px', color: '#4a3524', fontWeight: 700 }}>{item.value}</span>
               </div>
             ))}
+            <details style={{ padding: '10px 0' }}>
+              <summary style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '4px 10px', cursor: 'pointer', listStyle: 'none' }}>
+                <span style={{ fontSize: '13px', color: '#5c4733', whiteSpace: 'nowrap' }}>ルールのかんたんさ</span>
+                <span style={{ fontSize: '13px', color: '#4a3524', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '8px', whiteSpace: 'nowrap', marginLeft: 'auto' }}>
+                  <EaseDots id={gameId} size={9} />{EASE_LABEL[easeOf(gameId)]}
+                  <span style={{ fontWeight: 400, fontSize: '11px', textDecoration: 'underline', color: '#5c4733' }}>内訳</span>
+                </span>
+              </summary>
+              <ul style={{ margin: '10px 0 0', padding: 0, listStyle: 'none', fontSize: '12px', lineHeight: 1.9, color: '#5c4733' }}>
+                {EASE_ITEMS.map((x, i) => <li key={x.label}>{x.label}：{x.words[RULES[gameId][i] as number]}</li>)}
+              </ul>
+              <a href="/list/kantan" style={{ fontSize: '12px', color: '#5c4733', textDecoration: 'underline' }}>決め方と、とてもかんたんなゲームの一覧</a>
+            </details>
+            <p style={{ fontSize: '13px', color: '#5c4733', lineHeight: 1.75, padding: '10px 0', borderTop: '1px solid rgba(74, 53, 36, 0.13)' }}>
+              はじめに知っておくこと：<b style={{ color: '#4a3524' }}>{RULES[gameId][4]}</b>
+            </p>
           </div>
         </section>
 
