@@ -22,6 +22,16 @@ const total = (main.match(/href="\/games\//g) ?? []).length
 if (total !== ids.length) ng.push(`トップの棚は ${total}本、公開中は ${ids.length}本`)
 const words = readFileSync(resolve(root, 'src/searchWords.ts'), 'utf8')
 for (const id of ids) if (!new RegExp(`[\\s{,]'?${id}'?: '`).test(words)) ng.push(`${id} の読みがなが src/searchWords.ts に無い`)
+// 結果の画面の「つぎに遊ぶなら」が、どのゲームにも入っているか
+for (const id of ids) {
+  let html
+  try { html = readFileSync(resolve(root, `public/play/${id}/index.html`), 'utf8') } catch { continue } // 別に作っているゲーム
+  if (!html.includes('/play/lib/next.js')) ng.push(`${id} に /play/lib/next.js が無い`)
+}
+// ゲームのページは、遊び方を先に、攻略（計算の結果・コツ）を後に
+const page = readFileSync(resolve(root, 'src/pages/GameEmbed.tsx'), 'utf8')
+const order = ['── How to play', '── 計算で分かったこと', '── Tips'].map(x => page.indexOf(x))
+if (order.some((v, i) => v < 0 || (i && v < order[i - 1]))) ng.push('ゲームのページで、遊び方が攻略より後になっている')
 const ease = readFileSync(resolve(root, 'src/ruleEase.ts'), 'utf8')
 for (const id of ids) if (!new RegExp(`^  '?${id}'?: \\[`, 'm').test(ease)) ng.push(`${id} のルールのかんたんさが src/ruleEase.ts に無い`)
 const solo = (src.match(/^ {4}tags: \[.*'1人用'/gm) ?? []).length

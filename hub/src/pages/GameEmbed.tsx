@@ -266,23 +266,7 @@ export default function GameEmbed({ gameId }: { gameId: string }) {
           </div>
         </section>
 
-        {/* ── 計算で分かったこと（記事があるゲームだけ） ── */}
-        {research?.href && (
-          <section style={{ marginTop: '36px' }}>
-            <h2 style={{ fontSize: '18px', fontWeight: 700, borderLeft: `3px solid ${accent}`, paddingLeft: '12px', marginBottom: '14px' }}>
-              計算で分かったこと
-            </h2>
-            <div style={{ background: '#fffaf0', border: '2px solid #4a3524', borderRadius: '14px', padding: '16px 18px' }}>
-              <p style={{ fontSize: '14px', color: '#4a3524', lineHeight: 1.85, marginBottom: '10px' }}>{research.finding}</p>
-              <p style={{ fontSize: '13px', display: 'flex', flexWrap: 'wrap', gap: '6px 18px' }}>
-                <a href={research.href} style={{ color: accentText, fontWeight: 700 }}>どう調べたかを読む</a>
-                <a href="/research" style={{ color: '#5c4733' }}>ほかのゲームの研究</a>
-              </p>
-            </div>
-          </section>
-        )}
-
-        {/* ── How to play ── */}
+        {/* ── How to play（ルールを先に、攻略は後に。並びを変えないこと） ── */}
         <section style={{ marginTop: '36px' }}>
           <h2 style={{ fontSize: '18px', fontWeight: 700, borderLeft: `3px solid ${accent}`, paddingLeft: '12px', marginBottom: '16px' }}>
             遊び方
@@ -297,21 +281,6 @@ export default function GameEmbed({ gameId }: { gameId: string }) {
                   <p style={{ fontSize: '14px', fontWeight: 700, color: '#4a3524', marginBottom: '4px' }}>{step.title}</p>
                   <p style={{ fontSize: '13px', color: '#5c4733', lineHeight: 1.75 }}>{step.body}</p>
                 </div>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* ── Features ── */}
-        <section style={{ marginTop: '36px' }}>
-          <h2 style={{ fontSize: '18px', fontWeight: 700, borderLeft: `3px solid ${accent}`, paddingLeft: '12px', marginBottom: '16px' }}>
-            このゲームの特徴
-          </h2>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-            {game.features.map((f, i) => (
-              <div key={i} style={{ background: 'rgba(74, 53, 36, 0.09)', border: '1px solid rgba(74, 53, 36, 0.22)', borderRadius: '14px', padding: '16px 18px' }}>
-                <p style={{ fontSize: '14px', fontWeight: 700, color: accentText, marginBottom: '6px' }}>{f.title}</p>
-                <p style={{ fontSize: '13px', color: '#5c4733', lineHeight: 1.75 }}>{f.body}</p>
               </div>
             ))}
           </div>
@@ -372,6 +341,37 @@ export default function GameEmbed({ gameId }: { gameId: string }) {
                 {game.table.note}
               </p>
             )}
+          </section>
+        )}
+
+        {/* ── Features ── */}
+        <section style={{ marginTop: '36px' }}>
+          <h2 style={{ fontSize: '18px', fontWeight: 700, borderLeft: `3px solid ${accent}`, paddingLeft: '12px', marginBottom: '16px' }}>
+            このゲームの特徴
+          </h2>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            {game.features.map((f, i) => (
+              <div key={i} style={{ background: 'rgba(74, 53, 36, 0.09)', border: '1px solid rgba(74, 53, 36, 0.22)', borderRadius: '14px', padding: '16px 18px' }}>
+                <p style={{ fontSize: '14px', fontWeight: 700, color: accentText, marginBottom: '6px' }}>{f.title}</p>
+                <p style={{ fontSize: '13px', color: '#5c4733', lineHeight: 1.75 }}>{f.body}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* ── 計算で分かったこと（記事があるゲームだけ） ── */}
+        {research?.href && (
+          <section style={{ marginTop: '36px' }}>
+            <h2 style={{ fontSize: '18px', fontWeight: 700, borderLeft: `3px solid ${accent}`, paddingLeft: '12px', marginBottom: '14px' }}>
+              計算で分かったこと
+            </h2>
+            <div style={{ background: '#fffaf0', border: '2px solid #4a3524', borderRadius: '14px', padding: '16px 18px' }}>
+              <p style={{ fontSize: '14px', color: '#4a3524', lineHeight: 1.85, marginBottom: '10px' }}>{research.finding}</p>
+              <p style={{ fontSize: '13px', display: 'flex', flexWrap: 'wrap', gap: '6px 18px' }}>
+                <a href={research.href} style={{ color: accentText, fontWeight: 700 }}>どう調べたかを読む</a>
+                <a href="/research" style={{ color: '#5c4733' }}>ほかのゲームの研究</a>
+              </p>
+            </div>
           </section>
         )}
 
