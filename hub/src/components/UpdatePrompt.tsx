@@ -1,47 +1,78 @@
 import { useRegisterSW } from 'virtual:pwa-register/react'
 
-// Service Worker の更新チェック間隔。
+// 新しい版が出ていたら、じゃまにならない時に自動で読み込み直す。画面には何も出さない。
 //
-// registration.update() は毎回ネットワークへ出る（sw.js と workbox-*.js は
-// vercel.json で no-store にしてあるため、HTTPキャッシュが効かない）。
-// 60秒にしていたときは、タブを開いているだけで1時間あたり約144リクエスト
-// 発生していた。ゲームを30分遊ぶ人で72リクエストの上乗せになる。
-//
-// registerType: 'autoUpdate' なのでページを開いた時点でも更新は確認される。
-// 開きっぱなしのタブ向けの保険として1時間に1回あれば足りる。
-const SW_UPDATE_INTERVAL_MS = 60 * 60 * 1000
+// 直した問題は2つ。
+// (1) 開いたままのタブに戻ってきたとき、古い版のままになっていた。
+//     更新の確認が「ページを開いたとき」と「1時間ごと」だけで、
+//     スマホは裏に回ったタブの時計を止めるため、確認が起きなかった。
+//     → 画面に戻ってきたときにも確認する。
+// (2) 新しい版が入ると、ゲームのページでも、その場で読み込み直していた。
+//     オンライン対戦の途中なら、相手とのつながりが切れてしまう。
+//     → ゲームのページでは読み込み直さない。次に開くページは新しい版になる。
+
+// 確認のたびに通信するので、続けては行わない
+const CHECK_GAP_MS = 5 * 60 * 1000
+const TIMER_MS = 60 * 60 * 1000
+// 戻ってきてからこの時間までは、読み込み直してもじゃまになりにくい
+const FRESH_MS = 10 * 1000
+const RELOADED_KEY = 'bgc:reloaded-at'
+
+let shownAt = Date.now()
+let checkedAt = Date.now()
+let waiting = false
+let registration: ServiceWorkerRegistration | undefined
+
+/** 遊んでいる途中・書いている途中ではないか */
+function safeToReload(): boolean {
+  if (location.pathname.startsWith('/games/')) return false
+  return ![...document.querySelectorAll('input, textarea')].some(el => (el as HTMLInputElement).value !== '')
+}
+
+function reloadIfGood() {
+  if (!waiting || !safeToReload()) return
+  // 見ている最中なら、次に裏へ回るか、戻ってくるまで待つ
+  if (document.visibilityState === 'visible' && Date.now() - shownAt > FRESH_MS) return
+  try {
+    // 何かの間違いで、読み込み直しが続かないように
+    if (Date.now() - Number(sessionStorage.getItem(RELOADED_KEY)) < 30 * 1000) return
+    sessionStorage.setItem(RELOADED_KEY, String(Date.now()))
+  } catch { return }
+  waiting = false
+  location.reload()
+}
+
+function check() {
+  if (!registration || Date.now() - checkedAt < CHECK_GAP_MS) return
+  checkedAt = Date.now()
+  registration.update().catch(() => { /* 電波が無いだけ。次に確認する */ })
+}
+
+function onShown() {
+  shownAt = Date.now()
+  reloadIfGood()
+  check()
+}
+
+if (typeof document !== 'undefined') {
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') onShown()
+    else reloadIfGood()
+  })
+  // 「戻る」で、前の画面がそのまま出てきたとき
+  window.addEventListener('pageshow', e => { if (e.persisted) onShown() })
+}
 
 export function UpdatePrompt() {
-  const { needRefresh: [needRefresh], updateServiceWorker } = useRegisterSW({
-    onRegisteredSW(_swUrl, registration) {
-      if (!registration) return
-
-      setInterval(() => {
-        registration.update()
-      }, SW_UPDATE_INTERVAL_MS)
+  useRegisterSW({
+    onRegisteredSW(_url, r) {
+      registration = r
+      if (r) setInterval(check, TIMER_MS)
+    },
+    onNeedReload() {
+      waiting = true
+      reloadIfGood()
     },
   })
-
-  if (!needRefresh) return null
-
-  return (
-    <div
-      className="fixed bottom-6 left-4 right-4 z-[100] flex items-center justify-between gap-3 rounded-2xl px-4 py-3 shadow-2xl"
-      style={{
-        background: '#e6d9be',
-        border: '1.5px solid rgba(202, 158, 53, 0.35)',
-        boxShadow: 'none',
-        animation: 'slideUp 0.3s ease-out',
-      }}
-    >
-      <p className="text-[#4a3524] text-sm font-sans-jp">新しいバージョンが利用可能です</p>
-      <button
-        onClick={() => updateServiceWorker(true)}
-        className="flex-shrink-0 px-4 py-1.5 rounded-full text-[#4a3524] text-sm font-bold font-sans-jp"
-        style={{ background: '#ca9d35', color: '#5c4733' }}
-      >
-        更新
-      </button>
-    </div>
-  )
+  return null
 }
