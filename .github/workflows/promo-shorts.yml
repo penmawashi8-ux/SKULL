@@ -5,6 +5,12 @@ name: promo-shorts
 on:
   schedule:
     - cron: '47 9 * * *' # 18:47（日本時間）
+  # 投稿の仕組みを直して push したときは、必ず check（見るだけ）で動く
+  push:
+    branches: [main]
+    paths:
+      - 'promo/shorts/series/**'
+      - '.github/workflows/promo-shorts.yml'
   workflow_dispatch:
     inputs:
       mode:
@@ -31,7 +37,7 @@ jobs:
           sparse-checkout: promo/shorts/series
       - run: python3 promo/shorts/series/upload.py "$MODE"
         env:
-          MODE: ${{ inputs.mode || 'post' }}
+          MODE: ${{ github.event_name == 'schedule' && 'post' || inputs.mode || 'check' }}
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
