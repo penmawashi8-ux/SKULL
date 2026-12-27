@@ -27,8 +27,9 @@
 
 ## YouTube への自動投稿
 
-- 毎日 18:47（日本時間）ごろ、`POSTS.md` の上から順に1本ずつ公開で投稿する（`.github/workflows/promo-shorts.yml` → `upload.py`）。
-- 始めるには `auto.json` の `enabled` を true にし、`channel` に投稿先のチャンネルID（UC…）を書く。止めるときは false。
+- `video/` と `POSTS.md` に足して main に push すると、まだ出していない動画が全部、空いている時刻に予約される（`upload.py`）。1日3本、時刻は `auto.json` の `times`（日本時間）。
+- YouTube の1日の上限で入りきらなかった分は、毎日 18:47 の回で続きから入る。
+- 止めるときは `auto.json` の `enabled` を false。入れた予約は YouTube Studio で消す。
 - 鍵は GitHub の Secrets の `YT_CLIENT_ID` `YT_CLIENT_SECRET` `YT_REFRESH_TOKEN`。範囲は `youtube.upload` と `youtube.readonly`。ファイルには書かない。
 - どこまで出したかは、チャンネルの動画のタグ（`bgc-<名前>`）とタイトルで決める。タグを消したうえにタイトルも変えると、もう一度出てしまう。
 - 動画を足すときは、`video/` に入れて `POSTS.md` に同じ形で書くだけ。

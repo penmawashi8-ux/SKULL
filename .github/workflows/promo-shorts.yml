@@ -1,11 +1,11 @@
-# 宣伝ショートを、毎日1本ずつ YouTube へ投稿する。中身は promo/shorts/series/upload.py
+# 宣伝ショートを、YouTube の予約投稿（1日3本）に入れる。中身は promo/shorts/series/upload.py
 # 手で動かすと、最初の選び方は「check」（つなぎ先のチャンネルを見るだけで、投稿しない）
 name: promo-shorts
 
 on:
   schedule:
-    - cron: '47 9 * * *' # 18:47（日本時間）
-  # 投稿の仕組みを直して push したときは、必ず check（見るだけ）で動く
+    - cron: '47 9 * * *' # 18:47（日本時間）。上限で残った分の続き
+  # 動画を足して push すると、すぐ予約に入る。入っている動画は飛ばすので、2回は出ない
   push:
     branches: [main]
     paths:
@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'check = 見るだけ ／ post = 1本投稿する'
+        description: 'check = 見るだけ ／ post = 残りを予約する'
         type: choice
         options: [check, post]
         default: check
@@ -30,14 +30,14 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
           sparse-checkout: promo/shorts/series
       - run: python3 promo/shorts/series/upload.py "$MODE"
         env:
-          MODE: ${{ github.event_name == 'schedule' && 'post' || inputs.mode || 'check' }}
+          MODE: ${{ inputs.mode || 'post' }}
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}

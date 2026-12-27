@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
-"""宣伝ショートを、1回に1本ずつ YouTube へ投稿する。GitHub Actions（promo-shorts.yml）から動かす。
+"""宣伝ショートを、YouTube の予約投稿に入れる。GitHub Actions（promo-shorts.yml）から動かす。
 
-  python3 upload.py check   つなぎ先のチャンネルと、次に出す1本を表示するだけ
-  python3 upload.py post    次の1本を公開で投稿する
+  python3 upload.py check   つなぎ先のチャンネルと、残りを表示するだけ
+  python3 upload.py post    まだ出していない動画を全部、空いている時刻に1本ずつ予約する
 
-auto.json の once に名前（例 kabe）を書いて push すると、毎日の投稿を始めていなくても、その1本だけをすぐ出す。
-
-順番と文章は POSTS.md、動画は video/。auto.json の enabled と channel がそろうまで投稿しない。
+順番と文章は POSTS.md、動画は video/。出す時刻は auto.json の times（日本時間）。
+auto.json の enabled と channel がそろうまで投稿しない。
 どこまで出したかはファイルに残さず、毎回チャンネルの動画を見て決める（印のタグ bgc-<名前> か、同じタイトル）。
 だから、手で投稿したものや、途中で失敗したものがあっても、同じ動画を2回出さない。
 """
@@ -18,8 +17,10 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+JST = timezone(timedelta(hours=9))
 HERE = Path(__file__).resolve().parent
 API = os.environ.get('YT_API', 'https://www.googleapis.com')
 TOKEN = os.environ.get('YT_TOKEN_URL', 'https://oauth2.googleapis.com/token')
@@ -107,7 +108,7 @@ def channel(token):
 
 
 def uploaded(token, playlist):
-    """チャンネルにある動画の、タグとタイトルの集まり（非公開も入る）"""
+    """チャンネルにある動画の、タグ・タイトル・予約の時刻（非公開も入る）"""
     ids, page = [], ''
     while True:
         q = urllib.parse.urlencode({'part': 'contentDetails', 'playlistId': playlist, 'maxResults': 50, **({'pageToken': page} if page else {})})
@@ -115,31 +116,52 @@ def uploaded(token, playlist):
             res, _ = call('GET', f'{API}/youtube/v3/playlistItems?{q}', token)
         except Stop as e:
             if 'playlistNotFound' in str(e) and not ids:
-                return set(), set()          # まだ1本も出していないチャンネル
+                return set(), set(), set()   # まだ1本も出していないチャンネル
             raise
         ids += [i['contentDetails']['videoId'] for i in res.get('items', [])]
         page = res.get('nextPageToken', '')
         if not page:
             break
-    tags, titles = set(), set()
+    tags, titles, taken = set(), set(), set()
     for i in range(0, len(ids), 50):
         q = urllib.parse.urlencode({'part': 'snippet,status', 'id': ','.join(ids[i:i + 50]), 'maxResults': 50})
         res, _ = call('GET', f'{API}/youtube/v3/videos?{q}', token)
         for v in res.get('items', []):
             tags |= set(v['snippet'].get('tags', []))
             titles.add(v['snippet']['title'].strip())
-            if v.get('status', {}).get('privacyStatus', 'public') != 'public':
-                say(f'公開になっていない動画があります: {v["snippet"]["title"]}')
-    return tags, titles
+            st = v.get('status', {})
+            if st.get('publishAt'):
+                taken.add(when(st['publishAt']))
+            elif st.get('privacyStatus', 'public') != 'public':
+                say(f'公開にも予約にもなっていない動画があります: {v["snippet"]["title"]}')
+    return tags, titles, taken
 
 
-def send(token, p, category):
+def when(text):
+    return datetime.fromisoformat(text.replace('Z', '+00:00')).astimezone(JST).replace(second=0, microsecond=0)
+
+
+def slots(times, taken, now):
+    """空いている時刻を、近い順に出す。30分より近いものは、間に合わないので使わない"""
+    day = now.astimezone(JST).date()
+    while True:
+        for t in sorted(times):
+            h, m = map(int, t.split(':'))
+            at = datetime(day.year, day.month, day.day, h, m, tzinfo=JST)
+            if at > now + timedelta(minutes=30) and at not in taken:
+                yield at
+        day += timedelta(days=1)
+
+
+def send(token, p, category, at):
     meta = {
         'snippet': {
             'title': p['title'], 'description': p['text'], 'categoryId': category, 'defaultLanguage': 'ja',
             'tags': ['ボードゲーム', 'ボドゲ', 'ブラウザゲーム', 'ボドゲ広場', 'bgc-' + p['id']],
         },
-        'status': {'privacyStatus': 'public', 'selfDeclaredMadeForKids': False},
+        # 予約は「非公開＋公開する時刻」で送る決まり
+        'status': {'privacyStatus': 'private', 'publishAt': at.astimezone(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
+                   'selfDeclaredMadeForKids': False},
     }
     video = p['file'].read_bytes()
     _, head = call('POST', API + '/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status', token,
@@ -150,20 +172,28 @@ def send(token, p, category):
     return res['id']
 
 
-def confirm(token, vid):
-    """公開になったかを見る。審査を通っていない API だと、YouTube があとから非公開に変える"""
+def confirm(token, sent):
+    """受けつけられて、予約になったかを見る"""
     wait = float(os.environ.get('YT_WAIT', '20'))
-    state = {}
+    bad, left = [], dict(sent)
     for _ in range(6):
         time.sleep(wait)
-        res, _ = call('GET', f'{API}/youtube/v3/videos?part=status&id={vid}', token)
-        state = (res.get('items') or [{}])[0].get('status', {})
-        if state.get('uploadStatus') in ('processed', 'rejected', 'failed'):
+        ids = list(left)
+        for i in range(0, len(ids), 50):
+            res, _h = call('GET', f'{API}/youtube/v3/videos?part=status&id={",".join(ids[i:i + 50])}', token)
+            for v in res.get('items', []):
+                st = v['status']
+                if st.get('uploadStatus') in ('rejected', 'failed'):
+                    bad.append(f'{left.pop(v["id"])}: {st.get("rejectionReason") or st.get("failureReason")}')
+                elif st.get('uploadStatus') == 'processed':
+                    title = left.pop(v['id'])
+                    if not st.get('publishAt') and st.get('privacyStatus') != 'public':
+                        bad.append(f'{title}: 予約になっていません')
+        if not left:
             break
-    if state.get('uploadStatus') in ('rejected', 'failed'):
-        raise Stop(f'YouTube が動画を受けつけませんでした: {state.get("rejectionReason") or state.get("failureReason")}')
-    if state.get('privacyStatus') != 'public':
-        raise Stop('投稿はできましたが、公開になっていません（YouTube が非公開に変えた）。YouTube Studio を見てください')
+    if bad:
+        raise Stop('YouTube Studio を見てください。' + ' ／ '.join(bad))
+    say(f'{len(sent) - len(left)}本の予約を確かめました' + (f'（{len(left)}本は YouTube が処理中）' if left else ''))
 
 
 def main(mode):
@@ -178,25 +208,27 @@ def main(mode):
     say(f'つなぎ先のチャンネル: **{name}** （{cid}）')
     if mode == 'post' and cid != conf['channel']:
         raise Stop('決めたチャンネルとちがうので、投稿しません')
-    tags, titles = uploaded(token, playlist)
+    tags, titles, taken = uploaded(token, playlist)
     left = [p for p in todo if 'bgc-' + p['id'] not in tags and p['title'] not in titles]
-    say(f'投稿ずみ {len(todo) - len(left)}本 ／ 残り {len(left)}本')
+    say(f'投稿・予約ずみ {len(todo) - len(left)}本（うち、これから公開 {len(taken)}本） ／ 残り {len(left)}本')
     if not left:
-        say('全部出し終わりました。新しい動画を足すと、また始まります')
+        say('全部入れ終わりました。新しい動画を足すと、また始まります')
         return
-    once = [p for p in left if p['id'] == conf.get('once')]
-    if mode != 'post' and once:
-        # 名前を書いた1本だけを、いますぐ出す。もう出ていれば left に無いので、2回は出ない
-        if cid != conf['channel']:
-            raise Stop('決めたチャンネルとちがうので、投稿しません')
-        left = once
-    say(f'次の1本: {left[0]["title"]}')
-    if mode != 'post' and not once:
+    if mode != 'post':
+        say(f'次の1本: {left[0]["title"]}')
         return
-    vid = send(token, left[0], conf['category'])
-    say(f'投稿しました: https://www.youtube.com/shorts/{vid}')
-    confirm(token, vid)
-    say('公開を確かめました')
+    sent, free = {}, slots(conf['times'], taken, datetime.now(timezone.utc))
+    try:
+        for p, at in zip(left, free):
+            sent[send(token, p, conf['category'], at)] = p['title']
+            say(f'{at:%m/%d %H:%M} に予約: {p["title"]}')
+    except Stop as e:
+        # 1日に送れる本数の上限。残りは、次の日の回で続きから入る
+        if not re.search('quotaExceeded|uploadLimitExceeded|rateLimitExceeded', str(e)):
+            raise
+        say(f'今日送れる本数の上限になりました。残り {len(left) - len(sent)}本は、明日の回で続けます')
+    if sent:
+        confirm(token, sent)
 
 
 if __name__ == '__main__':

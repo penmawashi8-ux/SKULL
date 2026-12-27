@@ -1,6 +1,10 @@
 {
-  "enabled": false,
+  "enabled": true,
   "channel": "UCbsekrETXDQCfF2AHLgl4NA",
   "category": "20",
-  "once": ""
+  "times": [
+    "12:00",
+    "18:00",
+    "21:00"
+  ]
 }
