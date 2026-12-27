@@ -140,10 +140,12 @@
         $(id).innerHTML = s;
       }
     }
+    /** 動かせる駒が1つだけなら、えらんでおく */
+    function grabOnly() { if (g.grab && !sel.length && canAct()) { const f = new Set(L.filter((m) => m !== 'pass').map((m) => steps(m)[0])); if (f.size === 1) sel = [...f]; } }
     function update() {
       const b = $('banner'), n = moves.length, prev = n ? nameOf(E.turn(H[n - 1])) + 'が ' + g.moveName(moves[n - 1], H[n - 1], H, n) + '。' : '';
       L = phase === 'play' ? E.legal(S, H, opt) : [];
-      if (g.grab && !sel.length && canAct()) { const f = new Set(L.filter((m) => m !== 'pass').map((m) => steps(m)[0])); if (f.size === 1) sel = [...f]; }   // 続けて動かす途中なら、その駒を選んでおく
+      grabOnly();   // 続けて動かす途中なら、その駒を選んでおく
       let t, k = '';
       if (phase === 'over') { t = $('result-title').textContent; k = 'bonus'; }
       else if (mode !== 'pvp' && turn() !== mySide) t = nameOf(turn()) + (mode === 'cpu' ? 'が考えています…' : 'の番です');
@@ -162,7 +164,7 @@
       let pre = sel.concat([c]), ms = matching(pre);
       if (!ms.length && sel.length === 1 && sel[0] === c) { sel = []; sfx('pick'); update(); return; }
       if (!ms.length) { pre = [c]; ms = matching(pre); }
-      if (!ms.length) { sel = []; if (g.why && typeof c === 'number') { const w = g.why(ctx(), c); if (w) { sfx('bad'); draw(); $('banner').textContent = w; return; } } update(); return; }
+      if (!ms.length) { sel = []; if (g.why && typeof c === 'number') { const w = g.why(ctx(), c); if (w) { sfx('bad'); grabOnly(); draw(); $('banner').textContent = w; return; } } update(); return; }
       const done = ms.filter((m) => steps(m).length === pre.length);
       if (done.length > 1) { ask(done); return; }
       if (done.length === 1 && ms.length === 1) { doMove(done[0], true); return; }
