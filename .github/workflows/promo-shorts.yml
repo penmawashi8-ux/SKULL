@@ -1,0 +1,37 @@
+# 宣伝ショートを、毎日1本ずつ YouTube へ投稿する。中身は promo/shorts/series/upload.py
+# 手で動かすと、最初の選び方は「check」（つなぎ先のチャンネルを見るだけで、投稿しない）
+name: promo-shorts
+
+on:
+  schedule:
+    - cron: '47 9 * * *' # 18:47（日本時間）
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'check = 見るだけ ／ post = 1本投稿する'
+        type: choice
+        options: [check, post]
+        default: check
+
+permissions:
+  contents: read
+
+# 2つ同時に動くと、同じ動画を2回出すおそれがある
+concurrency:
+  group: promo-shorts
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: promo/shorts/series
+      - run: python3 promo/shorts/series/upload.py "$MODE"
+        env:
+          MODE: ${{ inputs.mode || 'post' }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}

@@ -24,3 +24,12 @@
 ## 数字の出どころ
 
 動画に出る割合や手数は `hub/analysis/` の各ゲームの計算と、サイトの解析記事の数字。
+
+## YouTube への自動投稿
+
+- 毎日 18:47（日本時間）ごろ、`POSTS.md` の上から順に1本ずつ公開で投稿する（`.github/workflows/promo-shorts.yml` → `upload.py`）。
+- 始めるには `auto.json` の `enabled` を true にし、`channel` に投稿先のチャンネルID（UC…）を書く。止めるときは false。
+- 鍵は GitHub の Secrets の `YT_CLIENT_ID` `YT_CLIENT_SECRET` `YT_REFRESH_TOKEN`。範囲は `youtube.upload` と `youtube.readonly`。ファイルには書かない。
+- どこまで出したかは、チャンネルの動画のタグ（`bgc-<名前>`）とタイトルで決める。タグを消したうえにタイトルも変えると、もう一度出てしまう。
+- 動画を足すときは、`video/` に入れて `POSTS.md` に同じ形で書くだけ。
+- 直したら `python3 upload_test.py`（にせの YouTube で試す）。
