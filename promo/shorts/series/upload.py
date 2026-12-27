@@ -4,6 +4,8 @@
   python3 upload.py check   つなぎ先のチャンネルと、次に出す1本を表示するだけ
   python3 upload.py post    次の1本を公開で投稿する
 
+auto.json の once に名前（例 kabe）を書いて push すると、毎日の投稿を始めていなくても、その1本だけをすぐ出す。
+
 順番と文章は POSTS.md、動画は video/。auto.json の enabled と channel がそろうまで投稿しない。
 どこまで出したかはファイルに残さず、毎回チャンネルの動画を見て決める（印のタグ bgc-<名前> か、同じタイトル）。
 だから、手で投稿したものや、途中で失敗したものがあっても、同じ動画を2回出さない。
@@ -180,8 +182,14 @@ def main(mode):
     if not left:
         say('全部出し終わりました。新しい動画を足すと、また始まります')
         return
+    once = [p for p in left if p['id'] == conf.get('once')]
+    if mode != 'post' and once:
+        # 名前を書いた1本だけを、いますぐ出す。もう出ていれば left に無いので、2回は出ない
+        if cid != conf['channel']:
+            raise Stop('決めたチャンネルとちがうので、投稿しません')
+        left = once
     say(f'次の1本: {left[0]["title"]}')
-    if mode != 'post':
+    if mode != 'post' and not once:
         return
     vid = send(token, left[0], conf['category'])
     say(f'投稿しました: https://www.youtube.com/shorts/{vid}')

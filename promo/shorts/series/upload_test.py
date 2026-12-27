@@ -55,10 +55,10 @@ threading.Thread(target=srv.serve_forever, daemon=True).start()
 tmp = Path(tempfile.mkdtemp()); shutil.copytree(HERE, tmp / 's'); D = tmp / 's'
 
 
-def run(mode, conf=True, chan='UC1', keys=True, keep=False, **st):
+def run(mode, conf=True, chan='UC1', keys=True, keep=False, once='', **st):
     if not keep: S.clear(); S.update(v={}, tokenerr='', quota=False, lock=False, empty404=False)
     S.update(st)
-    (D / 'auto.json').write_text(json.dumps({'enabled': conf, 'channel': chan, 'category': '20'}))
+    (D / 'auto.json').write_text(json.dumps({'enabled': conf, 'channel': chan, 'category': '20', 'once': once}))
     e = {**os.environ, 'YT_API': f'http://127.0.0.1:{PORT}', 'YT_TOKEN_URL': f'http://127.0.0.1:{PORT}/token', 'YT_WAIT': '0', 'no_proxy': '*'}
     for k in ('YT_CLIENT_ID', 'YT_CLIENT_SECRET', 'YT_REFRESH_TOKEN'): e[k] = 'himitsu\n' if keys else ''
     r = subprocess.run([sys.executable, str(D / 'upload.py'), mode], env=e, capture_output=True, text=True)
@@ -73,6 +73,9 @@ def ok(name, cond, r=''):
 
 
 r = run('check', conf=False, chan=''); ok('見るだけでは投稿しない', r[0] == 0 and '試験' in r[1] and not S['v'], r)
+r = run('check', conf=False, once='hex'); ok('名前を書いた1本だけ出す', r[0] == 0 and len(S['v']) == 1 and 'ヘックス' in S['meta']['snippet']['title'], r)
+r = run('check', conf=False, once='hex', keep=True); ok('もう一度動いても2回は出ない', r[0] == 0 and len(S['v']) == 1, r)
+r = run('check', conf=False, once='hex', chan='UC2'); ok('1本だけのときも、ちがうチャンネルには出さない', r[0] == 1 and not S['v'], r)
 r = run('post', conf=False); ok('始める前は投稿しない', r[0] == 0 and not S['v'], r)
 r = run('post', chan='UC2'); ok('ちがうチャンネルには投稿しない', r[0] == 1 and not S['v'], r)
 r = run('check', keys=False); ok('鍵が無いと分かる', r[0] == 1 and 'YT_CLIENT_ID' in r[1], r)
