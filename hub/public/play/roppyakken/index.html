@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<!-- ゲーム本体（iframe埋め込み用）。SEO上の正規ページは /games/roppyakken 側。 -->
+<meta name="robots" content="noindex" />
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+<title>六百間｜ボドゲ広場</title>
+<link rel="stylesheet" href="/play/lib/cardtable.css">
+<style>
+.hk { display: inline-block; padding: 0; border: 0; background: none; border-radius: 6px; line-height: 0; } .hk svg { width: 100%; aspect-ratio: 60 / 96; display: block; } button.hk { cursor: pointer; }
+.hf { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } .hf .seat { min-width: 0; padding: 4px 2px; } .gt { display: flex; flex-wrap: wrap; gap: 3px 5px; min-height: 30px; margin-top: 4px; align-content: flex-start; } .gp { display: inline-flex; align-items: center; } .gp b { font-size: 10px; background: rgba(44, 84, 120, .14); padding: 2px 5px; border-radius: 8px; } .hk.mi { width: 18px; } .hk.mi + .hk.mi { margin-left: -4px; } .yk { margin: 3px 0 0; font-size: 11px; font-weight: 900; color: #a3243b; } .ha.mine .gt { min-height: 34px; } .ha.mine .hk.mi { width: 21px; }
+.ff { display: flex; gap: 8px; align-items: flex-start; margin: 8px 0; padding: 8px; border-radius: 12px; background: rgba(44, 84, 120, .12); min-height: 158px; } .pi { width: 42px; text-align: center; } .pi .hk { width: 40px; } .pi small { font-size: 11px; font-weight: 700; } .fi { flex: 1; display: flex; flex-wrap: wrap; gap: 5px; align-content: flex-start; } .fi .hk { width: 42px; } .fi .hk.can { outline: 3px solid #f0b429; outline-offset: 1px; } .fi .hk.new { box-shadow: 0 0 0 2px #4a3524; } .fi .hk.up { transform: translateY(-4px) rotate(4deg); box-shadow: 0 0 0 3px #2f7d4f; }
+#hand { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; } #hand .hk { width: 100%; max-width: 54px; } #hand .hk.ok { box-shadow: 0 0 0 3px #2f7d4f; } #hand .hk.sel { transform: translateY(-7px); outline: 3px solid #f0b429; outline-offset: 1px; } #hand.hidden { display: none; } .tip { font-size: 12px; margin-top: 6px; } .ha { margin: 4px 0; } .ha .seat { width: 100%; } .ha .seat small { display: inline; margin-left: 8px; font-size: 12px; } .hk.mi, .ha.mine .hk.mi { width: 22px; }
+</style>
+</head>
+<body>
+<!-- 画面は /play/lib/cardtable.js が組み立てる。ルールとCPUは engine.js -->
+<!-- あそびかた（/play/lib/rules.js が読む） -->
+<template id="rules-body">
+<p class="goal">花札の2人遊びです。同じ月を合わせて取り、札の点と役の点を足して、先に<b>600点</b>に届いたほうの勝ちです。</p>
+  <h3>すすめかた</h3>
+  <ol>
+    <li>8枚ずつ配り、場に8枚をならべます。</li>
+    <li>手札を1枚出します。場に同じ月があれば、いっしょに取ります。無ければ場に置きます。</li>
+    <li>つづけて山から1枚めくり、同じように合わせます。</li>
+    <li>場に同じ月が2枚あるときは、どちらを取るか選びます。3枚あるときは、全部取れます。</li>
+    <li>手札が無くなったら1回が終わり。点を足して、600点に届くまで続けます。</li>
+  </ol>
+  <h3>札の点</h3>
+  <ul>
+    <li><b>50点</b>：光札5枚と、<b>梅のうぐいす</b>。</li>
+    <li><b>10点</b>：動物などの札、短冊、<b>桐の色ちがいのカス</b>。</li>
+    <li>そのほかのカスは0点です。</li>
+  </ul>
+  <h3>鬼札</h3>
+  <ul>
+    <li><b>柳に小野道風</b>（傘の人）は鬼札です。点のある場札なら、<b>どの月でも1枚</b>取れます。</li>
+    <li>場に柳があるときは、柳としか合いません。</li>
+  </ul>
+  <h3>役</h3>
+  <ul>
+    <li><b>四光</b>（松・桜・月・桐の光）と<b>七短</b>（短冊7枚）：できたら、その場で勝ち。</li>
+    <li><b>猪鹿蝶300</b>（萩のいのしし・紅葉のしか・牡丹のちょう）、<b>鉄砲300</b>（桜の幕・月・さかずき）。</li>
+    <li><b>花見で一杯100</b>（幕・さかずき）、<b>月見で一杯100</b>（月・さかずき）。鉄砲とは重なりません。</li>
+    <li><b>大三150</b>（松の鶴・梅のうぐいす・桜の幕）、<b>松桐坊主150</b>（松の鶴・月・桐の鳳凰）。</li>
+    <li><b>小三100</b>（松・梅・桜の短冊）、<b>青短100</b>（牡丹・菊・紅葉）、<b>草短100</b>（藤・菖蒲・萩）。</li>
+    <li><b>雨シマ200</b>（柳の4枚）、<b>シマ50</b>（松・梅・桜・藤・芒・紅葉・桐の4枚）。</li>
+  </ul>
+  <h3>このサイトの決まり</h3>
+  <ul>
+    <li>配られた手札だけの役（手役）は使いません。はじめの場に同じ月が4枚あるときは、配り直します。</li>
+    <li>役の点や決まりは、地方でいろいろです。設定で「雨流れ」と「差だけを足す」を選べます。</li>
+    <li>12回やっても600点に届かないときは、点の多いほうの勝ちです。</li>
+  </ul>
+</template>
+
+<script src="/play/lib/icons.js"></script>
+<script src="/play/lib/sfx.js"></script>
+<script src="/play/lib/peerjs.min.js"></script>
+<script src="/play/lib/p2p.js"></script>
+<script src="/play/lib/resume.js"></script>
+<script src="/play/lib/hana.js"></script>
+<script src="/play/lib/cardtable.js"></script>
+<script src="/play/roppyakken/engine.js"></script>
+<script>
+(() => {
+  'use strict';
+  const E = window.Roppyakken;
+  const esc = (t) => String(t).replace(/[&<>"]/g, ''), RK = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'], SN = ['スペード', 'ハート', 'ダイヤ', 'クラブ'], ico = (x, s) => '<i class="su s' + s + '">' + x.suitSvg(s) + '</i>';
+  const on = (x, p) => (x.phase === 'play' && !x.holding && x.S.ph !== 'end' && (E.actors(x.S).includes(p) || (!E.actors(x.S).length && x.S.turn === p)) ? ' on' : ''), others = (x) => Array.from({ length: E.n - 1 }, (_, i) => (x.me + i + 1) % E.n), sg = (v) => (v > 0 ? '+' + v : v < 0 ? '−' + -v : '0');
+  const who = (x, p) => (p === x.me ? 'あなた' : x.names[p]);
+
+  const PL = ['松', '梅', '桜', '藤', '菖蒲', '牡丹', '萩', '芒', '菊', '紅葉', '柳（雨）', '桐'], TN = { H: '光', T: 'タネ', S: '短冊', K: 'カス' }, nm = (c) => (E.mon(c) + 1) + '月の' + PL[E.mon(c)], GR = ['H', 'T', 'S', 'K'];
+  const hk = (c, o) => { o = o || {}; const t = o.key !== undefined ? 'button' : 'span'; return '<' + t + (o.key !== undefined ? ' data-k="' + o.key + '"' : '') + ' class="hk ' + (o.cls || '') + '" aria-label="' + (c < 0 ? '裏の札' : nm(c) + 'の' + TN[E.KIND[c]]) + '"><svg><use href="#k' + (c < 0 ? 'back' : c) + '"/></svg></' + t + '>'; };
+  const open = (S) => S.ph === 'end', yk = (x, g) => E.yaku(g, x.opt), can = (S, c) => E.same(S, c);
+  const got = (S, p) => { const g = S.g[p], a = [g.filter((c) => E.pt(c) === 50), g.filter((c) => E.pt(c) === 10 && E.KIND[c] !== 'S'), g.filter((c) => E.KIND[c] === 'S'), g.filter((c) => !E.pt(c))]; return a.map((l, i) => (l.length ? '<span class="gp">' + (i === 3 ? '<b>カス' + l.length + '</b>' : l.sort((x, y) => x - y).map((c) => hk(c, { cls: 'mi' })).join('')) + '</span>' : '')).join(''); };
+  const seat = (x, p) => { const S = x.S, y = yk(x, S.g[p]); return '<div class="ha' + (p === x.me ? ' mine' : '') + '"><div class="seat' + on(x, p) + '">' + esc(x.names[p]) + '<small>合計 <b>' + S.sc[p] + '</b>点・この回 ' + (E.pts(S.g[p]) + E.ysum(S.g[p], x.opt)) + '点</small></div><div class="gt">' + got(S, p) + '</div>' + (y.length ? '<p class="yk">' + y.map((z) => z[0]).join('・') + '</p>' : '') + '</div>'; };
+  const res = (x) => { const S = x.S, m = S.sum; return (S.win >= 0 ? '<p><b>' + (yk(x, S.g[S.win])[0] || [''])[0] + '</b>ができたので、その場で勝負がつきました。</p>' : '') + '<table class="sumtable"><tr><th></th><th>札</th><th>役</th><th>この回</th><th>合計</th></tr>' + [x.me, x.me ^ 1].map((p) => '<tr' + (p === x.me ? ' class="me"' : '') + '><td>' + esc(x.names[p]) + '</td><td>' + m.v[p] + '</td><td>' + (m.y[p].map((z) => z[0] + ' ' + z[1]).join('<br />') || '−') + '</td><td>+' + m.add[p] + '</td><td>' + S.sc[p] + '</td></tr>').join('') + '</table>'; };
+  BGCards({
+    id: 'roppyakken', en: 'Roppyakken', title: '六百間', sub: '西日本でおなじみの、花札2人遊び。<br />何でも取れる「鬼札」と、できたら即勝ちの大役が決め手です。',
+    engine: E, levels: ['よわい', 'ふつう', 'つよい'],
+    options: [{ key: 'diff', name: '差だけを足す', tag: '長めの勝負', def: false, desc: '1回ごとに、多かったほうにだけ、差の点を足します。600点までが長くなります。' }, { key: 'rain', name: '雨流れ', tag: '地方の決まり', def: false, desc: '柳（雨）の札を1枚でも取っていると、鉄砲・花見で一杯・月見で一杯が役になりません。' }],
+    board(x) {
+      const S = x.S, me = x.me, L = x.can && S.ph !== 'play' ? can(S, S.card) : [], sel = x.sel[0] !== undefined ? can(S, +x.sel[0]) : [], a = S.act;
+      return seat(x, me ^ 1) + '<div class="ff"><div class="pi">' + hk(-1) + '<small>山 ' + S.pile.length + '</small></div><div class="fi">' + S.f.slice().sort((p, q) => p - q).map((c) => hk(c, L.includes(c) ? { key: c, cls: 'can' } : { cls: sel.includes(c) ? 'can' : a && !a.t.length && a.c === c ? 'new' : '' })).join('') + (S.card >= 0 ? hk(S.card, { cls: 'up' }) : '') + '</div></div>' + seat(x, me);
+    },
+    hand: (x) => x.S.h[x.me].map((c) => hk(c, { key: c, cls: (x.sel.includes(String(c)) ? 'sel ' : '') + (x.can && x.S.ph === 'play' && can(x.S, c).length ? 'ok' : '') })).join(''),
+    acts: (x) => (x.can && x.S.ph === 'play' && x.sel.length ? [{ k: 'go', t: can(x.S, +x.sel[0]).length ? 'この札で取る' : 'この札を場に置く', go: true }] : []),
+    press(x, k) { const S = x.S; if (k === 'go') return { move: +x.sel[0] }; if (S.ph !== 'play') return E.ok(S, x.me, +k) ? { move: +k } : { bad: '光っている場札から、取る札を選んでください' }; if (x.sel[0] === k) return { move: +k }; return S.h[x.me].includes(+k) ? { sel: [k] } : { bad: '手札を選んでください' }; },
+    say(x) {
+      const S = x.S, a = S.act, n = x.names[S.turn]; if (open(S)) return S.win >= 0 ? who(x, S.win) + 'に大役ができました！' : '札が無くなりました'; const w = a ? who(x, a.p) + 'は' + (a.t.length ? (a.c === E.ONI && E.mon(a.t[0]) !== 10 ? '鬼札で' : '') + nm(a.t[0]) + 'を取りました。' : nm(a.c) + 'を場に置きました。') : '';
+      if (S.ph === 'flip') return w; if (S.ph !== 'play') return x.can ? (S.ph === 'pick2' ? '山から' + (S.card === E.ONI ? '鬼札' : nm(S.card)) + 'が出ました。' : '') + 'どれを取りますか？' : n + 'が選んでいます'; return x.can ? (x.sel.length ? 'もう一度タップすると出します' : w + 'あなたの番です') : w + n + 'の番です';
+    },
+    hold: (S) => (S.ph === 'end' ? 1600 : 0), sound: (a, S, p, m) => (m === 'next' ? 'deal' : S.act && S.act !== a.act && S.act.t.length ? 'collect' : 'place'), wait: () => 850,
+    summary: (x) => (open(x.S) ? { title: (x.S.deal + 1) + '回目の結果', html: res(x) } : null), finalHtml: (r, x) => res(x),
+    note: (x) => x.S.deal + 1 + '回目。600点に届けば勝ち。緑のふちは、いま取れる札です。',
+  });
+})();
+</script>
+<!-- 駄菓子屋レトロ: もとの指定を後ろから塗り替える -->
+<style>:root{--g-strong:#2c5478;--g-on:#ffffff;--g-pale:#d5e3ee}</style>
+<link rel="stylesheet" href="/play/lib/theme-b.css">
+<script src="/play/lib/fit.js"></script>
+<script src="/play/lib/icons-auto.js"></script>
+<script src="/play/lib/rules.js"></script>
+</body>
+</html>

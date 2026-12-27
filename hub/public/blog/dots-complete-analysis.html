@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>点と箱（ドット＆ボックス）は、2箱わたすと勝てる｜計算で確かめる必勝のコツ - ボドゲ広場</title>
+  <meta name="description" content="線を引いて箱を取り合う「点と箱」。取れる箱を全部取る人と、最後の2箱をわざとわたす人を1,200局戦わせると、わたす人が92.4%勝ちました。" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://boardgamecat.com/blog/dots-complete-analysis.html" />
+  <meta property="og:title" content="点と箱（ドット＆ボックス）は、2箱わたすと勝てる｜計算で確かめる必勝のコツ - ボドゲ広場" />
+  <meta property="og:description" content="線を引いて箱を取り合う「点と箱」。取れる箱を全部取る人と、最後の2箱をわざとわたす人を1,200局戦わせると、わたす人が92.4%勝ちました。" />
+  <meta property="og:image" content="https://boardgamecat.com/og-image.png" />
+  <meta property="og:locale" content="ja_JP" />
+  <link rel="canonical" href="https://boardgamecat.com/blog/dots-complete-analysis.html" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5436923510883200" crossorigin="anonymous"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "点と箱（ドット＆ボックス）は、2箱わたすと勝てる｜計算で確かめる必勝のコツ",
+  "description": "線を引いて箱を取り合う「点と箱」。取れる箱を全部取る人と、最後の2箱をわざとわたす人を1,200局戦わせると、わたす人が92.4%勝ちました。",
+  "url": "https://boardgamecat.com/blog/dots-complete-analysis.html",
+  "datePublished": "2026-12-27",
+  "dateModified": "2026-12-27",
+  "inLanguage": "ja",
+  "author": {
+    "@type": "Person",
+    "name": "ねこまる",
+    "url": "https://boardgamecat.com/about"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "ボドゲ広場",
+    "url": "https://boardgamecat.com"
+  },
+  "about": {
+    "@type": "Game",
+    "name": "点と箱",
+    "url": "https://boardgamecat.com/games/dots"
+  }
+}
+  </script>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #fffaf0; color: #4a3524; font-family: 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif; line-height: 1.8; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    header { background: #fffaf0; border-bottom: 2px solid rgba(74,53,36,0.17); padding: 14px 20px; position: sticky; top: 0; z-index: 10;  }
+    .header-inner { max-width: 720px; margin: 0 auto; display: flex; align-items: center; gap: 8px; }
+    .breadcrumb-link { font-size: 12px; color: #543f2b; }
+    .breadcrumb-link:hover { color: #633a18; }
+    .sep { color: #4c4235; font-size: 12px; }
+    .current-bc { font-size: 12px; color: #543f2b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .container { max-width: 720px; margin: 0 auto; padding: 0 20px 80px; }
+    .article-header { padding: 36px 0 28px; }
+    .tag { display: inline-block; font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: #633a18; background: #fb923c1a; border: 1px solid #fb923c4d; padding: 3px 10px; border-radius: 20px; margin-bottom: 14px; }
+    h1 { font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; font-size: 24px; font-weight: 900; color: #4a3524; line-height: 1.55; margin-bottom: 14px; }
+    .meta { font-size: 11px; color: #543f2b; }
+    .divider { height: 1px; background: linear-gradient(to right, transparent, rgba(74,53,36,0.24), transparent); margin: 0 0 28px; }
+    .lead { font-size: 14px; color: #856d42; background: #fffaf0; border-left: 3px solid #c6732f; padding: 14px 16px; border-radius: 0 8px 8px 0; margin-bottom: 32px; line-height: 1.8; }
+    .toc { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin-bottom: 32px; }
+    .toc-title { font-size: 11px; letter-spacing: 0.15em; color: #633a18; margin-bottom: 10px; font-weight: 700; }
+    .toc ol { padding-left: 20px; margin: 0; }
+    .toc li { font-size: 13px; color: #514328; margin-bottom: 5px; }
+    .toc a:hover { color: #4a3524; }
+    h2 { font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; font-size: 18px; font-weight: 700; color: #4a3524; margin: 36px 0 12px; padding-left: 12px; border-left: 3px solid #c6732f; line-height: 1.5; scroll-margin-top: 70px; }
+    h3 { font-size: 15px; font-weight: 700; color: #514328; margin: 24px 0 8px; }
+    p { font-size: 14px; color: #514328; margin-bottom: 16px; line-height: 1.85; }
+    ul, ol { padding-left: 22px; margin-bottom: 16px; }
+    li { font-size: 14px; color: #514328; margin-bottom: 6px; line-height: 1.8; }
+    strong { color: #514328; }
+    .info-box { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin: 20px 0; }
+    .info-box-title { font-size: 11px; letter-spacing: 0.15em; color: #633a18; margin-bottom: 10px; font-weight: 700; }
+    .table-wrap { overflow-x: auto; margin: 20px 0 28px; }
+    .card-table { width: 100%; border-collapse: collapse; min-width: 460px; }
+    .card-table th { font-size: 11px; letter-spacing: 0.1em; color: #633a18; font-weight: 700; padding: 8px 12px; border-bottom: 1px solid #fb923c40; text-align: left; white-space: nowrap; }
+    .card-table td { font-size: 13px; color: #514328; padding: 10px 12px; border-bottom: 1px solid rgba(74,53,36,0.14); line-height: 1.6; vertical-align: top; white-space: nowrap; }
+    .card-table tr:last-child td { border-bottom: none; }
+    .card-num { font-weight: 700; color: #633a18; font-size: 14px; white-space: nowrap; }
+    .hi { color: #633a18; font-weight: 700; }
+    .tip-box { background: #fb923c12; border: 1px solid #fb923c33; border-radius: 14px; padding: 16px 18px; margin: 24px 0; }
+    .tip-label { font-size: 10px; letter-spacing: 0.2em; color: #633a18; font-weight: 700; margin-bottom: 8px; }
+    .tip-box p { font-size: 13px; color: #514328; margin: 0; }
+    .warn-box { background: #fffaf0; border: 1px solid rgba(198, 161, 47, 0.2); border-radius: 14px; padding: 16px 18px; margin: 20px 0; }
+    .warn-label { font-size: 10px; letter-spacing: 0.2em; color: #534314; font-weight: 700; margin-bottom: 8px; }
+    .warn-box p { font-size: 13px; color: #514328; margin: 0; }
+    .diagram { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 12px; padding: 16px 18px; margin: 18px 0; font-size: 14px; line-height: 1.7; color: #856d42; overflow-x: auto; white-space: pre; }
+    .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 5px; font-size: 12px; }
+    .bar-label { width: 58px; text-align: right; color: #543f2b; flex-shrink: 0; }
+    .bar-track { flex: 1; background: #fffaf0; border-radius: 4px; height: 14px; overflow: hidden; }
+    .bar-fill { background: #2f5f8f; height: 100%; border-radius: 4px; }
+    .bar-val { width: 92px; color: #543f2b; font-size: 11px; flex-shrink: 0; }
+    .cta { display: block; background: #ad5a29; color: #fffaf0; text-align: center; padding: 18px 24px; border-radius: 999px; font-weight: 700; font-size: 16px; margin: 36px 0 20px; box-shadow: 3px 3px 0 #4a3524; transition: opacity 0.2s; font-family: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif; }
+    .cta:hover { opacity: 0.9; }
+    .cta-sub { font-size: 11px; font-weight: 400; opacity: 0.8; display: block; margin-top: 4px; }
+    .author-box { background: #fffaf0; border: 1px solid rgba(74,53,36,0.24); border-radius: 16px; padding: 18px 20px; margin: 32px 0; }
+    .author-label { font-size: 9px; letter-spacing: 0.2em; color: #543f2b; font-weight: 700; margin-bottom: 6px; }
+    .author-name { font-size: 14px; font-weight: 700; color: #4a3524; margin-bottom: 6px; }
+    .author-bio { font-size: 13px; color: #543f2b; line-height: 1.75; margin: 0; }
+    .related { margin-top: 48px; padding-top: 28px; border-top: 1px solid rgba(74,53,36,0.19); }
+    .related-title { font-size: 11px; letter-spacing: 0.2em; color: #543f2b; margin-bottom: 14px; }
+    .related-list { display: flex; flex-direction: column; gap: 10px; }
+    .related-link { background: #fffaf0; border: 1px solid rgba(74,53,36,0.19); border-radius: 14px; padding: 12px 16px; font-size: 13px; color: #856d42; transition: border-color 0.2s; }
+    .related-link:hover { border-color: #fb923c4d; color: #4a3524; }
+    footer { border-top: 2px solid rgba(74,53,36,0.14); padding: 32px 20px; text-align: center; }
+    .footer-logo { font-size: 11px; color: #4e4113; letter-spacing: 0.2em; margin-bottom: 10px; }
+    .footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 20px; margin-bottom: 14px; }
+    .footer-links a { font-size: 11px; color: #543f2b; white-space: nowrap; }
+    .footer-links a:hover { color: #514328; }
+    .footer-copy { font-size: 11px; color: #4f4335; }
+    .site-nav { max-width: 900px; margin: 0 auto 28px; display: flex; flex-wrap: wrap;
+      gap: 24px 40px; text-align: left; }
+    .site-nav-col { min-width: 140px; }
+    .site-nav-col p { font-size: 11px; letter-spacing: 0.12em; color: #543f2b;
+      font-weight: 700; margin-bottom: 8px; }
+    .site-nav-col a { display: block; font-size: 12px; color: #543f2b;
+      line-height: 1.9; white-space: nowrap; }
+    .site-nav-col a:hover { color: #514328; }
+  </style>
+  <!-- retro-theme -->
+  <link rel="stylesheet" href="/blog/article.css" />
+  <style>:root { --accent: #2f5f8f; }</style>
+  <!-- retro-theme -->
+
+  
+  
+  
+  
+  
+  
+  <!-- breadcrumb-jsonld -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ボドゲ広場","item":"https://boardgamecat.com/"},{"@type":"ListItem","position":2,"name":"ブログ","item":"https://boardgamecat.com/blog/"},{"@type":"ListItem","position":3,"name":"点と箱（ドット＆ボックス）は、2箱わたすと勝てる｜計算で確かめる必勝のコツ","item":"https://boardgamecat.com/blog/dots-complete-analysis.html"}]}</script>
+  <!-- /breadcrumb-jsonld -->
+</head>
+<body>
+  <style>
+    /* この記事の表は列が多いので、せまい画面でも横に出さずに収める */
+    .card-table { min-width: 0; }
+    .card-table th, .card-table td { padding-left: 7px; padding-right: 7px; }
+    .card-table th { letter-spacing: 0.04em; }
+    .card-table td.card-num { white-space: nowrap; }
+    .card-table th, .card-table td { white-space: normal; }
+    .obfig { padding: 14px 8px; }
+    .kgrid td, .kgrid th { padding: 7px 2px; text-align: center; font-size: 12px; }
+    .card-table.kgrid { min-width: 0; }
+    .knote { font-size: 13px; }
+    .obfig text { font-size: 12px; fill: #514328; }
+  </style>
+
+  <header>
+    <div class="header-inner">
+      <a href="/" class="breadcrumb-link">ボドゲ広場</a>
+      <span class="sep">/</span>
+      <a href="/blog/" class="breadcrumb-link">ブログ</a>
+      <span class="sep">/</span>
+      <span class="current-bc">点と箱は、2箱わたすと勝てる</span>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="article-header">
+      <span class="tag">データ解析</span>
+      <h1>点と箱は、<br>2箱わたすと勝てる</h1>
+      <p class="meta">2026.12.27 ｜ ボドゲ広場</p>
+    </div>
+    <div class="divider"></div>
+
+    <div class="lead">取れる箱があれば、全部取りたくなります。でも、点と箱ではそれが負けのもとです。前半はまったく同じように打つ2人に、後半だけ「全部取る」と「計算して、ときどき2箱わたす」のちがいをつけて、1,200局戦わせました。<strong>2箱わたせる人が、92.4%勝ちました。</strong></div>
+<div class="toc"><p class="toc-title">この記事の内容</p><ol><li><a href="#kotae">先に答え</a></li><li><a href="#futatsu">なぜ、2箱わたすのか</a></li><li><a href="#taisen">本当に勝てるか、試す</a></li><li><a href="#chiisai">小さい盤の答え</a></li><li><a href="#ookii">このサイトの盤（4×5）は引き分け</a></li><li><a href="#cpu">CPUの強さ</a></li><li><a href="#kotsu">遊ぶときのヒント</a></li><li><a href="#data">計算の条件</a></li></ol></div>
+<h2 id="kotae">先に答え</h2>
+<div class="info-box"><p class="info-box-title">この記事で分かること</p><ul><li><strong>最後の2箱は、わたす。</strong>全部取る人には92.4%勝てます。</li><li><strong>4×5の盤は、最善どうしで引き分け。</strong>2011年に、9日間の計算で分かりました。</li><li><strong>小さい盤では、有利な側がころころ変わる。</strong>2×2は先手、3×3は後手が勝ちます。</li><li><strong>勝負は、前半の終わりに決まっている。</strong>どちらが先に「長い列」を開けさせられるかです。</li></ul></div>
+
+<h2 id="futatsu">なぜ、2箱わたすのか</h2>
+<p>後半になると、安全に引ける線が無くなります。すると、つながった箱の「列」を、どちらかが開けなければいけません。相手が6箱の列を開けてくれたとしましょう。</p>
+<div style="display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin:14px 0"><div style="text-align:center;font-size:13px"><svg viewBox="0 0 200 50" style="width:220px;height:auto" role="img" aria-label="A：6箱全部取る → 次の列は自分が開ける"><rect x="10" y="10" width="30" height="30" fill="#8fb8dc"/><rect x="40" y="10" width="30" height="30" fill="#8fb8dc"/><rect x="70" y="10" width="30" height="30" fill="#8fb8dc"/><rect x="100" y="10" width="30" height="30" fill="#8fb8dc"/><rect x="130" y="10" width="30" height="30" fill="#8fb8dc"/><rect x="160" y="10" width="30" height="30" fill="#8fb8dc"/><path d="M10 10H190M10 40H190" stroke="#4a3524" stroke-width="4"/><path d="M10 10V40" stroke="#4a3524" stroke-width="4"/><path d="M40 10V40" stroke="#4a3524" stroke-width="4"/><path d="M70 10V40" stroke="#4a3524" stroke-width="4"/><path d="M100 10V40" stroke="#4a3524" stroke-width="4"/><path d="M130 10V40" stroke="#4a3524" stroke-width="4"/><path d="M160 10V40" stroke="#4a3524" stroke-width="4"/><path d="M190 10V40" stroke="#4a3524" stroke-width="4"/><path d="M190 10V40" stroke="#4a3524" stroke-width="4"/><circle cx="10" cy="10" r="4.5" fill="#4a3524"/><circle cx="10" cy="40" r="4.5" fill="#4a3524"/><circle cx="40" cy="10" r="4.5" fill="#4a3524"/><circle cx="40" cy="40" r="4.5" fill="#4a3524"/><circle cx="70" cy="10" r="4.5" fill="#4a3524"/><circle cx="70" cy="40" r="4.5" fill="#4a3524"/><circle cx="100" cy="10" r="4.5" fill="#4a3524"/><circle cx="100" cy="40" r="4.5" fill="#4a3524"/><circle cx="130" cy="10" r="4.5" fill="#4a3524"/><circle cx="130" cy="40" r="4.5" fill="#4a3524"/><circle cx="160" cy="10" r="4.5" fill="#4a3524"/><circle cx="160" cy="40" r="4.5" fill="#4a3524"/><circle cx="190" cy="10" r="4.5" fill="#4a3524"/><circle cx="190" cy="40" r="4.5" fill="#4a3524"/></svg><br>A：6箱全部取る → 次の列は自分が開ける</div><div style="text-align:center;font-size:13px"><svg viewBox="0 0 200 50" style="width:220px;height:auto" role="img" aria-label="B：4箱取り、赤い線で終える → 相手が2箱取って、次の列も相手が開ける"><rect x="10" y="10" width="30" height="30" fill="#8fb8dc"/><rect x="40" y="10" width="30" height="30" fill="#8fb8dc"/><rect x="70" y="10" width="30" height="30" fill="#8fb8dc"/><rect x="100" y="10" width="30" height="30" fill="#8fb8dc"/><rect x="130" y="10" width="30" height="30" fill="#fffaf0"/><rect x="160" y="10" width="30" height="30" fill="#fffaf0"/><path d="M10 10H190M10 40H190" stroke="#4a3524" stroke-width="4"/><path d="M10 10V40" stroke="#4a3524" stroke-width="4"/><path d="M40 10V40" stroke="#4a3524" stroke-width="4"/><path d="M70 10V40" stroke="#4a3524" stroke-width="4"/><path d="M100 10V40" stroke="#4a3524" stroke-width="4"/><path d="M130 10V40" stroke="#4a3524" stroke-width="4"/><path d="M190 10V40" stroke="#c1352f" stroke-width="5"/><circle cx="10" cy="10" r="4.5" fill="#4a3524"/><circle cx="10" cy="40" r="4.5" fill="#4a3524"/><circle cx="40" cy="10" r="4.5" fill="#4a3524"/><circle cx="40" cy="40" r="4.5" fill="#4a3524"/><circle cx="70" cy="10" r="4.5" fill="#4a3524"/><circle cx="70" cy="40" r="4.5" fill="#4a3524"/><circle cx="100" cy="10" r="4.5" fill="#4a3524"/><circle cx="100" cy="40" r="4.5" fill="#4a3524"/><circle cx="130" cy="10" r="4.5" fill="#4a3524"/><circle cx="130" cy="40" r="4.5" fill="#4a3524"/><circle cx="160" cy="10" r="4.5" fill="#4a3524"/><circle cx="160" cy="40" r="4.5" fill="#4a3524"/><circle cx="190" cy="10" r="4.5" fill="#4a3524"/><circle cx="190" cy="40" r="4.5" fill="#4a3524"/></svg><br>B：4箱取り、赤い線で終える → 相手が2箱取って、次の列も相手が開ける</div></div>
+<p>箱を取ったら、もう1本引かなければいけません。全部取ると、その1本で<strong>次の列を自分が開ける</strong>ことになります。</p>
+<p>2箱残して、いちばん端に線を引くとどうなるでしょう。残った2箱は、まん中の1本で両方いっぺんに取れます。相手はそれを取っても、もう1本引くので、<strong>次の列も相手が開ける</strong>ことになります。2箱を払って、次の列を丸ごと買うのです。</p>
+<p>この手は、英語では「ダブルクロス」とよばれ、数学者バーレカンプが本でくわしく調べました（<a href="https://en.wikipedia.org/wiki/Dots_and_boxes">Wikipedia</a>）。</p>
+
+<h2 id="taisen">本当に勝てるか、試す</h2>
+<p>2人とも、前半は安全な線をくじで引きます。列を開けるときは、2人ともいちばん損の少ない所を開けます。ちがうのは、箱が取れるときだけです。</p>
+<div class="table-wrap"><table class="card-table"><thead><tr><th></th><th>割合</th></tr></thead><tbody><tr><td>2箱わたせる人の勝ち</td><td class="card-num">92.4%</td></tr><tr><td>引き分け</td><td class="card-num">5.4%</td></tr><tr><td>全部取る人の勝ち</td><td class="card-num">2.2%</td></tr></tbody></table></div>
+<p>わたせる人は、残りの線を最後まで読んで、わたすほうが得なときだけわたします。いつでもわたせばよいわけではありません。列の長さが2箱以下のときや、もう次の列が無いときは、全部取ります。</p>
+
+<h2 id="chiisai">小さい盤の答え</h2>
+<p>線が少ない盤なら、最後まで全部読めます。両方が最善のときの結果です。</p>
+<div class="table-wrap"><table class="card-table"><thead><tr><th>盤（箱の数）</th><th>最善どうしなら</th><th>正しい最初の1本</th></tr></thead><tbody><tr><td>1×1</td><td class="card-num">後手が1箱多い</td><td class="card-num">4本のうち4本</td></tr><tr><td>2×1</td><td class="card-num">引き分け</td><td class="card-num">7本のうち1本</td></tr><tr><td>3×1</td><td class="card-num">後手が1箱多い</td><td class="card-num">10本のうち10本</td></tr><tr><td>4×1</td><td class="card-num">引き分け</td><td class="card-num">13本のうち1本</td></tr><tr><td>5×1</td><td class="card-num">後手が1箱多い</td><td class="card-num">16本のうち16本</td></tr><tr><td>6×1</td><td class="card-num">引き分け</td><td class="card-num">19本のうち1本</td></tr><tr><td>2×2</td><td class="card-num">先手が2箱多い</td><td class="card-num">12本のうち8本</td></tr><tr><td>3×2</td><td class="card-num">後手が2箱多い</td><td class="card-num">17本のうち17本</td></tr><tr><td>4×2</td><td class="card-num">先手が2箱多い</td><td class="card-num">22本のうち18本</td></tr><tr><td>3×3</td><td class="card-num">後手が3箱多い</td><td class="card-num">24本のうち24本</td></tr></tbody></table></div>
+<p>横1列の盤は、おもしろい形をしています。箱が奇数なら後手が1箱多く、偶数なら引き分け。しかも偶数のときは、正しい最初の1本がたった1つ、まん中の線だけです。</p>
+<p>3×3では、どの線から始めても後手が3箱多く取ります。盤が1まわり変わるだけで、有利な側が入れかわります。</p>
+
+<h2 id="ookii">このサイトの盤（4×5）は引き分け</h2>
+<p>4×5の盤には線が49本あり、家庭のパソコンですぐに読みきれる大きさではありません。この盤は、バーカーとコーフの2人が工夫した計算で調べ、<strong>両方が最善なら引き分け</strong>だと示しました（2011年に発表、計算に9日間）。線の順番ではなく形だけを覚えることや、同じ列の中の線をまとめて考えることで、計算を大きくへらしています。</p>
+<p>もっと大きな盤については、正しい手を見つけることがとてもむずかしい（PSPACE完全とよばれる）ことが証明されています（<a href="https://arxiv.org/abs/2105.02837">ブヒンほか 2021年</a>）。</p>
+
+<h2 id="cpu">CPUの強さ</h2>
+<p>「最強」は、残りの線が少なくなると、答えが出るまで読みきります。それまでは、残りの線をくじで引いてみる計算を何千回もくり返して決めます。80局の対戦で、「最強」は「つよい」に勝率66.9%、「つよい」は「ふつう」に99.4%でした（考える時間を短くした対戦です）。</p>
+
+<h2 id="kotsu">遊ぶときのヒント</h2>
+<ol><li><strong>3本目は引かない。</strong>安全な線があるうちは、必ずそちらを引きます。</li><li><strong>開けるなら、短い列から。</strong>1箱か2箱の列は、あげてしまってかまいません。</li><li><strong>3箱以上の列では、最後の2箱をわたす。</strong>まだ長い列が残っているときです。</li><li><strong>輪になった列は4箱わたす。</strong>ぐるりとつながった輪では、2箱が2組残ります。長い輪のときだけ使います。</li></ol>
+
+<h2 id="data">計算の条件</h2>
+<p>小さい盤の答えは、工夫のない別の計算（全部の手を順に試すだけのもの）ともくらべ、合っていることを確かめました。</p>
+<h3>計算に使ったもの</h3><ul><li><code>hub/public/play/dots/engine.js</code> — ルールとCPU（ゲームと同じもの）</li><li><code>hub/analysis/dots/run.cjs</code> — 小さい盤の計算と、2箱わたす対戦</li></ul>
+<h3>参考にした研究</h3><ul><li>J. K. Barker, R. E. Korf「Solving 4x5 Dots-And-Boxes」AAAI 2011</li><li>K. Buchin ほか「Dots &amp; Boxes is PSPACE-complete」2021年</li></ul>
+<a href="/games/dots" class="cta">点と箱であそぶ<span class="cta-sub">無料・登録不要。CPU4段階、オンライン対戦対応</span></a>
+
+
+
+
+
+
+
+    <div class="author-box">
+      <p class="author-label">この記事について</p>
+      <p class="author-name">ボドゲ広場</p>
+      <p class="author-bio">このサイトで遊べるゲームを、自分たちで解析して書いています。計算結果の数字は、すべて公開しているプログラムの出力です。先行研究は、本文に出どころを書いています。読み切れなかったものは、読み切れなかったと書いています。</p>
+    </div>
+
+    <div class="related">
+      <p class="related-title">関連記事</p>
+      <div class="related-list">
+        <a class="related-link" href="/blog/nim-complete-analysis.html">石取りゲームの必勝法</a>
+        <a class="related-link" href="/blog/hex-complete-analysis.html">ヘックスの解析</a>
+        <a class="related-link" href="/blog/two-player-online-boardgame.html">2人で遊べる無料ゲーム</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- site-nav -->
+  <nav class="site-nav">
+      <div class="site-nav-col">
+        <p>収録ゲーム</p>
+        <a href="/games/bomb">BOMB</a>
+        <a href="/games/pig-tail">ぶたのしっぽ</a>
+        <a href="/games/keiba">バーチャル競馬</a>
+        <a href="/games/page-one">ページワン</a>
+        <a href="/games/coup">謀略</a>
+        <a href="/games/shinkei">神経衰弱</a>
+        <a href="/games/koikoi">花札 こいこい</a>
+        <a href="/games/reversi">リバーシ</a>
+        <a href="/games/mancala">マンカラ</a>
+        <a href="/games/morris">ナインメンズモリス</a>
+        <a href="/games/backgammon">バックギャモン</a>
+        <a href="/games/kabe">かべで通せんぼ</a>
+        <a href="/games/kaisen">海戦ゲーム</a>
+        <a href="/games/shimabiraki">しまびらき</a>
+        <a href="/games/machinami">まちなみタイル</a>
+        <a href="/games/chaturanga">チャトランガ</a>
+        <a href="/games/brazilian">ブラジル式チェッカー</a>
+        <a href="/games/tablut">タブルート</a>
+        <a href="/games/chinesecheckers">チャイニーズチェッカー</a>
+        <a href="/games/dominoes">ドミノ</a>
+        <a href="/games/minibridge">ミニブリッジ</a>
+        <a href="/games/twotenjack">ツーテンジャック</a>
+        <a href="/games/goninkan">ゴニンカン</a>
+        <a href="/games/casino">カシノ</a>
+        <a href="/games/crazyeights">クレイジーエイト</a>
+        <a href="/games/ur">ウルのゲーム</a>
+        <a href="/games/baghchal">バグチャル</a>
+        <a href="/games/musashi">十六むさし</a>
+        <a href="/games/janggi">チャンギ</a>
+        <a href="/games/makruk">マークルック</a>
+        <a href="/games/daut">ダウト</a>
+        <a href="/games/fiftyone">51</a>
+        <a href="/games/pinochle">ピノクル</a>
+        <a href="/games/hanaawase">花合わせ</a>
+        <a href="/games/liarsdice">ライアーズダイス</a>
+        <a href="/games/surakarta">スラカルタ</a>
+        <a href="/games/fanorona">ファノロナ</a>
+        <a href="/games/asalto">アサルト</a>
+        <a href="/games/threemorris">スリーメンズモリス</a>
+        <a href="/games/ludo">ルドー</a>
+        <a href="/games/sevenbridge">セブンブリッジ</a>
+        <a href="/games/poker">ドローポーカー</a>
+        <a href="/games/whist">ホイスト</a>
+        <a href="/games/oichokabu">おいちょかぶ</a>
+        <a href="/games/chinchiro">チンチロリン</a>
+        <a href="/games/nim">石取りゲーム</a>
+        <a href="/games/foxhounds">キツネと猟犬</a>
+        <a href="/games/owari">オワリ</a>
+        <a href="/games/dots">点と箱</a>
+        <a href="/games/gunjin">軍人将棋</a>
+        <a href="/games/ohhell">オー・ヘル</a>
+        <a href="/games/durak">ドゥラーク</a>
+        <a href="/games/sixtysix">シックスティシックス</a>
+        <a href="/games/roppyakken">六百間</a>
+        <a href="/games/xiangqi">中国象棋</a>
+        <a href="/games/jungle">闘獣棋</a>
+        <a href="/games/renju">連珠</a>
+        <a href="/games/konane">コナネ</a>
+        <a href="/games/pachisi">パチーシ</a>
+        <a href="/games/napoleon">ナポレオン</a>
+        <a href="/games/euchre">ユーカー</a>
+        <a href="/games/cribbage">クリベッジ</a>
+        <a href="/games/gofish">ゴーフィッシュ</a>
+        <a href="/games/dobon">ドボン</a>
+        <a href="/games/chess">チェス</a>
+        <a href="/games/shogi">将棋</a>
+        <a href="/games/checkers">チェッカー</a>
+        <a href="/games/go9">9路囲碁</a>
+        <a href="/games/hasami">はさみ将棋</a>
+        <a href="/games/tenohira">てのひら将棋</a>
+        <a href="/games/hearts">ハーツ</a>
+        <a href="/games/spades">スペード</a>
+        <a href="/games/ginrummy">ジンラミー</a>
+        <a href="/games/speed">スピード</a>
+        <a href="/games/minishogi">ミニ将棋</a>
+        <a href="/games/obake">おばけ合戦</a>
+        <a href="/games/blokus">かどつなぎ</a>
+        <a href="/games/hex">ヘックス</a>
+        <a href="/games/connect4">四目並べ</a>
+        <a href="/games/gomoku">五目並べ</a>
+        <a href="/games/marubatsu">まるばつ</a>
+        <a href="/games/daifugo">大富豪</a>
+        <a href="/games/babanuki">ババ抜き</a>
+        <a href="/games/sevens">7並べ</a>
+        <a href="/games/sugoroku">すごろく</a>
+        <a href="/games/poko-light">ポコっとライト</a>
+        <a href="/games/solitaire">ソリティア</a>
+        <a href="/games/hitblow">ヒットアンドブロー</a>
+        <a href="/games/yacht">ヤッツィー</a>
+        <a href="/games/blackjack">ブラックジャック</a>
+        <a href="/games/tripeaks">トライピークス</a>
+        <a href="/games/pyramid">ピラミッド</a>
+        <a href="/games/picross">お絵かきロジック</a>
+        <a href="/games/15puzzle">15パズル</a>
+        <a href="/games/2048">2048</a>
+        <a href="/games/mine">マインスイーパ</a>
+        <a href="/games/sudoku">ナンプレ</a>
+        <a href="/games/freecell">フリーセル</a>
+        <a href="/games/spider">スパイダーソリティア</a>
+        <a href="/games/neko">ねこさがし</a>
+      </div>
+      <div class="site-nav-col">
+        <p>ゲームを探す</p>
+        <a href="/list/">収録ゲーム一覧</a>
+        <a href="/list/hitori">ひとりで遊べる</a>
+        <a href="/list/minna">みんなで遊べる</a>
+        <a href="/list/online">オンライン対戦</a>
+        <a href="/list/trump">トランプゲーム</a>
+        <a href="/list/party">ブラフ・パーティー</a>
+      </div>
+      <div class="site-nav-col">
+        <p>ルール・攻略</p>
+        <a href="/blog/daifugo-rules.html">大富豪のルール完全ガイド</a>
+        <a href="/blog/sevens-rules.html">7並べのルールと勝ち方</a>
+        <a href="/blog/babanuki-rules.html">ババ抜きのルールとコツ</a>
+        <a href="/blog/pageone-rules.html">ページワンのルール</a>
+        <a href="/blog/trump-games-guide.html">トランプゲームの選び方</a>
+        <a href="/blog/friends-online-boardgame.html">友達と遊ぶ方法</a>
+        <a href="/blog/hitori-himatsubushi-game.html">ひとりの暇つぶしゲーム14選</a>
+      </div>
+      <div class="site-nav-col">
+        <p>サイト情報</p>
+        <a href="/research">研究室</a>
+        <a href="/blog/">ブログ</a>
+        <a href="/about">企業情報</a>
+        <a href="/privacy-policy">プライバシーポリシー</a>
+        <a href="/terms">利用規約</a>
+        <a href="/contact">お問い合わせ</a>
+      </div>
+  </nav>
+  <!-- /site-nav -->
+  <footer>
+    <p class="footer-logo">ボドゲ広場</p>
+    <div class="footer-links">
+      <a href="/">トップ</a>
+      <a href="/blog/">ブログ</a>
+      <a href="/about">運営者情報</a>
+      <a href="/privacy-policy">プライバシーポリシー</a>
+      <a href="/terms">利用規約</a>
+      <a href="/contact">お問い合わせ</a>
+    </div>
+    <p class="footer-copy">© 2026 ボドゲ広場</p>
+  </footer>
+</body>
+</html>

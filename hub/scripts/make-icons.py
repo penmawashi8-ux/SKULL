@@ -32,6 +32,15 @@ THEME = {
     'whist': ('#e3daf3', '#5a3f8a'),
     'oichokabu': ('#f3d9dc', '#a3243b'),
     'chinchiro': ('#f3dfc2', '#7a4a1c'),
+    'nim': ('#dfe8cf', '#4a5d3a'),
+    'foxhounds': ('#f6dcc4', '#a8501f'),
+    'owari': ('#f0dcc0', '#7a4a1e'),
+    'dots': ('#d3e4f2', '#2b5d8a'),
+    'gunjin': ('#dbe6cc', '#3f5a3a'),
+    'ohhell': ('#f4d9cf', '#8a3b2e'),
+    'durak': ('#d2e2ee', '#234e70'),
+    'sixtysix': ('#ecd6ec', '#6a2f6b'),
+    'roppyakken': ('#d5e3ee', '#2c5478'),
     'bomb':       ('#f6d5cd', '#c0392f'),
     'pig-tail':   ('#f9dce9', '#c0477e'),
     'keiba':      ('#dcecd6', '#2f7f3c'),
@@ -883,6 +892,52 @@ def draw(gid, accent):
             return f'<g transform="translate({x} {y}) rotate({r})"><rect x="-12" y="-12" width="24" height="24" rx="5" fill="{CARD}" stroke="{INK}" stroke-width="4"/>' + ''.join(f'<circle cx="{a}" cy="{b}" r="2.600" fill="{INK}"/>' for a, b in P) + '</g>'
         return (die(33, 86, -8, ((-5, -5), (5, -5), (0, 0), (-5, 5), (5, 5))) + die(62, 90, 6, ((-5, -5), (0, 0), (5, 5))) + f'<g transform="rotate(14 64 50)"><path d="M46 24H82L92 74H36Z" fill="{A}" stroke="{INK}" stroke-width="4.500" stroke-linejoin="round"/><path d="M42 44H86M39 59H89" stroke="#f0b429" stroke-width="4"/><ellipse cx="64" cy="24" rx="18" ry="5" fill="#8d673f" stroke="{INK}" stroke-width="4"/></g>'
                 + f'<circle cx="92" cy="86" r="11" fill="#c1352f" stroke="{INK}" stroke-width="4"/>' + txt(92, 92, '!', 17, CARD))
+
+    if gid == 'nim':
+        # 1・3・5の列にならんだ石
+        out = ''
+        for r, k in enumerate((1, 3, 5)):
+            for i in range(k):
+                x, y = 60 + (i - (k - 1) / 2) * 17, 34 + r * 24
+                last = r == 2 and i > 2
+                out += f'<ellipse cx="{x}" cy="{y}" rx="7.500" ry="9" fill="{CARD if last else A}" stroke="{INK}" stroke-width="4"' + (' stroke-dasharray="4 3"' if last else '') + '/>'
+        return out
+    if gid == 'foxhounds':
+        # きつねの顔と、市松の盤
+        return (''.join(f'<rect x="{24 + c * 18}" y="{80 + r * 10}" width="18" height="10" fill="{INK if (r + c) % 2 else CARD}"/>' for r in range(2) for c in range(4)) + f'<rect x="24" y="80" width="72" height="20" fill="none" stroke="{INK}" stroke-width="4"/>'
+                + f'<path d="M30 22 46 34Q60 29 74 34L90 22 88 52Q80 70 60 82 40 70 32 52Z" fill="{A}" stroke="{INK}" stroke-width="4.500" stroke-linejoin="round"/><path d="M34 54Q48 54 60 81 72 54 86 54 78 70 60 81 42 70 34 54Z" fill="{CARD}"/><circle cx="48" cy="50" r="4" fill="{INK}"/><circle cx="72" cy="50" r="4" fill="{INK}"/><ellipse cx="60" cy="77" rx="5.500" ry="4.500" fill="{INK}"/>')
+    if gid == 'owari':
+        # 2段6つの穴の盤に、種
+        out = f'<rect x="16" y="36" width="88" height="48" rx="22" fill="{A}" stroke="{INK}" stroke-width="4.500"/>'
+        for r in range(2):
+            for c in range(4):
+                x, y = 33 + c * 18, 49 + r * 22
+                out += f'<circle cx="{x}" cy="{y}" r="7.500" fill="#5b3716"/>' + ''.join(f'<circle cx="{x + dx}" cy="{y + dy}" r="2.600" fill="#f0d9a8"/>' for dx, dy in ((-2.5, -2), (3, 0), (-1, 3.5))[: 1 + (r * 3 + c * 2) % 3])
+        return out + f'<path d="M34 28C46 14 74 14 86 26" fill="none" stroke="{INK}" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 8"/><path d="M90 32 78 28 88 19Z" fill="{INK}"/>'
+    if gid == 'dots':
+        # 点をつないだ線と、できた箱
+        out = f'<rect x="32" y="32" width="28" height="28" fill="{A}"/><rect x="60" y="60" width="28" height="28" fill="#e0a08f"/><path d="M32 32H60V60H32ZM60 60H88V88H60ZM32 60V88" fill="none" stroke="{INK}" stroke-width="5" stroke-linecap="round"/>'
+        return out + ''.join(f'<circle cx="{32 + c * 28}" cy="{32 + r * 28}" r="6" fill="{INK}"/>' for r in range(3) for c in range(3))
+    if gid == 'gunjin':
+        # 将棋の形の駒と、旗
+        return (f'<path d="M34 100V22" stroke="{INK}" stroke-width="5" stroke-linecap="round"/><path d="M36 24C48 16 58 32 72 24V48C58 56 48 40 36 48Z" fill="#c1352f" stroke="{INK}" stroke-width="4" stroke-linejoin="round"/>'
+                + f'<path d="M68 46 86 54 92 98H44L50 54Z" fill="#e8c98d" stroke="{INK}" stroke-width="4.500" stroke-linejoin="round"/>' + txt(68, 86, '大', 25, INK))
+    if gid == 'ohhell':
+        # 札と、ぴったりの的
+        return (card(24, 34, 32, 48, -12, body=txt(16, 25, 'A', 22, INK) + suit(SPADE, 9, 37, 1.1, INK))
+                + f'<circle cx="74" cy="66" r="25" fill="{CARD}" stroke="{INK}" stroke-width="4.500"/><circle cx="74" cy="66" r="15" fill="{A}"/><circle cx="74" cy="66" r="6" fill="{CARD}"/><path d="M74 66 98 34" stroke="{INK}" stroke-width="5" stroke-linecap="round"/>')
+    if gid == 'durak':
+        # おばかさんの帽子と、2枚の札
+        return (card(24, 60, 26, 36, -14, body=txt(13, 25, '6', 20, '#c1352f')) + card(70, 60, 26, 36, 14, body=txt(13, 25, '9', 20, INK))
+                + f'<path d="M34 66C30 40 18 34 22 26 34 26 46 34 52 48 54 32 58 24 62 18 68 26 70 34 70 48 78 34 88 28 98 30 98 38 88 44 86 66Z" fill="{A}" stroke="{INK}" stroke-width="4.500" stroke-linejoin="round"/><path d="M52 48 50 66H70L70 48 61 58Z" fill="#f0b429"/><path d="M34 66H86V74H34Z" fill="{CARD}" stroke="{INK}" stroke-width="4"/><circle cx="21" cy="27" r="5" fill="#f0b429" stroke="{INK}" stroke-width="3"/><circle cx="62" cy="18" r="5" fill="#f0b429" stroke="{INK}" stroke-width="3"/><circle cx="99" cy="30" r="5" fill="#f0b429" stroke="{INK}" stroke-width="3"/>')
+    if gid == 'sixtysix':
+        # キングとクイーンの組に「66」
+        return (card(26, 24, 32, 48, -8, body=txt(16, 26, 'K', 22, '#c1352f') + suit(HEART, 9, 38, 1.1, '#c1352f')) + card(62, 24, 32, 48, 8, body=txt(16, 26, 'Q', 22, '#c1352f') + suit(HEART, 9, 38, 1.1, '#c1352f'))
+                + f'<rect x="34" y="68" width="52" height="30" rx="9" fill="{A}" stroke="{INK}" stroke-width="4.500"/>' + txt(60, 92, '66', 25, CARD))
+    if gid == 'roppyakken':
+        # 柳と傘（鬼札）と「600」
+        return (f'<rect x="36" y="18" width="48" height="66" rx="6" fill="{CARD}" stroke="{INK}" stroke-width="4.500"/><path d="M44 21C42 36 46 44 43 56M53 21C52 32 55 38 53 46M76 21C78 34 74 42 77 54" fill="none" stroke="#3f8f56" stroke-width="4" stroke-linecap="round"/>'
+                + f'<path d="M46 56C48 42 74 42 76 56Z" fill="{A}" stroke="{INK}" stroke-width="3.500" stroke-linejoin="round"/><path d="M61 56V72" stroke="{INK}" stroke-width="3.500"/><rect x="32" y="74" width="56" height="25" rx="8" fill="#c1352f" stroke="{INK}" stroke-width="4.500"/>' + txt(60, 94, '600', 20, CARD))
 
     raise SystemExit('知らないゲーム: ' + gid)
 

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<!-- ゲーム本体（iframe埋め込み用）。SEO上の正規ページは /games/nim 側。 -->
+<meta name="robots" content="noindex" />
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+<title>石取りゲーム｜ボドゲ広場</title>
+<link rel="stylesheet" href="/play/lib/table.css">
+<style>
+.board-wrap.nim { background: #dfe8cf; } .nim .sq { fill: none; stroke: none; } .nim .selring, .nim .ring { display: none; } .hole { fill: none; stroke: #8a9a78; stroke-width: .7; stroke-dasharray: 1.600 1.600; } .gone { fill: rgba(240, 180, 41, .35); stroke: #b3261e; stroke-width: 1.500; pointer-events: none; }
+</style>
+</head>
+<body>
+<!-- 画面は /play/lib/table.js が組み立てる。ルールとCPUは engine.js -->
+<!-- あそびかた（/play/lib/rules.js が読む） -->
+<template id="rules-body">
+<p class="goal">4列に並んだ石を、かわりばんこに取ります。<b>最後の1個を取ったほうが負け</b>です。</p>
+  <h3>すすめかた</h3>
+  <ol>
+    <li>自分の番に、<b>どれか1つの列</b>をえらび、好きな数だけ取ります。1個でも、列の全部でもかまいません。</li>
+    <li>2つの列から同時に取ることはできません。パスもできません。</li>
+    <li>最後の1個を取ることになった人の負けです。</li>
+  </ol>
+  <h3>操作</h3>
+  <ul>
+    <li>石をタップすると、<b>その石から右の全部</b>に印がつきます。もう一度同じ石をタップすると取ります。</li>
+  </ul>
+  <h3>設定</h3>
+  <ul>
+    <li><b>最後を取ったら勝ち</b>：勝ち負けを逆にします。</li>
+    <li><b>石の数をくじで決める</b>：1・3・5・7個ではなく、毎回ちがう形から始めます。</li>
+  </ul>
+  <h3>コツ</h3>
+  <ul>
+    <li>石が多い列が1つだけになったら、残りの「1個だけの列」の数を数えます。相手に<b>奇数個</b>の1個列だけを残せば勝ちです。</li>
+    <li>いつもの1・3・5・7の形は、後手が正しく取れば必ず勝てます。</li>
+  </ul>
+</template>
+
+<script src="/play/lib/icons.js"></script>
+<script src="/play/lib/sfx.js"></script>
+<script src="/play/lib/peerjs.min.js"></script>
+<script src="/play/lib/p2p.js"></script>
+<script src="/play/lib/resume.js"></script>
+<script src="/play/nim/engine.js"></script>
+<script src="/play/lib/table.js"></script>
+<script>
+(() => {
+  'use strict';
+  const E = window.Nim, D = '#4a3524', off = (S, r) => (7 - S[5 + r]) >> 1, idx = (S, c) => { const r = Math.floor(c / 7), i = c % 7 - off(S, r); return i >= 0 && i < S[5 + r] ? [r, i] : null; };
+  const stone = '<ellipse cx="10" cy="11.200" rx="8" ry="7" fill="' + D + '" opacity=".35"/><ellipse cx="10" cy="10" rx="8" ry="7" fill="#8d9aa0" stroke="' + D + '" stroke-width="1"/><path d="M4.500 8.500C6 5.500 9 4.500 11.500 4.800" fill="none" stroke="#e6ecee" stroke-width="1.300" stroke-linecap="round"/>';
+  BGTable({
+    id: 'nim', en: 'Nim', title: '石取りゲーム', sub: '好きな列から、好きな数だけ取る。最後の1個を取ったら負け。<br />ルールは10秒、必勝法は120年前に見つかっています。',
+    engine: E, engineUrl: '/play/nim/engine.js', cols: 7, rows: 4, ch: 24, look: 'nim', noFlip: true, sides: ['先手', '後手'], levels: ['よわい', 'ふつう', 'つよい', '最強'],
+    options: [{ key: 'last', name: '最後を取ったら勝ち', tag: 'ちがう遊び方', def: false, desc: '最後の1個を取った人の勝ちにします。' }, { key: 'mix', name: '石の数をくじで決める', tag: '毎回ちがう形', def: false, desc: '4列の石の数を、対局ごとにくじで決めます（1列に1〜7個）。' }],
+    under: ({ S }, xy) => { let h = ''; for (let c = 0; c < 28; c++) if (idx(S, c)) { const [x, y] = xy(c); h += '<ellipse cx="' + (x + 10) + '" cy="' + (y + 11) + '" rx="6.500" ry="5.500" class="hole"/>'; } return h; },
+    at: (S, c) => { const z = idx(S, c); return z && z[1] < S[z[0]] ? 1 : 0; }, piece: () => stone,
+    above: ({ S, sel }, xy) => { if (!sel.length) return ''; const [r, i] = idx(S, sel[0]); let h = ''; for (let k = i; k < S[r]; k++) { const [x, y] = xy(E.cellOf(S, r, k)); h += '<ellipse class="gone" cx="' + (x + 10) + '" cy="' + (y + 10) + '" rx="8.600" ry="7.800"/>'; } return h; },
+    why: ({ S }, c) => (idx(S, c) ? 'その石は、もう取られています' : '石をタップしてください'),
+    alert: ({ sel, S, opt }) => (sel.length ? S[idx(S, sel[0])[0]] - idx(S, sel[0])[1] + '個取ります。もう一度タップしてください。' : E.sum(S) === 1 && !opt.last ? '石は、あと1個です。' : ''),
+    moveName: (m, S) => (m >> 3) + 1 + '列目から' + (S[m >> 3] - (m & 7)) + '個取りました',
+    info: ({ S, opt }, p) => (p === 0 ? '残りの石 ' + E.sum(S) + '個' : opt.last ? '最後を取ったら勝ち' : '最後を取ったら負け'),
+    note: ({ sel }) => (sel.length ? '印のついた石を取ります。別の石をタップすると、えらび直せます。' : '石をタップすると、そこから右の石をまとめてえらびます。'),
+    reason: (r, W, O) => (r.why === 'took' ? W + 'が、最後の石を取りました。' : O + 'が、最後の石を取りました。'),
+  });
+})();
+</script>
+<!-- 駄菓子屋レトロ: もとの指定を後ろから塗り替える -->
+<style>:root{--g-strong:#4a5d3a;--g-on:#ffffff;--g-pale:#dfe8cf}</style>
+<link rel="stylesheet" href="/play/lib/theme-b.css">
+<script src="/play/lib/fit.js"></script>
+<script src="/play/lib/icons-auto.js"></script>
+<script src="/play/lib/rules.js"></script>
+</body>
+</html>

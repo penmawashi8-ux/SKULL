@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs><clipPath id="c-gunjin"><circle cx="60" cy="60" r="49.8"/></clipPath></defs>
+  <circle cx="62" cy="63" r="52" fill="#4a3524" opacity="0.26"/>
+  <circle cx="60" cy="60" r="52" fill="#dbe6cc" stroke="#4a3524" stroke-width="4.5"/>
+  <path d="M34 100V22" stroke="#4a3524" stroke-width="5" stroke-linecap="round"/><path d="M36 24C48 16 58 32 72 24V48C58 56 48 40 36 48Z" fill="#c1352f" stroke="#4a3524" stroke-width="4" stroke-linejoin="round"/><path d="M68 46 86 54 92 98H44L50 54Z" fill="#e8c98d" stroke="#4a3524" stroke-width="4.500" stroke-linejoin="round"/><text x="68" y="86" font-family="Zen Maru Gothic, Hiragino Kaku Gothic ProN, sans-serif" font-size="25" font-weight="900" fill="#4a3524" text-anchor="middle">大</text>
+</svg>

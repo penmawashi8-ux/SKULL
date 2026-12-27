@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<!-- ゲーム本体（iframe埋め込み用）。SEO上の正規ページは /games/foxhounds 側。 -->
+<meta name="robots" content="noindex" />
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+<title>キツネと猟犬｜ボドゲ広場</title>
+<link rel="stylesheet" href="/play/lib/table.css">
+<style>
+.fh .sq { fill: #fbeedd; } .fh .sq.dark { fill: #d9a066; } .fh .sq.last { fill: #ffe27a; } .stand p { width: 64px; }
+</style>
+</head>
+<body>
+<!-- 画面は /play/lib/table.js が組み立てる。ルールとCPUは engine.js -->
+<!-- あそびかた（/play/lib/rules.js が読む） -->
+<template id="rules-body">
+<p class="goal">1ぴきの<b>きつね</b>と、4ひきの<b>猟犬</b>の勝負です。きつねは逃げきれば勝ち、猟犬は囲めば勝ちです。</p>
+  <h3>すすめかた</h3>
+  <ol>
+    <li>色のこいマスだけを使います。きつねから始めて、交互に1つ動かします。</li>
+    <li>きつねは、ななめに1マス、<b>前にもうしろにも</b>動けます。</li>
+    <li>猟犬は、ななめ<b>前</b>に1マスだけ。うしろへはもどれません。1回に動くのは1ぴきです。</li>
+    <li>駒を飛びこえることも、取ることもできません。</li>
+  </ol>
+  <h3>勝ち負け</h3>
+  <ul>
+    <li>きつねが、猟犬を<b>全部ぬいて</b>奥へ出たら、きつねの勝ちです。</li>
+    <li>きつねが動けなくなったら、猟犬の勝ちです。</li>
+  </ul>
+  <h3>コツ</h3>
+  <ul>
+    <li>猟犬は、横に<b>すき間のない列</b>をくずさずに進むのが基本です。</li>
+    <li>正しく動けば、猟犬が必ず勝てます。きつねは、相手のまちがいを待つ側です。</li>
+  </ul>
+</template>
+
+<script src="/play/lib/icons.js"></script>
+<script src="/play/lib/sfx.js"></script>
+<script src="/play/lib/peerjs.min.js"></script>
+<script src="/play/lib/p2p.js"></script>
+<script src="/play/lib/resume.js"></script>
+<script src="/play/foxhounds/engine.js"></script>
+<script src="/play/lib/table.js"></script>
+<script>
+(() => {
+  'use strict';
+  const E = window.FoxHounds, D = '#4a3524';
+  const fox = '<path d="M3 3L7 6.500H13L17 3L17 10C17 14 13 17.500 10 18C7 17.500 3 14 3 10Z" fill="#e8762c" stroke="' + D + '" stroke-width="1" stroke-linejoin="round"/><path d="M3.700 11C5.500 11 8 13 10 17.300C12 13 14.500 11 16.300 11C15.500 14.500 12.500 17 10 17.500C7.500 17 4.500 14.500 3.700 11Z" fill="#fff6e6"/><circle cx="7" cy="10" r="1.100" fill="' + D + '"/><circle cx="13" cy="10" r="1.100" fill="' + D + '"/><circle cx="10" cy="16.200" r="1.300" fill="' + D + '"/>';
+  const dog = '<path d="M5 5C6 3 14 3 15 5L15.500 12C15 16 12.500 18 10 18C7.500 18 5 16 4.500 12Z" fill="#5b7ea8" stroke="' + D + '" stroke-width="1"/><path d="M5.200 4.600C2.500 4.600 1.500 8 2 12.500C3.500 13 5 11.500 5.300 9Z" fill="#33506f" stroke="' + D + '" stroke-width="1" stroke-linejoin="round"/><path d="M14.800 4.600C17.500 4.600 18.500 8 18 12.500C16.500 13 15 11.500 14.700 9Z" fill="#33506f" stroke="' + D + '" stroke-width="1" stroke-linejoin="round"/><ellipse cx="10" cy="14.200" rx="3.400" ry="2.900" fill="#eef3f8"/><ellipse cx="10" cy="12.800" rx="1.600" ry="1.100" fill="' + D + '"/><circle cx="7.500" cy="9.200" r="1" fill="' + D + '"/><circle cx="12.500" cy="9.200" r="1" fill="' + D + '"/>';
+  const sq = (c) => 'ABCDEFGH'[c & 7] + (8 - (c >> 3));
+  BGTable({
+    id: 'foxhounds', en: 'Fox and Hounds', title: 'キツネと猟犬', sub: '1ぴき対4ひき。ぬけるか、囲むか。<br />100年以上前から、チェス盤で遊ばれてきた追いかけっこです。',
+    engine: E, engineUrl: '/play/foxhounds/engine.js', cols: 8, rows: 8, look: 'fh', sides: ['きつね', '猟犬'], levels: ['よわい', 'ふつう', 'つよい', '最強'],
+    options: [{ key: 'mix', name: 'きつねの場所をくじで決める', tag: '毎回ちがう形', def: false, desc: 'きつねが始まるマスを、手前の列の4つからくじで決めます。' }],
+    at: (S, c) => (c === S[4] ? 1 : S.slice(0, 4).includes(c) ? 2 : 0), piece: (p) => (p === 1 ? fox : dog),
+    why: ({ S }, c) => (((c >> 3) + (c & 7)) % 2 === 0 ? '色のこいマスだけを使います' : S[5] ? (c === S[4] ? 'いまは猟犬の番です' : S.slice(0, 4).includes(c) ? 'その猟犬は、もう前へ進めません' : '動かす猟犬をタップしてください') : S.slice(0, 4).includes(c) ? 'いまは、きつねの番です' : 'きつねをタップしてください'),
+    grab: true, moveName: (m) => sq(m & 63) + 'から' + sq(m >> 6) + 'へ動きました',
+    info: ({ S }, p) => (p ? '囲めば勝ち' : '奥へぬければ勝ち'),
+    note: ({ S, mode, mySide }) => (mode === 'pvp' ? '' : 'あなたは' + (mySide ? '猟犬（4ひき）' : 'きつね') + 'です。') + (S[5] ? '猟犬は、前にしか進めません。' : 'きつねは、うしろにも動けます。'),
+    reason: (r, W, O) => ({ past: 'きつねが、猟犬を全部ぬきました。', trap: 'きつねは、もう動けません。', stuck: '猟犬が、動けなくなりました。' }[r.why]),
+  });
+})();
+</script>
+<!-- 駄菓子屋レトロ: もとの指定を後ろから塗り替える -->
+<style>:root{--g-strong:#a8501f;--g-on:#ffffff;--g-pale:#f6dcc4}</style>
+<link rel="stylesheet" href="/play/lib/theme-b.css">
+<script src="/play/lib/fit.js"></script>
+<script src="/play/lib/icons-auto.js"></script>
+<script src="/play/lib/rules.js"></script>
+</body>
+</html>

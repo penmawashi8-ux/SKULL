@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<!-- ゲーム本体（iframe埋め込み用）。SEO上の正規ページは /games/gunjin 側。 -->
+<meta name="robots" content="noindex" />
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+<title>軍人将棋｜ボドゲ広場</title>
+<link rel="stylesheet" href="/play/lib/cardtable.css">
+<style>
+.gr { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 3px; margin-bottom: 3px; } .gc { height: 44px; padding: 0; border: 1.5px solid rgba(74, 53, 36, .55); border-radius: 6px; background: #f4ecd4; font-family: inherit; color: #4a3524; position: relative; cursor: pointer; min-width: 0; } .gc.hq { grid-column: span 2; background: #f0d58c; } .gc small { font-size: 11px; font-weight: 700; opacity: .75; }
+.gp { position: absolute; inset: 2px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 900; border-radius: 5px; border: 1.5px solid #4a3524; background: #fffaf0; white-space: nowrap; } .gp.g1 { background: #ffd9a8; } .gp.g2 { background: #ffeebc; } .gp.g4 { background: #d6e8f5; } .gp.g5 { background: #e4dcef; } .gp.en { background: #7a4038; color: #fff; } .gp.en.kn { background: #96584c; font-size: 12px; } .gp.en.open { background: #7a4038; }
+.gc.sel { box-shadow: 0 0 0 3px #f0b429; } .gc.lt { background: #ffe27a; } .gc.to::after { content: ''; position: absolute; left: 50%; top: 50%; width: 13px; height: 13px; margin: -6.5px; border-radius: 50%; background: #1f6b4f; } .gc.hit { box-shadow: 0 0 0 3px #b3261e; } .riv { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 3px; margin: 1px 0 4px; } .riv i { background: #6a7f95; border-radius: 4px; height: 18px; } .riv b { font-size: 11px; text-align: center; line-height: 18px; background: #f4ecd4; border-radius: 4px; color: #4a3524; white-space: nowrap; overflow: hidden; }
+.cap { margin: 2px 2px 7px; font-size: 12px; font-weight: 700; } .cap.ls { margin: 6px 2px 0; line-height: 1.9; min-height: 22px; } .cap.ls span { display: inline-block; background: #fffaf0; border: 1px solid #4a3524; border-radius: 4px; padding: 0 4px; margin-right: 3px; font-size: 11px; line-height: 17px; } @media (max-width: 359px) { .gp { font-size: 11px; letter-spacing: -.4px; } .riv b { font-size: 10px; } }
+</style>
+</head>
+<body>
+<!-- 画面は /play/lib/cardtable.js が組み立てる。ルールとCPUは engine.js -->
+<!-- あそびかた（/play/lib/rules.js が読む） -->
+<template id="rules-body">
+<p class="goal">相手の駒は<b>種類が見えません</b>。ぶつけて、勝ち負けから正体を推理し、<b>総司令部</b>を取れば勝ちです。明治時代からある日本の盤ゲームです。</p>
+  <h3>すすめかた</h3>
+  <ol>
+    <li>はじめに、自分の23枚を好きな場所にならべます。2つの駒をタップすると入れかわります。</li>
+    <li>かわりばんこに、駒を1つ動かします。相手の陣へは、まん中の2か所の<b>突入口</b>を通って入ります。</li>
+    <li>相手の駒がいるマスに入ると、たたかいです。負けた駒が取り除かれ、相打ちなら両方消えます。駒の種類は、相手には教えません。</li>
+  </ol>
+  <h3>勝ち負け</h3>
+  <ul>
+    <li>相手の総司令部（いちばん奥のまん中）に、<b>少佐より上</b>の駒が入れば勝ちです。</li>
+    <li>相手の動ける駒を全部なくしても勝ちです。</li>
+    <li>80手つづけてたたかいが無いときは、引き分けです。</li>
+  </ul>
+  <h3>動き</h3>
+  <ul>
+    <li>ふつうの駒：前後左右に1マス。</li>
+    <li><b>タンク・騎兵</b>：1マス。前へは2マス進むこともできます。</li>
+    <li><b>工兵</b>：前後左右に何マスでも。駒は飛びこせません。</li>
+    <li><b>飛行機</b>：前後に何マスでも。駒も境目も飛びこします。左右は1マス。</li>
+    <li><b>地雷・軍旗</b>：動けません。</li>
+  </ul>
+  <h3>強さ</h3>
+  <ul>
+    <li>大将→中将→少将→大佐→中佐→少佐→大尉→中尉→少尉の順に強く、同じ駒は相打ちです。</li>
+    <li><b>飛行機</b>：大将・中将・少将だけに負け、ほかには勝ちます。</li>
+    <li><b>タンク</b>：大将・中将・少将・飛行機・工兵に負け、ほかには勝ちます。</li>
+    <li><b>騎兵</b>：工兵とスパイにだけ勝ちます。</li>
+    <li><b>工兵</b>：タンク・スパイ・地雷に勝ちます。</li>
+    <li><b>スパイ</b>：大将にだけ勝ちます。</li>
+    <li><b>地雷</b>：飛行機と工兵に負け、ほかとは相打ちです。</li>
+    <li><b>軍旗</b>：すぐうしろの味方と同じ強さです。うしろに味方がいなければ、だれにも負けます。</li>
+  </ul>
+  <h3>ならべ方の決まり</h3>
+  <ul>
+    <li>突入口に面した2マスに、地雷と軍旗は置けません。軍旗は、いちばん奥の列にも置けません。</li>
+    <li>強さや動きは地方やメーカーでちがいます。このサイトでは、23枚型の広く知られた決まりを使っています。</li>
+  </ul>
+</template>
+
+<script src="/play/lib/icons.js"></script>
+<script src="/play/lib/sfx.js"></script>
+<script src="/play/lib/peerjs.min.js"></script>
+<script src="/play/lib/p2p.js"></script>
+<script src="/play/lib/resume.js"></script>
+<script src="/play/lib/cardtable.js"></script>
+<script src="/play/gunjin/engine.js"></script>
+<script>
+(() => {
+  'use strict';
+  const E = window.Gunjin, esc = (t) => String(t).replace(/[&<>"]/g, '');
+
+  const N = E.NAME, short = ['大将', '中将', '少将', '大佐', '中佐', '少佐', '大尉', '中尉', '少尉', '飛行機', 'タンク', '騎兵', '工兵', 'スパイ', '地雷', '軍旗'], P = E.NP;
+  let lay = null, laySeed = null; const mine = (x) => { if (laySeed !== x.opt.seed) { laySeed = x.opt.seed; lay = E.layout(); } return lay; };
+  const bits = (m) => N.map((_, k) => k).filter((k) => m >> k & 1), cls = (t) => (t < 3 ? 'g1' : t < 6 ? 'g2' : t < 9 ? 'g3' : t < 14 ? 'g4' : 'g5');
+  /** 見える駒なら種類、相手の駒なら裏。種類が1つにしぼれたら、うすく出す */
+  function face(x, i) { const S = x.S, own = Math.floor(i / P) === x.me; if (own || x.phase === 'over') return { t: short[S.ty[i]], c: (own ? 'my ' : 'en open ') + cls(S.ty[i]), a: (own ? '自分の' : '相手の') + N[S.ty[i]] }; const k = x.opt.hint ? bits(S.cand[i]) : []; return { t: k.length === 1 ? short[k[0]] + '?' : S.mv[i] ? '・' : '', c: 'en' + (k.length === 1 ? ' kn' : ''), a: '相手の駒' }; }
+  const cellBtn = (key, f, more, wide) => '<button data-k="' + key + '" aria-label="' + f.a + '" class="gc ' + (wide ? 'hq ' : '') + more + '">' + (f.t !== undefined ? '<span class="gp ' + f.c + '">' + f.t + '</span>' : f.w || '') + '</button>';
+  const gates = '<div class="riv"><i></i><b>突入口</b><i></i><i></i><b>突入口</b><i></i></div>';
+  function grid(x) {
+    const S = x.S, me = x.me, L = S.last, sel = x.sel[0] !== undefined && x.sel[0][0] !== 'i' ? +x.sel[0] : -1, to = sel >= 0 && S.b[sel] >= 0 ? E.reach(S.b, S.ty[S.b[sel]], sel, me) : []; let h = '';
+    for (let r = 0; r < 8; r++) { h += '<div class="gr">'; for (let c = 0; c < 6; c++) { const R = me ? 7 - r : r, C = me ? 5 - c : c, end = r === 0 || r === 7; if (end && c === 3) continue; const q = E.cid(R, C), i = S.b[q], m = (q === sel || (i >= 0 && x.sel[0] === 'i' + i) ? ' sel' : '') + (to.includes(q) ? (i >= 0 ? ' hit' : ' to') : '') + (L && (L.to === q || L.f === q) ? ' lt' : ''); h += cellBtn(q, i >= 0 ? face(x, i) : { a: '空いたマス', w: end && c === 2 ? '<small>総司令部</small>' : '' }, m, end && c === 2); } h += '</div>' + (r === 3 ? gates : ''); }
+    return h;
+  }
+  function setup(x) { const a = mine(x), S = x.S, done = S.set[x.me]; let h = '<p class="cap">あなたの陣（上が前線）</p><div class="riv"><i></i><b>突入口</b><i></i><i></i><b>突入口</b><i></i></div>', k = 0; for (let r = 0; r < 4; r++) { h += '<div class="gr">'; for (let c = 0; c < 6; c++) { if (r === 3 && c === 3) continue; const i = k++, t = done ? S.ty[x.me * P + i] : a[i]; h += cellBtn('s' + i, { t: short[t], c: 'my ' + cls(t), a: N[t] }, x.sel[0] === 's' + i ? ' sel' : '', r === 3 && c === 2); } h += '</div>'; } return h; }
+  const lost = (x, p) => { const S = x.S, o = []; for (let i = p * P; i < p * P + P; i++) if (S.at[i] < 0) o.push(S.ty[i]); return o.sort((a, b) => a - b); };
+  const kn = (x, i) => { const k = bits(x.S.cand[i]); return k.length > 9 ? 'まだほとんど分かりません' + (k.includes(E.MINE) ? '' : '（動く駒です）') : k.map((t) => N[t]).join('・') + (k.length > 1 ? ' のどれか' : ' です'); };
+  const bat = (x) => { const S = x.S, L = S.last; if (!L || L.r === null) return ''; const a = L.p === x.me, i = a ? L.a : L.d, w = L.r === 0 ? '相打ち' : (L.r > 0) === a ? '勝ち' : '負け'; return (a ? 'こちらの' : '相手が') + (a ? N[S.ty[i]] + 'で攻めて、' : 'こちらの' + N[S.ty[i]] + 'に攻めて、') + w; };
+  BGCards({
+    id: 'gunjin', en: 'Gunjin Shogi', title: '軍人将棋', sub: '相手の駒は見えない。ぶつけて、正体を推理する。<br />勝ち負けはコンピューターが見てくれるので、2人だけで遊べます。',
+    engine: E, levels: ['よわい', 'ふつう', 'つよい'], unit: '残った駒',
+    options: [{ key: 'hint', name: '推理を手伝う', tag: 'おすすめ', def: true, desc: '相手の駒をタップすると、いままでの動きと勝ち負けから、ありえる種類を出します。1つにしぼれた駒には、名前が出ます。' }],
+    board: (x) => (x.S.ph === 'set' && x.phase !== 'over' ? setup(x) : '<p class="cap">相手の失った駒 <b>' + lost(x, x.me ^ 1).length + '</b>枚</p><div class="gb">' + grid(x) + '</div><p class="cap ls">あなたの失った駒 ' + (lost(x, x.me).map((t) => '<span>' + short[t] + '</span>').join('') || 'なし') + '</p>'),
+    hand: () => '', acts: (x) => (x.S.ph === 'set' && x.can ? [{ k: 'mix', t: 'おまかせでならべる' }, { k: 'go', t: 'この形で始める', go: true }] : []),
+    press(x, k) {
+      const S = x.S, me = x.me;
+      if (S.ph === 'set') { const a = mine(x); if (k === 'mix') { lay = E.layout(); return { sel: [] }; } if (k === 'go') return { move: a.slice() }; if (k[0] !== 's') return null; const i = +k.slice(1); if (x.sel[0] === undefined) return { sel: [k] }; const j = +x.sel[0].slice(1); if (i === j) return { sel: [] }; const b = a.slice(); [b[i], b[j]] = [b[j], b[i]]; if (!E.good(b)) return { bad: [b[1], b[4]].some((t) => t >= E.MINE) ? '突入口の前に、地雷と軍旗は置けません' : '軍旗は、いちばん奥の列に置けません' }; lay = b; return { sel: [] }; }
+      const c = +k, i = S.b[c], own = i >= 0 && Math.floor(i / P) === me, from = x.sel[0] !== undefined && x.sel[0][0] !== 'i' ? +x.sel[0] : -1;
+      if (from >= 0 && from !== c && E.ok(S, me, from * 48 + c)) return { move: from * 48 + c }; if (from === c) return { sel: [] };
+      if (own) return E.reach(S.b, S.ty[i], c, me).length ? { sel: [k] } : { bad: S.ty[i] >= E.MINE ? N[S.ty[i]] + 'は動けません' : 'その駒は、いま動ける所がありません' }; if (i >= 0 && x.opt.hint) return { sel: x.sel[0] === 'i' + i ? [] : ['i' + i] }; return { bad: from >= 0 ? 'そこへは動けません' : '自分の駒をタップしてください' };
+    },
+    say(x) {
+      const S = x.S; if (S.ph === 'set') return x.can ? (x.sel.length ? '入れかえる相手の駒をタップ' : '駒をならべてください') : '相手がならべています…'; if (x.sel[0] && x.sel[0][0] === 'i') return 'その駒は、' + kn(x, +x.sel[0].slice(1)); const b = bat(x); if (x.holding || S.end) return b || '…';
+      return x.can ? (x.sel.length ? '行き先をタップしてください' : (b ? b + '。' : '') + 'あなたの番です') : (b ? b + '。' : '') + x.names[S.turn] + 'の番です';
+    },
+    hold: (S, was) => (S.end ? 1500 : S.last && S.last.r !== null && S.n !== was.n ? 1100 : 0), sound: (a, S, p, m, me) => { const L = S.last; return S.ph === 'set' ? 'pick' : a.ph === 'set' ? 'deal' : !L || L.r === null ? 'place' : (L.r > 0) === (L.p === me) && L.r ? 'collect' : 'bad'; }, wait: () => 550,
+    finalHtml: (r, x, table) => '<p>' + ({ hq: r.rank[x.me] === 0 ? '相手の総司令部を取りました。' : '総司令部を取られました。', dead: r.rank[x.me] === 0 && x.S.end.w >= 0 ? '相手の動ける駒が無くなりました。' : x.S.end.w < 0 ? 'おたがいに、動ける駒が無くなりました。' : '動ける駒が無くなりました。', stuck: '動かせる駒が無くなりました。', long: '長いあいだ、たたかいがありませんでした。' }[x.S.end.why]) + x.S.n + '手でした。</p>' + table(r),
+    note: (x) => (x.S.ph === 'set' ? '2つの駒をタップすると、場所が入れかわります。' : x.opt.hint ? '相手の駒をタップすると、分かっていることが出ます。・は、動いたことのある駒です。' : '自分の駒をタップしてから、行き先をタップします。'),
+  });
+})();
+</script>
+<!-- 駄菓子屋レトロ: もとの指定を後ろから塗り替える -->
+<style>:root{--g-strong:#3f5a3a;--g-on:#ffffff;--g-pale:#dbe6cc}</style>
+<link rel="stylesheet" href="/play/lib/theme-b.css">
+<script src="/play/lib/fit.js"></script>
+<script src="/play/lib/icons-auto.js"></script>
+<script src="/play/lib/rules.js"></script>
+</body>
+</html>

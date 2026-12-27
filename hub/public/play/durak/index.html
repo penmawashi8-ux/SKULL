@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<!-- ゲーム本体（iframe埋め込み用）。SEO上の正規ページは /games/durak 側。 -->
+<meta name="robots" content="noindex" />
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+<title>ドゥラーク｜ボドゲ広場</title>
+<link rel="stylesheet" href="/play/lib/cardtable.css">
+<style>
+.su { display: inline-block; width: 14px; height: 14px; vertical-align: -2px; margin: 0 1px; } .su svg { width: 100%; height: 100%; fill: currentColor; } .s1, .s2 { color: #c1352f; }.fr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } .seat { min-width: 0; padding: 4px 2px; } .seat.df { border-color: #c1352f; border-width: 3px; } .bk { display: flex; justify-content: center; margin-top: 3px; height: 13px; } .bk i { width: 9px; height: 12px; border-radius: 2px; border: 1px solid #4a3524; background: #234e70; margin-left: -3px; } .mid { display: flex; gap: 8px; margin: 8px 0; padding: 8px; border-radius: 12px; background: rgba(35, 78, 112, .12); min-height: 172px; } .dk { width: 54px; flex: none; text-align: center; } .dk .ct { width: 46px; } .dk small { display: block; font-size: 11px; font-weight: 700; margin-top: 4px; } .dk .sp b { display: block; font-size: 12px; } .dk .none { font-size: 11px; display: block; padding: 18px 0; } .tb { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px 4px; align-content: start; justify-items: center; } .tb .tip { grid-column: 1 / -1; font-size: 12px; margin-top: 40px; } .pr { position: relative; width: 58px; height: 76px; } .pr .ct { width: 42px; position: absolute; left: 0; top: 0; } .pr .ct.dd { left: 15px; top: 14px; } .ct.tp { border-bottom: 6px solid #234e70; } @media (max-width: 359px) { .pr { width: 50px; } .pr .ct { width: 37px; font-size: 15px; } .dk { width: 46px; } .dk .ct { width: 40px; } }
+</style>
+</head>
+<body>
+<!-- 画面は /play/lib/cardtable.js が組み立てる。ルールとCPUは engine.js -->
+<!-- あそびかた（/play/lib/rules.js が読む） -->
+<template id="rules-body">
+<p class="goal">ロシアでいちばん遊ばれているトランプです。<b>最後まで札を持っていた1人</b>が負け。負けた人が「ドゥラーク（おばかさん）」です。</p>
+  <h3>すすめかた</h3>
+  <ol>
+    <li>36枚（6〜A）を使い、4人に6枚ずつ配ります。山のいちばん下の1枚を表にし、そのマークを<b>切り札</b>にします。</li>
+    <li>いちばん小さい切り札を持つ人が、左どなりの人を<b>攻めます</b>。札を1枚出します。</li>
+    <li>守る人は、<b>同じマークの強い札</b>か、<b>切り札</b>を重ねて受けます。</li>
+    <li>受けきると、攻める側は<b>場に出ている数と同じ数</b>の札を投げ足せます。攻めた人だけでなく、ほかの人も足せます。</li>
+    <li>だれも足さなくなれば、守りの成功です。場の札は捨てられ、守った人が次に攻めます。</li>
+    <li>受けられないときは、場の札を<b>全部引き取ります</b>。その人は攻められず、次の人の番になります。</li>
+  </ol>
+  <h3>こまかい決まり</h3>
+  <ul>
+    <li>1回の攻めは6枚まで。守る人の手札の枚数をこえて攻めることもできません。</li>
+    <li>1回終わるごとに、攻めた人から順に、手札が6枚になるまで山から引きます。守った人は最後です。</li>
+    <li>山が無くなったあと、手札を使いきった人から上がりです。</li>
+    <li>山が無くなったあと、だれも守りきれずに引き取りが12回続いたら、そこで終わり。札のいちばん多い人の負けです。</li>
+    <li>強さは A・K・Q・J・10・9・8・7・6 の順です。</li>
+  </ul>
+  <h3>コツ</h3>
+  <ul>
+    <li>はじめのうちは弱い札から攻め、切り札は最後の勝負まで取っておきます。</li>
+    <li>高い切り札を使うくらいなら、<b>わざと引き取る</b>のも手です。</li>
+  </ul>
+  <h3>点（3回勝負のとき）</h3>
+  <ul>
+    <li>上がった順に3点・2点・1点・0点です。</li>
+  </ul>
+</template>
+
+<script src="/play/lib/icons.js"></script>
+<script src="/play/lib/sfx.js"></script>
+<script src="/play/lib/peerjs.min.js"></script>
+<script src="/play/lib/p2p.js"></script>
+<script src="/play/lib/resume.js"></script>
+<script src="/play/lib/trick.js"></script>
+<script src="/play/lib/cardtable.js"></script>
+<script src="/play/durak/engine.js"></script>
+<script>
+(() => {
+  'use strict';
+  const E = window.Durak;
+  const esc = (t) => String(t).replace(/[&<>"]/g, ''), RK = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'], SN = ['スペード', 'ハート', 'ダイヤ', 'クラブ'], ico = (x, s) => '<i class="su s' + s + '">' + x.suitSvg(s) + '</i>';
+  const on = (x, p) => (x.phase === 'play' && !x.holding && x.S.ph !== 'end' && (E.actors(x.S).includes(p) || (!E.actors(x.S).length && x.S.turn === p)) ? ' on' : ''), others = (x) => Array.from({ length: E.n - 1 }, (_, i) => (x.me + i + 1) % E.n), sg = (v) => (v > 0 ? '+' + v : v < 0 ? '−' + -v : '0');
+  const who = (x, p) => (p === x.me ? 'あなた' : x.names[p]);
+
+  const place = ['1番に上がり', '2番に上がり', '3番に上がり'], fool = (x) => { const f = x.S.sum.fool; return (x.S.sum.stall ? '引き取りが12回続いたので、札の多い人の負けです。' : '') + (f < 0 ? '同時に無くなったので、負けはいません。' : f === x.me ? 'あなたがドゥラークです。' : esc(x.names[f]) + 'がドゥラークです。'); };
+  const seat = (x, p) => { const S = x.S, n = S.h[p].length, o = S.out[p] >= 0, r = !o ? '' : place[S.out.filter((v) => v >= 0 && v < S.out[p]).length]; return '<div class="seat' + on(x, p) + (p === S.d && S.ph !== 'end' ? ' df' : '') + '">' + esc(x.names[p]) + '<small>' + (o ? r : (p === S.d ? '守り' : p === S.a ? '攻め' : '') + ' ' + n + '枚') + (E.rounds(x.opt) > 1 ? '・' + S.sc[p] + '点' : '') + '</small>' + (o ? '' : '<div class="bk">' + Array.from({ length: Math.min(n, 9) }, () => '<i></i>').join('') + '</div>') + '</div>'; };
+  const tbl = (x) => { const S = x.S, T = S.last ? S.last.tb : S.tb; return '<div class="tb">' + T.map(([a, d]) => '<div class="pr">' + x.card(a) + (d >= 0 ? x.card(d, { cls: 'dd' }) : '') + '</div>').join('') + (T.length ? '' : '<p class="tip">場に札はありません</p>') + '</div>'; };
+  const res = (x) => { const S = x.S; return '<p>' + fool(x) + '</p><table class="sumtable"><tr><th></th><th>この回</th>' + (E.rounds(x.opt) > 1 ? '<th>点</th><th>合計</th>' : '') + '</tr>' + [0, 1, 2, 3].sort((a, b) => S.sum.r[a] - S.sum.r[b]).map((p) => '<tr' + (p === x.me ? ' class="me"' : '') + '><td>' + esc(x.names[p]) + '</td><td>' + (S.sum.fool === p ? 'ドゥラーク' : place[S.sum.r[p]] || '上がり') + '</td>' + (E.rounds(x.opt) > 1 ? '<td>' + S.sum.add[p] + '</td><td>' + S.sc[p] + '</td>' : '') + '</tr>').join('') + '</table>'; };
+  BGCards({
+    id: 'durak', en: 'Durak', title: 'ドゥラーク', sub: '勝つのは3人、負けるのは1人。攻めて、受けて、押しつける。<br />ロシアの家庭の定番トランプです。',
+    engine: E, levels: ['よわい', 'ふつう', 'つよい'],
+    options: [{ key: 'three', name: '3回勝負', tag: '長めの勝負', def: false, desc: '3回遊んで、上がった順の点（3・2・1・0点）の合計で競います。' }],
+    board: (x) => { const S = x.S; return '<div class="fr">' + others(x).map((p) => seat(x, p)).join('') + '</div><div class="mid"><div class="dk"><span class="sp">' + (S.pile.length ? x.card(S.up) + (S.pile.length > 1 ? '<b>' + S.pile.length + '枚</b>' : '<b>最後</b>') : '<span class="none">山なし</span>') + '</span><small>切り札 ' + ico(x, S.tr) + '</small></div>' + tbl(x) + '</div>' + seat(x, x.me); },
+    hand(x) { const S = x.S, L = x.can ? E.legal(S, x.me) : null; return S.h[x.me].map((c) => x.card(c, { key: c, cls: (L ? (L.includes(c) ? 'ok' : 'dim') : '') + (E.su(c) === S.tr ? ' tp' : '') })).join(''); },
+    acts: (x) => (!x.can || x.S.ph === 'atk' ? [] : x.S.ph === 'def' ? [{ k: 'g', t: '引き取る（' + x.S.tb.flat().filter((c) => c >= 0).length + '枚）' }] : [{ k: 'p', t: 'もう出さない', go: true }]),
+    press: (x, k) => { const m = k === 'g' || k === 'p' ? k : +k; return E.ok(x.S, x.me, m) ? { move: m } : { bad: x.S.ph === 'def' ? '同じマークの強い札か、切り札で受けてください' : '場に出ている数と同じ数だけ、足せます' }; },
+    say(x) {
+      const S = x.S, d = who(x, S.d); if (S.last) return who(x, S.last.d) + (S.last.took ? 'が' + S.last.n + '枚引き取りました' : 'が守りきりました'); if (S.ph === 'end') return '勝負がつきました';
+      if (!x.can) return x.names[S.turn] + (S.ph === 'def' ? 'が受けています' : S.ph === 'atk' ? 'が' + d + 'を攻めます' : 'が投げ足しを考えています'); return S.ph === 'atk' ? d + 'を攻めてください' : S.ph === 'def' ? '受けるか、引き取るか' : S.ph === 'more' ? d + 'は引き取ります。まだ足せます' : '投げ足しますか？';
+    },
+    hold: (S) => (S.ph === 'end' ? 1800 : S.last ? 1300 : 0), sound: (a, S, p, m) => (m === 'next' ? 'deal' : m === 'p' ? 'pick' : S.last ? 'collect' : 'place'), wait: () => 700,
+    title2: (r, me) => (r.rank[me] === 0 ? 'あなたの勝ち！' : r.rank[me] === 3 ? 'あなたがドゥラーク…' : r.rank[me] + 1 + '位でした'),
+    summary: (x) => (x.S.ph === 'end' ? { title: x.S.deal + 1 + '回目の結果', html: res(x) } : null), finalHtml: (r, x) => res(x),
+    note: (x) => '最後まで札を持っていた人が負けです。下が太い札は、切り札です。',
+  });
+})();
+</script>
+<!-- 駄菓子屋レトロ: もとの指定を後ろから塗り替える -->
+<style>:root{--g-strong:#234e70;--g-on:#ffffff;--g-pale:#d2e2ee}</style>
+<link rel="stylesheet" href="/play/lib/theme-b.css">
+<script src="/play/lib/fit.js"></script>
+<script src="/play/lib/icons-auto.js"></script>
+<script src="/play/lib/rules.js"></script>
+</body>
+</html>

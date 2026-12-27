@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<!-- ゲーム本体（iframe埋め込み用）。SEO上の正規ページは /games/ohhell 側。 -->
+<meta name="robots" content="noindex" />
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+<title>オー・ヘル｜ボドゲ広場</title>
+<link rel="stylesheet" href="/play/lib/cardtable.css">
+<style>
+.su { display: inline-block; width: 14px; height: 14px; vertical-align: -2px; margin: 0 1px; } .su svg { width: 100%; height: 100%; fill: currentColor; } .s1, .s2 { color: #c1352f; }.trick { height: 136px; } .trick .p1, .trick .p3 { top: 37px; } .inf { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; font-size: 13px; font-weight: 700; margin-top: 8px; } .inf b { font-size: 15px; } .ct.tp { border-bottom: 6px solid #8a3b2e; } #acts .ctl-btn { flex: 1 0 21%; } @media (max-width: 359px) { .cross .seat { min-width: 0; padding: 3px 4px; font-size: 11px; } }
+</style>
+</head>
+<body>
+<!-- 画面は /play/lib/cardtable.js が組み立てる。ルールとCPUは engine.js -->
+<!-- あそびかた（/play/lib/rules.js が読む） -->
+<template id="rules-body">
+<p class="goal">何回取れるかを先に言って、<b>ぴったり当てる</b>トランプです。取りすぎても、足りなくても0点です。</p>
+  <h3>すすめかた</h3>
+  <ol>
+    <li>4人で遊びます。1回目は7枚ずつ、2回目は6枚…と、配る枚数が1枚ずつへります。全部で7回です。</li>
+    <li>配ったあと、山のいちばん上をめくります。そのマークが<b>切り札</b>です。</li>
+    <li>親の左どなりから順に、「何回取るか」を宣言します。</li>
+    <li>1枚ずつ出します。最初の札と<b>同じマーク</b>があれば、必ず出します。無ければ何でも出せます。</li>
+    <li>切り札が出ていれば、いちばん強い切り札。出ていなければ、最初のマークでいちばん強い札の人が取り、次に出します。</li>
+  </ol>
+  <h3>点</h3>
+  <ul>
+    <li>宣言ぴったりなら、<b>10点＋取った回数</b>。外れたら0点です。0回と言って1回も取らなければ、10点です。</li>
+    <li>強さは A・K・Q・J・10…2 の順です。</li>
+  </ul>
+  <h3>親の決まり</h3>
+  <ul>
+    <li>最後に言う親は、4人の合計が<b>配った枚数と同じになる数</b>を言えません。だから、必ずだれかが外れます。</li>
+  </ul>
+  <h3>設定</h3>
+  <ul>
+    <li><b>13回勝負</b>：7枚から1枚までへらしたあと、7枚までふやします。</li>
+    <li><b>親もどの数でも言える</b>：上の「親の決まり」を使いません。</li>
+  </ul>
+</template>
+
+<script src="/play/lib/icons.js"></script>
+<script src="/play/lib/sfx.js"></script>
+<script src="/play/lib/peerjs.min.js"></script>
+<script src="/play/lib/p2p.js"></script>
+<script src="/play/lib/resume.js"></script>
+<script src="/play/lib/trick.js"></script>
+<script src="/play/lib/cardtable.js"></script>
+<script src="/play/ohhell/engine.js"></script>
+<script>
+(() => {
+  'use strict';
+  const E = window.OhHell;
+  const esc = (t) => String(t).replace(/[&<>"]/g, ''), RK = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'], SN = ['スペード', 'ハート', 'ダイヤ', 'クラブ'], ico = (x, s) => '<i class="su s' + s + '">' + x.suitSvg(s) + '</i>';
+  const on = (x, p) => (x.phase === 'play' && !x.holding && x.S.ph !== 'end' && (E.actors(x.S).includes(p) || (!E.actors(x.S).length && x.S.turn === p)) ? ' on' : ''), others = (x) => Array.from({ length: E.n - 1 }, (_, i) => (x.me + i + 1) % E.n), sg = (v) => (v > 0 ? '+' + v : v < 0 ? '−' + -v : '0');
+  const who = (x, p) => (p === x.me ? 'あなた' : x.names[p]);
+
+  const cross = (x, info, mid) => { const S = x.S, seat = (p) => '<div class="seat' + (x.phase === 'play' && !x.holding && S.ph !== 'end' && S.turn === p ? ' on' : '') + '">' + esc(x.names[p]) + '<small>' + info(p) + '</small></div>', at = (r) => [0, 1, 2, 3].find((p) => x.rel(p) === r);
+    const t = S.last ? S.last.t : S.t, w = S.last ? S.last.w : -1;
+    return '<div class="cross"><div style="grid-area:t">' + seat(at(2)) + '</div><div style="grid-area:l">' + seat(at(1)) + '</div><div style="grid-area:c" class="trick">' + (mid || t.map(([p, c]) => x.card(c, { cls: 'p' + x.rel(p) + (p === w ? ' hot' : '') })).join('')) + '</div><div style="grid-area:r">' + seat(at(3)) + '</div><div style="grid-area:b">' + seat(at(0)) + '</div></div>'; };
+
+  const bd = (S, p) => (S.bid[p] === null ? 'まだ' : S.ph === 'bid' ? S.bid[p] + '回と宣言' : S.won[p] + '／' + S.bid[p] + '回'), tab = (x) => { const S = x.S; return '<table class="sumtable"><tr><th></th><th>宣言</th><th>取った</th><th>点</th><th>合計</th></tr>' + [0, 1, 2, 3].map((p) => '<tr' + (p === x.me ? ' class="me"' : '') + '><td>' + esc(x.names[p]) + '</td><td>' + S.bid[p] + '</td><td>' + S.won[p] + '</td><td>' + (S.sum.add[p] ? '+' + S.sum.add[p] : '0') + '</td><td>' + S.sc[p] + '</td></tr>').join('') + '</table>'; };
+  BGCards({
+    id: 'ohhell', en: 'Oh Hell', title: 'オー・ヘル', sub: '何回取れるか、ぴったり当てる。取りすぎても0点。<br />人の宣言をくずす楽しさもある、4人のトランプです。',
+    engine: E, levels: ['よわい', 'ふつう', 'つよい'],
+    options: [{ key: 'long', name: '13回勝負', tag: '長めの勝負', def: false, desc: '7枚→1枚→7枚と、13回遊びます。切ると、7枚→1枚の7回です。' }, { key: 'free', name: '親もどの数でも言える', tag: '昔の決まり', def: false, desc: '最後に宣言する人も、好きな数を言えます。全員が当たることもあります。' }],
+    board: (x) => { const S = x.S, sum = S.bid.reduce((a, b) => a + (b || 0), 0); return cross(x, (p) => (S.d === p ? '親・' : '') + bd(S, p) + '<br />' + S.sc[p] + '点') + '<div class="inf"><span>切り札 ' + ico(x, S.tr) + '<b>' + SN[S.tr] + '</b></span><span>宣言の合計 <b>' + sum + '</b>／' + S.k + '</span><span><b>' + (S.deal + 1) + '</b>／' + E.sizes(x.opt).length + '回目</span></div>'; },
+    hand(x) { const S = x.S, h = S.h[x.me], L = S.ph === 'play' && x.can ? E.plays(h, S.t) : null; return h.map((c) => x.card(c, { key: c, cls: (L ? (L.includes(c) ? 'ok' : 'dim') : '') + (E.su(c) === S.tr ? ' tp' : '') })).join(''); },
+    acts: (x) => { if (!(x.can && x.S.ph === 'bid')) return []; const B = E.bids(x.S); return Array.from({ length: x.S.k + 1 }, (_, b) => ({ k: 'b' + b, t: b + '回', off: !B.includes(b) })); },
+    press: (x, k) => { const m = k[0] === 'b' ? +k.slice(1) : +k; if (x.S.ph === 'bid' && k[0] !== 'b') return { bad: '先に、何回取るかを下のボタンでえらんでください' }; return E.ok(x.S, x.me, m) ? { move: m } : { bad: '最初の札と同じマークを出してください' }; },
+    say(x) { const S = x.S; if (S.last) return who(x, S.last.w) + 'が取りました'; if (S.ph === 'bid') return x.can ? '何回取れそうですか？' : x.names[S.turn] + 'が宣言を考えています'; const n = S.bid[x.me] - S.won[x.me]; return x.can ? (n > 0 ? 'あと' + n + '回取ります' : n === 0 ? 'もう取らないようにします' : '取りすぎました。人のじゃまをしましょう') : x.names[S.turn] + 'の番です'; },
+    hold: (S) => (S.ph === 'end' ? 1700 : S.last ? 1100 : 0), sound: (a, S, p) => (p < 0 ? 'deal' : a.ph === 'bid' ? 'pick' : S.last ? 'collect' : 'place'), wait: (l, S) => (S.ph === 'bid' ? 750 : 620),
+    summary: (x) => (x.S.ph === 'end' ? { title: x.S.sum.add[x.me] ? 'ぴったり！ +' + x.S.sum.add[x.me] + '点' : '外れました…0点', html: tab(x) } : null), finalHtml: (r, x, table) => tab(x) + table(r),
+    note: (x) => (x.S.ph === 'bid' && x.S.bid.filter((b) => b !== null).length === 3 && !x.opt.free && x.can ? 'あなたは親なので、合計が' + x.S.k + 'になる数は言えません。' : 'ぴったりなら10点＋取った回数。下が太い札は、切り札です。'),
+  });
+})();
+</script>
+<!-- 駄菓子屋レトロ: もとの指定を後ろから塗り替える -->
+<style>:root{--g-strong:#8a3b2e;--g-on:#ffffff;--g-pale:#f4d9cf}</style>
+<link rel="stylesheet" href="/play/lib/theme-b.css">
+<script src="/play/lib/fit.js"></script>
+<script src="/play/lib/icons-auto.js"></script>
+<script src="/play/lib/rules.js"></script>
+</body>
+</html>

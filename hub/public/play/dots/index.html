@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<!-- ゲーム本体（iframe埋め込み用）。SEO上の正規ページは /games/dots 側。 -->
+<meta name="robots" content="noindex" />
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+<title>点と箱｜ボドゲ広場</title>
+<link rel="stylesheet" href="/play/lib/table.css">
+<style>
+.board-wrap.db { background: #fffdf6; } .db .sq { fill: none; stroke: none; } .ln { stroke-width: 4; stroke-linecap: round; pointer-events: none; } .ln.lt { stroke-width: 6; } .gh { stroke: #c9d5de; stroke-width: 1.200; stroke-dasharray: 2 2.500; pointer-events: none; } .pt { fill: #4a3524; pointer-events: none; } .stand .info .big { font-size: 18px; } .stand { min-height: 44px; }
+</style>
+</head>
+<body>
+<!-- 画面は /play/lib/table.js が組み立てる。ルールとCPUは engine.js -->
+<!-- あそびかた（/play/lib/rules.js が読む） -->
+<template id="rules-body">
+<p class="goal">点と点を線でつなぎ、<b>箱を多く囲んだほう</b>が勝ちです。130年以上前に数学者が紹介した、紙とえんぴつの陣取りです。</p>
+  <h3>すすめかた</h3>
+  <ol>
+    <li>となりあう2つの点のあいだをタップして、線を1本引きます。</li>
+    <li>箱の<b>4本目の線</b>を引いた人が、その箱をもらいます。だれが引いた線でもかまいません。</li>
+    <li>箱をもらった人は、<b>続けてもう1本</b>引きます。取れるかぎり続きます。</li>
+    <li>20個の箱のうち、11個取れば勝ちです。10個ずつなら引き分けです。</li>
+  </ol>
+  <h3>コツ</h3>
+  <ul>
+    <li>箱の<b>3本目</b>を引くと、相手に取られます。はじめは、3本目にならない所を引きます。</li>
+    <li>引ける所が無くなると、箱が<b>つながった列</b>を、だれかが開けることになります。</li>
+    <li>長い列をもらうときは、<b>最後の2個をわざと残す</b>手があります。相手は2個もらうかわりに、次の列を開けることになります。</li>
+  </ul>
+</template>
+
+<script src="/play/lib/icons.js"></script>
+<script src="/play/lib/sfx.js"></script>
+<script src="/play/lib/peerjs.min.js"></script>
+<script src="/play/lib/p2p.js"></script>
+<script src="/play/lib/resume.js"></script>
+<script src="/play/dots/engine.js"></script>
+<script src="/play/lib/table.js"></script>
+<script>
+(() => {
+  'use strict';
+  const E = window.Dots, CO = ['#d2553f', '#2f6fae'], EC = new Map(); for (let e = 0; e < E.NE; e++) EC.set(E.cell(e), e);
+  const line = (c, xy, cls, col) => { const [x, y] = xy(c), h = Math.floor(c / 9) % 2 === 0; return '<line class="' + cls + '"' + (col ? ' stroke="' + col + '"' : '') + ' x1="' + (h ? x - 10 : x + 10) + '" y1="' + (h ? y + 10 : y - 10) + '" x2="' + (h ? x + 30 : x + 10) + '" y2="' + (h ? y + 10 : y + 30) + '"/>'; };
+  BGTable({
+    id: 'dots', en: 'Dots and Boxes', title: '点と箱', sub: '線を1本ずつ引いて、箱を囲む陣取り。<br />かんたんなのに、最後の数手で大どんでん返しがあります。',
+    engine: E, engineUrl: '/play/dots/engine.js', cols: 9, rows: 11, look: 'db', oneTap: true, noFlip: true, sides: ['先手', '後手'], levels: ['よわい', 'ふつう', 'つよい', '最強'],
+    under: ({ S }, xy) => { let h = ''; S.b.forEach((p, b) => { if (p) { const [x, y] = xy((Math.floor(b / 4) * 2 + 1) * 9 + (b % 4) * 2 + 1); h += '<rect x="' + (x - 10) + '" y="' + (y - 10) + '" width="40" height="40" fill="' + CO[p - 1] + '" opacity=".38"/>' + (p === 1 ? '<circle cx="' + (x + 10) + '" cy="' + (y + 10) + '" r="7" fill="none" stroke="' + CO[0] + '" stroke-width="2.400"/>' : '<path d="M' + (x + 4) + ' ' + (y + 4) + 'l12 12M' + (x + 16) + ' ' + (y + 4) + 'l-12 12" stroke="' + CO[1] + '" stroke-width="2.400" stroke-linecap="round"/>'); } }); return h; },
+    at: () => 0, piece: () => '',
+    above: ({ S, last }, xy) => { let h = ''; for (const [c, e] of EC) h += S.e[e] ? line(c, xy, 'ln' + (last.includes(c) ? ' lt' : ''), CO[S.e[e] - 1]) : line(c, xy, 'gh'); for (let r = 0; r < 11; r += 2) for (let k = 0; k < 9; k += 2) { const [x, y] = xy(r * 9 + k); h += '<circle class="pt" cx="' + (x + 10) + '" cy="' + (y + 10) + '" r="3.200"/>'; } return h; },
+    took: (a, b) => a.b.join() !== b.b.join(),
+    why: ({ S }, c) => (EC.has(c) ? 'そこには、もう線があります' : '点と点のあいだをタップしてください'),
+    alert: ({ S, H }) => (H.length > 1 && H[H.length - 2].t === S.t ? '箱を取ったので、もう1本引けます。' : ''),
+    moveName: (m, S) => { const N = E.apply(S, m), g = N.b.filter(Boolean).length - S.b.filter(Boolean).length; return '線を引' + (g ? 'いて、箱を' + g + '個取りました' : 'きました'); },
+    info: ({ S }, p) => '<b class="big" style="color:' + CO[p] + '">' + (p ? '×' : '○') + ' ' + E.score(S)[p] + '</b>箱',
+    note: () => '点と点のあいだをタップすると、線を引きます。11箱取れば勝ちです。',
+    reason: (r, W, O, { S }) => { const s = E.score(S); return Math.max(...s) + '箱対' + Math.min(...s) + '箱。' + (r.why === 'most' ? '半分より多く取りました。' : ''); },
+  });
+})();
+</script>
+<!-- 駄菓子屋レトロ: もとの指定を後ろから塗り替える -->
+<style>:root{--g-strong:#2b5d8a;--g-on:#ffffff;--g-pale:#d3e4f2}</style>
+<link rel="stylesheet" href="/play/lib/theme-b.css">
+<script src="/play/lib/fit.js"></script>
+<script src="/play/lib/icons-auto.js"></script>
+<script src="/play/lib/rules.js"></script>
+</body>
+</html>

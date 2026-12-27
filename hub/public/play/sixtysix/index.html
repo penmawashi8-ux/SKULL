@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<!-- ゲーム本体（iframe埋め込み用）。SEO上の正規ページは /games/sixtysix 側。 -->
+<meta name="robots" content="noindex" />
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+<title>シックスティシックス｜ボドゲ広場</title>
+<link rel="stylesheet" href="/play/lib/cardtable.css">
+<style>
+.su { display: inline-block; width: 14px; height: 14px; vertical-align: -2px; margin: 0 1px; } .su svg { width: 100%; height: 100%; fill: currentColor; } .s1, .s2 { color: #c1352f; }.se { background: #fffaf0; border: 2px solid #4a3524; border-radius: 10px; padding: 5px 10px; font-size: 13px; } .se.on { background: #ffd273; } .se small { font-size: 11px; font-weight: 700; margin-left: 8px; } .br { position: relative; height: 18px; margin-top: 4px; border: 1.5px solid #4a3524; border-radius: 9px; background: #fff; overflow: hidden; } .br i { position: absolute; left: 0; top: 0; bottom: 0; background: #c99bca; } .br b { position: absolute; left: 0; right: 0; text-align: center; font-size: 12px; line-height: 15px; } .oh { display: flex; gap: 4px; justify-content: center; margin: 7px 0; min-height: 31px; } .mid { display: flex; gap: 10px; margin: 0 0 8px; padding: 8px; border-radius: 12px; background: rgba(106, 47, 107, .12); min-height: 118px; } .dk { width: 82px; text-align: center; } .dk small { display: block; font-size: 11px; font-weight: 700; margin-top: 3px; } .dk .em { padding: 26px 0 8px; } .ct.shut { opacity: .45; } .tk { flex: 1; display: flex; justify-content: space-evenly; } .tk > div { text-align: center; } .tk small { display: block; font-size: 11px; font-weight: 700; margin-bottom: 4px; } .tk .ct { width: 54px; } .ct.tp { border-bottom: 6px solid #6a2f6b; } .ct.mr::after { content: "★"; position: absolute; right: 2px; top: 1px; font-size: 11px; color: #b57a00; } #hand { grid-template-columns: repeat(6, 1fr); }
+</style>
+</head>
+<body>
+<!-- 画面は /play/lib/cardtable.js が組み立てる。ルールとCPUは engine.js -->
+<!-- あそびかた（/play/lib/rules.js が読む） -->
+<template id="rules-body">
+<p class="goal">札の点を集めて、先に<b>66点</b>に届いたほうの勝ち。ドイツの2人用トランプです。その点で<b>7点</b>を先に取れば、対局の勝ちです。</p>
+  <h3>札の点と強さ</h3>
+  <ul>
+    <li>9〜Aの24枚を使います。強い順に、<b>A 11点・10 10点・K 4点・Q 3点・J 2点・9 0点</b>。10がKより強いところに注意してください。</li>
+  </ul>
+  <h3>すすめかた</h3>
+  <ol>
+    <li>6枚ずつ配り、次の1枚を表にします。そのマークが<b>切り札</b>です。</li>
+    <li>1人が1枚出し、もう1人が1枚出します。同じマークなら強いほう、切り札ならマークがちがっても勝ちです。</li>
+    <li>山があるうちは、<b>何を出してもかまいません</b>。取った人から順に、山から1枚ずつ引きます。</li>
+    <li>山が無くなったら、同じマークを出し、<b>勝てるなら勝つ</b>札を出します。同じマークが無ければ切り札を出します。</li>
+    <li>66点に届いたら、そこで勝ちです。最後まで打ったときは、最後に取った人に10点が足されます。</li>
+  </ol>
+  <h3>できること</h3>
+  <ul>
+    <li><b>20と40</b>：自分から出すときに、同じマークのKとQを持っていて、その1枚を出すと20点（切り札なら40点）もらえます。1回も取っていないうちは、点になりません。山が無くなるか、閉じたあとはできません。</li>
+    <li><b>9の取りかえ</b>：1回でも取ったあと、自分から出す番なら、切り札の9を表の切り札と取りかえられます。</li>
+    <li><b>山を閉じる</b>：自分から出す番に、山をもう使わないことにできます。すぐに「山が無くなったあと」の決まりになります。66点に届かなければ、相手に2点（閉じたとき相手が1回も取っていなければ3点）が入ります。</li>
+  </ul>
+  <h3>勝ちの点</h3>
+  <ul>
+    <li>相手が33点以上なら1点、33点に届いていなければ2点、1回も取っていなければ3点です。</li>
+    <li>65点ずつで終わったときは、どちらにも点は入りません。</li>
+  </ul>
+</template>
+
+<script src="/play/lib/icons.js"></script>
+<script src="/play/lib/sfx.js"></script>
+<script src="/play/lib/peerjs.min.js"></script>
+<script src="/play/lib/p2p.js"></script>
+<script src="/play/lib/resume.js"></script>
+<script src="/play/lib/trick.js"></script>
+<script src="/play/lib/cardtable.js"></script>
+<script src="/play/sixtysix/engine.js"></script>
+<script>
+(() => {
+  'use strict';
+  const E = window.SixtySix;
+  const esc = (t) => String(t).replace(/[&<>"]/g, ''), RK = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'], SN = ['スペード', 'ハート', 'ダイヤ', 'クラブ'], ico = (x, s) => '<i class="su s' + s + '">' + x.suitSvg(s) + '</i>';
+  const on = (x, p) => (x.phase === 'play' && !x.holding && x.S.ph !== 'end' && (E.actors(x.S).includes(p) || (!E.actors(x.S).length && x.S.turn === p)) ? ' on' : ''), others = (x) => Array.from({ length: E.n - 1 }, (_, i) => (x.me + i + 1) % E.n), sg = (v) => (v > 0 ? '+' + v : v < 0 ? '−' + -v : '0');
+  const who = (x, p) => (p === x.me ? 'あなた' : x.names[p]);
+
+  const pts = (x, p) => { const S = x.S; return S.won[p] ? E.eff(S, p) : S.mar[p]; }, wy = (x) => { const s = x.S.sum, w = s.w === x.me ? 'あなた' : '相手', l = s.w === x.me ? '相手' : 'あなた'; return s.why === 'even' ? '65点ずつで、引き分けです。' : s.why === 'fail' ? l + 'が山を閉じましたが、66点に届きませんでした。' : w + 'が66点に届きました。'; };
+  const res = (x) => { const S = x.S, s = S.sum, o = x.me ^ 1; return '<p>' + wy(x) + '</p><table class="sumtable"><tr><th></th><th>札の点</th><th>この回</th><th>合計</th></tr>' + [x.me, o].map((p) => '<tr' + (p === x.me ? ' class="me"' : '') + '><td>' + esc(x.names[p]) + '</td><td>' + s.pt[p] + '</td><td>' + (s.w === p ? '+' + s.v : '0') + '</td><td>' + S.sc[p] + '</td></tr>').join('') + '</table>'; };
+  const bar = (x, p) => { const v = pts(x, p); return '<div class="br" aria-label="' + v + '点"><i style="width:' + Math.min(100, v / 66 * 100) + '%"></i><b>' + v + '</b></div>'; };
+  const seat = (x, p) => { const S = x.S; return '<div class="se' + on(x, p) + '"><b>' + esc(x.names[p]) + '</b><small>' + S.sc[p] + '／' + E.goal(x.opt) + '点・取った ' + S.won[p] + '回</small>' + bar(x, p) + (S.mar[p] && !S.won[p] ? '<small>1回取るまでは0点</small>' : '') + '</div>'; };
+  BGCards({
+    id: 'sixtysix', en: 'Sixty-Six', title: 'シックスティシックス', sub: '66点を先に集める、2人だけのかけひき。<br />「山を閉じる」決断が、このゲームの見せ場です。',
+    engine: E, levels: ['よわい', 'ふつう', 'つよい'], unit: '点',
+    options: [{ key: 'short', name: '3点先取', tag: '短めの勝負', def: false, desc: '7点ではなく、3点を先に取ったほうの勝ちにします。' }],
+    board: (x) => { const S = x.S, o = x.me ^ 1, t = S.last ? S.last.t : S.t, w = S.last ? S.last.w : -1, at = (p) => { const z = t.find((y) => y[0] === p); return z ? x.card(z[1], { cls: p === w ? 'hot' : '' }) : x.card(null); }; return seat(x, o) + '<div class="oh">' + S.h[o].map(() => x.card(-1, { cls: 'sm' })).join('') + '</div><div class="mid"><div class="dk">' + (S.pile.length ? x.card(S.up, { cls: S.cl >= 0 ? 'shut' : '' }) + '<small>' + (S.cl >= 0 ? '山は閉じました' : '山 ' + S.pile.length + '枚') + '</small>' : '<small class="em">山なし</small>') + '<small>切り札 ' + ico(x, S.tr) + '</small></div><div class="tk"><div><small>' + esc(x.names[o]) + '</small>' + at(o) + '</div><div><small>あなた</small>' + at(x.me) + '</div></div></div>' + seat(x, x.me); },
+    hand(x) { const S = x.S, L = x.can ? E.legal(S, x.me) : null; return S.h[x.me].map((c) => x.card(c, { key: c, cls: (L ? (L.includes(c) ? 'ok' : 'dim') : '') + (E.su(c) === S.tr ? ' tp' : '') + (L && E.pair(S, x.me, c) ? ' mr' : '') })).join(''); },
+    acts: (x) => { const S = x.S; if (!x.can || S.t.length) return []; const o = []; if (E.canX(S, x.me)) o.push({ k: 'x', t: '9を取りかえる', go: true }); if (E.canC(S)) o.push({ k: 'c', t: x.sel[0] === 'c' ? 'もう一度押すと閉じます' : '山を閉じる' }); return o; },
+    press: (x, k) => { if (k === 'c' && x.sel[0] !== 'c') return { sel: ['c'] }; const m = k === 'c' || k === 'x' ? k : +k; return E.ok(x.S, x.me, m) ? { move: m } : { bad: '同じマークで勝てる札を出します。無ければ同じマーク、それも無ければ切り札です' }; },
+    say(x) {
+      const S = x.S, a = S.act, A = a ? who(x, a.p) + (a.b ? 'が' + a.b + 'を言いました！' : a.x !== undefined ? 'が切り札の9を取りかえました' : 'が山を閉じました！') : ''; if (S.last) return who(x, S.last.w) + 'が取りました'; if (S.ph === 'end') return wy(x); if (x.sel[0] === 'c') return '閉じると、もう山から引けません';
+      return (A ? A + ' ' : '') + (x.can ? (S.t.length ? 'あなたの番です' : 'あなたから出します') : x.names[S.turn] + 'の番です');
+    },
+    hold: (S) => (S.ph === 'end' ? 1800 : S.last ? 1100 : S.act && S.act.c ? 1000 : 0), sound: (a, S, p, m) => (m === 'next' ? 'deal' : m === 'c' || m === 'x' ? 'pick' : S.last ? 'collect' : 'place'), wait: () => 750,
+    summary: (x) => (x.S.ph === 'end' ? { title: x.S.sum.w < 0 ? '引き分け' : x.S.sum.w === x.me ? 'あなたに' + x.S.sum.v + '点！' : '相手に' + x.S.sum.v + '点', html: res(x) } : null), finalHtml: (r, x) => res(x),
+    note: (x) => (E.strict(x.S) ? 'いまは、同じマークで勝てる札があれば、必ず出します。' : '山があるうちは、何を出してもかまいません。★の札を出すと20か40がつきます。'),
+  });
+})();
+</script>
+<!-- 駄菓子屋レトロ: もとの指定を後ろから塗り替える -->
+<style>:root{--g-strong:#6a2f6b;--g-on:#ffffff;--g-pale:#ecd6ec}</style>
+<link rel="stylesheet" href="/play/lib/theme-b.css">
+<script src="/play/lib/fit.js"></script>
+<script src="/play/lib/icons-auto.js"></script>
+<script src="/play/lib/rules.js"></script>
+</body>
+</html>

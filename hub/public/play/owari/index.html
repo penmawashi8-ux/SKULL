@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<!-- ゲーム本体（iframe埋め込み用）。SEO上の正規ページは /games/owari 側。 -->
+<meta name="robots" content="noindex" />
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+<title>オワリ｜ボドゲ広場</title>
+<link rel="stylesheet" href="/play/lib/table.css">
+<style>
+.board-wrap.ow { background: #b98450; } .ow .sq { fill: none; stroke: none; } .pit { fill: #8f6135; stroke: #4a3524; stroke-width: .8; } .pit.lt { fill: #a87a3e; stroke: #ffe27a; stroke-width: 1.200; } .stand .info .big { font-size: 18px; } .stand { min-height: 44px; }
+</style>
+</head>
+<body>
+<!-- 画面は /play/lib/table.js が組み立てる。ルールとCPUは engine.js -->
+<!-- あそびかた（/play/lib/rules.js が読む） -->
+<template id="rules-body">
+<p class="goal">西アフリカの種まきゲームです。相手の穴の種を<b>2個か3個</b>にして取ります。48個のうち、<b>25個</b>取れば勝ちです。</p>
+  <h3>すすめかた</h3>
+  <ol>
+    <li>手前の6つが自分の穴です。どれか1つの種を全部つかみ、<b>左まわり</b>（反時計まわり）に1個ずつまきます。</li>
+    <li>12個以上まくときは、もとの穴をとばします。</li>
+    <li>最後の1個が<b>相手の穴</b>に入り、そこが<b>2個か3個</b>になったら、その種を取ります。1つ手前の穴も2個か3個なら、続けて取れます。</li>
+  </ol>
+  <h3>だいじな決まり</h3>
+  <ul>
+    <li>相手の穴が全部空のときは、<b>相手に種がとどく手</b>を打ちます。とどく手が無ければ、そこで終わりです。</li>
+    <li>相手の種を<b>全部取ってしまう</b>手は、打てますが、1個も取れません。</li>
+    <li>終わったとき盤に残った種は、その側の人のものになります。</li>
+    <li>同じ形が3回出たとき、取らない手が100手続いたときも、そこで終わりにして数えます。</li>
+  </ul>
+  <h3>マンカラとのちがい</h3>
+  <ul>
+    <li>ゴールの穴には種をまきません。もう一度打てることもありません。相手の種を<b>数でねらう</b>遊びです。</li>
+  </ul>
+</template>
+
+<script src="/play/lib/icons.js"></script>
+<script src="/play/lib/sfx.js"></script>
+<script src="/play/lib/peerjs.min.js"></script>
+<script src="/play/lib/p2p.js"></script>
+<script src="/play/lib/resume.js"></script>
+<script src="/play/lib/search.js"></script>
+<script src="/play/owari/engine.js"></script>
+<script src="/play/lib/table.js"></script>
+<script>
+(() => {
+  'use strict';
+  const E = window.Owari, D = '#4a3524', P = [[10, 10], [6.500, 8], [13.500, 12], [13.200, 7], [6.800, 13], [10, 5.500], [10, 14.500], [5, 10.500], [15, 9.500], [8, 11], [12, 9], [10, 8]];
+  const seeds = (n) => { let h = ''; for (let i = 0; i < Math.min(n, 12); i++) h += '<ellipse cx="' + P[i][0] + '" cy="' + P[i][1] + '" rx="1.900" ry="1.600" fill="' + (i % 3 ? '#7f8f5a' : '#5f7040') + '" stroke="#2f3a1c" stroke-width=".4"/>'; return h + '<rect x="12.400" y="13.400" width="7.600" height="6.400" rx="3" fill="#fffaf0" stroke="' + D + '" stroke-width=".7"/><text x="16.200" y="18.300" font-size="5.200" fill="' + D + '">' + n + '</text>'; };
+  const no = (p) => (p % 6) + 1 + '番の穴';
+  BGTable({
+    id: 'owari', en: 'Oware', title: 'オワリ', sub: 'アフリカの種まきゲーム。相手の穴を2個か3個にして取る。<br />2002年に、正しく打てば引き分けと分かりました。',
+    engine: E, engineUrl: '/play/owari/engine.js', cols: 6, rows: 2, ch: 24, look: 'ow', oneTap: true, sides: ['先手', '後手'], levels: ['よわい', 'ふつう', 'つよい', '最強'],
+    under: (c0, xy) => { let h = ''; for (let c = 0; c < 12; c++) { const [x, y] = xy(c); h += '<circle class="pit' + (c0.last.includes(c) ? ' lt' : '') + '" cx="' + (x + 10) + '" cy="' + (y + 10) + '" r="9.200"/>'; } return h; },
+    at: (S, c) => S[E.pit(c)], piece: (n) => seeds(n), took: (a, b) => a[12] + a[13] !== b[12] + b[13],
+    why: ({ S }, c) => { const p = E.pit(c); return (p > 5 ? 1 : 0) !== S[14] ? '自分の側（手前の列）の穴をえらんでください' : !S[p] ? 'その穴は空です' : '相手に種がとどく穴をえらんでください'; },
+    alert: ({ S }) => (S.slice((S[14] ^ 1) * 6, (S[14] ^ 1) * 6 + 6).every((x) => !x) ? '相手の穴が空です。種がとどく手を打ってください。' : ''),
+    moveName: (m, S) => { const N = E.apply(S, m), g = N[12 + S[14]] - S[12 + S[14]]; return no(m) + 'をまき' + (g ? '、' + g + '個取りました' : 'ました'); },
+    info: ({ S }, p) => '取った種 <b class="big">' + S[12 + p] + '</b>個',
+    note: ({ mode }) => (mode === 'pvp' ? '' : '手前の列があなたの穴です。') + '種は左まわりに1個ずつまきます。25個取れば勝ちです。',
+    reason: (r, W, O, { S }) => { const t = E.total(S), s = Math.max(...t) + '対' + Math.min(...t) + '。'; return { most: W + 'が、半分より多く取りました。', even: '24個ずつ取りました。', end: '打てる穴が無くなりました。' + s, rep: '取り合いが進まないので、ここで数えました。' + s }[r.why]; },
+  });
+})();
+</script>
+<!-- 駄菓子屋レトロ: もとの指定を後ろから塗り替える -->
+<style>:root{--g-strong:#7a4a1e;--g-on:#ffffff;--g-pale:#f0dcc0}</style>
+<link rel="stylesheet" href="/play/lib/theme-b.css">
+<script src="/play/lib/fit.js"></script>
+<script src="/play/lib/icons-auto.js"></script>
+<script src="/play/lib/rules.js"></script>
+</body>
+</html>

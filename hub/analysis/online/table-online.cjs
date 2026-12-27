@@ -26,7 +26,7 @@ async function run(b, g, mode) {
     } else if (mode.startsWith('cpu')) {
       const [A] = (P = [await mk()]); await A.locator(`[data-level="${mode[3]}"]`).tap(); await A.locator('[data-side=r]').tap(); await A.locator('#start-btn').tap(); const k = await finish(P, 55000); log.push(k + '手', k > 0 ? await res(A) : '時間切れ（まだ続いている）');
     } else {
-      const [A] = (P = [await mk()]); await A.locator('#start-btn').tap(); await finish2(P, 4); const x = await st(A); await A.reload(); await A.waitForFunction(() => window.__table && __table.state().phase === 'play', null, { timeout: 8000 }); const y = await st(A); log.push(y.n >= x.n - 1 && y.n > 5 ? '続きから ' + y.n + '手目' : '★もどらない ' + x.n + '→' + y.n);
+      const [A] = (P = [await mk()]); await A.locator('#start-btn').tap(); await finish2(P, g === 'nim' ? 1 : 4); const x = await st(A); await A.reload(); await A.waitForFunction(() => window.__table && __table.state().phase === 'play', null, { timeout: 8000 }); const y = await st(A); log.push(y.n >= x.n - 1 && y.n > (g === 'nim' ? 0 : 5) ? '続きから ' + y.n + '手目' : '★もどらない ' + x.n + '→' + y.n);
       const n = y.n; await A.locator('#undo-btn').tap(); await A.waitForTimeout(200); log.push('もどす ' + n + '→' + (await st(A)).n); await A.locator('#quit-btn').tap(); await A.reload(); await A.waitForTimeout(700); log.push((await st(A)).phase === 'menu' ? 'やめたあとはメニュー' : '★やめたのに続きが出る');
     }
   } catch (e) { log.push('★失敗 ' + e.message.split('\n')[0]); for (const p of P) log.push(await p.evaluate(() => (document.getElementById('online-status').innerText + '/' + __table.state().phase).replace(/\s+/g, ' ')).catch(() => '?')); }
