@@ -6,7 +6,9 @@ import { writeFileSync } from 'node:fs'
 
 const { games, GAME_CONTENT, GROUPS, RULES, easeOf, maxPlayers } =
   await import(new URL('../dist-ssr/entry-server.js', import.meta.url).href)
-const open = games.filter(g => g.status === 'available')
+// 「その他」の棚（競馬）は、おすすめを出さず、おすすめにも出さない
+const other = new Set(GROUPS.find(x => x.label === 'その他').ids)
+const open = games.filter(g => g.status === 'available' && !other.has(g.id))
 const skip = new Set(['CPU対戦', 'オンライン対戦', '戦略', 'ボードゲーム', 'トランプ'])
 const group = id => GROUPS.findIndex(x => x.ids.includes(id))
 const out = {}

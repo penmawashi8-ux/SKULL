@@ -438,7 +438,8 @@ export default function GameEmbed({ gameId }: { gameId: string }) {
           </div>
         </section>
 
-        {/* ── Similar games ── */}
+        {/* ── Similar games （無いゲームでは出さない） ── */}
+        {game.similar.length > 0 && (
         <section style={{ marginTop: '36px' }}>
           <h2 style={{ fontSize: '18px', fontWeight: 700, borderLeft: `3px solid ${accent}`, paddingLeft: '12px', marginBottom: '16px' }}>
             {game.name}が好きな人におすすめのゲーム
@@ -458,6 +459,7 @@ export default function GameEmbed({ gameId }: { gameId: string }) {
             ))}
           </div>
         </section>
+        )}
 
         {/* ── Related articles ── */}
         {game.related.length > 0 && (

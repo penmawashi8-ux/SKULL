@@ -7,9 +7,10 @@ import { maxPlayers } from './gameLists'
 export const GROUPS: { label: string; ids: string[] }[] = [
   { label: 'ボードゲーム', ids: ['shogi', 'chess', 'go9', 'tenohira', 'hasami', 'xiangqi', 'janggi', 'makruk', 'chaturanga', 'jungle', 'renju', 'konane', 'checkers', 'brazilian', 'tablut', 'baghchal', 'musashi', 'asalto', 'foxhounds', 'surakarta', 'fanorona', 'chinesecheckers', 'backgammon', 'pachisi', 'ludo', 'ur', 'dominoes', 'kabe', 'gunjin', 'kaisen', 'shimabiraki', 'machinami', 'reversi', 'gomoku', 'connect4', 'marubatsu', 'hex', 'blokus', 'dots', 'nim', 'mancala', 'owari', 'threemorris', 'morris', 'minishogi', 'obake', 'sugoroku'] },
   { label: 'トランプ・花札', ids: ['daifugo', 'speed', 'babanuki', 'sevens', 'hearts', 'spades', 'napoleon', 'goninkan', 'twotenjack', 'minibridge', 'whist', 'ohhell', 'durak', 'poker', 'casino', 'dobon', 'crazyeights', 'fiftyone', 'pinochle', 'gofish', 'euchre', 'cribbage', 'ginrummy', 'sixtysix', 'sevenbridge', 'shinkei', 'page-one', 'pig-tail', 'koikoi', 'hanaawase', 'roppyakken', 'oichokabu'] },
-  { label: 'だまし合い・予想', ids: ['bomb', 'coup', 'daut', 'liarsdice', 'chinchiro', 'keiba'] },
+  { label: 'だまし合い・予想', ids: ['bomb', 'coup', 'daut', 'liarsdice', 'chinchiro'] },
   { label: 'パズル', ids: ['sudoku', 'mine', '2048', 'picross', '15puzzle', 'neko', 'poko-light', 'hitblow'] },
   { label: 'ひとりでトランプ・サイコロ', ids: ['solitaire', 'spider', 'freecell', 'pyramid', 'tripeaks', 'blackjack', 'yacht'] },
+  { label: 'その他', ids: ['keiba'] },
 ]
 
 export type FilterId = 'all' | 'solo' | 'two' | 'many' | 'online'

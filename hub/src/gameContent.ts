@@ -290,7 +290,7 @@ export const GAME_CONTENT: Record<string, GameContent> = {
     info: [
       { label: 'プレイ人数', value: '1人〜' },
       { label: 'プレイ時間', value: '1レース約2分' },
-      { label: 'ジャンル', value: '予想・観戦・バーチャル' },
+      { label: 'ジャンル', value: 'その他（予想・観戦）' },
       FREE,
     ],
     howTo: [
@@ -346,10 +346,7 @@ export const GAME_CONTENT: Record<string, GameContent> = {
       { title: '人気のない馬に大金をつぎこむ', body: '8番人気が勝つのは60回に1回ほどです。そのうえ、買われていない馬にたくさん入れると、自分の購入でオッズが大きく下がります。穴馬は少額で楽しみましょう。' },
       { title: '1レースに全ポイントを賭ける', body: '当たれば大きいですが、外すとそこで終わりです。複数レースを通した合計で競うほうが盛り上がります。1レースあたりの投入は持ちポイントの2〜3割までにしておくと、最後まで勝負が続きます。' },
     ],
-    similar: [
-      { name: 'すごろく', id: 'sugoroku', reason: '運の要素を全員で見守って盛り上がるタイプつながり' },
-      { name: 'BOMB', id: 'bomb', reason: '大人数で盛り上がるパーティ向けの1本' },
-    ],
+    similar: [], // ほかのゲームとは分けて「その他」に置く。おすすめは出さない
     related: [
       { title: 'バーチャル競馬の人気は当たっている？｜120万レースで分かった狙い目', href: '/blog/virtual-keiba-complete-analysis.html' },
       { title: 'バーチャル競馬の遊び方ガイド｜予想・観戦を無料で楽しむ', href: '/blog/virtual-keiba-guide.html' },
@@ -6333,7 +6330,7 @@ export const GAME_CONTENT: Record<string, GameContent> = {
       { title: '2人でドッスンを楽しもうとする', body: '2人だと、ドッスンは1試合に2回ほどしか起きません。3〜4人集まると、5回から10回ほどに増えて盛り上がります。' },
     ],
     similar: [
-      { name: 'バーチャル競馬', id: 'keiba', reason: '運の展開をみんなで見守って盛り上がるタイプつながり' },
+      { name: 'ルドー', id: 'ludo', reason: 'さいころで駒を進め、相手の駒をふり出しに戻せる' },
       { name: '大富豪', id: 'daifugo', reason: '最大4人で遊べる定番。逆転要素が豊富' },
     ],
     related: [
