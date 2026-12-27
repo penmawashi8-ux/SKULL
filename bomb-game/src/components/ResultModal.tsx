@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import type { Player, PlacedDisc } from '../types/game'
 import { Icon } from './Icon'
 import { asset } from '../lib/asset'
+import NextGames from './NextGames'
 
 interface Props {
   show: boolean
@@ -79,7 +80,7 @@ export function ResultModal({ show, type, nonce = 0, challenger, bombOwner, lost
     <AnimatePresence>
       {show && (
         <motion.div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(74,53,36,0.35)] backdrop-blur-sm px-6"
+          className="fixed inset-0 z-50 flex overflow-y-auto bg-[rgba(74,53,36,0.35)] backdrop-blur-sm px-6 py-4"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           // 閉じるのは速く。押してから消えるまでが長いと「効いていない」と感じる。
@@ -98,7 +99,7 @@ export function ResultModal({ show, type, nonce = 0, challenger, bombOwner, lost
           )}
 
           <motion.div
-            className="relative bg-[#fff3d6] border border-[rgba(74,53,36,0.16)] rounded-2xl p-8 max-w-sm w-full text-center shadow-2xl"
+            className="relative bg-[#fff3d6] border border-[rgba(74,53,36,0.16)] rounded-2xl p-6 sm:p-8 m-auto max-w-sm w-full text-center shadow-2xl"
             initial={{ scale: 0.8, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0.96, opacity: 0, transition: { duration: 0.12 } }}
@@ -170,6 +171,7 @@ export function ResultModal({ show, type, nonce = 0, challenger, bombOwner, lost
                     ボドゲ広場へ
                   </button>
                 </div>
+                <NextGames />
               </>
             )}
 
@@ -211,6 +213,7 @@ export function ResultModal({ show, type, nonce = 0, challenger, bombOwner, lost
                     ボドゲ広場へ
                   </button>
                 </div>
+                <NextGames />
               </>
             )}
           </motion.div>
