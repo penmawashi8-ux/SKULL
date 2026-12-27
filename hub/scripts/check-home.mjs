@@ -20,6 +20,8 @@ for (const id of ids) {
 }
 const total = (main.match(/href="\/games\//g) ?? []).length
 if (total !== ids.length) ng.push(`トップの棚は ${total}本、公開中は ${ids.length}本`)
+const words = readFileSync(resolve(root, 'src/searchWords.ts'), 'utf8')
+for (const id of ids) if (!new RegExp(`[\\s{,]'?${id}'?: '`).test(words)) ng.push(`${id} の読みがなが src/searchWords.ts に無い`)
 const solo = (src.match(/^ {4}tags: \[.*'1人用'/gm) ?? []).length
 if (!html.includes(`1人専用のゲームは${solo}本`)) ng.push(`FAQ の1人専用の本数が実際（${solo}本）と違う`)
 

@@ -13,10 +13,11 @@ import { NOTICES } from './notices'
 import Updates from './pages/Updates'
 import Research from './pages/Research'
 import { GAME_ICONS } from './gameIcons'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 
 import { games, type Game } from './games'
 import { FILTERS, GROUPS, NAME_BREAKS, matchFilter, type FilterId } from './homeGroups'
+import { searchGames } from './searchWords'
 import { GAME_LISTS } from './gameLists'
 import { RESEARCH_DONE, RESEARCH_TOTAL } from './research'
 import { Icon } from './components/Icon'
@@ -45,6 +46,74 @@ function FilterBar({ selected, onChange }: { selected: FilterId; onChange: (f: F
         )
       })}
     </div>
+  )
+}
+
+function SearchBox({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const box = useRef<HTMLFormElement>(null)
+  return (
+    <form ref={box} role="search" className="relative mb-4 scroll-mt-20" onSubmit={e => { e.preventDefault(); (document.activeElement as HTMLElement | null)?.blur() }}>
+      <span className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color: '#5c4733' }}><Icon name="search" size={18} /></span>
+      <input
+        type="text"
+        inputMode="search"
+        enterKeyHint="search"
+        autoComplete="off"
+        value={value}
+        onChange={e => {
+          // 打ち始めたら、欄を画面の上へ。結果がキーボードに隠れないように
+          if (!value) box.current?.scrollIntoView({ block: 'start' })
+          onChange(e.target.value)
+        }}
+        aria-label="ゲームを名前でさがす"
+        placeholder="名前でさがす（例：しょうぎ）"
+        // 16px より小さいと、iPhone は入力のときに画面を拡大してしまう
+        className="font-sans-jp w-full text-[16px] pl-10 pr-12 py-2.5"
+        style={{ background: '#fffaf0', border: '2px solid #4a3524', borderRadius: '999px', color: '#4a3524' }}
+      />
+      {value && (
+        <button type="button" onClick={() => onChange('')} aria-label="入力を消す" className="absolute right-0 top-0 h-full w-12 flex items-center justify-center" style={{ color: '#4a3524' }}>
+          <Icon name="close" size={18} />
+        </button>
+      )}
+    </form>
+  )
+}
+
+const GRID = 'grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-8 gap-2.5'
+
+function SearchResult({ query, filter, onClear }: { query: string; filter: FilterId; onClear: () => void }) {
+  const open = GROUPS.flatMap(group => group.ids).map(id => games.find(g => g.id === id)).filter((g): g is Game => g?.status === 'available')
+  const { hit, near } = searchGames(open.filter(g => matchFilter(g, filter)), query)
+  const elsewhere = filter === 'all' ? 0 : searchGames(open, query).hit.length - hit.length
+  const head = 'font-serif-jp font-black text-[14px] mb-2.5'
+  return (
+    <div className="mb-6" style={{ minHeight: '40vh', color: '#4a3524' }}>
+      <h2 className={head} role="status">{hit.length > 0 ? `見つかったゲーム ${hit.length}本` : 'その名前のゲームは見つかりませんでした'}</h2>
+      {hit.length > 0 && <div className={GRID}>{hit.map(g => <GameTile key={g.id} game={g} />)}</div>}
+      {elsewhere > 0 && (
+        <button onClick={onClear} className="font-sans-jp text-[13px] font-bold underline mt-3 py-2">絞り込みを外すと、あと{elsewhere}本あります</button>
+      )}
+      {near.length > 0 && (
+        <>
+          <h2 className={head + ' mt-5'}>説明に出てくるゲーム {near.length}本</h2>
+          <div className={GRID}>{near.map(g => <GameTile key={g.id} game={g} />)}</div>
+        </>
+      )}
+      {hit.length + near.length === 0 && <p className="font-sans-jp text-[13px] leading-relaxed">ひらがなや、短い言葉でもためしてみてください。</p>}
+    </div>
+  )
+}
+
+/** 種類の見出しまで飛ぶ */
+function JumpBar({ filter }: { filter: FilterId }) {
+  return (
+    <nav className="flex flex-wrap gap-x-3.5 gap-y-0.5 mb-4 font-sans-jp text-[12px]" aria-label="種類へ飛ぶ">
+      {GROUPS.map((group, i) => {
+        const n = games.filter(g => group.ids.includes(g.id) && g.status === 'available' && matchFilter(g, filter)).length
+        return n === 0 ? null : <a key={group.label} href={`#kind-${i + 1}`} className="font-bold underline py-1.5" style={{ color: '#5c4733' }}>{group.label} {n}</a>
+      })}
+    </nav>
   )
 }
 
@@ -107,18 +176,18 @@ function GameTile({ game }: { game: Game }) {
 function GameGroups({ filter }: { filter: FilterId }) {
   return (
     <>
-      {GROUPS.map(group => {
+      {GROUPS.map((group, i) => {
         const items = group.ids
           .map(id => games.find(g => g.id === id))
           .filter((g): g is Game => g !== undefined && g.status === 'available' && matchFilter(g, filter))
         if (items.length === 0) return null
         return (
-          <section key={group.label} className="mb-6">
+          <section key={group.label} id={`kind-${i + 1}`} className="mb-6 scroll-mt-20">
             <h2 className="font-serif-jp font-black text-[14px] mb-2.5 flex items-baseline gap-2" style={{ color: '#4a3524' }}>
               {group.label}
               <span className="font-sans-jp font-normal text-[11px]" style={{ color: '#5c4733' }}>{items.length}本</span>
             </h2>
-            <div className="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-8 gap-2.5">
+            <div className={GRID}>
               {items.map(game => <GameTile key={game.id} game={game} />)}
             </div>
           </section>
@@ -467,6 +536,7 @@ export default function App({ path: pathProp }: { path?: string } = {}) {
 
   useCanonical('/')
   const [filter, setFilter] = useState<FilterId>('all')
+  const [query, setQuery] = useState('')
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [noticeOpen, setNoticeOpen] = useState(false)
 
@@ -555,9 +625,10 @@ export default function App({ path: pathProp }: { path?: string } = {}) {
       <RecentGames />
 
       <main className="px-4 pt-2 pb-8 max-w-3xl mx-auto">
-        <WaitingGames />
+        <SearchBox value={query} onChange={setQuery} />
+        <div hidden={query.trim() !== ''}><WaitingGames /></div>
         <FilterBar selected={filter} onChange={setFilter} />
-        <GameGroups filter={filter} />
+        {query.trim() ? <SearchResult query={query} filter={filter} onClear={() => setFilter('all')} /> : <><JumpBar filter={filter} /><GameGroups filter={filter} /></>}
 
         {/*
           上の絞り込みはReactのstateなのでURLが増えず、検索エンジンからは

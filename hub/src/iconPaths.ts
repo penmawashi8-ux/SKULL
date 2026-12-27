@@ -42,6 +42,7 @@ export const ICON_PATHS = {
   star: "<path d=\"M12 3.5l2.6 5.6 6 .8-4.4 4.2 1.1 6.1L12 17.3 6.7 20.2l1.1-6.1L3.4 9.9l6-.8Z\"/>",
   share: "<path d=\"M4 12v6.5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V12\"/><path d=\"M12 15.5V3.5\"/><path d=\"M7.8 7.7 12 3.5l4.2 4.2\"/>",
   help: "<circle cx=\"12\" cy=\"12\" r=\"8.8\"/><path d=\"M9.5 9.4a2.6 2.6 0 1 1 3.4 2.5c-.6.2-.9.8-.9 1.4v.6\"/><circle cx=\"12\" cy=\"17\" r=\"1\"/>",
+  search: "<circle cx=\"10.5\" cy=\"10.5\" r=\"6.3\"/><path d=\"M15.2 15.2 20.5 20.5\"/>",
 } as const
 
 export type IconName = keyof typeof ICON_PATHS
