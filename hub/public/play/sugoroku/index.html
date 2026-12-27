@@ -165,6 +165,31 @@
     font-size: 11px; font-weight: 700; border-radius: 999px; padding: 8px 20px; cursor: pointer; font-family: inherit;
   }
 
+  /* ── じゆう設定・マス作り ── */
+  .set-row { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+  .set-row > span { flex: 0 0 54px; font-size: 12px; font-weight: 800; color: #4a3524; line-height: 1.35; }
+  .set-row > div { flex: 1; min-width: 0; display: flex; gap: 6px; }
+  .set-row .opt-btn { flex: 1; min-width: 0; padding: 10px 2px; font-size: 12px; line-height: 1.3; min-height: 44px; }
+  .set-note { font-size: 11px; line-height: 1.7; color: #5c4733; margin-top: 8px; }
+  .wide-btn { width: 100%; margin-top: 10px; padding: 12px; min-height: 44px; }
+  .palette { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 10px 0; }
+  .palette .opt-btn { padding: 8px 0; font-size: 10.5px; letter-spacing: -0.03em; white-space: nowrap; min-height: 44px; min-width: 0; }
+  #ed-text { width: 100%; letter-spacing: normal; font-size: 16px; margin-bottom: 10px; }
+  #ed-board .sq { cursor: pointer; font-family: inherit; border: none; padding: 0; color: #4a3524; }
+  .ed-btns { display: flex; gap: 8px; margin-top: 10px; }
+  .ed-btns .join-btn { flex: 1; padding: 12px 4px; min-height: 44px; }
+  .ed-msg { min-height: 20px; margin-top: 10px; font-size: 12px; font-weight: 800; line-height: 1.6; color: #a03a2a; }
+  .board.six { grid-template-columns: repeat(6, 1fr); }
+  .board.six .sq { aspect-ratio: 1.25; }
+  .board.six .sq .ev { margin-top: 10px; }
+  .board.six .sq .ev small { letter-spacing: -0.05em; padding: 0; max-height: 2.3em; }
+  .sq .ev small { word-break: break-all; overflow: hidden; max-height: 3.4em; padding: 0 2px; }
+  .sq.odai { background: #f6d9a8; }
+  .sq.dest { outline: 3px solid #c0392b; outline-offset: -3px; }
+  .pick-row { display: flex; gap: 10px; }
+  .pick-row.hidden { display: none; }
+  .rule-line { margin-top: 8px; font-size: 11px; line-height: 1.6; text-align: center; color: #5c4733; }
+
   /* ── 結果オーバーレイ ── */
   .overlay {
     position: fixed; inset: 0; background: rgba(246, 233, 205, 0.82); z-index: 50;
@@ -239,10 +264,32 @@
       <div class="online-status hidden" id="online-status"></div>
       <p class="online-note">
         部屋を作ると数字4ケタの部屋コードが表示されます。友達が集まったら（最大4人）ホストが開始ボタンで対戦スタート。
-        ローカルルールの設定は部屋を作った側のものが適用されます。
+        じゆう設定とローカルルールは、部屋を作った人のものになります（作ったマスも、そのまま友達と遊べます）。
+        野良マッチは、じゆう設定なしの、ふつうのすごろくです。
         ※P2P通信のため、一部のネットワーク環境では接続できないことがあります。
       </p>
     </div>
+  </div>
+
+  <p class="section-label" data-icon="dice">じゆう設定</p>
+  <div class="rule-card" id="free-card">
+    <div class="set-row"><span>長さ</span><div data-set="len">
+      <button class="opt-btn" data-v="20">短い<br />20マス</button><button class="opt-btn" data-v="32">ふつう<br />32マス</button><button class="opt-btn" data-v="48">長い<br />48マス</button>
+    </div></div>
+    <div class="set-row"><span>サイコロ</span><div data-set="dice">
+      <button class="opt-btn" data-v="one">1個</button><button class="opt-btn" data-v="pick">2個から<br />えらぶ</button><button class="opt-btn" data-v="sum">2個の<br />合計</button>
+    </div></div>
+    <div class="set-row"><span>ゴール</span><div data-set="exact">
+      <button class="opt-btn" data-v="0">通りこしても<br />ゴール</button><button class="opt-btn" data-v="1">ぴったり<br />だけ</button>
+    </div></div>
+    <div class="set-row"><span>マスの<br />配置</span><div data-set="custom">
+      <button class="opt-btn" data-v="0">おまかせ</button><button class="opt-btn" data-v="1">自分で作る</button>
+    </div></div>
+    <div class="set-row" id="density-row"><span>指示の数</span><div data-set="density">
+      <button class="opt-btn" data-v="few">少ない</button><button class="opt-btn" data-v="mid">ふつう</button><button class="opt-btn" data-v="many">多い</button>
+    </div></div>
+    <button class="join-btn wide-btn hidden" id="edit-btn">マスを作る・直す</button>
+    <p class="set-note" id="free-note"></p>
   </div>
 
   <p class="section-label" data-icon="star">ローカルルール</p>
@@ -256,9 +303,11 @@
     </div>
     <p class="rule-desc">
       ほかのプレイヤーがいるマスにぴったり止まると、そのマスにいた相手全員を
-      3マス後ろへドッスン！とふっとばす。先行逃げ切りを許さない、
-      ボドゲ広場オリジナルの追加ルールです。狙ってふっとばそう！
+      後ろへドッスン！とふっとばす、ボドゲ広場オリジナルの追加ルールです。
     </p>
+    <div class="set-row" id="back-row"><span>とばす数</span><div data-set="back">
+      <button class="opt-btn" data-v="3">3マス</button><button class="opt-btn" data-v="6">6マス</button><button class="opt-btn" data-v="99">ふりだし</button>
+    </div></div>
   </div>
 
   <button class="start-btn" id="start-btn" data-icon="play:17"><span>ゲームスタート</span></button>
@@ -268,6 +317,21 @@
   <a class="home-link" href="/" target="_top">← ボドゲ広場へもどる</a>
 </div>
 
+<!-- ── マスを作る画面 ── -->
+<div class="screen hidden" id="editor">
+  <h2 style="font-size:18px;font-weight:900;color:#4a3524;">マスを作る</h2>
+  <p class="set-note">置きたいものを選んでから、マスを押します。同じものをもう一度押すと消えます。</p>
+  <div class="palette" id="palette"></div>
+  <input class="code-input hidden" id="ed-text" maxlength="12" placeholder="お題を書く（例：ものまねをする）" autocomplete="off" aria-label="お題" />
+  <div class="board" id="ed-board"></div>
+  <p class="ed-msg" id="ed-msg" role="status"></p>
+  <div class="ed-btns">
+    <button class="join-btn" id="ed-random">おまかせで置く</button>
+    <button class="join-btn" id="ed-clear">ぜんぶ消す</button>
+  </div>
+  <button class="start-btn" id="ed-done" style="margin-top:12px;">この盤にする</button>
+</div>
+
 <!-- ── ゲーム画面 ── -->
 <div class="screen hidden" id="game">
   <div class="hud" id="hud"></div>
@@ -275,6 +339,11 @@
   <div class="board" id="board"></div>
   <div class="roll-row">
     <button class="roll-btn" id="roll-btn" data-icon="dice">サイコロを振る</button>
+    <div class="pick-row hidden" id="pick-row">
+      <button class="roll-btn" id="pick-0"></button>
+      <button class="roll-btn" id="pick-1"></button>
+    </div>
+    <p class="rule-line" id="rule-line"></p>
   </div>
   <div class="quit-row">
     <button class="icon-btn" id="sfx-btn" title="音"></button>
@@ -303,7 +372,7 @@
   <ol>
     <li>順番にサイコロを振り、出た目だけ進みます。</li>
     <li>止まったマスに指示があれば、そのとおりに動きます。</li>
-    <li>ゴールはぴったりでなくて構いません。通り過ぎる出目でも着きます。</li>
+    <li>ゴールはぴったりでなくて構いません。通り過ぎる出目でも着きます（じゆう設定で変えられます）。</li>
   </ol>
   <h3>マスの指示</h3>
   <ul>
@@ -312,11 +381,20 @@
     <li><b>1回休み</b>次の自分の番を飛ばします。</li>
     <li><b>もう1回</b>続けてもう一度振れます。</li>
     <li><b>ふりだしへ</b>スタートまで戻ります。</li>
+    <li><b>お題</b>自分で作った盤だけに出ます。書いてあることをやってから、次の人が振ります。</li>
   </ul>
-  <p class="note">マスの配置は毎回変わります。「すすむ」「もどる」で動いた先にまた指示があれば、続けて起きます（4回まで）。</p>
+  <h3>じゆう設定</h3>
+  <ul>
+    <li><b>2個からえらぶ</b>出た2つの目のうち、好きなほうで進みます。進む先のマスに赤い枠が付きます。</li>
+    <li><b>2個の合計</b>2つの目を足した数だけ進みます。</li>
+    <li><b>ぴったりだけ</b>サイコロの目がゴールを通りこすと、余った数だけ戻ります。マスの「すすむ」で通りこしたときは、ゴールになります。</li>
+    <li><b>自分で作る</b>マスの指示を好きな場所に置けます。作った盤は、この端末に残ります。</li>
+  </ul>
+  <p class="note">「おまかせ」では、マスの配置は毎回変わります。「すすむ」「もどる」で動いた先にまた指示があれば、続けて起きます（4回まで）。</p>
   <h3>この画面のボタン</h3>
   <ul class="keys">
     <li><b>サイコロを振る</b>自分の番に押します。</li>
+    <li><b>◯で進む</b>「2個からえらぶ」のとき、進みたいほうを押します。</li>
   </ul>
 </template>
 
@@ -334,9 +412,10 @@
   const timers = BodogeTimers();
   const setTimeout = timers.set, clearTimeout = timers.clear;
 
-  const GOAL = 31;                 // 0=スタート, 31=ゴール
-  const N = GOAL + 1;
-  const COLS = 4;
+  let GOAL = 31;                   // 0=スタート, 31=ゴール（長さは「じゆう設定」で変わる）
+  let N = GOAL + 1;
+  let COLS = 4;
+  function setSize(len) { N = len; GOAL = len - 1; COLS = len === 48 ? 6 : 4; }
   const TOKEN_COLORS = ['#ac5358', '#5982a6', '#c79b38', '#58a778'];
   const MAX_ONLINE = 4;
 
@@ -356,6 +435,79 @@
 
   // ── 設定（メニュー） ──
   const settings = { mode: 'cpu', cpus: 1, pvpPlayers: 2, dossun: true };
+
+  // じゆう設定。何も変えなければ、もとからある「ふつうのすごろく」と同じになる
+  const CHOICES = { len: [32, 20, 48], dice: ['one', 'pick', 'sum'], exact: [0, 1], density: ['mid', 'few', 'many'], custom: [0, 1], back: [3, 6, 99] };
+  /** 知らない値は、ふつうの値に直す（保存したもの・相手から届いたもの用） */
+  function cleanFree(o) {
+    const out = {};
+    for (const k in CHOICES) out[k] = o && CHOICES[k].includes(o[k]) ? o[k] : CHOICES[k][0];
+    return out;
+  }
+  const TEXT_MAX = 12;
+  /** 作った盤を確かめて写す。形がおかしければ null */
+  function cleanBoard(a, len) {
+    if (!Array.isArray(a) || a.length !== len) return null;
+    return a.map((e, i) => {
+      if (!e || i === 0 || i === len - 1) return null;
+      if ((e.type === 'fwd' || e.type === 'back') && Number.isInteger(e.n) && e.n >= 1 && e.n <= 6) return { type: e.type, n: e.n };
+      if (e.type === 'rest' || e.type === 'again' || e.type === 'reset') return { type: e.type };
+      if (e.type === 'text' && typeof e.txt === 'string' && e.txt.trim()) return { type: 'text', txt: Array.from(e.txt.trim()).slice(0, TEXT_MAX).join('') };
+      return null;
+    });
+  }
+  const SAVE_KEY = 'bgc:sugoroku-free';
+  let free = cleanFree(null);
+  const boards = {};               // 長さごとの、作った盤
+  try {
+    const saved = JSON.parse(localStorage.getItem(SAVE_KEY));
+    free = cleanFree(saved.free);
+    for (const len of CHOICES.len) { const b = cleanBoard(saved.boards && saved.boards[len], len); if (b) boards[len] = b; }
+  } catch (e) { /* まだ保存していない、または読めない */ }
+  function saveFree() { try { localStorage.setItem(SAVE_KEY, JSON.stringify({ free, boards })); } catch (e) { /* 残らないだけ */ } }
+
+  // いま遊んでいる対局の決まり
+  let rules = Object.assign({ dossun: true }, cleanFree(null));
+
+  /** ふつうと違う所だけを言葉にする */
+  function ruleWords(f) {
+    const w = [];
+    if (f.len !== 32) w.push(f.len + 'マス');
+    if (f.dice === 'pick') w.push('2個からえらぶ');
+    if (f.dice === 'sum') w.push('2個の合計');
+    if (f.exact) w.push('ぴったりでゴール');
+    if (f.custom) w.push('作った盤');
+    else if (f.density !== 'mid') w.push(f.density === 'few' ? '指示は少なめ' : '指示は多め');
+    return w;
+  }
+
+  function renderFree() {
+    document.querySelectorAll('[data-set]').forEach(row => {
+      const k = row.dataset.set;
+      row.querySelectorAll('.opt-btn').forEach(b => {
+        const on = String(free[k]) === b.dataset.v;
+        b.classList.toggle('sel', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    });
+    $('density-row').classList.toggle('hidden', !!free.custom);
+    $('edit-btn').classList.toggle('hidden', !free.custom);
+    $('back-row').classList.toggle('hidden', !settings.dossun);
+    const n = free.custom && boards[free.len] ? boards[free.len].filter(Boolean).length : -1;
+    $('free-note').textContent = free.custom
+      ? (n < 0 ? free.len + 'マスの盤は、まだ作っていません。' : '作った盤（' + free.len + 'マス）には、指示が' + n + 'こあります。')
+      : free.dice === 'pick' ? '出た2つの目から、好きなほうを選べます。どちらのマスに止まるかを考えるすごろくです。' : '';
+    $('free-note').classList.toggle('hidden', !$('free-note').textContent);
+  }
+  document.querySelectorAll('[data-set]').forEach(row => {
+    const k = row.dataset.set;
+    row.querySelectorAll('.opt-btn').forEach(b => b.addEventListener('click', () => {
+      free[k] = CHOICES[k].find(v => String(v) === b.dataset.v);
+      saveFree();
+      renderFree();
+      if (k === 'custom' && free.custom && !boards[free.len]) openEditor('');
+    }));
+  });
 
   document.querySelectorAll('#mode-row .opt-btn').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -385,7 +537,102 @@
   $('dossun-toggle').addEventListener('click', () => {
     settings.dossun = !settings.dossun;
     $('dossun-toggle').classList.toggle('on', settings.dossun);
+    renderFree();
   });
+
+  // ── マスを作る ──
+  const PALETTE = [
+    { type: 'fwd', n: 1 }, { type: 'fwd', n: 3 }, { type: 'fwd', n: 5 }, { type: 'again' }, { type: 'text' },
+    { type: 'back', n: 2 }, { type: 'back', n: 4 }, { type: 'rest' }, { type: 'reset' }, null,
+  ];
+  let edBoard = [], edPick = 0;
+
+  function openEditor(msg) {
+    setSize(free.len);
+    edBoard = boards[free.len] ? cleanBoard(boards[free.len], N) : new Array(N).fill(null);
+    $('menu').classList.add('hidden');
+    $('editor').classList.remove('hidden');
+    $('ed-msg').textContent = msg;
+    renderPalette();
+    renderEditor();
+    window.scrollTo(0, 0);
+  }
+
+  function renderPalette() {
+    const el = $('palette');
+    el.innerHTML = '';
+    PALETTE.forEach((d, i) => {
+      const b = document.createElement('button');
+      b.className = 'opt-btn' + (i === edPick ? ' sel' : '');
+      b.setAttribute('aria-pressed', i === edPick ? 'true' : 'false');
+      b.textContent = !d ? '消す' : d.type === 'text' ? 'お題' : d.type === 'reset' ? 'ふりだし' : evText(d);
+      b.addEventListener('click', () => {
+        edPick = i;
+        renderPalette();
+        if (d && d.type === 'text') $('ed-text').focus();
+      });
+      el.appendChild(b);
+    });
+    const isText = !!PALETTE[edPick] && PALETTE[edPick].type === 'text';
+    $('ed-text').classList.toggle('hidden', !isText);
+  }
+
+  function renderEditor() { drawBoard($('ed-board'), edBoard, 'button', editSquare); }
+
+  function editSquare(i) {
+    if (i === 0 || i === GOAL) { $('ed-msg').textContent = 'スタートとゴールは変えられません。'; return; }
+    let d = PALETTE[edPick];
+    if (d && d.type === 'text') {
+      const txt = Array.from($('ed-text').value.trim()).slice(0, TEXT_MAX).join('');
+      if (!txt) { $('ed-msg').textContent = '先に、お題を書いてください。'; $('ed-text').focus(); return; }
+      d = { type: 'text', txt };
+    }
+    $('ed-msg').textContent = '';
+    edBoard[i] = d && evText(edBoard[i]) !== evText(d) ? Object.assign({}, d) : null;
+    sfx('pick');
+    renderEditor();
+  }
+
+  /** 作った盤で最後まで遊べるか。だめなら理由の文 */
+  function boardTrouble(b, f, dossun) {
+    setSize(f.len);
+    rules = Object.assign({ dossun }, f);
+    boardEvents = b.slice();
+    if (!canReachGoal()) return 'この並びだと、ゴールに着けなくなる所があります。「もどる」や「ふりだしへ」を減らしてください。';
+    if (stillPlaying(5 * N) > 0.2) return 'この並びだと、ゴールまでとても長くかかります。「もどる」や「ふりだしへ」を減らしてください。';
+    if (dossun && !canAvoidDossun()) return 'この並びだと、ドッスンがいつまでも続くことがあります。「もどる」などを減らすか、ドッスンを切ってください。';
+    return '';
+  }
+
+  $('ed-clear').addEventListener('click', () => { edBoard = new Array(N).fill(null); $('ed-msg').textContent = ''; renderEditor(); });
+  $('ed-random').addEventListener('click', () => {
+    rules = Object.assign({ dossun: settings.dossun }, free);
+    rng = mulberry32(Math.floor(Math.random() * 2 ** 31));
+    makeBoardEvents();
+    edBoard = boardEvents.slice();
+    $('ed-msg').textContent = '';
+    renderEditor();
+  });
+  $('ed-done').addEventListener('click', () => {
+    const bad = boardTrouble(edBoard, free, settings.dossun);
+    if (bad) { $('ed-msg').textContent = bad; return; }
+    boards[free.len] = cleanBoard(edBoard, N);
+    saveFree();
+    $('editor').classList.add('hidden');
+    $('menu').classList.remove('hidden');
+    renderFree();
+    $('free-card').scrollIntoView({ block: 'center' });
+  });
+  $('edit-btn').addEventListener('click', () => openEditor(''));
+
+  /** 作った盤を使う設定なのに、盤が無い・遊べないときは、作る画面を開いて false */
+  function freeReady() {
+    if (!free.custom) return true;
+    const b = boards[free.len];
+    const bad = b ? boardTrouble(b, free, settings.dossun) : '先に、' + free.len + 'マスの盤を作ってください。「おまかせで置く」から直すとかんたんです。';
+    if (bad) { openEditor(bad); return false; }
+    return true;
+  }
 
   // ── 乱数（共有シードで全員同じ目が出る） ──
   function mulberry32(seed) {
@@ -411,6 +658,8 @@
   let disconnected = [];
   let current = 0;
   let awaitingRoll = false;
+  let awaitingPick = null;   // 「2個からえらぶ」で、選ぶのを待っている2つの目
+  let odaiNote = '';         // 前の人のお題（次の人が振るまで出しておく）
   let extraPending = false;
   let busy = false;
   let gameOver = false;
@@ -433,7 +682,17 @@
   function makeBoardEvents() {
     boardEvents = new Array(N).fill(null);
     if (urlParams.get('board') === 'plain') return;
-    do { placeEvents(); } while (!canReachGoal() || !canAvoidDossun());
+    // 指示が多いと、置き直しが続くことがある。そのときは1つずつ減らす
+    let tries = 0;
+    do { placeEvents(Math.floor(tries++ / 200)); } while (!canReachGoal() || !canAvoidDossun() || (ruleWords(rules).length && stillPlaying(2 * N) > 0.05));
+  }
+
+  /** 1回で進める数（2個振って選ぶときも、出る目は1〜6） */
+  const steps = () => rules.dice === 'sum' ? [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] : [1, 2, 3, 4, 5, 6];
+  /** p から d 進んだマス。「ぴったりだけ」なら、余った数だけ戻る */
+  function target(p, d) {
+    const t = p + d;
+    return t <= GOAL ? t : rules.exact ? 2 * GOAL - t : GOAL;
   }
 
   // p に止まったとき、指示をたどって最後に着くマス（resolveSquare と同じ決まり）
@@ -456,12 +715,23 @@
       changed = false;
       for (let p = 0; p < GOAL; p++) {
         if (ok[p]) continue;
-        for (let d = 1; d <= 6; d++) {
-          if (ok[landing(Math.min(GOAL, p + d))]) { ok[p] = changed = true; break; }
+        for (const d of steps()) {
+          if (ok[landing(target(p, d))]) { ok[p] = changed = true; break; }
         }
       }
     }
     return ok.every(Boolean);
+  }
+
+  /** いちばん抜けにくいマスから振りはじめて、turns 回振ってもまだゴールしていない確率 */
+  function stillPlaying(turns) {
+    const ds = steps(), w = ds.map(d => rules.dice === 'sum' ? (6 - Math.abs(d - 7)) / 36 : 1 / 6);
+    const to = [];
+    for (let p = 0; p < GOAL; p++) to.push(ds.map(d => landing(target(p, d))));
+    let left = new Array(N).fill(1);
+    left[GOAL] = 0;
+    for (let i = 0; i < turns; i++) left = left.map((_, p) => p === GOAL ? 0 : to[p].reduce((sum, q, k) => sum + w[k] * left[q], 0));
+    return Math.max(...left);
   }
 
   // 相手がどのマスにいても、当てずに番を終える目が、どのマスからもあるか。
@@ -469,7 +739,7 @@
   function canAvoidDossun() {
     const to = [];
     for (let p = 0; p < GOAL; p++) {
-      to.push([1, 2, 3, 4, 5, 6].map(d => landing(Math.min(GOAL, p + d))));
+      to.push(steps().map(d => landing(target(p, d))));
     }
     const isAgain = q => !!boardEvents[q] && boardEvents[q].type === 'again';
     for (let a = 1; a < GOAL; a++) {
@@ -488,35 +758,42 @@
     return true;
   }
 
-  function placeEvents() {
+  function placeEvents(less) {
     boardEvents = new Array(N).fill(null);
-    // 2〜29 のマスにイベントを配置（シード共有なので全員同じ盤面になる）
+    // スタートとゴールのとなりを除いたマスにイベントを配置（シード共有なので全員同じ盤面になる）
     const cells = [];
     for (let i = 2; i < GOAL - 1; i++) cells.push(i);
     for (let i = cells.length - 1; i > 0; i--) {
       const j = Math.floor(rng() * (i + 1));
       [cells[i], cells[j]] = [cells[j], cells[i]];
     }
-    const defs = [
+    let defs = [
       { type: 'fwd', n: 2 }, { type: 'fwd', n: 2 }, { type: 'fwd', n: 3 },
       { type: 'back', n: 2 }, { type: 'back', n: 2 }, { type: 'back', n: 4 },
       { type: 'rest' }, { type: 'rest' }, { type: 'rest' },
       { type: 'again' }, { type: 'again' },
     ];
+    const count = Math.round(defs.length * N / 32 * (rules.density === 'few' ? 0.5 : rules.density === 'many' ? 1.6 : 1)) - less;
+    if (count !== defs.length) {
+      // 種類がかたよらない順に並べて、いる数だけ取る
+      const order = [0, 3, 6, 9, 2, 5, 1, 4, 7, 10, 8].map(k => defs[k]);
+      defs = Array.from({ length: Math.max(0, count) }, (_, k) => order[k % order.length]);
+    }
     defs.forEach((d, k) => { boardEvents[cells[k]] = d; });
     // ふりだしに戻るは後半のマスに1つ
-    const late = cells.slice(defs.length).filter(i => i >= 16);
+    const late = cells.slice(defs.length).filter(i => i >= N / 2);
     if (late.length) boardEvents[late[0]] = { type: 'reset' };
   }
 
-  function evLabel(ev) {
+  function evText(ev) {
     if (!ev) return '';
     switch (ev.type) {
-      case 'fwd': return '<small>' + ev.n + 'すすむ</small>';
-      case 'back': return '<small>' + ev.n + 'もどる</small>';
-      case 'rest': return '<small>1回休み</small>';
-      case 'again': return '<small>もう1回</small>';
-      case 'reset': return '<small>ふりだしへ</small>';
+      case 'fwd': return ev.n + 'すすむ';
+      case 'back': return ev.n + 'もどる';
+      case 'rest': return '1回休み';
+      case 'again': return 'もう1回';
+      case 'reset': return 'ふりだしへ';
+      case 'text': return ev.txt;
       default: return '';
     }
   }
@@ -535,10 +812,13 @@
     rng = mulberry32(seed);
     diceQueue = (urlParams.get('dice') || '').split(',').map(Number).filter(n => n >= 1 && n <= 6);
 
-    if (opts && opts.dossun !== undefined) {
-      settings.dossun = !!opts.dossun;
-      $('dossun-toggle').classList.toggle('on', settings.dossun);
-    }
+    // オンラインでは、部屋を作った人の決まりで遊ぶ（自分の設定は変えない）
+    rules = isOnline()
+      ? Object.assign({ dossun: !!opts.dossun }, cleanFree(opts.free))
+      : Object.assign({ dossun: settings.dossun }, cleanFree(free));
+    const made = rules.custom ? cleanBoard(isOnline() ? opts.board : boards[rules.len], rules.len) : null;
+    if (!made) rules.custom = 0;
+    setSize(rules.len);
 
     if (isOnline()) {
       playerCount = opts.count;
@@ -560,12 +840,14 @@
       for (let i = 0; i < playerCount; i++) { names.push('プレイヤー' + (i + 1)); types.push('human'); }
     }
 
-    makeBoardEvents();
+    if (made) boardEvents = made; else makeBoardEvents();
     positions = new Array(playerCount).fill(0);
     rests = new Array(playerCount).fill(0);
     disconnected = new Array(playerCount).fill(false);
     current = 0;
     extraPending = false;
+    awaitingPick = null;
+    odaiNote = '';
     busy = false;
     gameOver = false;
     remoteQueue = [];
@@ -578,25 +860,33 @@
     startTurn(0);
   }
 
-  function buildBoard() {
-    const boardEl = $('board');
+  /** 盤を描く。作る画面では、マスを押せるボタンにする */
+  function drawBoard(boardEl, events, tag, onTap) {
     boardEl.innerHTML = '';
-    squares = [];
+    boardEl.classList.toggle('six', COLS === 6);
+    const out = [];
     for (let i = 0; i < N; i++) {
-      const sq = document.createElement('div');
-      sq.className = 'sq' + (i === 0 ? ' start' : i === GOAL ? ' goal' : '');
+      const ev = events[i];
+      const sq = document.createElement(tag);
+      sq.className = 'sq' + (i === 0 ? ' start' : i === GOAL ? ' goal' : ev && ev.type === 'text' ? ' odai' : '');
       const row = Math.floor(i / COLS);
       const col = i % COLS;
       const dispCol = row % 2 === 0 ? col : COLS - 1 - col; // 蛇行レイアウト
       sq.style.gridRowStart = String(N / COLS - row); // スタートを下段に
       sq.style.gridColumnStart = String(dispCol + 1);
-      sq.innerHTML =
-        '<span class="num">' + i + '</span>' +
-        '<span class="ev">' + (i === 0 ? '<small>スタート</small>' : i === GOAL ? '<small>ゴール</small>' : evLabel(boardEvents[i])) + '</span>' +
-        '<span class="tokens"></span>';
+      sq.innerHTML = '<span class="num">' + i + '</span><span class="ev"><small></small></span><span class="tokens"></span>';
+      sq.querySelector('small').textContent = i === 0 ? 'スタート' : i === GOAL ? 'ゴール' : evText(ev);
+      if (onTap) sq.addEventListener('click', () => onTap(i));
       boardEl.appendChild(sq);
-      squares.push(sq);
+      out.push(sq);
     }
+    return out;
+  }
+
+  function buildBoard() {
+    squares = drawBoard($('board'), boardEvents, 'div', null);
+    const w = ruleWords(rules);
+    $('rule-line').textContent = w.length ? 'じゆう設定：' + w.join('・') : '';
     renderTokens();
   }
 
@@ -637,12 +927,25 @@
         : positions[p] + 'マス';
       $('chip-' + p).classList.toggle('active', p === current && !gameOver);
     }
-    const canRoll = localCanRoll();
-    $('roll-btn').disabled = !canRoll;
+    $('roll-btn').disabled = !localCanRoll();
+    // 2個からえらぶ
+    const picking = !!awaitingPick && !gameOver && localTurn();
+    $('roll-btn').classList.toggle('hidden', picking);
+    $('pick-row').classList.toggle('hidden', !picking);
+    squares.forEach(sq => sq.classList.remove('dest'));
+    if (picking) {
+      awaitingPick.forEach((d, k) => {
+        $('pick-' + k).textContent = d + 'で進む';
+        squares[target(positions[current], d)].classList.add('dest');
+      });
+    }
   }
 
   function localCanRoll() {
-    if (!awaitingRoll || busy || gameOver) return false;
+    return awaitingRoll && !busy && !gameOver && localTurn();
+  }
+
+  function localTurn() {
     if (settings.mode === 'cpu') return current === 0;
     if (isOnline()) return current === myIndex;
     return true; // 1台プレイは全員手元
@@ -664,8 +967,9 @@
     if (gameOver) return;
     current = p;
     awaitingRoll = true;
+    awaitingPick = null;
     busy = false;
-    setBanner((note ? note + '　' : '') + turnPrompt(), '');
+    setBanner((note ? note + '　' : '') + (odaiNote ? 'お題「' + odaiNote + '」のあとは、' : '') + turnPrompt(), '');
     renderHud();
     if (settings.mode === 'cpu' && types[p] === 'cpu') {
       setTimeout(() => { if (awaitingRoll && current === p && !gameOver) doRoll(); }, 950);
@@ -674,7 +978,7 @@
 
   function onRollTap() {
     if (!localCanRoll()) return;
-    if (isOnline()) sendRoll();
+    if (isOnline()) sendMove({ t: 'roll' });
     doRoll();
   }
 
@@ -682,15 +986,68 @@
     awaitingRoll = false;
     busy = true;
     renderHud();
-    const d = nextDice();
+    odaiNote = '';
     sfx('special');          // サイコロを振る
-    setBanner('' + names[current] + 'は「' + d + '」が出た！', 'good');
-    setTimeout(() => moveBy(d, () => resolveSquare(0)), 650);
+    const who = names[current];
+    const a = nextDice();
+    if (rules.dice === 'one') {
+      setBanner(who + 'は「' + a + '」が出た！', 'good');
+      goBy(a);
+      return;
+    }
+    const b = nextDice();
+    if (rules.dice === 'sum') {
+      setBanner(who + 'は「' + a + '」と「' + b + '」で、' + (a + b) + '進む！', 'good');
+      goBy(a + b);
+      return;
+    }
+    if (a === b) {
+      setBanner(who + 'は、2つとも「' + a + '」が出た！', 'good');
+      goBy(a);
+      return;
+    }
+    awaitingPick = [a, b];
+    setBanner(who + 'は「' + a + '」と「' + b + '」。どちらで進む？', 'good');
+    renderHud();
+    if (settings.mode === 'cpu' && types[current] === 'cpu') {
+      setTimeout(() => { if (awaitingPick) choose(cpuChoice()); }, 1100);
+    }
   }
 
-  function moveBy(n, done) {
+  const goBy = d => setTimeout(() => moveBy(d, () => resolveSquare(0), true), 650);
+
+  function choose(k) {
+    if (!awaitingPick || gameOver) return;
+    const d = awaitingPick[k];
+    awaitingPick = null;
+    renderHud();
+    setBanner(names[current] + 'は「' + d + '」で進む！', 'good');
+    goBy(d);
+  }
+
+  function onPickTap(k) {
+    if (!awaitingPick || gameOver || !localTurn()) return;
+    if (isOnline()) sendMove({ t: 'pick', k });
+    choose(k);
+  }
+
+  /** CPUの選び方: 着くマスが先のほうを選ぶ。休み・もう1回・ドッスンは、進む数に直して足す */
+  function cpuChoice() {
+    const score = awaitingPick.map(d => {
+      const q = landing(target(positions[current], d));
+      if (q >= GOAL) return 999;
+      const ev = boardEvents[q];
+      let v = q + (ev && ev.type === 'rest' ? -4 : ev && ev.type === 'again' ? 4 : 0);
+      if (rules.dossun && q > 0) for (let i = 0; i < playerCount; i++) if (i !== current && !disconnected[i] && positions[i] === q) v += Math.min(rules.back, q);
+      return v;
+    });
+    return score[1] > score[0] ? 1 : 0;
+  }
+
+  // dice: サイコロで進むとき。「ぴったりだけ」なら、ゴールで折り返す
+  function moveBy(n, done, dice) {
     const p = current;
-    const dir = n >= 0 ? 1 : -1;
+    let dir = n >= 0 ? 1 : -1;
     let steps = Math.abs(n);
     (function step() {
       if (steps === 0) { done(); return; }
@@ -700,7 +1057,8 @@
       renderTokens();
       renderHud();
       steps--;
-      if (positions[p] === GOAL || (positions[p] === 0 && dir < 0)) steps = 0;
+      if (positions[p] === GOAL && dice && rules.exact && steps > 0) dir = -1;
+      else if (positions[p] === GOAL || (positions[p] === 0 && dir < 0)) steps = 0;
       setTimeout(step, 150);
     })();
   }
@@ -733,6 +1091,12 @@
         setBanner('もう1回振れる！', 'good');
         setTimeout(afterLand, 900);
         return;
+      case 'text':
+        sfx('found');
+        odaiNote = ev.txt;
+        setBanner('お題！ ' + names[p] + 'は「' + ev.txt + '」', 'dossun');
+        setTimeout(afterLand, 2600);
+        return;
       case 'reset':
         sfx('undo');
         setBanner('ふりだしに戻る…！', '');
@@ -749,16 +1113,16 @@
   function afterLand() {
     const p = current;
     const pos = positions[p];
-    // ドッスン: 相手のいるマスにぴったり止まったら3マスふっとばす
-    if (settings.dossun && pos > 0 && pos < GOAL) {
+    // ドッスン: 相手のいるマスにぴったり止まったらふっとばす
+    if (rules.dossun && pos > 0 && pos < GOAL) {
       const victims = [];
       for (let i = 0; i < playerCount; i++) {
         if (i !== p && !disconnected[i] && positions[i] === pos) victims.push(i);
       }
       if (victims.length) {
-        victims.forEach(i => { positions[i] = Math.max(0, positions[i] - 3); });
+        victims.forEach(i => { positions[i] = Math.max(0, positions[i] - rules.back); });
         sfx('special');
-        setBanner('ドッスン！ ' + victims.map(i => names[i]).join('と') + 'を3マスふっとばした！', 'dossun');
+        setBanner('ドッスン！ ' + victims.map(i => names[i]).join('と') + 'を' + (rules.back === 99 ? 'ふりだしまで' : rules.back + 'マス') + 'ふっとばした！', 'dossun');
         renderTokens();
         renderHud();
         setTimeout(nextOrExtra, 1400);
@@ -815,7 +1179,8 @@
       ? (meWon ? 'あなたの勝ち！' : names[winner] + 'の勝ち！')
       : names[winner] + 'の勝ち！';
     $('result-detail').textContent = lines.join('\n') +
-      (settings.dossun ? '\n（ドッスンあり）' : '') +
+      (rules.dossun ? '\n（ドッスンあり' + (rules.back === 3 ? '' : rules.back === 99 ? '・ふりだしまで' : '・' + rules.back + 'マス') + '）' : '') +
+      (ruleWords(rules).length ? '\n（' + ruleWords(rules).join('・') + '）' : '') +
       (isOnline() && net && !net.isHost ? '\n※部屋を作った人が「もう一度」を押すと再戦できます' : '');
     $('retry-btn').classList.toggle('hidden', isOnline() && !(net && net.isHost));
     $('overlay').classList.remove('hidden');
@@ -867,33 +1232,35 @@
     });
   }
 
-  // 自分の手番でサイコロを振ったことを他の全員に伝える
-  function sendRoll() {
+  // 自分が振ったこと（roll）・選んだこと（pick）を他の全員に伝える
+  function sendMove(m) {
     if (!net) return;
     if (net.isHost) {
-      const msg = { t: 'roll', p: myIndex };
+      const msg = Object.assign({ p: myIndex }, m);
       if (net.broadcast) net.broadcast(msg); else net.send(msg);
     } else {
-      net.send({ t: 'roll' });
+      net.send(m);
     }
   }
+
+  const goodMove = d => d.t === 'roll' || (d.t === 'pick' && (d.k === 0 || d.k === 1));
 
   function handleGameData(d, fromPlayer) {
     if (!d || typeof d !== 'object') return;
     if (d.t === 'init') {
       if (!Number.isInteger(d.count) || d.count < 2 || d.count > MAX_ONLINE || !Number.isInteger(d.you) || d.you < 1 || d.you >= d.count || !Number.isFinite(d.seed)) return;
       onlineStartFromInit(d); return; }
-    if (d.t === 'roll') {
+    if (goodMove(d)) {
       const p = d.p !== undefined ? d.p : fromPlayer;
       // ホストの中継は送信者自身にも届くため、自分の手のエコーは捨てる
-      if (p !== myIndex) remoteQueue.push({ t: 'roll', p });
+      if (p !== myIndex) remoteQueue.push({ t: d.t, p, k: d.k });
     }
     if (d.t === 'left' && typeof d.p === 'number') remoteQueue.push({ t: 'left', p: d.p });
   }
 
   function onlineStartFromInit(d) {
     lastInit = d;
-    startGame({ seed: d.seed, count: d.count, you: d.you, dossun: d.dossun });
+    startGame({ seed: d.seed, count: d.count, you: d.you, dossun: d.dossun, free: d.free, board: d.board });
   }
 
   function markLeft(p) {
@@ -906,11 +1273,12 @@
       showDisconnected('他のプレイヤーが全員退出しました。');
       return;
     }
-    if (current === p && awaitingRoll && !gameOver) nextTurn();
+    if (current === p && (awaitingRoll || awaitingPick) && !gameOver) nextTurn();
   }
 
   // ── ルーム部屋（2〜4人・ホストが開始ボタンを押す） ──
   function hostRoom() {
+    if (!freeReady()) return;
     if (net) net.close();
     onlineKind = 'room';
     playerOfGuest = {};
@@ -929,12 +1297,12 @@
       },
       onGuestData(gi, d) {
         if (!d || typeof d !== 'object') return;
-        if (d.t === 'roll') {
+        if (goodMove(d)) {
           const p = playerOfGuest[gi];
           if (p === undefined) return;
           // ほかのゲストへ中継し、自分の盤面にも反映
-          net.broadcast({ t: 'roll', p });
-          remoteQueue.push({ t: 'roll', p });
+          net.broadcast({ t: d.t, p, k: d.k });
+          remoteQueue.push({ t: d.t, p, k: d.k });
         }
       },
       onError(e) { showStatus('' + BGP2P.errorText(e)); },
@@ -950,6 +1318,7 @@
       '友達はこの数字4ケタを「参加する」に入力してね。<br />' +
       '<button class="copy-btn" id="copy-btn" data-icon="copy">招待URLをコピー</button><br />' +
       '参加人数: <b>' + (count + 1) + '人</b>（あなたを含む・最大' + MAX_ONLINE + '人）<br />' +
+      (ruleWords(free).length ? 'じゆう設定: ' + ruleWords(free).join('・') + '<br />' : '') +
       '<button class="copy-btn" id="start-online-btn"' + (count < 1 ? ' disabled' : '') + '>この人数で対戦をはじめる</button>',
     );
     document.getElementById('copy-btn').addEventListener('click', () => {
@@ -958,7 +1327,7 @@
         () => { /* noop */ },
       );
     });
-    document.getElementById('start-online-btn').addEventListener('click', startRoomGame);
+    document.getElementById('start-online-btn').addEventListener('click', () => { if (freeReady()) startRoomGame(); });
   }
 
   function startRoomGame() {
@@ -966,14 +1335,17 @@
     clearQuickTimer();
     const gis = net.activeGuests();
     if (gis.length < 1) return;
+    // 野良マッチは、だれと当たっても同じ、ふつうのすごろくにする
+    const f = onlineKind === 'room' ? cleanFree(free) : cleanFree(null);
+    const board = f.custom ? boards[f.len] : null;
     net.lock();
     const seed = Math.floor(Math.random() * 2 ** 31);
     playerOfGuest = {};
     gis.forEach((gi, k) => {
       playerOfGuest[gi] = k + 1;
-      net.sendToGuest(gi, { t: 'init', seed, dossun: settings.dossun, count: gis.length + 1, you: k + 1 });
+      net.sendToGuest(gi, { t: 'init', seed, dossun: settings.dossun, free: f, board, count: gis.length + 1, you: k + 1 });
     });
-    startGame({ seed, count: gis.length + 1, you: 0, dossun: settings.dossun });
+    startGame({ seed, count: gis.length + 1, you: 0, dossun: settings.dossun, free: f, board });
   }
 
   function joinRoom(code) {
@@ -1069,7 +1441,7 @@
       onGuestData(gi, d) {
         if (!d || typeof d !== 'object') return;
         const p = playerOfGuest[gi];
-        if (p === undefined) return;
+        if (p === undefined || !goodMove(d)) return;
         net.broadcast({ ...d, p });
         handleGameData({ ...d, p });
       },
@@ -1097,6 +1469,10 @@
         doRoll();
       }
     }
+    if (m.t === 'pick' && awaitingPick && current === m.p && m.p !== myIndex) {
+      remoteQueue.shift();
+      choose(m.k);
+    }
   }, 120);
 
   // 野良マッチのゲスト側: 相手(ホスト)のロールは p:1…ではなく p:0 で届く
@@ -1115,6 +1491,8 @@
   }
 
   $('roll-btn').addEventListener('click', onRollTap);
+  $('pick-0').addEventListener('click', () => onPickTap(0));
+  $('pick-1').addEventListener('click', () => onPickTap(1));
   // ── 続きから（別タブ・再読み込み対策）──
   // 詳しい経緯は /play/lib/resume.js のコメントを参照。
   const resume = BodogeResume('sugoroku', {
@@ -1126,19 +1504,22 @@
       if (busy || types[current] !== 'human') return undefined;   // 考え中や演出の途中は、前の保存を残す
       return {
         mode: settings.mode, cpus: settings.cpus, pvpPlayers: settings.pvpPlayers,
-        dossun: settings.dossun, playerCount: playerCount, names: names, types: types,
+        dossun: rules.dossun, free: cleanFree(rules), playerCount: playerCount, names: names, types: types,
         boardEvents: boardEvents, positions: positions, rests: rests, current: current,
       };
     },
     restore: s => {
       if (!Array.isArray(s.positions) || !Array.isArray(s.boardEvents)) return false;
-      if (s.positions.length < 2 || s.boardEvents.length !== N) return false;
+      if (s.positions.length < 2 || !CHOICES.len.includes(s.boardEvents.length)) return false;
       if (s.mode === 'online') return false;
       settings.mode = s.mode;
       settings.cpus = s.cpus;
       settings.pvpPlayers = s.pvpPlayers;
       settings.dossun = !!s.dossun;
       $('dossun-toggle').classList.toggle('on', settings.dossun);
+      rules = Object.assign({ dossun: settings.dossun }, cleanFree(s.free));
+      rules.len = s.boardEvents.length;
+      setSize(rules.len);
       // 乱数はサイコロに使う。一人用なので続きでは新しい種で構わない
       rng = mulberry32(Math.floor(Math.random() * 2 ** 31));
       diceQueue = [];
@@ -1147,11 +1528,13 @@
       names = s.names.slice();
       types = s.types.slice();
       // マスのイベントは作り直すと中身が変わってしまうので保存したものを使う
-      boardEvents = s.boardEvents.slice();
+      boardEvents = cleanBoard(s.boardEvents, N);
       positions = s.positions.slice();
       rests = (s.rests || []).slice();
       disconnected = new Array(playerCount).fill(false);
       extraPending = false;
+      awaitingPick = null;
+      odaiNote = '';
       gameOver = false;
       busy = false;
       remoteQueue = [];
@@ -1173,7 +1556,7 @@
   const backToMenuOnly = backToMenu;
   backToMenu = function () { timers.stop(); resume.clear(); backToMenuOnly.apply(null, arguments); };
 
-  $('start-btn').addEventListener('click', () => startGame());
+  $('start-btn').addEventListener('click', () => { if (freeReady()) startGame(); });
   $('retry-btn').addEventListener('click', () => {
     if (isOnline()) {
       if (!(net && net.isHost)) return;
@@ -1187,6 +1570,7 @@
   $('menu-btn').addEventListener('click', backToMenu);
   $('quit-btn').addEventListener('click', backToMenu);
 
+  renderFree();
   if (!roomParam) resume.restore();
 
   // ── 音 ──

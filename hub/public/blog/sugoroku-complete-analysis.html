@@ -168,13 +168,14 @@
     <div class="divider"></div>
 
     <div class="lead">サイコロを振って進むだけの「すごろく」。先に振る人は、どれだけ有利なのでしょう。相手を3マス飛ばす「ドッスン」を入れると、逆転は増えるのでしょうか。100万回ずつ遊ばせて数えると、<strong>先に振る人は有利で、ドッスンの逆転効果は思ったよりずっと小さい</strong>と分かりました。</div>
-<div class="toc"><p class="toc-title">この記事の内容</p><ol><li><a href="#kotae">先に答え</a></li><li><a href="#senko">これまでに分かっていたこと</a></li><li><a href="#junban">先に振る人は、どれだけ有利か</a></li><li><a href="#dossun">ドッスンで、逆転は増えるのか</a></li><li><a href="#gyakuten">逆転を生んでいるのは「ふりだしに戻る」</a></li><li><a href="#sa">何マス離されたら、あきらめる？</a></li><li><a href="#owaranai">永遠に終わらない盤が見つかった</a></li><li><a href="#data">計算の方法と検算</a></li></ol></div>
+<div class="toc"><p class="toc-title">この記事の内容</p><ol><li><a href="#kotae">先に答え</a></li><li><a href="#senko">これまでに分かっていたこと</a></li><li><a href="#junban">先に振る人は、どれだけ有利か</a></li><li><a href="#dossun">ドッスンで、逆転は増えるのか</a></li><li><a href="#gyakuten">逆転を生んでいるのは「ふりだしに戻る」</a></li><li><a href="#sa">何マス離されたら、あきらめる？</a></li><li><a href="#erabu">サイコロを選べると、実力のゲームになる</a></li><li><a href="#owaranai">永遠に終わらない盤が見つかった</a></li><li><a href="#data">計算の方法と検算</a></li></ol></div>
 
 <h2 id="kotae">先に答え</h2>
 <div class="info-box"><p class="info-box-title">この記事で分かること</p><ul>
 <li><strong>先に振る人は有利。</strong>2人なら53.4%対46.6%。4人では、最初の人が29.7%、最後の人が20.8%です。</li>
 <li><strong>ドッスンを入れると、順番の差は縮まる。</strong>4人の最初の人は27.5%、最後の人は22.6%になります。</li>
 <li><strong>でも、逆転はほとんど増えない。</strong>2人で遅れている人が勝つ割合は、31.1%から32.8%になるだけでした。</li>
+<li><strong>2個振って選べるようにすると、実力が出る。</strong>着くマスを見て選ぶ人は、大きい目を選ぶだけの人に66.3%勝ちました。</li>
 <li><strong>逆転を生んでいるのは「ふりだしに戻る」。</strong></li></ul></div>
 
 <h2 id="senko">これまでに分かっていたこと</h2>
@@ -208,7 +209,13 @@
 <p>中間での差ごとに、前にいる人が勝つ割合を数えました。2人で遊んだときです。</p>
 <div class="table-wrap"><table class="card-table"><thead><tr><th>差</th><th>ドッスンなし</th><th>ドッスンあり</th></tr></thead><tbody><tr><td>1〜3マス</td><td class="card-num">54.3%</td><td class="card-num">52.9%</td></tr><tr><td>4〜6マス</td><td class="card-num">63.3%</td><td class="card-num">59.8%</td></tr><tr><td>7〜9マス</td><td class="card-num">69.9%</td><td class="card-num">67.9%</td></tr><tr><td>10〜12マス</td><td class="card-num">75.1%</td><td class="card-num">73.8%</td></tr><tr><td>13マス以上</td><td class="card-num">82.7%</td><td class="card-num">82.2%</td></tr></tbody></table></div>
 <p>3マス以内なら、ほぼ五分です。13マス以上離されても、5回から6回に1回は逆転します。最後まで分かりません。</p>
-<p>なお、<strong>このゲームには選ぶ場面がありません</strong>。サイコロを振るだけなので、上手な人と初めての人の勝ちやすさは同じです。小さな子と本気で勝負できるのは、すごろくのいいところです。</p>
+<p>なお、ここまでの数字は、すべて<strong>ふつうの設定（32マス・サイコロ1個）</strong>のものです。選ぶ場面が無いので、上手な人と初めての人の勝ちやすさは同じです。小さな子と本気で勝負できるのは、すごろくのいいところです。</p>
+
+<h2 id="erabu">サイコロを選べると、実力のゲームになる</h2>
+<p>「じゆう設定」の<strong>「2個からえらぶ」</strong>にすると、2個振って、好きなほうの目で進めます。すると、選び方で勝ちやすさが大きく変わりました。</p>
+<p>試したのは「指示をたどった先が、いちばんゴールに近いほうを選ぶ」という簡単な方法です。1回休みは4マス損、もう1回は4マス得、と数えます。2人で1万回ずつ、先に振る番は半分ずつにして遊ばせました。</p>
+<div class="table-wrap"><table class="card-table"><thead><tr><th>相手の選び方</th><th>ドッスンなし</th><th>ドッスンあり</th></tr></thead><tbody><tr><td>でたらめに選ぶ</td><td class="card-num">85.7%</td><td class="card-num">86.9%</td></tr><tr><td>いつも大きい目を選ぶ</td><td class="card-num">66.3%</td><td class="card-num">68.7%</td></tr></tbody></table></div>
+<p>表は、この方法で選んだ人が勝つ割合です。<strong>大きい目を選ぶだけの人にも、3回に2回は勝てます</strong>。進む数ではなく、最後に着くマスを見るのがコツです。</p>
 
 <h2 id="owaranai">永遠に終わらない盤が見つかった</h2>
 <p>計算していると、いつまでも終わらない試合が出てきました。調べると、盤のほうに原因がありました。毎回ちがう盤を作るので、ごくまれに困った並びができるのです。</p>
@@ -222,7 +229,7 @@
 <li><b>式での検算。</b>指示のないコースは、式で正確に計算できます。2人で先に振る人が勝つ割合は59.61%。遊ばせて数えた値は59.65%で、よく合いました。</li></ul></div>
 <p>終わらない盤は、数える前に取りのぞいています。</p>
 <h3>計算に使ったもの</h3>
-<ul><li><code>hub/analysis/sugoroku/su.hpp</code> — ルールと盤の作りかた</li><li><code>hub/analysis/sugoroku/race.cpp</code> — 勝つ割合と逆転の数えあげ</li><li><code>hub/analysis/sugoroku/board.cpp</code> — 終わらない盤の数えあげ</li><li><code>hub/analysis/sugoroku/exact.cpp</code> — 式での検算</li><li><code>hub/analysis/sugoroku/crosscheck.cjs</code> — 本物のゲームとの照合</li></ul>
+<ul><li><code>hub/analysis/sugoroku/su.hpp</code> — ルールと盤の作りかた</li><li><code>hub/analysis/sugoroku/race.cpp</code> — 勝つ割合と逆転の数えあげ</li><li><code>hub/analysis/sugoroku/board.cpp</code> — 終わらない盤の数えあげ</li><li><code>hub/analysis/sugoroku/exact.cpp</code> — 式での検算</li><li><code>hub/analysis/sugoroku/crosscheck.cjs</code> — 本物のゲームとの照合</li><li><code>hub/analysis/sugoroku/choose.cjs</code> — 2個からえらぶときの勝つ割合</li></ul>
 <a href="/games/sugoroku" class="cta">すごろくであそぶ<span class="cta-sub">無料・登録不要。1人でも4人でも</span></a>
 
 

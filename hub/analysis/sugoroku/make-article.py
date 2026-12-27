@@ -22,6 +22,7 @@ bd = [int(x) for x in re.findall(r' (\d+) / ', rd('board'))]; BN = 40000000; nev
 one_in = round(BN / never, -3); assert 15000 <= one_in <= 25000; fix_in = round(BN / bd[5], -2)
 for n in (2, 3, 4): assert 0 < A[O, n]['last'] - A[X, n]['last'] < 2.5 and A[O, n]['w'][0] < A[X, n]['w'][0] < A[Z, n]['w'][0]
 assert A[O, 4]['top'] > A[X, 4]['top'] and A['ふりだしを抜く', 2]['top'] > A[O, 2]['top'] + 5
+CH = {(k, v): F(x) for k, v, x in re.findall(r'(\S+) 着くマスで選ぶ 対 (\S+): (\S+)%（10000回', rd('choose'))}; assert len(CH) == 4 and all(x > 60 for x in CH.values())
 man = lambda x: f'{int(x) // 10000}万' + (f'{int(x) % 10000}' if int(x) % 10000 else '')
 pg = Page(); h2 = pg.h2; w = lambda k, n: A[k, n]['w']
 LEAD = f'サイコロを振って進むだけの「すごろく」。先に振る人は、どれだけ有利なのでしょう。相手を3マス飛ばす「ドッスン」を入れると、逆転は増えるのでしょうか。100万回ずつ遊ばせて数えると、<strong>先に振る人は有利で、ドッスンの逆転効果は思ったよりずっと小さい</strong>と分かりました。'
@@ -31,6 +32,7 @@ body = f'''
 <li><strong>先に振る人は有利。</strong>2人なら{P(w(X, 2)[0])}対{P(w(X, 2)[1])}。4人では、最初の人が{P(w(X, 4)[0])}、最後の人が{P(w(X, 4)[3])}です。</li>
 <li><strong>ドッスンを入れると、順番の差は縮まる。</strong>4人の最初の人は{P(w(O, 4)[0])}、最後の人は{P(w(O, 4)[3])}になります。</li>
 <li><strong>でも、逆転はほとんど増えない。</strong>2人で遅れている人が勝つ割合は、{P(A[X, 2]['last'])}から{P(A[O, 2]['last'])}になるだけでした。</li>
+<li><strong>2個振って選べるようにすると、実力が出る。</strong>着くマスを見て選ぶ人は、大きい目を選ぶだけの人に{P(CH[X, '大きい目'])}勝ちました。</li>
 <li><strong>逆転を生んでいるのは「ふりだしに戻る」。</strong></li></ul></div>
 
 {h2('senko', 'これまでに分かっていたこと')}
@@ -62,7 +64,13 @@ body = f'''
 <p>中間での差ごとに、前にいる人が勝つ割合を数えました。2人で遊んだときです。</p>
 {table(['差', 'ドッスンなし', 'ドッスンあり'], [[l, P(gap[X][i]), P(gap[O][i])] for i, l in enumerate(('1〜3マス', '4〜6マス', '7〜9マス', '10〜12マス', '13マス以上'))])}
 <p>3マス以内なら、ほぼ五分です。13マス以上離されても、5回から6回に1回は逆転します。最後まで分かりません。</p>
-<p>なお、<strong>このゲームには選ぶ場面がありません</strong>。サイコロを振るだけなので、上手な人と初めての人の勝ちやすさは同じです。小さな子と本気で勝負できるのは、すごろくのいいところです。</p>
+<p>なお、ここまでの数字は、すべて<strong>ふつうの設定（32マス・サイコロ1個）</strong>のものです。選ぶ場面が無いので、上手な人と初めての人の勝ちやすさは同じです。小さな子と本気で勝負できるのは、すごろくのいいところです。</p>
+
+{h2('erabu', 'サイコロを選べると、実力のゲームになる')}
+<p>「じゆう設定」の<strong>「2個からえらぶ」</strong>にすると、2個振って、好きなほうの目で進めます。すると、選び方で勝ちやすさが大きく変わりました。</p>
+<p>試したのは「指示をたどった先が、いちばんゴールに近いほうを選ぶ」という簡単な方法です。1回休みは4マス損、もう1回は4マス得、と数えます。2人で1万回ずつ、先に振る番は半分ずつにして遊ばせました。</p>
+{table(['相手の選び方', 'ドッスンなし', 'ドッスンあり'], [[l, P(CH[X, k]), P(CH[O, k])] for l, k in (('でたらめに選ぶ', 'でたらめ'), ('いつも大きい目を選ぶ', '大きい目'))])}
+<p>表は、この方法で選んだ人が勝つ割合です。<strong>大きい目を選ぶだけの人にも、3回に2回は勝てます</strong>。進む数ではなく、最後に着くマスを見るのがコツです。</p>
 
 {h2('owaranai', '永遠に終わらない盤が見つかった')}
 <p>計算していると、いつまでも終わらない試合が出てきました。調べると、盤のほうに原因がありました。毎回ちがう盤を作るので、ごくまれに困った並びができるのです。</p>
@@ -76,7 +84,7 @@ body = f'''
 <li><b>式での検算。</b>指示のないコースは、式で正確に計算できます。2人で先に振る人が勝つ割合は{P(ex[2][0], 2)}。遊ばせて数えた値は{P(w(Z, 2)[0], 2)}で、よく合いました。</li></ul></div>
 <p>終わらない盤は、数える前に取りのぞいています。</p>
 <h3>計算に使ったもの</h3>
-<ul><li><code>hub/analysis/sugoroku/su.hpp</code> — ルールと盤の作りかた</li><li><code>hub/analysis/sugoroku/race.cpp</code> — 勝つ割合と逆転の数えあげ</li><li><code>hub/analysis/sugoroku/board.cpp</code> — 終わらない盤の数えあげ</li><li><code>hub/analysis/sugoroku/exact.cpp</code> — 式での検算</li><li><code>hub/analysis/sugoroku/crosscheck.cjs</code> — 本物のゲームとの照合</li></ul>
+<ul><li><code>hub/analysis/sugoroku/su.hpp</code> — ルールと盤の作りかた</li><li><code>hub/analysis/sugoroku/race.cpp</code> — 勝つ割合と逆転の数えあげ</li><li><code>hub/analysis/sugoroku/board.cpp</code> — 終わらない盤の数えあげ</li><li><code>hub/analysis/sugoroku/exact.cpp</code> — 式での検算</li><li><code>hub/analysis/sugoroku/crosscheck.cjs</code> — 本物のゲームとの照合</li><li><code>hub/analysis/sugoroku/choose.cjs</code> — 2個からえらぶときの勝つ割合</li></ul>
 <a href="/games/sugoroku" class="cta">すごろくであそぶ<span class="cta-sub">無料・登録不要。1人でも4人でも</span></a>
 '''
 pg.write('sugoroku-complete-analysis.html', 'sugoroku', 'すごろく', '#a8541f', 'すごろくは先に振る人が有利？｜ドッスンで逆転は増えるか', 'すごろくで先に振る人はどれだけ有利か。相手を3マス飛ばす「ドッスン」で逆転は増えるのか。100万回ずつ遊ばせて数えた結果と、永遠に終わらない盤が見つかった話を紹介します。', 'すごろくの順番と逆転', 'すごろくは、<br>先に振る人が有利？', LEAD, body, [('/blog/sugoroku-guide.html', 'すごろくの遊び方と歴史'), ('/blog/virtual-keiba-guide.html', 'バーチャル競馬の遊び方'), ('/blog/pigtail-complete-analysis.html', 'ぶたのしっぽで勝つコツを計算')])
