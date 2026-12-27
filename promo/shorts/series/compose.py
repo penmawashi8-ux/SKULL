@@ -18,10 +18,12 @@ w = f'{work}/{game}'
 here = os.path.dirname(os.path.abspath(__file__))
 PLAY = json.loads(subprocess.check_output(['node', '-e', f"const g=require('{here}/plays.cjs')['{game}'];console.log(JSON.stringify({{title:g.title,caps:g.segs.map(s=>s.cap)}}))"], env={**os.environ, 'NODE_PATH': subprocess.check_output(['npm','root','-g'], text=True).strip()}))
 rec, dur = json.load(open(w+'/rec.json')), json.load(open(w+'/dur.json'))
-BGM = {'kaisen':('neorock57',0), 'bomb':('neorock57',0), 'connect4':('neorock57',0), 'minishogi':('neorock57',0), 'obake':('piano30',0), 'koikoi':('piano30',0),
-       'kabe':('acoustic27',0), 'machinami':('acoustic27',0), 'blokus':('acoustic27',0), 'backgammon':('acoustic27',0)}.get(game, ('acoustic10',0))
+_M = {'neorock57': 'kaisen bomb connect4 minishogi shogi chess xiangqi janggi makruk chaturanga gunjin surakarta fanorona tablut asalto brazilian checkers speed daifugo coup reversi mine liarsdice',
+      'piano30': 'obake koikoi go9 renju gomoku hanaawase roppyakken oichokabu chinchiro musashi hasami solitaire freecell spider bridge minibridge hearts spades blackjack poker ur poko-light twotenjack',
+      'acoustic27': 'kabe machinami blokus backgammon ludo pachisi sugoroku gofish babanuki neko picross yacht 2048 pig-tail page-one dominoes jungle foxhounds chinesecheckers crazyeights uno tripeaks owari casino dobon'}
+BGM = next(((m, 0) for m, g in _M.items() if game in g.split()), ('acoustic10', 0))
 GAIN = {'pop':.30,'tap':.22,'switch':.22,'bomb':.50,'fanfare':.40,'jajan':.45,'impact':.5,'levelup':.35,'taiko':.6,'title':.4,'curse':.4,'kotsu':.6,'koma':.6,'hyoshigi':.55,'donpafu':.45,'ok':.35,'roll':.4}
-ALIAS = {'tap':'pop','koma':'hyoshigi'}
+ALIAS = {'tap':'pop','koma':'hyoshigi','flip':'switch','card':'switch','place':'switch'}
 CROP = {'mancala': (.215, .80)}      # 上下の空きを落とす（高さの割合）
 _f = {}
 def font(s): return _f.setdefault(s, ImageFont.truetype(FB, s, index=0))
