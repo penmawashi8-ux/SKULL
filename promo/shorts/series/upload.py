@@ -123,11 +123,13 @@ def uploaded(token, playlist):
             break
     tags, titles = set(), set()
     for i in range(0, len(ids), 50):
-        q = urllib.parse.urlencode({'part': 'snippet', 'id': ','.join(ids[i:i + 50]), 'maxResults': 50})
+        q = urllib.parse.urlencode({'part': 'snippet,status', 'id': ','.join(ids[i:i + 50]), 'maxResults': 50})
         res, _ = call('GET', f'{API}/youtube/v3/videos?{q}', token)
         for v in res.get('items', []):
             tags |= set(v['snippet'].get('tags', []))
             titles.add(v['snippet']['title'].strip())
+            if v.get('status', {}).get('privacyStatus', 'public') != 'public':
+                say(f'公開になっていない動画があります: {v["snippet"]["title"]}')
     return tags, titles
 
 
