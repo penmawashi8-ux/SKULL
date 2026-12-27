@@ -523,28 +523,48 @@
     return LINES.some(line => line.every(test));
   }
 
+  // 「つよい」：先の手を全部読む。消えるまるばつは終わりが無いので、8手先まで
+  function readPick(empties) {
+    const LIM = 8, memo = new Map();
+    const won = (m) => LINES.some(line => line.every(i => m.includes(i)));
+    // me の番。勝ちは早いほど、負けは遅いほどよい点にする
+    const read = (me, op, left) => {
+      if (left === 0 || (!settings.vanish && me.length + op.length === 9)) return 0;
+      const line = a => (settings.vanish ? a : a.slice().sort()).join('');   // 消えないときは、置いた順は関係ない
+      const key = line(me) + '/' + line(op) + '/' + left;
+      if (memo.has(key)) return memo.get(key);
+      let best = -99;
+      for (let i = 0; i < 9 && best < 40 + left; i++) {
+        if (me.includes(i) || op.includes(i)) continue;
+        const next = (settings.vanish && me.length === 3 ? me.slice(1) : me).concat(i);
+        best = Math.max(best, won(next) ? 40 + left : -read(op, next, left - 1));
+      }
+      memo.set(key, best);
+      return best;
+    };
+    let top = -99, list = [];
+    for (const i of empties) {
+      const next = (settings.vanish && marks[1].length === 3 ? marks[1].slice(1) : marks[1]).concat(i);
+      const v = won(next) ? 99 : -read(marks[0], next, LIM - 1);
+      if (v > top) { top = v; list = []; }
+      if (v === top) list.push(i);
+    }
+    if (list.includes(4)) return 4;
+    const corners = list.filter(i => [0, 2, 6, 8].includes(i));
+    return (corners.length ? corners : list)[Math.floor(Math.random() * (corners.length || list.length))];
+  }
+
   function cpuPick() {
     const empties = board.map((v, i) => (v === 0 ? i : -1)).filter(i => i >= 0);
     if (settings.level === 1) return empties[Math.floor(Math.random() * empties.length)];
+
+    if (settings.level === 3) return readPick(empties);
 
     // 勝てるなら勝つ
     for (const i of empties) if (wouldWin(i, 1)) return i;
     // 相手の勝ちを防ぐ
     for (const i of empties) if (wouldWin(i, 0)) return i;
 
-    if (settings.level === 3) {
-      // ダブルリーチ（フォーク）を作れるマスを探す
-      for (const i of empties) {
-        const removed = (settings.vanish && marks[1].length === 3) ? marks[1][0] : -1;
-        let threats = 0;
-        for (const line of LINES) {
-          const mine = line.filter(j => (j === i) || (board[j] === 2 && j !== removed)).length;
-          const blocked = line.some(j => board[j] === 1 && j !== i);
-          if (mine === 2 && !blocked) threats++;
-        }
-        if (threats >= 2) return i;
-      }
-    }
     // 中央 → 角 → 辺
     if (board[4] === 0) return 4;
     const corners = [0, 2, 6, 8].filter(i => board[i] === 0);
@@ -717,7 +737,8 @@
     snapshot: () => {
       const playing = !$('game').classList.contains('hidden');
       // 相手の手番や演出の待ち中に保存すると、復元したとき誰も指さないまま止まる
-      if (!playing || isOnline() || gameOver || busy || isCpuTurn()) return null;
+      if (!playing || isOnline() || gameOver) return null;
+      if (busy || isCpuTurn()) return undefined;   // 考え中や演出の途中は、前の保存を残す
       return { mode: settings.mode, level: settings.level, vanish: settings.vanish,
         board: board, marks: marks, current: current, moveCount: moveCount };
     },

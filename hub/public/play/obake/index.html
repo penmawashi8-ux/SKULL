@@ -765,7 +765,8 @@
   /* ══════════════ 途中から再開する ══════════════ */
   const resume = BodogeResume('obake', {
     snapshot() {
-      if (!S || net || mode === 'online' || (phase !== 'play' && phase !== 'setup') || busy) return null;
+      if (!S || net || mode === 'online' || (phase !== 'play' && phase !== 'setup')) return null;
+      if (busy) return undefined;   // 考え中や演出の途中は、前の保存を残す
       return { S: S, mode: mode, level: level, sizeKey: sizeKey, usePeek: usePeek, mySide: mySide, phase: phase,
                setupSide: setupSide, memo: memo, last: last, note: note, brain: brain ? brain.save() : null };
     },

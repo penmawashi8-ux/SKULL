@@ -2593,8 +2593,9 @@
     snapshot: () => {
       const playing = !$('game').classList.contains('hidden');
       // 相手の手番や演出の待ち中に保存すると、復元したとき誰も動かさないまま止まる
-      if (!playing || isOnline() || gameOver || busy || isCpu(current) || pending || stopWindow || botTimer) return null;
+      if (!playing || isOnline() || gameOver) return null;
       if (!$('overlay').classList.contains('hidden')) return null;
+      if (busy || isCpu(current) || pending || stopWindow || botTimer) return undefined;   // 考え中や演出の途中は、前の保存を残す
       return {
         mode: settings.mode, cpus: settings.cpus, level: settings.level, rules: Object.assign({}, rules),
         custom: customRules, playerCount: playerCount, names: names, hands: hands,

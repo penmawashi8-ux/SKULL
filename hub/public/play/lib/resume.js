@@ -33,6 +33,9 @@
       save: function () {
         try {
           var data = opts.snapshot();
+          // undefined は「いまは保存できないが、対局は続いている」（CPUの番や演出の途中）。
+          // ここで消すと、CPUが考えている間に閉じた人の続きが無くなる。前の保存を残す。
+          if (data === undefined) return;
           if (!data) {
             if (last !== null) { localStorage.removeItem(KEY); last = null; }
             return;
@@ -60,7 +63,7 @@
        * 間隔の谷間だと、直前の一手が落ちるため。
        */
       watch: function (intervalMs) {
-        setInterval(api.save, intervalMs || 1000);
+        setInterval(api.save, intervalMs || 300);
         document.addEventListener('visibilitychange', api.save);
         window.addEventListener('pagehide', api.save);
         api.save();

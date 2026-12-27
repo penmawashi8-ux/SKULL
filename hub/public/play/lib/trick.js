@@ -126,7 +126,7 @@
       if (o && o.rnd) rnd = o.rnd; if (S.ph === 'pass') return passing(S.h[p], lv); if (S.ph === 'bid') return bidding(S, p, lv);
       const L = plays(S.h[p], S.t, S.br, S.k), X = { q: S.seen.includes(QS), won: S.won, bid: S.bid }; if (L.length === 1) return L[0];
       if (lv === 1) return rnd() < 0.35 ? pick(L) : quick(S.h[p], S.t, S.br, S.k, p, X); if (lv === 2 && !(o && o.w)) o = { w: 6 };
-      const W = (o && o.w) || 90, end = Date.now() + 450, v = L.map(() => 0); let i = 0; for (; i < W && ((o && o.w) || Date.now() < end); i++) { const G = guess(S, p); L.forEach((c, j) => { v[j] += rollout(S, G, p, c); }); }
+      const W = (o && o.w) || 400, end = Date.now() + 450, v = L.map(() => 0); let i = 0; for (; i < W && ((o && o.w) || Date.now() < end); i++) { const G = guess(S, p); L.forEach((c, j) => { v[j] += rollout(S, G, p, c); }); }
       if (o && o.val) o.val.push(...L.map((c, j) => [c, v[j] / i])); return L[v.indexOf(Math.max(...v))];
     }
     const wrap = (opt) => { const S = start(opt); S.opt0 = opt; return S; };

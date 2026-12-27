@@ -981,7 +981,8 @@
     snapshot: () => {
       const playing = !$('game').classList.contains('hidden');
       // 相手の手番や演出の待ち中に保存すると、復元したとき誰も指さないまま止まる
-      if (!playing || isOnline() || busy || isCpuTurn() || !$('overlay').classList.contains('hidden')) return null;
+      if (!playing || isOnline() || !$('overlay').classList.contains('hidden')) return null;
+      if (busy || isCpuTurn()) return undefined;   // 考え中や演出の途中は、前の保存を残す
       return { mode: settings.mode, level: settings.level, pits: settings.pits, seeds: settings.seeds,
         rule: settings.rule, starRule: settings.starRule, star: star, cells: cells, current: current };
     },

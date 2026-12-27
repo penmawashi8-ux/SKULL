@@ -825,9 +825,9 @@
       const playing = !$('game').classList.contains('hidden');
       // めくり途中・演出中・相手の手番では保存しない。
       // 復元しても続きを指す人がいないまま止まってしまう。
-      if (!playing || isOnline() || busy || isCpuTurn()) return null;
-      if (flipped.length > 0) return null;
+      if (!playing || isOnline()) return null;
       if (!$('overlay').classList.contains('hidden')) return null;
+      if (busy || isCpuTurn() || flipped.length > 0) return undefined;   // 考え中や演出の途中は、前の保存を残す
       return {
         mode: settings.mode, level: settings.level, thief: settings.thief,
         deck: cards.map(c => ({ rank: c.rank, suit: c.suit })),

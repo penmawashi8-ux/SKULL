@@ -1,7 +1,7 @@
 // 新しいゲームのルール部分を、設定の組み合わせ全部で大量に回す試験。node engine-fuzz.cjs <ゲーム> [秒]
 // 見るもの: 例外・行き止まり・終わらない・元の局面を書きかえる・保存して戻すと変わる・同じ手順で同じ局面・CPUの手が全部合法・札の枚数・点のつり合い
 const L = require('../lib/engine.cjs'), G = { surakarta: ['Surakarta', []], fanorona: ['Fanorona', []], asalto: ['Asalto', ['side']], threemorris: ['ThreeMorris', ['mid', 'free']], ludo: ['Ludo', ['four']], sevenbridge: ['SevenBridge', ['long']], poker: ['Poker', ['long']], whist: ['Whist', ['long']], oichokabu: ['OichoKabu', ['long']], chinchiro: ['Chinchiro', ['pure', 'long']],
-  nim: ['Nim', ['last', 'mix']], foxhounds: ['FoxHounds', ['mix']], owari: ['Owari', []], dots: ['Dots', []], gunjin: ['Gunjin', ['hint']], roppyakken: ['Roppyakken', ['diff', 'rain']], ohhell: ['OhHell', ['long', 'free']], durak: ['Durak', ['three']], sixtysix: ['SixtySix', ['short']] };
+  goninkan: ['Goninkan', ['long']], hearts: ['Hearts', ['long']], spades: ['Spades', ['long']], napoleon: ['Napoleon', ['long']], nim: ['Nim', ['last', 'mix']], foxhounds: ['FoxHounds', ['mix']], owari: ['Owari', []], dots: ['Dots', []], gunjin: ['Gunjin', ['hint']], roppyakken: ['Roppyakken', ['diff', 'rain']], ohhell: ['OhHell', ['long', 'free']], durak: ['Durak', ['three']], sixtysix: ['SixtySix', ['short']] };
 const id = process.argv[2], [name, keys] = G[id], E = L(id, name), T = Date.now(), SEC = (+process.argv[3] || 40) * 1000, J = JSON.stringify, die = (m, x) => { console.log('×', id, m, J(x).slice(0, 700)); process.exit(1); };
 const pick = (a) => a[Math.floor(Math.random() * a.length)], combos = []; for (let b = 0; b < 1 << keys.length; b++) combos.push(Object.fromEntries(keys.map((k, i) => [k, !!(b >> i & 1)])));
 let games = 0, moves = 0, longest = 0, thinks = 0; const rank1 = [0, 0, 0, 0], why = {};

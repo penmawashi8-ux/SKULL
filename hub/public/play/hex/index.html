@@ -1228,8 +1228,9 @@
   const resume = BodogeResume('hex', {
     snapshot: () => {
       const playing = !$('game').classList.contains('hidden');
-      if (!playing || over || isOnline() || busy || swapPhase || isCpuTurn()) return null;
+      if (!playing || over || isOnline()) return null;
       if (!$('overlay').classList.contains('hidden')) return null;
+      if (busy || swapPhase || isCpuTurn()) return undefined;   // 考え中や演出の途中は、前の保存を残す
       return { mode: settings.mode, level: settings.level, size: settings.size,
         swapRule: settings.swapRule, wallRule: settings.wallRule,
         wall: wall, B: Array.from(B), cur: cur, mySide: mySide, swapUsed: swapUsed };

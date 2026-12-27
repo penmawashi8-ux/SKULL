@@ -967,8 +967,9 @@
     snapshot: () => {
       const playing = !$('game').classList.contains('hidden');
       // 相手の手番や演出の待ち中に保存すると、復元したとき誰も動かさないまま止まる
-      if (!playing || isOnline() || gameOver || busy || isCpu(current)) return null;
+      if (!playing || isOnline() || gameOver) return null;
       if (!$('overlay').classList.contains('hidden')) return null;
+      if (busy || isCpu(current)) return undefined;   // 考え中や演出の途中は、前の保存を残す
       return {
         mode: settings.mode, cpus: settings.cpus, fake: settings.fake,
         playerCount: playerCount, names: names, hands: hands,

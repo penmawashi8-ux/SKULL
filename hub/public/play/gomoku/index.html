@@ -228,6 +228,7 @@
       <button class="opt-btn" data-level="1">よわい</button>
       <button class="opt-btn sel" data-level="2">ふつう</button>
       <button class="opt-btn" data-level="3">つよい</button>
+      <button class="opt-btn" data-level="4">最強</button>
     </div>
   </div>
 
@@ -404,6 +405,7 @@
   }
 
   function startGame(initData) {
+    askNo++;
     timers.stop(); // 前の対局の「結果を出す」などの予約が、新しい盤に出てこないように
     board = new Array(N).fill(0);
     current = BLACK;
@@ -640,11 +642,11 @@
     if (settings.level === 1 && Math.random() < 0.6) {
       return cands[Math.floor(Math.random() * cands.length)];
     }
-    const defW = settings.level === 3 ? 1.05 : 0.9;
+    const defW = settings.level >= 3 ? 1.05 : 0.9;
     let best = cands[0], bestScore = -Infinity;
     for (const m of cands) {
       let score = evalFor(m, WHITE) + evalFor(m, BLACK) * defW + Math.random() * 3;
-      if (settings.level === 3 && settings.crushRule && crushCells.has(m) && board.some(v => v === BLACK)) {
+      if (settings.level >= 3 && settings.crushRule && crushCells.has(m) && board.some(v => v === BLACK)) {
         score += 3000; // クラッシュマスは積極的に狙う
       }
       if (score > bestScore) { bestScore = score; best = m; }
@@ -652,16 +654,45 @@
     return best;
   }
 
+  // 「最強」は別の部品（cpu.js）が先を読む。画面が止まらないよう、裏で計算する
+  let brain = null, askNo = 0, cpuDrop = -1;
+  function askBrain() {
+    const no = ++askNo, t0 = Date.now(), msg = { id: no, b: board.slice(), me: WHITE, stars: settings.crushRule ? [...crushCells] : [], ms: 1400 };
+    let done = false;
+    const answer = r => {
+      if (done) return;
+      done = true;
+      setTimeout(() => {               // timers の予約なので、メニューへ戻ったら捨てられる
+        if (no !== askNo || gameOver || current !== WHITE) return;
+        const ok = r && board[r.m] === 0;
+        cpuDrop = ok ? r.x : -1;
+        busy = false;
+        play(ok ? r.m : cpuPick());
+      }, Math.max(0, 750 - (Date.now() - t0)));
+    };
+    try {
+      if (!brain) brain = new Worker('/play/gomoku/cpu.js');
+      brain.onmessage = e => { if (e.data.id === no) answer(e.data.r); };
+      brain.onerror = () => { brain = null; answer(null); };
+      brain.postMessage(msg);
+    } catch { answer(null); }
+    setTimeout(() => answer(null), 9000);   // 返事が来ないときも、対局を止めない
+  }
+
   function cpuTurn() {
     busy = true;
     setBanner('CPUが考えています…', '');
     render();
+    if (settings.level === 4) { askBrain(); return; }
     setTimeout(() => { busy = false; play(cpuPick()); }, 750);
   }
 
   function cpuRemove() {
     // 最も脅威になっている黒石を取り除く
     busy = false;
+    const want = settings.level === 4 ? cpuDrop : -1;
+    cpuDrop = -1;
+    if (want >= 0 && board[want] === BLACK) { doRemove(want); return; }
     let best = -1, bestScore = -Infinity;
     for (let i = 0; i < N; i++) {
       if (board[i] !== BLACK) continue;
@@ -838,7 +869,8 @@
     snapshot: () => {
       const playing = !$('game').classList.contains('hidden');
       // 相手の手番や演出の待ち中に保存すると、復元したとき誰も指さないまま止まる
-      if (!playing || isOnline() || gameOver || busy || crushPending || isCpuTurn()) return null;
+      if (!playing || isOnline() || gameOver) return null;
+      if (busy || crushPending || isCpuTurn()) return undefined;   // 考え中や演出の途中は、前の保存を残す
       return {
         mode: settings.mode, level: settings.level, crushRule: settings.crushRule,
         crush: [...crushCells], board: board, current: current, lastPlaced: lastPlaced,
@@ -867,7 +899,7 @@
 
   // メニューに戻ったら続きは捨てる（やめたはずの対戦に引き戻さないため）
   const backToMenuOnly = backToMenu;
-  backToMenu = function () { timers.stop(); resume.clear(); backToMenuOnly.apply(null, arguments); };
+  backToMenu = function () { askNo++; timers.stop(); resume.clear(); backToMenuOnly.apply(null, arguments); };
 
   $('start-btn').addEventListener('click', () => startGame());
   $('retry-btn').addEventListener('click', () => { if (isOnline() && !BGP2P.alive(net)) { showDisconnected(); return; } startGame(); });

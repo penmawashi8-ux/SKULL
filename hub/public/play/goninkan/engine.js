@@ -13,7 +13,7 @@
   }
   const start = (opt) => { const S = deal({ deal: 0, sc: [0, 0, 0, 0, 0] }, opt); S.opt0 = opt; return S; }, inn = (S, p) => p === S.a || p === S.j, actors = (S) => (S.ph === 'end' ? [] : [S.turn]);
   /** 出せる札。ジョーカーは、最初と最後の回には出せず、手札が2枚になったら必ず出す */
-  function plays(h, t, lead, k) { if (h.includes(JK) && h.length === 2) return [JK]; const g = h.filter((c) => c !== JK), f = t.length ? g.filter((c) => su(c) === lead) : [], o = f.length ? f : g; return h.includes(JK) && k > 0 && k < 9 ? o.concat(JK) : o; }
+  function plays(h, t, lead, k) { if (h.includes(JK) && h.length === 2) return [JK]; const g = h.filter((c) => c !== JK), f = t.length ? g.filter((c) => su(c) === lead) : [], o = f.length ? f : g; return h.includes(JK) && ((k > 0 && k < 9) || !o.length) ? o.concat(JK) : o; }
   function ok(S, p, m) { if (p !== S.turn || S.ph === 'end') return false; if (S.ph === 'lead') return m === 'iku' || m === 'koi'; const L = plays(S.h[p], S.t, S.lead, S.k); if (typeof m === 'string') return /^j[0-3]$/.test(m) && !S.t.length && L.includes(JK); return Number.isInteger(m) && L.includes(m) && !(m === JK && !S.t.length); }
   const pics = (S) => S.won[S.a] + S.won[S.j];
   function apply(S0, p, m) {
@@ -46,7 +46,7 @@
   const worth = (n) => n + (n >= NEED ? 5 : 0) + (n === 16 ? 3 : 0);
   function guess(S, p) { const gone = new Set(S.seen.concat(S.h[p])), rest = DECK.filter((c) => !gone.has(c)), A = S.tr * 13; const G = root.BGGuess(rest, S.h.map((h, q) => (q === p ? 0 : h.length)), (q, c) => (c === JK ? q === S.j : c === A ? q === S.a : !S.no[q][su(c)]), rnd) || S.h.map((x) => x.slice()); G[p] = S.h[p]; return G; }   // だれが切り札のAとジョーカーを持つかは、みんな知っている
   function think(S, p, lv, opt, o) {
-    if (o && o.rnd) rnd = o.rnd; const w = (o && o.w) || (lv === 3 ? 110 : 6), end = Date.now() + 450; let L; const quit = (i) => i >= w || (!(o && o.w) && Date.now() > end);
+    if (o && o.rnd) rnd = o.rnd; const w = (o && o.w) || (lv === 3 ? 400 : 6), end = Date.now() + 450; let L; const quit = (i) => i >= w || (!(o && o.w) && Date.now() > end);
     if (S.ph === 'lead') { if (lv === 1) return pick(['iku', 'koi']); const v = [0, 0]; for (let i = 0; !quit(i); i++) { const G = guess(S, p); v[0] += worth(roll(S, G, S.a)); v[1] += worth(roll(S, G, S.j)); } return v[0] >= v[1] ? 'iku' : 'koi'; }
     L = plays(S.h[p], S.t, S.lead, S.k); if (!S.t.length && L.includes(JK)) L = L.filter((c) => c !== JK).concat(['j0', 'j1', 'j2', 'j3']); if (L.length === 1) return L[0]; if (lv === 1 && rnd() < 0.4) return pick(L);
     if (lv === 1) { const c = quick(S.h[p], S.t, S.lead, S.k, p, { tr: S.tr, a: S.a, j: S.j, h: [[], [], [], [], []] }); return c === JK && !S.t.length ? 'j' + S.tr : c; }

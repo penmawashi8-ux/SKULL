@@ -1,0 +1,8 @@
+// ナポレオン：1席だけ別の打ち方にしたときの、1回の配りの点の差（ほかの4人は「ふつう」。同じ配りで、5席ぜんぶを試す）
+// node napoleon-strong.cjs 秒 q(宣言の強気) w(出す札の読み) [宣言だけ1 / 出すだけ2 / 両方3]
+const E = require('../lib/engine.cjs')('napoleon', 'Napoleon'), [, , sec, q, w, part = 3] = process.argv.map(Number), T = Date.now(); let s = 0, z = 0, n = 0, nap = 0, win = 0, deals = 0;
+const G0 = globalThis.BGGuess, SEE = process.env.SEE; let now = null;                       // SEE=1：手札が全部見えたら、どこまで強くなれるか（上限の目安）
+if (SEE) globalThis.BGGuess = (rest, need, ...a) => { if (!now) return G0(rest, need, ...a); const H = now.h.map((x) => x.slice()), f = new Set(H.flat()); return H.concat([rest.filter((c) => !f.has(c))]); };
+const run = (seed, me) => { let S = E.start({ seed }), g = 0; while (S.ph !== 'end') { const p = S.turn, bid = S.ph === 'bid', mine = p === me && (bid ? part & 1 : part & 2); now = mine && !bid ? S : null; S = E.apply(S, p, E.think(S, p, mine ? 3 : 2, { seed }, mine ? (bid ? { n: 61, q } : { w }) : bid ? { n: 31, q: 0.4 } : { w: 5 })); if (g++ > 500) throw Error('終わらない'); } return S; };
+while (Date.now() - T < sec * 1000) { const seed = Math.floor(Math.random() * 2 ** 31); let d = 0; for (let me = 0; me < 5; me++) { const S = run(seed, me), v = S.sum.void ? 0 : S.sum.add[me] - S.sum.add.reduce((a, x) => a + x, 0) / 5; d += v / 5; if (!S.sum.void) { deals++; if (S.nap === me) { nap++; if (S.sum.win) win++; } } } s += d; z += d * d; n++; }
+const m = s / n; console.log(`強気${q} 読み${w} ${['', '宣言', '出す札', '両方'][part]}：平均より ${m >= 0 ? '+' : ''}${m.toFixed(3)}点±${(1.96 * Math.sqrt((z / n - m * m) / n)).toFixed(3)}（${n}組） ナポレオン ${(100 * nap / deals).toFixed(0)}% 成功 ${(100 * win / nap).toFixed(0)}%`);

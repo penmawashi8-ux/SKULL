@@ -10,7 +10,7 @@
   /** p を通る向き d の、同じ色のつながりの長さ */
   function runLen(b, p, d, c) { const L = LINE[d][p]; let n = 1; for (let k = 6; k < 11 && L[k] >= 0 && b[L[k]] === c; k++) n++; for (let k = 4; k >= 0 && L[k] >= 0 && b[L[k]] === c; k--) n++; return n; }
 
-  const RULE = { free: false };                              // 解析用：true にすると禁じ手なし（黒も長連で勝ち）
+  const RULE = { free: false, both: false };                              // 解析用：true にすると禁じ手なし（黒も長連で勝ち）
   /* ── 禁じ手（黒）。b の p は、これから置く空き点 ── */
   /** p に黒があるとき、向き d で「あと1つで五」になる点。p をふくむ五だけ */
   function fives(b, p, d) { const L = LINE[d][p], o = []; for (let k = 1; k < 10; k++) { const e = L[k]; if (k === 5 || e < 0 || b[e]) continue; b[e] = 1; let n = 1, has = 0; for (let j = k + 1; j < 11 && L[j] >= 0 && b[L[j]] === 1; j++) { n++; if (j === 5) has = 1; } for (let j = k - 1; j >= 0 && L[j] >= 0 && b[L[j]] === 1; j--) { n++; if (j === 5) has = 1; } b[e] = 0; if (n === 5 && has) o.push(e); } return o; }
@@ -54,7 +54,7 @@
     if (!CAT) tables();
     const b = new Int8Array(NN), K = [0, 1, 2, 3].map(() => new Uint16Array(NN)), sc = [new Int32Array(NN), new Int32Array(NN)], top = [new Int8Array(NN), new Int8Array(NN)], st = []; let t = S[225], cnt = 0, won = false; const tot = [0, 0];
     for (let i = 0; i < NN; i++) { b[i] = S[i]; if (S[i]) cnt++; }
-    const pt = (s, c) => { let v = 0, hi = 0, n4 = 0, n3 = 0; for (let d = 0; d < 4; d++) { const q = CAT[c][K[d][s]]; v += SC[q]; if (q > hi) hi = q; if (q === 5) n4++; else if (q === 4) n3++; } if (hi < 6) { if (n4 > 1 || (n4 && n3)) { if (c) hi = 6; else if (n4 < 2) hi = 6; v += 1100; } else if (n3 > 1 && c) v += 500; } sc[c][s] = v; top[c][s] = hi; };
+    const pt = (s, c) => { let v = 0, hi = 0, n4 = 0, n3 = 0; for (let d = 0; d < 4; d++) { const q = CAT[c][K[d][s]]; v += SC[q]; if (q > hi) hi = q; if (q === 5) n4++; else if (q === 4) n3++; } if (hi < 6) { if (n4 > 1 || (n4 && n3)) { if (c || RULE.both) hi = 6; else if (n4 < 2) hi = 6; v += 1100; } else if (n3 > 1 && (c || RULE.both)) v += 500; } sc[c][s] = v; top[c][s] = hi; };
     const both = (s, sign) => { if (b[s]) return; tot[0] += sign * Math.min(400, sc[0][s]); tot[1] += sign * Math.min(400, sc[1][s]); };
     function set(p, v, was) {                                                                             // p の中身が was→v に変わったことを、まわりに伝える
       for (let d = 0; d < 4; d++) { const L = LINE[d][p]; for (let k = 1; k < 10; k++) { const s = L[k]; if (k === 5 || s < 0) continue; K[d][s] = K[d][s] & ~(3 << 2 * SLOT[k]) | v << 2 * SLOT[k]; if (!b[s]) { both(s, -1); pt(s, 0); pt(s, 1); both(s, 1); } } }

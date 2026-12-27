@@ -135,14 +135,16 @@
       summed = false; $('sum-ov').classList.add('hidden'); holding = false; pump();
     }
     $('sum-btn').addEventListener('click', () => { sfx('pick'); release(); });
+    /** CPUに手を聞く。まれな局面で計算が失敗しても、考え直して、対局を止めない */
+    function ask(p, lv) { for (const l of [lv, lv, 2, 1]) try { return E.think(S, p, l, opt); } catch (e) { console.warn('cpu', e); } return E.think(S, p, 1, opt); }
     function after() {
       if (phase !== 'play') return; const r = E.over(S); if (r) { finish(r); return; }
       draw(); clearTimeout(cpuT); clearTimeout(autoT); clearTimeout(idleT); if (!boss()) return;
       const e = epoch, n = log.length, live = (f) => () => { if (e === epoch && phase === 'play' && n === log.length && !queue.length) { if (holding) return; f(); } };
       const a = E.auto && E.auto(S); if (a && a.key !== undefined) { if (winK !== a.key) { winK = a.key; winAt = Date.now() + a.ms; } autoT = setTimeout(live(() => { liveAt = 0; commit(-1, a.m); }), Math.max(0, winAt - Date.now())); } else if (a) { autoT = setTimeout(live(() => { liveAt = 0; commit(-1, a.m); }), a.ms); return; }
       const A = E.actors(S), bots = A.filter((p) => seats[p] === 'cpu');
-      if (bots.length) { const p = bots[Math.floor(Math.random() * bots.length)], w = () => (g.wait ? g.wait(level, S, p) : 650); let ms; if (g.live) { if (!liveAt) liveAt = Date.now() + w(); ms = Math.max(120, liveAt - Date.now()); } else ms = w(); cpuT = setTimeout(live(() => { liveAt = 0; const m = E.think(S, p, level, opt); if (m !== null && m !== undefined) commit(p, m); else after(); }), ms); }
-      const far = A.filter((p) => seats[p] === 'net'); if (far.length && !g.live) idleT = setTimeout(live(() => { for (const p of far) if (E.actors(S).includes(p)) commit(p, E.think(S, p, 2, opt)); }), 60000);   // 1分動かない人の番は、1回だけ代わりに進める
+      if (bots.length) { const p = bots[Math.floor(Math.random() * bots.length)], w = () => (g.wait ? g.wait(level, S, p) : 650); let ms; if (g.live) { if (!liveAt) liveAt = Date.now() + w(); ms = Math.max(120, liveAt - Date.now()); } else ms = w(); cpuT = setTimeout(live(() => { liveAt = 0; const m = ask(p, level); if (m !== null && m !== undefined) commit(p, m); else after(); }), ms); }
+      const far = A.filter((p) => seats[p] === 'net'); if (far.length && !g.live) idleT = setTimeout(live(() => { for (const p of far) if (E.actors(S).includes(p)) commit(p, ask(p, 2)); }), 60000);   // 1分動かない人の番は、1回だけ代わりに進める
     }
     function table(r) {
       return '<table class="sumtable"><tr><th></th><th>' + (g.unit || '点') + '</th></tr>' + r.rank.map((k, p) => [k, p]).sort((a, b) => a[0] - b[0]).map(([k, p]) => '<tr' + (p === me ? ' class="me"' : '') + '><td>' + (k + 1) + '位 ' + esc(names[p]) + '</td><td>' + r.score[p] + '</td></tr>').join('') + '</table>';
