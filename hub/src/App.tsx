@@ -16,7 +16,7 @@ import { GAME_ICONS } from './gameIcons'
 import { useRef, useState } from 'react'
 
 import { games, type Game } from './games'
-import { FILTERS, GROUPS, NAME_BREAKS, matchFilter, type FilterId } from './homeGroups'
+import { FILTERS, GROUPS, NAME_BREAKS, POPULAR, matchFilter, type FilterId } from './homeGroups'
 import { searchGames } from './searchWords'
 import { GAME_LISTS } from './gameLists'
 import { RESEARCH_DONE, RESEARCH_TOTAL } from './research'
@@ -192,6 +192,18 @@ function GameTile({ game }: { game: Game }) {
       </span>
       <EaseDots id={game.id} />
     </a>
+  )
+}
+
+/** いちばん上の棚。絞り込んでいるときは、下の一覧と重なるだけなので出さない */
+function PopularGames() {
+  return (
+    <section id="popular" className="mb-5">
+      <h2 className="font-serif-jp font-black text-[14px] mb-2.5" style={{ color: '#4a3524' }}>人気ゲーム</h2>
+      <div className={GRID}>
+        {POPULAR.map(id => games.find(g => g.id === id)).filter((g): g is Game => g?.status === 'available').map(game => <GameTile key={game.id} game={game} />)}
+      </div>
+    </section>
   )
 }
 
@@ -652,7 +664,7 @@ export default function App({ path: pathProp }: { path?: string } = {}) {
         <div hidden={query.trim() !== ''}><WaitingGames /></div>
         <FilterBar selected={filter} onChange={setFilter} />
         <EasyToggle on={easy} onChange={setEasy} />
-        {query.trim() ? <SearchResult query={query} filter={filter} easy={easy} onClear={() => { setFilter('all'); setEasy(false) }} /> : <><JumpBar filter={filter} easy={easy} /><GameGroups filter={filter} easy={easy} /></>}
+        {query.trim() ? <SearchResult query={query} filter={filter} easy={easy} onClear={() => { setFilter('all'); setEasy(false) }} /> : <>{filter === 'all' && !easy && <PopularGames />}<JumpBar filter={filter} easy={easy} /><GameGroups filter={filter} easy={easy} /></>}
 
         {/*
           上の絞り込みはReactのstateなのでURLが増えず、検索エンジンからは

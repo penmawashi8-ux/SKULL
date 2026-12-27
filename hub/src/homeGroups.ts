@@ -13,6 +13,11 @@ export const GROUPS: { label: string; ids: string[] }[] = [
   { label: 'その他', ids: ['keiba'] },
 ]
 
+// いちばん上に出す「人気ゲーム」。下の種類の棚にも、同じものが入っている。
+// 前の3本は、検索から実際に来た人が多い順（2026年12月の1週間）。残りは、名前を知っている人が多い定番。
+// 「その他」の棚のものは入れない
+export const POPULAR = ['daifugo', 'sugoroku', 'babanuki', 'shogi', 'reversi', 'gomoku', 'solitaire', 'sudoku']
+
 export type FilterId = 'all' | 'solo' | 'two' | 'many' | 'online'
 
 export const FILTERS: { id: FilterId; label: string }[] = [

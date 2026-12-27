@@ -10,7 +10,10 @@ const src = readFileSync(resolve(root, 'src/games.ts'), 'utf8')
 const ids = [...src.matchAll(/^ {4}id: '([^']+)',[\s\S]*?^ {4}status: '([^']+)'/gm)]
   .filter(m => m[2] === 'available').map(m => m[1])
 const html = readFileSync(resolve(root, 'dist/index.html'), 'utf8')
-const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'))
+const whole = html.slice(html.indexOf('<main'), html.indexOf('</main>'))
+// いちばん上の「人気ゲーム」は、種類の棚と重なってよい。別に数える
+const pop = whole.match(/<section id="popular"[\s\S]*?<\/section>/)?.[0] ?? ''
+const main = whole.replace(pop, '')
 
 const ng = []
 if (ids.length < 30) ng.push(`games.ts から読めた本数が少なすぎる（${ids.length}本）`)
@@ -20,6 +23,9 @@ for (const id of ids) {
 }
 const total = (main.match(/href="\/games\//g) ?? []).length
 if (total !== ids.length) ng.push(`トップの棚は ${total}本、公開中は ${ids.length}本`)
+const popular = [...pop.matchAll(/href="\/games\/([^"]+)"/g)].map(m => m[1])
+if (popular.length !== 8 || new Set(popular).size !== 8 || popular.some(id => !ids.includes(id))) ng.push(`「人気ゲーム」が8本そろっていない（${popular.join('・')}）`)
+if (whole.indexOf('id="popular"') > whole.indexOf('id="kind-1"')) ng.push('「人気ゲーム」が種類の棚より下にある')
 const words = readFileSync(resolve(root, 'src/searchWords.ts'), 'utf8')
 for (const id of ids) if (!new RegExp(`[\\s{,]'?${id}'?: '`).test(words)) ng.push(`${id} の読みがなが src/searchWords.ts に無い`)
 // 結果の画面の「つぎに遊ぶなら」が、どのゲームにも入っているか
