@@ -14,9 +14,9 @@ export const GROUPS: { label: string; ids: string[] }[] = [
 ]
 
 // いちばん上に出す「人気ゲーム」。下の種類の棚にも、同じものが入っている。
-// 前の3本は、検索から実際に来た人が多い順（2026年12月の1週間）。残りは、名前を知っている人が多い定番。
-// 「その他」の棚のものは入れない
-export const POPULAR = ['daifugo', 'sugoroku', 'babanuki', 'shogi', 'reversi', 'gomoku', 'solitaire', 'sudoku']
+// 前の4本は、検索から実際に来た人が多い順（2026年12月の1週間）。残りは、名前を知っている人が多い定番。
+// 競馬は「その他」の棚のままで、「つぎに遊ぶなら」には出さないが、来る人が多いのでここには入れる
+export const POPULAR = ['daifugo', 'sugoroku', 'keiba', 'babanuki', 'shogi', 'reversi', 'gomoku', 'solitaire']
 
 export type FilterId = 'all' | 'solo' | 'two' | 'many' | 'online'
 
