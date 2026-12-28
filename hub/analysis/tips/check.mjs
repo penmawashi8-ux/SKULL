@@ -32,7 +32,7 @@ part('vanish', () => {             // 消えるまるばつ：3個まで。4個�
   const d = new Int32Array(S.length); for (let s = 0; s < S.length; s++) if (win[s]) d[s] = 1     // +n：n手で勝ち −n：n手で負け
   for (let ch = 1, n = 2; ch && n < 200; n++) { ch = 0; for (let s = 0; s < S.length; s++) { if (d[s]) continue
     const ds = nx[s].map(x => d[x[0]]); if (n % 2 && ds.some(x => x < 0 && -x === n - 1)) { d[s] = n; ch = 1 } else if (n % 2 === 0 && ds.length && ds.every(x => x > 0 && x <= n - 1)) { d[s] = -n; ch = 1 } } if (n < 40) ch = 1 }
-  console.log('局面', S.length, '始まり', d[0], '（+n＝先手がn手目に勝つ）'); console.log('1手目ごと（後手から見た数）', nx[0].map(([t, i]) => i + ':' + d[t]).join(' '))
+  console.log('局面', S.length, '始まり', d[0], '（+n＝先手がn手目に勝つ）'); console.log('マスは左上から0〜8。1手目ごと（後手から見た数。−は先手の勝ち、0は決着なし）', nx[0].map(([t, i]) => i + ':' + d[t]).join(' '))
   let mx = 0; for (const x of d) mx = Math.max(mx, Math.abs(x)); console.log('いちばん長い', mx, '引き分け（くり返し）', d.filter(x => !x).length)
   const c = nx[0].filter(([, i]) => i === 4 || i === 0 || i === 1); for (const [t, i] of c) console.log('1手目', i, '後手の2手目ごと', nx[t].map(([u, j]) => j + ':' + d[u]).join(' '))
 })
