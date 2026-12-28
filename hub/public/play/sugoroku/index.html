@@ -127,45 +127,59 @@
   .banner.dossun { color: #5c4733; background: #ca9d35; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.36); }
 
   .board {
-    position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+    position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0;
     border-radius: 14px; padding: 5px;
   }
-  .sq {
-    aspect-ratio: 1.45; position: relative; border-radius: 9px; min-width: 0;
-    background: #fffaf0; border: 2px solid #4a3524 !important;
+  /* 道と飾り（show.js の road が描く） */
+  .road { position: absolute; left: 5px; top: 5px; width: calc(100% - 10px); height: calc(100% - 10px); pointer-events: none; }
+  /* マスは、道の上にのった丸い足場。--c 上の面、--d 横の面 */
+  .board .sq {
+    --c: #fffaf0; --d: #cdb58c;
+    aspect-ratio: 1.55; position: relative; min-width: 0; background: none !important; border: none !important; box-shadow: none !important; border-radius: 0;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
+    transform: translateY(var(--w)); padding: 0 0 5px;
   }
-  .sq .num { font-size: 9px; color: #4a3524; position: absolute; top: 1px; left: 4px; font-weight: 900; z-index: 1; }
-  .sq .ev { display: flex; flex-direction: column; align-items: center; line-height: 1.1; max-width: 100%; }
-  .sq .ic { width: 20px; height: 20px; display: block; }
-  .sq .ic:empty { display: none; }
-  .sq .ic svg { width: 100%; height: 100%; display: block; }
-  .sq .ev small { font-size: 9px; color: #4a3524; display: block; text-align: center; font-weight: 900; }
-  .sq.k-fwd { background: #b9e59a; }
-  .sq.k-back { background: #ffb9ae; }
-  .sq.k-rest { background: #bfd8f7; }
-  .sq.k-again { background: #ffe07a; }
-  .sq.k-reset { background: #d9bff2; }
-  .sq.k-text { background: #ffcf9a; }
-  .sq.start.start { background: #fffaf0; }
-  .sq.goal.goal { background: #ffd23f; }
-  /* つぎのマスへの向き */
+  .sq::before {
+    content: ''; position: absolute; left: 8%; right: 8%; top: 9%; bottom: 19%; border-radius: 42% / 50%;
+    background: var(--c); border: 2px solid #4a3524; box-shadow: 0 4px 0 -0.5px var(--d), 0 4px 0 1.5px #4a3524;
+  }
+  /* 上の面のつや */
   .sq::after {
-    content: ''; position: absolute; z-index: 2; width: 0; height: 0; border: 5px solid transparent;
+    content: ''; position: absolute; left: 21%; right: 21%; top: 14%; height: 8%; border-radius: 50%; background: #fff; opacity: 0.55;
   }
-  .sq.to-r::after { right: -8px; top: calc(50% - 5px); border-left-color: #4a3524; border-right-width: 0; }
-  .sq.to-l::after { left: -8px; top: calc(50% - 5px); border-right-color: #4a3524; border-left-width: 0; }
-  .sq.to-u::after { top: -8px; left: calc(50% - 5px); border-bottom-color: #4a3524; border-top-width: 0; }
+  .sq .num { font-size: 15px; color: #4a3524; opacity: 0.55; font-weight: 900; position: relative; z-index: 1; line-height: 1; font-family: 'Zen Maru Gothic', sans-serif; }
+  .sq.start .num, .sq.goal .num, .sq[class*="k-"] .num {
+    position: absolute; left: 5%; top: 0; min-width: 17px; padding: 2px 3px; font-size: 9px; opacity: 1; text-align: center;
+    background: #fffaf0; border: 1.5px solid #4a3524; border-radius: 9px;
+  }
+  .sq .ev { display: flex; flex-direction: column; align-items: center; line-height: 1.1; max-width: 80%; position: relative; z-index: 1; }
+  .sq .ev:not(:has(svg)) { display: none; }
+  .sq .ic { width: 20px; height: 20px; display: block; margin-bottom: -1px; }
+  .sq .ic svg { width: 100%; height: 100%; display: block; }
+  .sq .ev small { font-size: 9px; color: #4a3524; display: block; text-align: center; font-weight: 900; white-space: nowrap; }
+  .sq.k-text .ev small { white-space: normal; }
+  .sq.k-reset .ev small { letter-spacing: -0.09em; }
+  .sq.k-reset .ic { width: 19px; height: 19px; }
+  .board .sq.k-fwd { --c: #9be070; --d: #58a53a; }
+  .board .sq.k-back { --c: #ff9f92; --d: #d0564a; }
+  .board .sq.k-rest { --c: #a5cdff; --d: #5b8fd0; }
+  .board .sq.k-again { --c: #ffdb52; --d: #dd9c1c; }
+  .board .sq.k-reset { --c: #cfa9f5; --d: #8d62c2; }
+  .board .sq.k-text { --c: #ffbd76; --d: #dd7f2e; }
+  .board .sq.goal { --c: #ffd23f; --d: #e08e1d; }
   #board .sq.here { animation: here 0.45s ease; }
-  @keyframes here { 40% { transform: scale(1.1); } }
+  @keyframes here { 35% { transform: translateY(calc(var(--w) + 5px)) scale(0.96); } 70% { transform: translateY(calc(var(--w) - 4px)) scale(1.06); } }
 
   /* ── コース（絵がらは4つ） ── */
   .board-wrap { position: relative; --pc: 1; }
-  .board-wrap .board { background-repeat: repeat; }
-  [data-stage="field"] .board { background: #8ed16b url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='40'%3E%3Cpath d='M8 14l3-7 3 7M31 33l3-7 3 7' fill='none' stroke='%235da63e' stroke-width='3'/%3E%3Ccircle cx='34' cy='10' r='3' fill='%23fff3a6'/%3E%3C/svg%3E"); }
-  [data-stage="sea"] .board { background: #7fd0ea url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='30'%3E%3Cpath d='M0 10q6-7 12 0t12 0 12 0 12 0M0 25q6-7 12 0t12 0 12 0 12 0' fill='none' stroke='%23ffffff' stroke-width='2.5' opacity='.75'/%3E%3C/svg%3E"); }
-  [data-stage="night"] .board { background: #4b5791 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='54' height='50'%3E%3Cpath d='M12 6l2 5 5 2-5 2-2 5-2-5-5-2 5-2ZM40 30l1.500 4 4 1.500-4 1.500-1.500 4-1.500-4-4-1.500 4-1.500Z' fill='%23ffe07a'/%3E%3Ccircle cx='38' cy='10' r='1.800' fill='%23ffffff'/%3E%3C/svg%3E"); }
-  [data-stage="sweets"] .board { background: #ffc3d2 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Cpath d='M8 9l8 4M30 8l-3 8M12 32l3-8M30 30l8 3' stroke-width='4' stroke-linecap='round' stroke='%23ff7f9f'/%3E%3Cpath d='M22 20l4 5' stroke-width='4' stroke-linecap='round' stroke='%23fffaf0'/%3E%3C/svg%3E"); }
+  .board[data-stage="field"] .sq:not([class*="k-"]):not(.goal) { --c: #fff3cf; --d: #c9a262; }
+  .board[data-stage="field"] { background: #8ed16b url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='40'%3E%3Cpath d='M8 14l3-7 3 7M31 33l3-7 3 7' fill='none' stroke='%235da63e' stroke-width='3'/%3E%3Ccircle cx='34' cy='10' r='3' fill='%23fff3a6'/%3E%3C/svg%3E"); }
+  .board[data-stage="sea"] .sq:not([class*="k-"]):not(.goal) { --c: #fff0c9; --d: #d8ae6a; }
+  .board[data-stage="sea"] { background: #7fd0ea url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='30'%3E%3Cpath d='M0 10q6-7 12 0t12 0 12 0 12 0M0 25q6-7 12 0t12 0 12 0 12 0' fill='none' stroke='%23ffffff' stroke-width='2.5' opacity='.75'/%3E%3C/svg%3E"); }
+  .board[data-stage="night"] .sq:not([class*="k-"]):not(.goal) { --c: #dcdcff; --d: #8f8fd0; }
+  .board[data-stage="night"] { background: #4b5791 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='54' height='50'%3E%3Cpath d='M12 6l2 5 5 2-5 2-2 5-2-5-5-2 5-2ZM40 30l1.500 4 4 1.500-4 1.500-1.500 4-1.500-4-4-1.500 4-1.500Z' fill='%23ffe07a'/%3E%3Ccircle cx='38' cy='10' r='1.800' fill='%23ffffff'/%3E%3C/svg%3E"); }
+  .board[data-stage="sweets"] .sq:not([class*="k-"]):not(.goal) { --c: #fff6ea; --d: #c98a5a; }
+  .board[data-stage="sweets"] { background: #ffc3d2 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Cpath d='M8 9l8 4M30 8l-3 8M12 32l3-8M30 30l8 3' stroke-width='4' stroke-linecap='round' stroke='%23ff7f9f'/%3E%3Cpath d='M22 20l4 5' stroke-width='4' stroke-linecap='round' stroke='%23fffaf0'/%3E%3C/svg%3E"); }
 
   /* ── 駒 ── */
   .tok-layer { position: absolute; inset: 5px; pointer-events: none; z-index: 3; }
@@ -321,15 +335,25 @@
   .ed-btns .join-btn { flex: 1; padding: 12px 4px; min-height: 44px; }
   .ed-msg { min-height: 20px; margin-top: 10px; font-size: 12px; font-weight: 800; line-height: 1.6; color: #a03a2a; }
   .board.six { grid-template-columns: repeat(6, 1fr); }
-  .board.six .sq { aspect-ratio: 1.25; }
+  .board.six .sq { aspect-ratio: 1.15; }
+  .board.six .sq::before { left: 5%; right: 5%; }
+  .board.six .sq .num { font-size: 12px; }
+  .board.six .sq.start .num, .board.six .sq.goal .num, .board.six .sq[class*="k-"] .num { font-size: 8px; min-width: 14px; padding: 1px 2px; left: 0; top: -2px; }
+  .board.six .sq .ic { width: 16px; height: 16px; }
+  .board.six .sq .ev { max-width: 90%; }
+  .board.six .sq .ev small { font-size: 8px; letter-spacing: -0.07em; }
+  /* お題は字が多いので、せまい盤では絵を出さない */
   .board.six .sq.k-text .ic { display: none; }
-  .board.six .sq.k-text .ev { margin-top: 8px; }
-  .board.six .sq.k-text .ev small { max-height: 3.4em; }
-  .board:not(.six) .sq { aspect-ratio: 1.65; }
-  .board.six .sq .ic { width: 15px; height: 15px; }
-  .board.six .sq .ev small { font-size: 8px; letter-spacing: -0.06em; padding: 0; max-height: 2.3em; }
-  .sq .ev small { word-break: break-all; overflow: hidden; max-height: 2.3em; padding: 0 2px; }
-  .sq.dest { outline: 3px solid #c0392b; outline-offset: -3px; }
+  .sq.k-text .ev small { word-break: break-all; overflow: hidden; max-height: 2.3em; }
+  .sq.k-text .ic { width: 15px; height: 15px; }
+  .board.six .sq.k-text .ev small { max-height: 3.4em; line-height: 1.05; }
+  /* 長いお題は、絵の代わりに字の場所を広げる */
+  .board .sq.long .ic { display: none; }
+  .board .sq.long .ev { max-width: 72%; margin-top: 3px; }
+  .board.six .sq.long .ev { max-width: 80%; }
+  /* 着けるマス */
+  .sq.dest::before { border-color: #c0392b; border-width: 4px; animation: dest 0.5s ease-in-out infinite alternate; }
+  @keyframes dest { to { transform: translateY(-3px); } }
   .pick-row { display: flex; gap: 10px; }
   .pick-row.hidden { display: none; }
   .rule-line { margin-top: 8px; font-size: 11px; line-height: 1.6; text-align: center; color: #5c4733; }
@@ -785,7 +809,7 @@
     $('ed-text').classList.toggle('hidden', !isText);
   }
 
-  function renderEditor() { drawBoard($('ed-board'), edBoard, 'button', editSquare); }
+  function renderEditor() { drawBoard($('ed-board'), edBoard, 'button', editSquare, Math.max(0, show.STAGES.findIndex(x => x.id === free.stage))); }
 
   function editSquare(i) {
     if (i === 0 || i === GOAL) { $('ed-msg').textContent = 'スタートとゴールは変えられません。'; return; }
@@ -1203,8 +1227,9 @@
   }
 
   /** 盤を描く。作る画面では、マスを押せるボタンにする */
-  function drawBoard(boardEl, events, tag, onTap) {
-    boardEl.innerHTML = '';
+  function drawBoard(boardEl, events, tag, onTap, st) {
+    boardEl.innerHTML = show.road(st, COLS, GOAL);
+    boardEl.dataset.stage = show.STAGES[st].id;
     boardEl.classList.toggle('six', COLS === 6);
     const out = [];
     for (let i = 0; i < N; i++) {
@@ -1216,7 +1241,8 @@
       const dispCol = row % 2 === 0 ? col : COLS - 1 - col; // 蛇行レイアウト
       sq.style.gridRowStart = String(N / COLS - row); // スタートを下段に
       sq.style.gridColumnStart = String(dispCol + 1);
-      if (i < GOAL) sq.classList.add((i + 1) % COLS === 0 ? 'to-u' : row % 2 === 0 ? 'to-r' : 'to-l');
+      if (ev && ev.type === 'text' && ev.txt.length > 6) sq.classList.add('long');
+      sq.style.setProperty('--w', show.sway(i, COLS, GOAL) + 'px');
       sq.innerHTML = '<span class="num">' + i + '</span><span class="ev"><i class="ic">' + (i === 0 ? show.ICON.start : i === GOAL ? show.ICON.goal : ev ? show.ICON[ev.type] : '') + '</i><small></small></span>';
       sq.querySelector('small').textContent = i === 0 ? 'スタート' : i === GOAL ? 'ゴール' : evText(ev);
       if (onTap) sq.addEventListener('click', () => onTap(i));
@@ -1227,7 +1253,7 @@
   }
 
   function buildBoard() {
-    squares = drawBoard($('board'), boardEvents, 'div', null);
+    squares = drawBoard($('board'), boardEvents, 'div', null, stage);
     const w = ruleWords(rules);
     $('rule-line').textContent = w.length ? 'じゆう設定：' + w.join('・') : '';
     $('house-box').classList.toggle('hidden', !rules.house.length);

@@ -57,7 +57,6 @@
   /** 盤を描いたあとに呼ぶ。駒をのせる層と、演出の層を作る */
   function build(o) {
     wrap = o.wrap; cols = o.cols; goal = o.goal; rows = (goal + 1) / cols; colors = o.colors; heroes = o.heroes;
-    wrap.dataset.stage = STAGES[o.stage].id;
     setPace(pace);
     wrap.querySelectorAll('.tok-layer, .fx').forEach(e => e.remove());
     layer = el('div', 'tok-layer');
@@ -72,12 +71,63 @@
   }
 
   const cell = i => { const r = Math.floor(i / cols), c = i % cols; return [r % 2 ? cols - 1 - c : c, rows - 1 - r]; };
+  /** マスを上下にずらす量（px）。道がゆるく波うつように。折り返しのマスは、ずらさない */
+  const sway = (i, cs, last) => { const c = i % cs; return c === 0 || c === cs - 1 || i === last ? 0 : (c + Math.floor(i / cs)) % 2 ? -3 : 3; };
+
+  // ── 道と、道ばたの飾り ──
+  const LAND = [
+    { edge: '#a9793f', road: '#f0cf8b', line: '#fff6da', deco: [
+      '<path d="M-2 8h4v-7h-4Z" fill="#a9793f"/><circle cy="-4" r="8" fill="#4faa45"/>',
+      '<path d="M0 8V0" /><path d="M0-9q5-1 4 4 5 1 1 5-5 3-5-1 0 4-5 1-4-4 1-5-1-5 4-4Z" fill="#ff8fb1"/><circle r="2" cy="-2" fill="#ffe07a"/>',
+      '<path d="M-10 7q-1-8 5-8 1-7 7-5 7-1 6 6 3 1 2 7Z" fill="#6cc257"/>',
+      '<path d="M-3 8q-1-6 0-8h6q1 2 0 8Z" fill="#fffaf0"/><path d="M-9 1q1-10 9-10t9 10Z" fill="#f2695c"/>'] },
+    { edge: '#c79a55', road: '#ffe3a1', line: '#fffaf0', deco: [
+      '<path d="M0-9l3 6 7 1-5 5 1 6-6-3-6 3 1-6-5-5 7-1Z" fill="#ff9f4a"/>',
+      '<path d="M-1 8q4-8 1-14" /><path d="M0-6q-9-5-10 3 6-3 10-3 1 4 0 7 5-4 10-1-1-9-10-9Z" fill="#54b85a"/>',
+      '<path d="M-9 5q0-12 9-12t9 12q-9 5-18 0ZM0-7V7M-4-5l-2 11M4-5l2 11" fill="#ffb9c8"/>',
+      '<path d="M-9 1h18q-2 7-9 7t-9-7Z" fill="#f2695c"/><path d="M0 1V-10l7 8H0" fill="#fffaf0"/>'] },
+    { edge: '#2f3867', road: '#8d93cf', line: '#ffe07a', deco: [
+      '<path d="M0-10l3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1Z" fill="#ffd23f"/>',
+      '<path d="M4-9A9 9 0 1 0 8 5 8 8 0 0 1 4-9Z" fill="#ffe9a3"/>',
+      '<path d="M-10 8L-2-8 3 1 6-3 11 8Z" fill="#7a83bd"/><path d="M-5-2L-2-8 2-1-1-2Z" fill="#fffaf0"/>',
+      '<circle r="6" fill="#ff9f7a"/><ellipse rx="11" ry="3" fill="none" transform="rotate(-20)"/>'] },
+    { edge: '#8a4f2f', road: '#c98552', line: '#fff0dc', deco: [
+      '<path d="M0 9V1"/><circle cy="-4" r="7" fill="#ff8fb1"/><path d="M0-4q3-2 3 1-2 4-6 1-2-6 4-7" fill="none"/>',
+      '<path d="M-7-1h14l-3 9h-8Z" fill="#7fd6cf"/><path d="M-8-1q0-5 4-5 4-6 8 0 4 0 4 5Z" fill="#fffaf0"/><circle cy="-9" r="2" fill="#f2695c"/>',
+      '<circle r="8" fill="#ffbd76"/><path d="M-4-3h0M3-4h0M4 3h0M-2 4h0" stroke-width="3"/>',
+      '<path d="M-6-4L-11-7V6l5-3ZM6-4l5-3V6L6 3Z" fill="#fffaf0"/><circle r="6" fill="#b48ae0"/>'] },
+  ];
+  /** 盤の下に敷く道。コースごとに色と飾りがちがう */
+  function road(st, cs, last) {
+    const L = LAND[st], rs = (last + 1) / cs, w = cs === 6 ? 56 : 84, h = cs === 6 ? w / 1.15 : w / 1.55, big = cs === 6 ? 14 : 18;
+    const at = i => { const r = Math.floor(i / cs), c = i % cs; return [((r % 2 ? cs - 1 - c : c) + .5) * w, (rs - r - .5) * h + sway(i, cs, last)]; };
+    let d = '', deco = '', p = at(0);
+    d = 'M' + p.map(Math.round).join(' ');
+    for (let i = 1; i <= last; i++) {
+      const q = at(i), m = (p[0] + q[0]) / 2;
+      d += p[0] === q[0] ? 'L' + q.map(Math.round).join(' ') : 'C' + [m, p[1], m, q[1], q[0], q[1]].map(Math.round).join(' ');
+      p = q;
+    }
+    // 飾りは、4つのマスのすきまと、道が折り返さない側のはしに置く
+    for (let r = 1; r < rs; r++) for (let c = 0; c <= cs; c++) {
+      const k = (r * 7 + c * 5 + r * c) % 9, side = c === 0 || c === cs;
+      if (k > 6 && !side) continue;
+      deco += '<g transform="translate(' + (c === 0 ? 11 : c === cs ? cs * w - 11 : c * w) + ' ' + Math.round(r * h) + ') scale(' + (cs === 6 ? .72 : .92) + ')">' + L.deco[k % 4] + '</g>';
+    }
+    const line = (c, sw, x) => '<path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="' + sw + '" stroke-linejoin="round" stroke-linecap="round"' + (x || '') + '/>';
+    const g = at(last), rays = Array.from({ length: 24 }, (_, i) => { const a = i * Math.PI / 12, z = i % 2 ? .4 : .56; return Math.round(g[0] + Math.cos(a) * w * z) + ' ' + Math.round(g[1] + Math.sin(a) * h * z * 1.1); }).join('L');
+    return '<svg class="road" viewBox="0 0 ' + cs * w + ' ' + rs * h + '" preserveAspectRatio="none" aria-hidden="true">' +
+      line(INK, big + 9) + line(L.edge, big + 5) + line(L.road, big) + line(L.line, 3, ' stroke-dasharray="1 8"') +
+      '<path d="M' + rays + 'Z" fill="#ff8f3a" stroke="' + INK + '" stroke-width="2" stroke-linejoin="round"/>' +
+      '<g stroke="' + INK + '" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">' + deco + '</g></svg>';
+  }
+
   // 同じマスに何人いるかで、並べ方と大きさを変える。[横, 足もとの高さ, 大きさ]
   const SEATS = [
-    [], [[.62, .97, 1]], [[.32, .97, .86], [.7, .97, .86]], [[.22, .97, .74], [.5, .97, .74], [.78, .97, .74]],
-    [[.3, .6, .68], [.7, .6, .68], [.3, 1, .68], [.7, 1, .68]],
-    [[.22, .6, .62], [.5, .6, .62], [.78, .6, .62], [.35, 1, .62], [.67, 1, .62]],
-    [[.2, .6, .62], [.5, .6, .62], [.8, .6, .62], [.2, 1, .62], [.5, 1, .62], [.8, 1, .62]],
+    [], [[.5, .68, 1]], [[.3, .68, .86], [.7, .68, .86]], [[.22, .66, .74], [.5, .74, .74], [.78, .66, .74]],
+    [[.32, .46, .68], [.68, .46, .68], [.3, .8, .68], [.7, .8, .68]],
+    [[.22, .48, .62], [.5, .44, .62], [.78, .48, .62], [.35, .82, .62], [.65, .82, .62]],
+    [[.22, .48, .62], [.5, .44, .62], [.78, .48, .62], [.22, .8, .62], [.5, .84, .62], [.78, .8, .62]],
   ];
 
   /** 駒を置き直す。how: 'hop'（1マス跳ねる）・'fly'（ふっとぶ）・''（そのまま） */
@@ -91,7 +141,7 @@
       if (out[p]) return;
       const mates = at[pos[p]], s = SEATS[mates.length][mates.indexOf(p)], c = cell(pos[p]);
       t.e.style.left = ((c[0] + s[0]) / cols * 100) + '%';
-      t.e.style.top = ((c[1] + s[1]) / rows * 100) + '%';
+      t.e.style.top = 'calc(' + ((c[1] + s[1]) / rows * 100) + '% + ' + sway(pos[p], cols, goal) + 'px)';
       t.e.style.width = (s[2] * (cols === 6 ? .62 : .46) / cols * 100) + '%';
       t.e.style.zIndex = String(10 + c[1] * 10 + Math.round(s[1] * 5) + (p === cur ? 5 : 0));
       if (t.at >= 0 && t.at !== pos[p] && how) replay(t.e, how === 'hop' && p !== cur ? 'fly' : how);
@@ -176,5 +226,5 @@
     box.appendChild(p);
   }
 
-  global.SugoShow = { NAMES, STAGES, ICON, CROWN, hero, build, tokens, dice, cut, shake, burst, confetti, podium, setPace, fxBox: () => fx };
+  global.SugoShow = { NAMES, STAGES, ICON, CROWN, hero, road, sway, build, tokens, dice, cut, shake, burst, confetti, podium, setPace, fxBox: () => fx };
 })(window);

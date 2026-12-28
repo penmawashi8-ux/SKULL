@@ -13,7 +13,7 @@ ctx.BodogeTimers = () => ({ set: ctx.setTimeout, clear() {}, stop() { q = []; } 
 ctx.globalThis = ctx; vm.createContext(ctx);
 let seed = 0; const get = URLSearchParams.prototype.get; URLSearchParams.prototype.get = function (n) { return n === 'seed' ? String(seed) : get.call(this, n); };
 let rolls = 0, __w = 0; ctx.__setWin = w => { __w = w; }; src = src.replace('function finishGame(winner) {', 'function finishGame(winner) { __win = winner; __setWin(winner);').replace("'use strict';", "'use strict'; let __win = -1;"); src = src.replace('function doRoll() {', 'function doRoll() { __roll();'); ctx.__roll = () => rolls++;
-ctx.SugoShow = Object.assign(Object.create(anyThing()), { STAGES: [{ id: 'field', name: '' }], NAMES: [], ICON: {}, hero: () => '', CROWN: '' }); for (const k of ['build', 'tokens', 'dice', 'cut', 'shake', 'burst', 'confetti', 'podium', 'setPace', 'fxBox']) ctx.SugoShow[k] = () => {};
+ctx.SugoShow = Object.assign(Object.create(anyThing()), { STAGES: [{ id: 'field', name: '' }], NAMES: [], ICON: {}, hero: () => '', CROWN: '' }); for (const k of ['build', 'tokens', 'dice', 'cut', 'shake', 'burst', 'confetti', 'podium', 'setPace', 'fxBox', 'road', 'sway']) ctx.SugoShow[k] = () => {};
 const mem = {}; new Function('window', fs.readFileSync(path.join(__dirname, '../../public/play/sugoroku/house.js'), 'utf8'))(mem); ctx.SugoHouse = mem.SugoHouse;
 vm.runInContext(src, ctx); const g = ctx.__g; g.settings.mode = 'pvp';
 if (require.main !== module) { module.exports = { g, H: ctx.SugoHouse, drain: () => { if (q.length) q.shift()(); else g.onRollTap(); }, clear: () => { q = []; }, seed: v => { seed = v; } }; return; }
