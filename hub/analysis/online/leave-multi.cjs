@@ -1,10 +1,11 @@
 // 途中で抜ける試験（手元の版で。README の用意をしてから）: node leave-multi.cjs <daifugo|babanuki|sevens|sugoroku> <人数> <秒>
+// 環境変数: FAST=待ち時間を何分の1にするか（ふつう4） OUT=0 でだれも抜けない
 // n人の部屋で、でたらめな時に1〜2人抜ける。残りの画面の結果が同じか
 const {chromium}=require('playwright');const [,,g,N0,sec,port='8807']=process.argv,N=+N0;const Q='peerhost=127.0.0.1&peerport=9000&peerpath=/&peersecure=0';const w=m=>new Promise(r=>setTimeout(r,m));
 (async()=>{const b=await chromium.launch({args:['--disable-features=WebRtcHideLocalIpsWithMdns']});const T=Date.now();let ok=0,ng=[];
-while(Date.now()-T<sec*1000){const P=[],er=[];const mk=async q=>{const p=await(await b.newContext({viewport:{width:360,height:700}})).newPage();p.on('pageerror',e=>{er.push(e.message);console.log('ERR',e.message)});await p.route(/^https:/,x=>x.abort());await p.addInitScript(()=>{const R=setTimeout;window.setTimeout=(f,ms,...a)=>R(f,ms>=200&&ms<2500?ms/4:ms,...a);
+while(Date.now()-T<sec*1000){const P=[],er=[];const mk=async q=>{const p=await(await b.newContext({viewport:{width:360,height:700}})).newPage();p.on('pageerror',e=>{er.push(e.message);console.log('ERR',e.message)});await p.route(/^https:/,x=>x.abort());await p.addInitScript(D=>{const R=setTimeout;window.setTimeout=(f,ms,...a)=>R(f,ms>=200&&ms<2500?ms/+D:ms,...a);
  // 自動操作の無いゲームは、押せるものを押す
- if(/sugoroku/.test(location.pathname))setInterval(()=>{for(const e of document.querySelectorAll('#roll-btn:not(:disabled), #pick button, .pick button'))if(e.offsetWidth){e.click();break}},150)});
+ if(/sugoroku/.test(location.pathname))setInterval(()=>{for(const e of document.querySelectorAll('#roll-btn:not(:disabled), #pick button, .pick button'))if(e.offsetWidth){e.click();break}},600/D)},process.env.FAST||4);
  await p.goto('http://127.0.0.1:'+port+'/play/'+g+'/?autoplay=1&'+Q+q);return p};
 const A=await mk('');P.push(A);await A.click('[data-mode=online]');await A.click('#host-btn');await A.waitForSelector('.room-code');const c=(await A.textContent('.room-code')).trim();for(let i=1;i<N;i++)P.push(await mk('&room='+c));
 await A.waitForFunction(N=>document.getElementById('online-status').innerText.includes(N+'人（'),N,{timeout:15000});await A.click('#start-online-btn');

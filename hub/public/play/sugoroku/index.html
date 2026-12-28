@@ -98,6 +98,7 @@
 
   /* ── ゲーム画面 ── */
   .hud { display: flex; gap: 6px; margin-bottom: 10px; }
+  .hud.many { display: grid; grid-template-columns: repeat(3, 1fr); }   /* 5人・6人は、3人ずつ2段 */
   .p-chip {
     flex: 1; min-width: 0; border-radius: 12px; padding: 6px 8px; border: 2px solid rgba(74, 53, 36, 0.24);
     background: rgba(74, 53, 36, 0.10); transition: all 0.25s; text-align: center;
@@ -142,6 +143,8 @@
   .token.t1 { right: 6%; top: 6%; }
   .token.t2 { left: 6%; bottom: 6%; }
   .token.t3 { right: 6%; bottom: 6%; }
+  .token.t4 { left: 36.5%; top: 6%; }
+  .token.t5 { left: 36.5%; bottom: 6%; }
 
   .roll-row { margin-top: 12px; text-align: center; }
   .roll-btn {
@@ -222,21 +225,23 @@
 <div class="screen" id="menu">
   <p class="menu-title-en"><span>Sugoroku</span></p>
   <h1 class="menu-title">すごろく</h1>
-  <p class="menu-sub">サイコロを振ってゴールを目指せ！<br />2〜4人で遊べる定番のすごろくレース。</p>
+  <p class="menu-sub">サイコロを振ってゴールを目指せ！<br />2〜6人で遊べる定番のすごろくレース。</p>
 
   <p class="section-label" data-icon="gamepad">あそびかた</p>
   <div class="opt-row" id="mode-row">
     <button class="opt-btn sel" data-mode="cpu">CPUと対戦</button>
     <button class="opt-btn" data-mode="pvp">みんなで対戦<br /><span style="font-size:10px;font-weight:400;">（1台で交互に）</span></button>
-    <button class="opt-btn" data-mode="online">オンライン対戦<br /><span style="font-size:10px;font-weight:400;">（最大4人）</span></button>
+    <button class="opt-btn" data-mode="online">オンライン<br /><span style="font-size:10px;font-weight:400;">（最大6人）</span></button>
   </div>
 
   <div id="cpu-count-block">
     <p class="section-label" data-icon="cpu">CPUの人数</p>
     <div class="opt-row" id="cpu-count-row">
-      <button class="opt-btn sel" data-cpus="1">CPU 1人</button>
-      <button class="opt-btn" data-cpus="2">CPU 2人</button>
-      <button class="opt-btn" data-cpus="3">CPU 3人</button>
+      <button class="opt-btn sel" data-cpus="1">1人</button>
+      <button class="opt-btn" data-cpus="2">2人</button>
+      <button class="opt-btn" data-cpus="3">3人</button>
+      <button class="opt-btn" data-cpus="4">4人</button>
+      <button class="opt-btn" data-cpus="5">5人</button>
     </div>
   </div>
 
@@ -246,24 +251,26 @@
       <button class="opt-btn sel" data-players="2">2人</button>
       <button class="opt-btn" data-players="3">3人</button>
       <button class="opt-btn" data-players="4">4人</button>
+      <button class="opt-btn" data-players="5">5人</button>
+      <button class="opt-btn" data-players="6">6人</button>
     </div>
   </div>
 
   <div id="online-block" class="hidden">
     <p class="section-label" data-icon="globe">オンライン対戦</p>
     <div class="online-box">
-      <button class="join-btn" id="quick-btn" style="width:100%;padding:14px;" data-icon="dice">野良マッチで対戦相手を探す（2〜4人）</button>
+      <button class="join-btn" id="quick-btn" style="width:100%;padding:14px;" data-icon="dice">野良マッチで対戦相手を探す（2〜6人）</button>
       <input class="code-input" id="quick-pass" maxlength="12" placeholder="あいことば（任意）" autocomplete="off" style="letter-spacing:normal;font-size:13px;" />
-      <p class="online-note" style="margin:0;">あいことば無しなら誰とでも、入れると同じあいことばの人とだけマッチします。最初に待ち始めた人が部屋の主になり、1人目が来てから20秒のあいだに集まったぶんで始まります（最大4人）。</p>
+      <p class="online-note" style="margin:0;">あいことば無しなら誰とでも、入れると同じあいことばの人とだけマッチします。最初に待ち始めた人が部屋の主になり、1人目が来てから20秒のあいだに集まったぶんで始まります（最大6人）。</p>
       <div style="height:1px;background:rgba(74, 53, 36, 0.24);margin:4px 0;"></div>
-      <button class="join-btn" id="host-btn" style="width:100%;padding:14px;" data-icon="key">部屋を作って友達を招待する（2〜4人）</button>
+      <button class="join-btn" id="host-btn" style="width:100%;padding:14px;" data-icon="key">部屋を作って友達を招待する（2〜6人）</button>
       <div class="join-row">
         <input class="code-input" id="join-code" maxlength="4" inputmode="numeric" pattern="[0-9]*" placeholder="数字4ケタ" autocomplete="off" />
         <button class="join-btn" id="join-btn">参加する</button>
       </div>
       <div class="online-status hidden" id="online-status"></div>
       <p class="online-note">
-        部屋を作ると数字4ケタの部屋コードが表示されます。友達が集まったら（最大4人）ホストが開始ボタンで対戦スタート。
+        部屋を作ると数字4ケタの部屋コードが表示されます。友達が集まったら（最大6人）ホストが開始ボタンで対戦スタート。
         じゆう設定とローカルルールは、部屋を作った人のものになります（作ったマスも、そのまま友達と遊べます）。
         野良マッチは、じゆう設定なしの、ふつうのすごろくです。
         ※P2P通信のため、一部のネットワーク環境では接続できないことがあります。
@@ -416,8 +423,8 @@
   let N = GOAL + 1;
   let COLS = 4;
   function setSize(len) { N = len; GOAL = len - 1; COLS = len === 48 ? 6 : 4; }
-  const TOKEN_COLORS = ['#ac5358', '#5982a6', '#c79b38', '#58a778'];
-  const MAX_ONLINE = 4;
+  const TOKEN_COLORS = ['#ac5358', '#5982a6', '#c79b38', '#58a778', '#8d6bb5', '#4a3524'];
+  const MAX_ONLINE = 6;
 
   const $ = id => document.getElementById(id);
 
@@ -844,7 +851,8 @@
     positions = new Array(playerCount).fill(0);
     rests = new Array(playerCount).fill(0);
     disconnected = new Array(playerCount).fill(false); gone = new Set();
-    current = 0;
+    // 先に振る人は少し有利。人数が多いと差がひらくので、5人からは始める人をくじで決める（全員が同じ乱数列なので同じ人になる）
+    current = playerCount > 4 ? Math.floor(rng() * playerCount) : 0;
     extraPending = false;
     awaitingPick = null;
     odaiNote = '';
@@ -857,7 +865,7 @@
     $('menu').classList.add('hidden');
     $('game').classList.remove('hidden');
     $('overlay').classList.add('hidden');
-    startTurn(0);
+    startTurn(current, playerCount > 4 ? 'くじの結果、' : '');
   }
 
   /** 盤を描く。作る画面では、マスを押せるボタンにする */
@@ -904,6 +912,7 @@
   function buildHud() {
     const hud = $('hud');
     hud.innerHTML = '';
+    hud.classList.toggle('many', playerCount > 4);
     for (let p = 0; p < playerCount; p++) {
       const chip = document.createElement('div');
       chip.className = 'p-chip';
@@ -1286,7 +1295,7 @@
     if (current === p && (awaitingRoll || awaitingPick) && !gameOver) nextTurn();
   }
 
-  // ── ルーム部屋（2〜4人・ホストが開始ボタンを押す） ──
+  // ── ルーム部屋（2〜6人・ホストが開始ボタンを押す） ──
   function hostRoom() {
     if (!freeReady()) return;
     if (net) net.close();

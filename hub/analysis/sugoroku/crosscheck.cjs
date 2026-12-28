@@ -1,6 +1,6 @@
 // 検算: 公開しているページ（public/play/sugoroku/index.html）のプログラムをそのまま動かして、
 // 席ごとの勝つ確率と振った回数を数える。画面の部品は空の入れ物に置きかえ、待ち時間は飛ばす。
-// node crosscheck.cjs 回数 はじめの種
+// node crosscheck.cjs 回数 はじめの種 人数（2,3,4）。5人からは始める人がくじなので、始めた人を1番と数える
 const fs = require('fs'), path = require('path'), vm = require('vm');
 let html = fs.readFileSync(process.env.PAGE || path.join(__dirname, '../../public/play/sugoroku/index.html'), 'utf8');
 let src = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]).find(s => s.includes('function resolveSquare'));
@@ -15,8 +15,8 @@ let seed = 0; const get = URLSearchParams.prototype.get; URLSearchParams.prototy
 let rolls = 0; src = src.replace('function doRoll() {', 'function doRoll() { __roll();'); ctx.__roll = () => rolls++;
 vm.runInContext(src, ctx); const g = ctx.__g; g.settings.mode = 'pvp';
 const M = +process.argv[2] || 3000, S0 = +process.argv[3] || 1;
-for (const n of [2, 3, 4]) for (const d of [false, true]) {
+for (const n of (process.argv[4] || '2,3,4').split(',').map(Number)) for (const d of [false, true]) {
   const w = Array(n).fill(0); rolls = 0; g.settings.pvpPlayers = n; g.settings.dossun = d;
-  for (let i = 0; i < M; i++) { seed = S0 + i * 7919 + n * 104729; q = []; g.startGame(); let c = 0; while (!g.over) { if (q.length) q.shift()(); else g.onRollTap(); if (++c > 3e6) throw new Error('終わらない seed=' + seed); } w[g.cur]++; q = []; }
+  for (let i = 0; i < M; i++) { seed = S0 + i * 7919 + n * 104729; q = []; g.startGame(); const first = g.cur; let c = 0; while (!g.over) { if (q.length) q.shift()(); else g.onRollTap(); if (++c > 3e6) throw new Error('終わらない seed=' + seed); } w[(g.cur - first + n) % n]++; q = []; }
   console.log(`${d ? 'ドッスンあり' : 'ドッスンなし'} ${n}人 席ごとの1位 ${w.map(x => (100 * x / M).toFixed(2)).join(' ')} 振った回数 ${(rolls / M).toFixed(2)} 回数 ${M}`);
 }
