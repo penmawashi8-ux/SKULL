@@ -21,7 +21,7 @@
 <p class="goal">手札をいちばん先に出し切った人の勝ちです。<b>うそ</b>をついて、ちがう札を出してもかまいません。</p>
   <h3>すすめかた</h3>
   <ol>
-    <li>4人に13枚ずつ配ります。</li>
+    <li>52枚を全部配ります。4人なら13枚ずつ、5人なら10〜11枚、6人なら8〜9枚です。多い人から始めます。</li>
     <li>順番に「A」「2」「3」…と数を進めながら、1枚ずつ<b>伏せて</b>出します。Kの次はAにもどります。</li>
     <li>自分の番の数を持っていなくても、必ず1枚出します。つまり、うそをつくことになります。持っていても、わざとちがう札を出せます。</li>
     <li>うそだと思ったら「<b>ダウト！</b>」。いちばん先に言った人が有効です。</li>
@@ -50,13 +50,13 @@
   'use strict';
   const E = window.Daut;
   const esc = (t) => String(t).replace(/[&<>"]/g, ''), RK = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'], SN = ['スペード', 'ハート', 'ダイヤ', 'クラブ'], ico = (x, s) => '<i class="su s' + s + '">' + x.suitSvg(s) + '</i>';
-  const on = (x, p) => (x.phase === 'play' && !x.holding && E.actors(x.S).includes(p) ? ' on' : ''), others = (x) => Array.from({ length: E.n - 1 }, (_, i) => (x.me + i + 1) % E.n);
+  const on = (x, p) => (x.phase === 'play' && !x.holding && E.actors(x.S).includes(p) ? ' on' : ''), others = (x) => x.names.slice(1).map((_, i) => (x.me + i + 1) % x.names.length);
   let key = -1, t0 = 0;
   const lim = (S) => (S.opt0.slow ? 20 : 7), said = (S) => RK[S.num], fresh = (x) => x.S.sum && x.holding;
   const seat = (x, p) => { const S = x.S, m = S.sum, f = fresh(x); return '<div class="seat' + on(x, p) + (S.ph === 'call' && S.by === p ? ' by' : '') + (f && m.w === p ? ' lost' : '') + '">' + esc(x.names[p]) + '<small>残り ' + S.h[p].length + '枚</small>' + (f && m.who === p ? '<em>ダウト！</em>' : '') + '</div>'; };
   BGCards({
-    id: 'daut', en: 'Doubt', title: 'ダウト', sub: '伏せて出した札は、本当にその数？<br />4人で遊びます。足りない席にはCPUが入ります。',
-    engine: E, levels: ['よわい', 'ふつう', 'つよい'], unit: '残った札',
+    id: 'daut', en: 'Doubt', title: 'ダウト', sub: '伏せて出した札は、本当にその数？<br />4〜6人で遊びます。足りない席にはCPUが入ります。',
+    engine: E, seats: [4, 5, 6], levels: ['よわい', 'ふつう', 'つよい'], unit: '残った札',
     options: [{ key: 'slow', name: 'ゆっくり考える', tag: '20秒', def: false, desc: 'ダウトと言える時間を、7秒から20秒にのばします。' }],
     board(x) {
       const S = x.S, m = S.sum, f = fresh(x), n = f ? m.n : S.pile.length, call = S.ph === 'call' && !f; if (S.ph === 'call' && key !== S.tn) { key = S.tn; t0 = Date.now(); }
@@ -72,8 +72,8 @@
       return x.can ? '「' + said(S) + '」の番です。' + (S.h[x.me].some((c) => E.rk(c) === S.num) ? '1枚出してください' : '持っていないので、うそをつきましょう') : n + 'の番です';
     },
     hold: (S, was) => (S.sum && (!was || !was.sum || was.sum.tn !== S.sum.tn) ? 2300 : 0), sound: (a, S, p, m, me) => (m === 'D' ? 'collect' : m[0] === 'p' ? 'place' : p === me ? 'pick' : ''), wait: (l, S) => (S.ph === 'call' ? 600 + Math.random() * 900 : 900),
-    finalHtml: (r, x, table) => (x.S.tn >= E.MAX ? '<p>30周したので、残った札の少ない順です。</p>' : '') + table(r),
-    note: (x) => (x.S.tn >= 80 ? 'あと' + Math.ceil((E.MAX - x.S.tn) / 4) + '周で終わりです。' : '') + '緑のふちは、いま出すと本当になる札です。だれが何を引き取ったかを、よく見ておきましょう。',
+    finalHtml: (r, x, table) => (x.S.tn >= E.LAPS * x.names.length ? '<p>30周したので、残った札の少ない順です。</p>' : '') + table(r),
+    note: (x) => (x.S.tn >= 20 * x.names.length ? 'あと' + Math.ceil(E.LAPS - x.S.tn / x.names.length) + '周で終わりです。' : '') + '緑のふちは、いま出すと本当になる札です。だれが何を引き取ったかを、よく見ておきましょう。',
   });
 })();
 </script>

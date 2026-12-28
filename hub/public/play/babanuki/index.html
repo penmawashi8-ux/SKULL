@@ -98,6 +98,7 @@
 
   /* ── ゲーム画面 ── */
   .hud { display: flex; gap: 6px; margin-bottom: 10px; }
+  .hud.many { display: grid; grid-template-columns: repeat(3, 1fr); }   /* 5人・6人は、3人ずつ2段 */
   .p-chip {
     flex: 1; min-width: 0; border-radius: 12px; padding: 7px 8px; border: 2px solid rgba(74, 53, 36, 0.24);
     background: rgba(74, 53, 36, 0.10); transition: all 0.25s; text-align: center;
@@ -198,33 +199,35 @@
   <p class="section-label" data-icon="gamepad">あそびかた</p>
   <div class="opt-row" id="mode-row">
     <button class="opt-btn sel" data-mode="cpu">CPUと対戦</button>
-    <button class="opt-btn" data-mode="online">オンライン対戦<br /><span style="font-size:10px;font-weight:400;">（最大4人）</span></button>
+    <button class="opt-btn" data-mode="online">オンライン対戦<br /><span style="font-size:10px;font-weight:400;">（最大6人）</span></button>
   </div>
 
   <div id="cpu-count-block">
     <p class="section-label" data-icon="cpu">CPUの人数</p>
     <div class="opt-row" id="cpu-count-row">
-      <button class="opt-btn" data-cpus="1">CPU 1人</button>
-      <button class="opt-btn" data-cpus="2">CPU 2人</button>
-      <button class="opt-btn sel" data-cpus="3">CPU 3人</button>
+      <button class="opt-btn" data-cpus="1">1人</button>
+      <button class="opt-btn" data-cpus="2">2人</button>
+      <button class="opt-btn sel" data-cpus="3">3人</button>
+      <button class="opt-btn" data-cpus="4">4人</button>
+      <button class="opt-btn" data-cpus="5">5人</button>
     </div>
   </div>
 
   <div id="online-block" class="hidden">
     <p class="section-label" data-icon="globe">オンライン対戦</p>
     <div class="online-box">
-      <button class="join-btn" id="quick-btn" style="width:100%;padding:14px;" data-icon="dice">野良マッチで対戦相手を探す（2〜4人）</button>
+      <button class="join-btn" id="quick-btn" style="width:100%;padding:14px;" data-icon="dice">野良マッチで対戦相手を探す（2〜6人）</button>
       <input class="code-input" id="quick-pass" maxlength="12" placeholder="あいことば（任意）" autocomplete="off" style="letter-spacing:normal;font-size:13px;" />
-      <p class="online-note" style="margin:0;">あいことば無しなら誰とでも、入れると同じあいことばの人とだけマッチします。最初に待ち始めた人が部屋の主になり、1人目が来てから20秒のあいだに集まったぶんで始まります（最大4人）。</p>
+      <p class="online-note" style="margin:0;">あいことば無しなら誰とでも、入れると同じあいことばの人とだけマッチします。最初に待ち始めた人が部屋の主になり、1人目が来てから20秒のあいだに集まったぶんで始まります（最大6人）。</p>
       <div style="height:1px;background:rgba(74, 53, 36, 0.24);margin:4px 0;"></div>
-      <button class="join-btn" id="host-btn" style="width:100%;padding:14px;" data-icon="key">部屋を作って友達を招待する（2〜4人）</button>
+      <button class="join-btn" id="host-btn" style="width:100%;padding:14px;" data-icon="key">部屋を作って友達を招待する（2〜6人）</button>
       <div class="join-row">
         <input class="code-input" id="join-code" maxlength="4" inputmode="numeric" pattern="[0-9]*" placeholder="数字4ケタ" autocomplete="off" />
         <button class="join-btn" id="join-btn">参加する</button>
       </div>
       <div class="online-status hidden" id="online-status"></div>
       <p class="online-note">
-        部屋を作ると数字4ケタの部屋コードが表示されます。友達が集まったら（最大4人）ホストが開始ボタンで対戦スタート。
+        部屋を作ると数字4ケタの部屋コードが表示されます。友達が集まったら（最大6人）ホストが開始ボタンで対戦スタート。
         ローカルルールの設定は部屋を作った側のものが適用されます。
         ※P2P通信のため、一部のネットワーク環境では接続できないことがあります。
       </p>
@@ -321,7 +324,7 @@
   const JOKER1 = 52, JOKER2 = 53;
   const SUITS = ['♠', '♥', '♦', '♣'];
   const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
-  const MAX_ONLINE = 4;
+  const MAX_ONLINE = 6;
 
   const $ = id => document.getElementById(id);
 
@@ -488,17 +491,21 @@
     }
     realJoker = settings.fake ? (rng() < 0.5 ? JOKER1 : JOKER2) : JOKER1;
 
+    // 5人・6人では、始める人のとなりの負けがとても少ない（記事 babanuki-seat-simulation の計算）。
+    // いつも同じ席が得をしないように、始める人をくじで決める
+    const first = playerCount > 4 ? Math.floor(rng() * playerCount) : 0;
     hands = Array.from({ length: playerCount }, () => []);
-    deck.forEach((c, k) => hands[k % playerCount].push(c));
+    deck.forEach((c, k) => hands[(first + k) % playerCount].push(c));
     // 最初に全員ペアを捨てる
     hands = hands.map(dropPairs);
     hands.forEach(shuffleHand);
 
     finishedOrder = [];
-    current = 0;
+    current = first;
     gameOver = false;
     busy = false;
     remoteQueue = [];
+    gone = new Set();
 
     // 配った直後に手札が空の人は即あがり
     for (let i = 0; i < playerCount; i++) if (!alive(i)) finishedOrder.push(i);
@@ -516,6 +523,7 @@
   function buildHud() {
     const hud = $('hud');
     hud.innerHTML = '';
+    hud.classList.toggle('many', playerCount > 4);
     for (let p = 0; p < playerCount; p++) {
       const chip = document.createElement('div');
       chip.className = 'p-chip';
@@ -585,7 +593,7 @@
 
   function startTurn() {
     if (gameOver) return;
-    awaitingDraw = true;
+    awaitingDraw = true; turnAt = Date.now();
     busy = false;
     setBanner(turnPrompt(), '');
     renderAll();
@@ -594,7 +602,7 @@
         if (!awaitingDraw || gameOver || !isBot(current)) return;
         const victim = victimOf(current);
         if (victim < 0) return;
-        const i = Math.floor(rng() * hands[victim].length);
+        const i = Math.floor((isOnline() ? Math.random : rng)() * hands[victim].length);   // オンラインで共有の乱数を使うと、切り直しの並びが画面ごとに変わる
         if (isOnline() && isMe(current)) sendMsg({ t: 'draw', i });
         doDraw(current, i);
       }, AUTOPLAY ? 220 : 950);
@@ -768,10 +776,13 @@
     if (d.t === 'left') remoteQueue.push({ t: 'left', p: d.p });
   }
 
-  // ババ抜きは全員の手札が絡むため、途中退出したらゲーム終了にする
+  // 途中で抜けた人の席は、部屋を作った人の画面が代わりに引き続ける（全員の手札が絡むので、外せない）。
+  // 自分だけになったら終わりにする
+  let gone = new Set(), turnAt = 0;
+  function guestLeft(p) { remoteQueue.push({ t: 'left', p }); if (!net.activeGuests().length) markLeft(); }
   function markLeft() {
     if (gameOver) return;
-    showDisconnected('プレイヤーが退出したため、このゲームは終了します。');
+    showDisconnected('ほかの人がみんな退出しました。');
   }
 
   function hostRoom() {
@@ -784,8 +795,8 @@
       onGuestJoin() { renderLobby(net.code); },
       onGuestLeave(gi) {
         if ($('game').classList.contains('hidden')) { renderLobby(net.code); return; }
-        net.broadcast({ t: 'left', p: playerOfGuest[gi] });
-        markLeft();
+        const p = playerOfGuest[gi];
+        if (p !== undefined) { net.broadcast({ t: 'left', p }); guestLeft(p); }
       },
       onGuestData(gi, d) {
         if (!d || typeof d !== 'object') return;
@@ -920,7 +931,7 @@
           return;
         }
         const p = playerOfGuest[gi];
-        if (p !== undefined) { net.broadcast({ t: 'left', p }); markLeft(p); }
+        if (p !== undefined) { net.broadcast({ t: 'left', p }); guestLeft(p); }
       },
       onGuestData(gi, d) {
         if (!d || typeof d !== 'object') return;
@@ -943,9 +954,13 @@
   setInterval(() => {
     if (!isOnline() || gameOver) return;
     if ($('game').classList.contains('hidden')) return;
+    if (net && net.isHost && awaitingDraw && !busy && gone.has(current) && Date.now() - turnAt > 900) {
+      const p = current, i = Math.floor(Math.random() * hands[victimOf(p)].length);
+      net.broadcast({ t: 'draw', i, p }); doDraw(p, i); return;
+    }
     if (!remoteQueue.length) return;
     const m = remoteQueue[0];
-    if (m.t === 'left') { remoteQueue.shift(); markLeft(); return; }
+    if (m.t === 'left') { remoteQueue.shift(); if (!gone.has(m.p) && names[m.p]) { gone.add(m.p); names[m.p] += '（CPU）'; buildHud(); renderAll(); } return; }
     if (busy) return;
     if (m.t === 'draw' && awaitingDraw && current === m.p) { remoteQueue.shift(); doDraw(m.p, m.i); }
   }, 120);

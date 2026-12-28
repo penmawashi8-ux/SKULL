@@ -516,7 +516,7 @@
   };
   // ── 開始 ──
   function startGame(opts) {
-    leftCount = 0;
+    leftCount = 0; gone = new Set();
     timers.stop(); // 前の対局の「結果を出す」などの予約が、新しい盤に出てこないように
     const seed = opts && opts.seed !== undefined ? opts.seed
       : parseInt(urlParams.get('seed') || '', 10) || Math.floor(Math.random() * 2 ** 31);
@@ -1215,6 +1215,17 @@
     if (d.t === 'left' && typeof d.p === 'number') remoteQueue.push({ t: 'left', p: d.p });
   }
 
+  // だれかが抜けたとき。すぐに外すと、ほかの人の手と前後して、画面ごとに局面が食いちがう。
+  // 抜けたことだけ先に見せて、その人の番が来たときに、どの画面でも同じ局面で外す
+  let gone = new Set();
+  function guestLeft(p) {
+    if (gameOver) return;
+    remoteQueue.push({ t: 'left', p });
+    if (net.activeGuests().length) return;
+    for (const q of Object.values(playerOfGuest)) markLeft(q);   // 自分だけになったら、待たずに終わる
+    if (!gameOver) showDisconnected('ほかの人がみんな退出しました。');
+  }
+
   let leftCount = 0; // 退出した人の数（startGame で0に戻す）
   function markLeft(p) {
     if (gameOver || p < 0 || p >= playerCount || busted[p]) return;
@@ -1249,7 +1260,7 @@
       onGuestLeave(gi) {
         if ($('game').classList.contains('hidden')) { renderLobby(net.code); return; }
         const p = playerOfGuest[gi];
-        if (p !== undefined) { net.broadcast({ t: 'left', p }); markLeft(p); }
+        if (p !== undefined) { net.broadcast({ t: 'left', p }); guestLeft(p); }
       },
       onGuestData(gi, d) {
         if (!d || typeof d !== 'object') return;
@@ -1384,7 +1395,7 @@
           return;
         }
         const p = playerOfGuest[gi];
-        if (p !== undefined) { net.broadcast({ t: 'left', p }); markLeft(p); }
+        if (p !== undefined) { net.broadcast({ t: 'left', p }); guestLeft(p); }
       },
       onGuestData(gi, d) {
         if (!d || typeof d !== 'object') return;
@@ -1407,9 +1418,10 @@
   setInterval(() => {
     if (!isOnline() || gameOver) return;
     if ($('game').classList.contains('hidden')) return;
+    if (!busy && awaitingMove && gone.has(current)) { const p = current; gone.delete(p); markLeft(p); return; }
     if (!remoteQueue.length) return;
     const m = remoteQueue[0];
-    if (m.t === 'left') { remoteQueue.shift(); markLeft(m.p); return; }
+    if (m.t === 'left') { remoteQueue.shift(); gone.add(m.p); setBanner(names[m.p] + 'が退出しました', ''); return; }
     if (busy) return;
     if (m.t === 'move' && awaitingMove && current === m.p) { remoteQueue.shift(); applyMove(m.p, m); return; }
     if (m.t === 'pass' && awaitingMove && current === m.p) { remoteQueue.shift(); doPass(m.p); return; }

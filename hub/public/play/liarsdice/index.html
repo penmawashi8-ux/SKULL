@@ -21,7 +21,7 @@
 <p class="goal">さいころをかくして、<b>全員のさいころの中にいくつあるか</b>を言い合います。最後までさいころが残った人の勝ちです。</p>
   <h3>すすめかた</h3>
   <ol>
-    <li>4人が5個ずつ、さいころをふります。見えるのは自分のぶんだけです。</li>
+    <li>全員が5個ずつ、さいころをふります。見えるのは自分のぶんだけです。</li>
     <li>順番に「<b>4の目が、全部で5個以上ある</b>」のように宣言します。</li>
     <li>次の人は、<b>個数をふやす</b>か、同じ個数で<b>目を大きくする</b>か、「<b>うそだ！</b>」と言うかを選びます。</li>
     <li>「うそだ！」で、全員のさいころを開きます。宣言した数だけ<b>無ければ宣言した人</b>が、<b>あれば疑った人</b>が、さいころを1個失います。</li>
@@ -33,7 +33,7 @@
   </ul>
   <h3>めやす</h3>
   <ul>
-    <li>1をふくめると、どの目も平均して<b>全体の3分の1</b>あります。20個なら、7個くらいです。</li>
+    <li>1をふくめると、どの目も平均して<b>全体の3分の1</b>あります。4人の20個なら7個くらい、6人の30個なら10個くらいです。</li>
   </ul>
 </template>
 
@@ -49,7 +49,7 @@
   'use strict';
   const E = window.LiarsDice;
   const esc = (t) => String(t).replace(/[&<>"]/g, ''), RK = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'], SN = ['スペード', 'ハート', 'ダイヤ', 'クラブ'], ico = (x, s) => '<i class="su s' + s + '">' + x.suitSvg(s) + '</i>';
-  const on = (x, p) => (x.phase === 'play' && !x.holding && E.actors(x.S).includes(p) ? ' on' : ''), others = (x) => Array.from({ length: E.n - 1 }, (_, i) => (x.me + i + 1) % E.n);
+  const on = (x, p) => (x.phase === 'play' && !x.holding && E.actors(x.S).includes(p) ? ' on' : ''), others = (x) => x.names.slice(1).map((_, i) => (x.me + i + 1) % x.names.length);
   let q = 1, f = 2, k0 = '';
   const DOT = { 1: [[10, 10]], 2: [[5.500, 5.500], [14.500, 14.500]], 3: [[5.500, 5.500], [10, 10], [14.500, 14.500]], 4: [[5.500, 5.500], [14.500, 5.500], [5.500, 14.500], [14.500, 14.500]], 5: [[5.500, 5.500], [14.500, 5.500], [10, 10], [5.500, 14.500], [14.500, 14.500]], 6: [[5.500, 5], [14.500, 5], [5.500, 10], [14.500, 10], [5.500, 15], [14.500, 15]] };
   const die = (v, c) => '<svg class="die ' + (c || '') + '" viewBox="0 0 20 20" aria-label="' + (v || 'かくれたさいころ') + '"><rect x="1" y="1" width="18" height="18" rx="4"/>' + (v ? DOT[v].map(([x, y]) => '<circle cx="' + x + '" cy="' + y + '" r="' + (v === 1 ? 3 : 1.900) + '"' + (v === 1 ? ' fill="#c1352f"' : '') + '/>').join('') : '<text x="10" y="14.500" text-anchor="middle">?</text>') + '</svg>';
@@ -58,9 +58,9 @@
   const kind = (x) => { const m = x.S.sum; return DIEN[m.bid[1]] + 'は' + m.c + '個。' + (m.lie ? x.names[m.who] + 'のうそでした' : '宣言は本当でした'); };
   const fix = (S) => { const k = S.deal + ':' + S.log.length; if (k === k0) return; k0 = k; if (!S.bid) { q = Math.max(1, Math.ceil(E.total(S) / 4)); f = 2; } else if (S.bid[1] < 6) { q = S.bid[0]; f = S.bid[1] + 1; } else { q = Math.min(E.total(S), S.bid[0] + 1); f = 2; } };
   BGCards({
-    id: 'liarsdice', en: "Liar's Dice", title: 'ライアーズダイス', sub: '「4の目が、全部で7個ある」。それは本当？ さいころの心理戦です。<br />4人で遊びます。足りない席にはCPUが入ります。',
-    engine: E, levels: ['よわい', 'ふつう', 'つよい'], unit: '残ったさいころ',
-    options: [{ key: 'few', name: '1人3個ずつ', tag: '短い勝負', def: false, desc: 'さいころを5個ではなく3個ずつで始めます。' }, { key: 'plain', name: '1を特別にしない', tag: 'シンプル', def: false, desc: '1の目を、なんの目にでもなる目として数えません。' }],
+    id: 'liarsdice', en: "Liar's Dice", title: 'ライアーズダイス', sub: '「4の目が、全部で7個ある」。それは本当？ さいころの心理戦です。<br />4〜6人で遊びます。足りない席にはCPUが入ります。',
+    engine: E, seats: [4, 5, 6], levels: ['よわい', 'ふつう', 'つよい'], unit: '残ったさいころ',
+    options: [{ key: 'few', name: '1人3個ずつ', tag: '短い勝負', def: false, desc: 'さいころを5個ではなく3個ずつで始めます。5人や6人で、早く終わらせたいときにもおすすめです。' }, { key: 'plain', name: '1を特別にしない', tag: 'シンプル', def: false, desc: '1の目を、なんの目にでもなる目として数えません。' }],
     board(x) {
       const S = x.S; if (x.can) fix(S); const pick = x.can && S.ph === 'play';
       return '<div class="fr">' + others(x).map((p) => seat(x, p)).join('') + '</div><div class="now">' + (S.bid ? '<small>' + esc(x.names[S.who]) + 'の宣言</small>' + bid(S.bid) : '<span>最初の宣言を待っています</span>') + (open(S) ? '<p>' + kind(x) + '</p>' : '<small>さいころは全部で ' + E.total(S) + '個</small>') + '</div>' + seat(x, x.me) + (pick ? '<div class="pk"><div class="fs">' + [1, 2, 3, 4, 5, 6].map((v) => '<button data-k="f' + v + '" class="' + (v === f ? 'sel' : '') + '" aria-label="' + v + 'の目">' + die(v) + '</button>').join('') + '</div><div class="qs"><button class="ctl-btn" data-k="q-" aria-label="個数を減らす">−</button><b>' + q + '個以上</b><button class="ctl-btn" data-k="q+" aria-label="個数をふやす">＋</button></div></div>' : '');

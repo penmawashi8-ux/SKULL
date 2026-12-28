@@ -843,7 +843,7 @@
     if (made) boardEvents = made; else makeBoardEvents();
     positions = new Array(playerCount).fill(0);
     rests = new Array(playerCount).fill(0);
-    disconnected = new Array(playerCount).fill(false);
+    disconnected = new Array(playerCount).fill(false); gone = new Set();
     current = 0;
     extraPending = false;
     awaitingPick = null;
@@ -921,7 +921,7 @@
     for (let p = 0; p < playerCount; p++) {
       const el = $('pos-' + p);
       if (!el) continue;
-      el.textContent = disconnected[p] ? '切断'
+      el.textContent = disconnected[p] || gone.has(p) ? '切断'
         : positions[p] >= GOAL ? 'ゴール！'
         : rests[p] > 0 ? '' + positions[p] + 'マス'
         : positions[p] + 'マス';
@@ -1263,6 +1263,16 @@
     startGame({ seed: d.seed, count: d.count, you: d.you, dossun: d.dossun, free: d.free, board: d.board });
   }
 
+  // だれかが抜けたとき。すぐに外すと、ほかの人の手と前後して、画面ごとに局面が食いちがう。
+  // 抜けたことだけ先に見せて、その人の番が来たときに、どの画面でも同じ局面で外す
+  let gone = new Set();
+  function guestLeft(p) {
+    if (gameOver) return;
+    remoteQueue.push({ t: 'left', p });
+    if (net.activeGuests().length) return;
+    for (const q of Object.values(playerOfGuest)) markLeft(q);   // 自分だけになったら、待たずに終わる
+  }
+
   function markLeft(p) {
     if (p < 0 || p >= playerCount || disconnected[p]) return;
     disconnected[p] = true;
@@ -1292,7 +1302,7 @@
         const p = playerOfGuest[gi];
         if (p !== undefined) {
           net.broadcast({ t: 'left', p });
-          markLeft(p);
+          guestLeft(p);
         }
       },
       onGuestData(gi, d) {
@@ -1436,7 +1446,7 @@
           return;
         }
         const p = playerOfGuest[gi];
-        if (p !== undefined) { net.broadcast({ t: 'left', p }); markLeft(p); }
+        if (p !== undefined) { net.broadcast({ t: 'left', p }); guestLeft(p); }
       },
       onGuestData(gi, d) {
         if (!d || typeof d !== 'object') return;
@@ -1460,9 +1470,10 @@
   setInterval(() => {
     if (!isOnline() || gameOver) return;
     if ($('game').classList.contains('hidden')) return;
+    if (!busy && (awaitingRoll || awaitingPick) && gone.has(current)) { const p = current; gone.delete(p); markLeft(p); return; }
     if (!remoteQueue.length) return;
     const m = remoteQueue[0];
-    if (m.t === 'left') { remoteQueue.shift(); markLeft(m.p); return; }
+    if (m.t === 'left') { remoteQueue.shift(); gone.add(m.p); renderHud(); return; }
     if (m.t === 'roll') {
       if (awaitingRoll && !busy && current === m.p && m.p !== myIndex) {
         remoteQueue.shift();
@@ -1531,7 +1542,7 @@
       boardEvents = cleanBoard(s.boardEvents, N);
       positions = s.positions.slice();
       rests = (s.rests || []).slice();
-      disconnected = new Array(playerCount).fill(false);
+      disconnected = new Array(playerCount).fill(false); gone = new Set();
       extraPending = false;
       awaitingPick = null;
       odaiNote = '';

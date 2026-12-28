@@ -5,7 +5,7 @@
 // 参加した人は「出したい」と伝えるだけなので、同時に出しても、全員の画面が同じ順番になる。
 //
 // engine（E）が持つもの。局面 S は JSON にできる値。p は席（0〜n-1）、-1 は自動で進む手。
-//   n                    席の数
+//   n                    席の数（g.seats に [4, 5, 6] などを書くと、メニューで選べる。選んだ数は opt.n に入る）
 //   start(opt) → S       opt.seed と設定から、最初の局面
 //   actors(S) → [p]      いま動ける席
 //   ok(S, p, m) → bool   その手が指せるか
@@ -58,6 +58,7 @@
   </div>
   <p class="section-label" data-icon="cpu">CPUの強さ</p>
   <div class="opt-row" id="level-row">${g.levels.map((t, i) => btn('level', i + 1, t, i === 1)).join('')}</div>
+  ${g.seats ? '<p class="section-label" data-icon="cpu">遊ぶ人数（あなたをふくむ）</p><div class="opt-row" id="seat-row">' + g.seats.map((n) => btn('seat', n, n + '人', n === g.engine.n)).join('') + '</div>' : ''}
   ${toggles ? '<p class="section-label" data-icon="target">設定</p>' + toggles : ''}
   <button class="start-btn" id="start-btn" data-icon="play:17"><span>ゲームスタート</span></button>
   <a class="home-link" href="/" target="_top">← ボドゲ広場へもどる</a>
@@ -85,7 +86,8 @@
   }
 
   global.BGCards = function (g) {
-    const E = g.engine, N = E.n, MAX = g.maxPlayers || N; g.options = g.options || []; page(g, MAX);
+    const E = g.engine, MAX = g.seats ? Math.max(...g.seats) : g.maxPlayers || E.n, count = (o) => (g.seats && g.seats.includes(o.n) ? o.n : E.n); let N = E.n, seatN = E.n;   // N：いまの対局の席の数。人数を選べないゲームでは、いつも E.n
+    g.options = g.options || []; page(g, MAX);
     const sfx = (n, a) => { try { bgSfx.play(n, a); } catch (e) { /* 音が出ないだけ */ } };
     let set = {}, opt = {}, log = [], S = null, me = 0, mode = 'cpu', level = 2, phase = 'menu', epoch = 0, net = null, over = null;
     let sel = [], queue = [], holding = false, holdT = 0, sent = false, cpuT = 0, autoT = 0, idleT = 0, summed = false, auth = null, liveAt = 0, winK = null, winAt = 0;   // auth: 部屋の主が決めた最新の局面（画面の S は、見せる間のぶん遅れる）
@@ -159,23 +161,24 @@
 
     /* ── 開始 ── */
     function begin(o, mySeat, kinds) {
-      epoch++; for (const t of [cpuT, autoT, holdT, idleT]) clearTimeout(t); opt = o; me = mySeat; seats = kinds; let k = 0;
+      epoch++; for (const t of [cpuT, autoT, holdT, idleT]) clearTimeout(t); opt = o; N = count(o); me = mySeat; seats = kinds; let k = 0;
       names = kinds.map((x, p) => (p === mySeat ? 'あなた' : x === 'cpu' ? 'CPU' + (kinds.filter((y) => y === 'cpu').length > 1 ? ' ' + 'ABCDE'[k++] : '') : MAX > 2 ? 'プレイヤー' + (kinds.slice(0, p + 1).filter((y) => y !== 'cpu').length) : '相手'));
       log = []; queue = []; sel = []; holding = false; sent = false; summed = false; over = null; later = null; S = auth = E.start(opt); liveAt = 0; winK = null; phase = 'play';
       for (const i of ['overlay', 'sum-ov', 'menu']) $(i).classList.add('hidden'); $('game').classList.remove('hidden'); sfx('deal'); after();
     }
-    const newOpt = () => { const o = { seed: Math.floor(Math.random() * 2 ** 31) }; for (const x of g.options) o[x.key] = set[x.key]; return o; };
-    function localStart() { begin(newOpt(), 0, Array.from({ length: N }, (_, p) => (p ? 'cpu' : 'me'))); }
+    const newOpt = () => { const o = { seed: Math.floor(Math.random() * 2 ** 31) }; for (const x of g.options) o[x.key] = set[x.key]; if (g.seats) o.n = seatN; return o; };
+    function localStart() { const o = newOpt(); begin(o, 0, Array.from({ length: count(o) }, (_, p) => (p ? 'cpu' : 'me'))); }
     function backToMenu() {
       epoch++; for (const t of [cpuT, autoT, holdT, idleT]) clearTimeout(t); clearQuick(); phase = 'menu'; queue = []; holding = false; later = null; if (net) { try { net.close(); } catch (e) { /* noop */ } net = null; }
       for (const i of ['overlay', 'sum-ov', 'game', 'online-status']) $(i).classList.add('hidden'); $('menu').classList.remove('hidden'); resume.clear();
     }
     function syncMenu() {
-      for (const [r, a, v] of [['mode-row', 'mode', mode], ['level-row', 'level', String(level)]]) [...$(r).children].forEach((x) => x.classList.toggle('sel', x.dataset[a] === v));
+      for (const [r, a, v] of [['mode-row', 'mode', mode], ['level-row', 'level', String(level)]].concat(g.seats ? [['seat-row', 'seat', String(seatN)]] : [])) [...$(r).children].forEach((x) => x.classList.toggle('sel', x.dataset[a] === v));
       document.querySelectorAll('[data-opt]').forEach((b) => b.classList.toggle('on', set[b.dataset.opt])); $('online-block').classList.toggle('hidden', !online()); $('start-btn').classList.toggle('hidden', online());
     }
     $('mode-row').addEventListener('click', (e) => { const b = e.target.closest('[data-mode]'); if (b) { mode = b.dataset.mode; syncMenu(); sfx('pick'); } });
     $('level-row').addEventListener('click', (e) => { const b = e.target.closest('[data-level]'); if (b) { level = +b.dataset.level; syncMenu(); sfx('pick'); } });
+    if (g.seats) $('seat-row').addEventListener('click', (e) => { const b = e.target.closest('[data-seat]'); if (b) { seatN = +b.dataset.seat; syncMenu(); sfx('pick'); } });
     document.querySelectorAll('[data-opt]').forEach((b) => b.addEventListener('click', () => { set[b.dataset.opt] = !set[b.dataset.opt]; syncMenu(); sfx('pick'); }));
     $('start-btn').addEventListener('click', localStart); $('menu-btn').addEventListener('click', backToMenu); $('quit-btn').addEventListener('click', backToMenu);
     $('retry-btn').addEventListener('click', () => { if (!online()) { localStart(); return; } if (boss() && net && net.activeGuests().length) startRoom(); else backToMenu(); });
@@ -197,7 +200,8 @@
     }
     function startRoom() {
       if (!net || !net.isHost) return; const gs = net.activeGuests(); if (!gs.length) return; clearQuick(); net.lock();
-      const o = newOpt(), pos = g.seatsFor ? g.seatsFor(gs.length + 1, o) : Array.from({ length: gs.length + 1 }, (_, i) => i), kinds = Array(N).fill('cpu'); seatOf = {}; pos.forEach((p) => { kinds[p] = 'net'; });
+      const o = newOpt(); if (g.seats) o.n = Math.max(seatN, gs.length + 1);   // 選んだ人数より多く集まったら、席をふやす
+      const pos = g.seatsFor ? g.seatsFor(gs.length + 1, o) : Array.from({ length: gs.length + 1 }, (_, i) => i), kinds = Array(count(o)).fill('cpu'); seatOf = {}; pos.forEach((p) => { kinds[p] = 'net'; });
       gs.forEach((gi, k) => { seatOf[gi] = pos[k + 1]; net.sendToGuest(gi, { t: 'init', opt: o, you: pos[k + 1], kinds }); });
       begin(o, pos[0], kinds.map((x, p) => (p === pos[0] ? 'me' : x)));
     }
@@ -207,7 +211,7 @@
     function onData(d) {                                      // 参加した側
       if (!d || typeof d !== 'object') return;
       if (d.t === 'init') {
-        const o = d.opt; if (!o || !Number.isInteger(o.seed) || g.options.some((x) => typeof o[x.key] !== 'boolean') || !Array.isArray(d.kinds) || d.kinds.length !== N || d.kinds[d.you] !== 'net') return;
+        const o = d.opt; if (!o || !Number.isInteger(o.seed) || (g.seats && o.n !== undefined && !g.seats.includes(o.n)) || g.options.some((x) => typeof o[x.key] !== 'boolean') || !Array.isArray(d.kinds) || d.kinds.length !== count(o) || d.kinds[d.you] !== 'net') return;
         if (phase === 'play') { later = d; return; } begin(o, d.you, d.kinds.map((x, p) => (p === d.you ? 'me' : x === 'net' ? 'net' : 'cpu'))); return;
       }
       if (phase !== 'play') return;
@@ -237,9 +241,9 @@
     const resume = BodogeResume(g.id, {
       snapshot() { return online() || phase !== 'play' || g.live ? null : { opt, set, log, level }; },
       restore(s) {
-        if (!s || !s.opt || !Number.isInteger(s.opt.seed) || !Array.isArray(s.log) || s.log.length > 5000 || !(s.level >= 1 && s.level <= g.levels.length)) return false;
+        if (!s || !s.opt || !Number.isInteger(s.opt.seed) || (g.seats && s.opt.n !== undefined && !g.seats.includes(s.opt.n)) || !Array.isArray(s.log) || s.log.length > 5000 || !(s.level >= 1 && s.level <= g.levels.length)) return false;
         let T = E.start(s.opt); for (const x of s.log) { if (!Array.isArray(x) || (x[0] >= 0 && !(E.actors(T).includes(x[0]) && E.ok(T, x[0], x[1])))) return false; T = E.apply(T, x[0], x[1]); } if (E.over(T)) return false;
-        for (const o of g.options) if (s.set && typeof s.set[o.key] === 'boolean') set[o.key] = s.set[o.key]; level = s.level | 0; mode = 'cpu'; syncMenu(); begin(s.opt, 0, Array.from({ length: N }, (_, p) => (p ? 'cpu' : 'me'))); log = s.log; S = auth = T; after(); return true;
+        for (const o of g.options) if (s.set && typeof s.set[o.key] === 'boolean') set[o.key] = s.set[o.key]; level = s.level | 0; mode = 'cpu'; syncMenu(); seatN = count(s.opt); syncMenu(); begin(s.opt, 0, Array.from({ length: seatN }, (_, p) => (p ? 'cpu' : 'me'))); log = s.log; S = auth = T; after(); return true;
       },
     });
     resume.watch();

@@ -1,21 +1,21 @@
-// ライアーズダイス（4人）のルールとCPU。1人5個のさいころを、かくしてふる
+// ライアーズダイス（4〜6人）のルールとCPU。1人5個のさいころを、かくしてふる
 // 手：'b個数-目' 宣言する、'L' うそだ！
 (function (root) {
   'use strict';
   const N = 4, clone = (S) => JSON.parse(JSON.stringify(S)), sum = (a) => a.reduce((x, y) => x + y, 0);
   function roll(S) { const r = root.BGRand(S.opt0.seed + S.deal * 7919 + 5); r(); S.d = S.n.map((k) => Array.from({ length: k }, () => 1 + Math.floor(r() * 6)).sort()); S.bid = null; S.who = -1; S.log = []; S.ph = 'play'; S.sum = null; return S; }
-  const dice = (o) => (o.few ? 3 : 5), start = (opt) => roll({ deal: 0, n: [0, 1, 2, 3].map(() => dice(opt)), out: [], turn: opt.seed % N, opt0: opt }), wild = (S, f) => f !== 1 && !S.opt0.plain;
+  const dice = (o) => (o.few ? 3 : 5), start = (opt) => roll({ deal: 0, n: Array(opt.n || N).fill(dice(opt)), out: [], turn: opt.seed % (opt.n || N), opt0: opt }), wild = (S, f) => f !== 1 && !S.opt0.plain;
   const actors = (S) => (S.ph === 'end' ? [] : [S.turn]), total = (S) => sum(S.n);
   /** 目 f（と、なんにでもなる1）が、いくつあるか */
   const count = (S, f) => S.d.reduce((a, h) => a + h.filter((x) => x === f || (wild(S, f) && x === 1)).length, 0);
   function ok(S, p, m) { if (S.ph === 'end' || p !== S.turn || typeof m !== 'string') return false; if (m === 'L') return !!S.bid; const x = /^b(\d+)-([1-6])$/.exec(m); if (!x) return false; const q = +x[1], f = +x[2]; if (q < 1 || q > total(S)) return false; return !S.bid || q > S.bid[0] || (q === S.bid[0] && f > S.bid[1]); }
-  function next(S, p) { do p = (p + 1) % N; while (!S.n[p]); return p; }
+  function next(S, p) { do p = (p + 1) % S.n.length; while (!S.n[p]); return p; }
   function apply(S0, p, m) {
     const S = clone(S0); if (p < 0) { S.deal++; return roll(S); }
     if (m !== 'L') { const x = m.slice(1).split('-').map(Number); S.bid = x; S.who = p; S.log.push([p, x[0], x[1]]); S.turn = next(S, p); return S; }
     const c = count(S, S.bid[1]), lie = c < S.bid[0], w = lie ? S.who : p; S.n[w]--; S.sum = { by: p, who: S.who, bid: S.bid, c, lie, w, gone: !S.n[w] }; if (!S.n[w]) S.out.push(w); S.ph = 'end'; S.turn = S.n[w] ? w : next(S, w); return S;                                     // 負けた人が、次の最初
   }
-  const over = (S) => (S.ph === 'end' && S.n.filter((x) => x).length === 1 ? { score: S.n, rank: S.n.map((v, p) => (v ? 0 : N - 1 - S.out.indexOf(p))) } : null), auto = (S) => (S.ph === 'end' && !over(S) ? { m: 'next', ms: 60 } : null);
+  const over = (S) => (S.ph === 'end' && S.n.filter((x) => x).length === 1 ? { score: S.n, rank: S.n.map((v, p) => (v ? 0 : S.n.length - 1 - S.out.indexOf(p))) } : null), auto = (S) => (S.ph === 'end' && !over(S) ? { m: 'next', ms: 60 } : null);
 
   /* ── CPU ── */
   /** n 個のうち k 個以上が当たる見込み（1個が当たる見込みは q） */

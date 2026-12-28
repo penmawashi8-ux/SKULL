@@ -124,6 +124,7 @@
 
   /* ── ゲーム画面 ── */
   .hud { display: flex; gap: 6px; margin-bottom: 10px; }
+  .hud.many { display: grid; grid-template-columns: repeat(3, 1fr); }   /* 5人・6人は、3人ずつ2段 */
   .p-chip {
     flex: 1; min-width: 0; border-radius: 12px; padding: 7px 8px; border: 2px solid rgba(74, 53, 36, 0.24);
     background: rgba(74, 53, 36, 0.10); transition: all 0.25s; text-align: center; cursor: pointer;
@@ -286,15 +287,17 @@
   <p class="section-label" data-icon="gamepad">あそびかた</p>
   <div class="opt-row" id="mode-row">
     <button class="opt-btn sel" data-mode="cpu">CPUと対戦</button>
-    <button class="opt-btn" data-mode="online">オンライン対戦<br /><span style="font-size:10px;font-weight:400;">（最大4人）</span></button>
+    <button class="opt-btn" data-mode="online">オンライン対戦<br /><span style="font-size:10px;font-weight:400;">（最大6人）</span></button>
   </div>
 
   <div id="cpu-count-block">
     <p class="section-label" data-icon="cpu">CPUの人数</p>
     <div class="opt-row" id="cpu-count-row">
-      <button class="opt-btn" data-cpus="1">CPU 1人</button>
-      <button class="opt-btn" data-cpus="2">CPU 2人</button>
-      <button class="opt-btn sel" data-cpus="3">CPU 3人</button>
+      <button class="opt-btn" data-cpus="1">1人</button>
+      <button class="opt-btn" data-cpus="2">2人</button>
+      <button class="opt-btn sel" data-cpus="3">3人</button>
+      <button class="opt-btn" data-cpus="4">4人</button>
+      <button class="opt-btn" data-cpus="5">5人</button>
     </div>
   </div>
 
@@ -311,18 +314,18 @@
   <div id="online-block" class="hidden">
     <p class="section-label" data-icon="globe">オンライン対戦</p>
     <div class="online-box">
-      <button class="join-btn" id="quick-btn" style="width:100%;padding:14px;" data-icon="dice">野良マッチで対戦相手を探す（2〜4人）</button>
+      <button class="join-btn" id="quick-btn" style="width:100%;padding:14px;" data-icon="dice">野良マッチで対戦相手を探す（2〜6人）</button>
       <input class="code-input" id="quick-pass" maxlength="12" placeholder="あいことば（任意）" autocomplete="off" style="letter-spacing:normal;font-size:13px;" />
-      <p class="online-note" style="margin:0;">あいことば無しなら誰とでも、入れると同じあいことばの人とだけマッチします。最初に待ち始めた人が部屋の主になり、1人目が来てから20秒のあいだに集まったぶんで始まります（最大4人）。</p>
+      <p class="online-note" style="margin:0;">あいことば無しなら誰とでも、入れると同じあいことばの人とだけマッチします。最初に待ち始めた人が部屋の主になり、1人目が来てから20秒のあいだに集まったぶんで始まります（最大6人）。</p>
       <div style="height:1px;background:rgba(74, 53, 36, 0.24);margin:4px 0;"></div>
-      <button class="join-btn" id="host-btn" style="width:100%;padding:14px;" data-icon="key">部屋を作って友達を招待する（2〜4人）</button>
+      <button class="join-btn" id="host-btn" style="width:100%;padding:14px;" data-icon="key">部屋を作って友達を招待する（2〜6人）</button>
       <div class="join-row">
         <input class="code-input" id="join-code" maxlength="4" inputmode="numeric" pattern="[0-9]*" placeholder="数字4ケタ" autocomplete="off" />
         <button class="join-btn" id="join-btn">参加する</button>
       </div>
       <div class="online-status hidden" id="online-status"></div>
       <p class="online-note">
-        部屋を作ると数字4ケタの部屋コードが表示されます。友達が集まったら（最大4人）ホストが開始ボタンで対戦スタート。
+        部屋を作ると数字4ケタの部屋コードが表示されます。友達が集まったら（最大6人）ホストが開始ボタンで対戦スタート。
         ローカルルールの設定は部屋を作った側のものが全員に適用されます。
         ※P2P通信のため、一部のネットワーク環境では接続できないことがあります。
       </p>
@@ -457,11 +460,13 @@
   };
   const SPADE3 = 0;  // ♠3のカードid
   const DIA3 = 26;   // ♦3のカードid（始まりの人を決める札）
-  const MAX_ONLINE = 4;
+  const MAX_ONLINE = 6;
   const TITLES = {
     2: ['大富豪', '大貧民'],
     3: ['大富豪', '平民', '大貧民'],
     4: ['大富豪', '富豪', '貧民', '大貧民'],
+    5: ['大富豪', '富豪', '平民', '貧民', '大貧民'],
+    6: ['大富豪', '富豪', '平民', '平民', '貧民', '大貧民'],
   };
 
   const $ = id => document.getElementById(id);
@@ -1057,7 +1062,7 @@
     finishedOrder = [];
     foulOrder = [];
     demotedOrder = [];
-    disconnected = new Array(playerCount).fill(false);
+    disconnected = new Array(playerCount).fill(false); gone = new Set();
     pending = null;
     stopWindow = null;
     selected = new Set();
@@ -1082,6 +1087,7 @@
   function buildHud() {
     const hud = $('hud');
     hud.innerHTML = '';
+    hud.classList.toggle('many', playerCount > 4);
     for (let p = 0; p < playerCount; p++) {
       const chip = document.createElement('div');
       chip.className = 'p-chip';
@@ -1097,7 +1103,7 @@
       const fin = finishedOrder.indexOf(p);
       chip.innerHTML =
         '<p class="p-name">' + names[p] + '</p>' +
-        '<p class="p-cards">' + (disconnected[p] ? '切断'
+        '<p class="p-cards">' + (disconnected[p] || (gone.has(p) && active(p)) ? '切断'
           : foulOrder.includes(p) ? '反則'
           : demotedOrder.includes(p) ? '都落ち'
           : fin >= 0 ? '' + (fin + 1) + '位'
@@ -2093,15 +2099,18 @@
     return cands[0];
   }
 
+  // オンラインでは、共有の乱数（スチールで抜く札を決める）を減らさない
+  const pickRnd = () => (isOnline() ? Math.random() : rng());
+
   /** ふつう。半分は最善手、半分は適当に選ぶ。
    *  ただしジョーカーは、他に出せる役があるうちは使わない
    *  （序盤に3へジョーカーを切るような、壊れて見える手を避ける）。 */
   function cpuNormal(cands) {
     sortFor(cands, 2);
-    if (rng() < 0.5) return cands[0];
+    if (pickRnd() < 0.5) return cands[0];
     const ok = cands.filter(c => !c.some(isJoker));
     const pool = ok.length ? ok : cands;
-    return pool[Math.floor(rng() * pool.length)];
+    return pool[Math.floor(pickRnd() * pool.length)];
   }
 
   function cpuMove() {
@@ -2112,7 +2121,7 @@
     const cands = cpuCandidates();
     if (cands.length) {
       // よわいは、出せる役からでたらめに選ぶ（反則あがりは cpuCandidates が外している）
-      const play = settings.level <= 1 ? cands[Math.floor(rng() * cands.length)]
+      const play = settings.level <= 1 ? cands[Math.floor(pickRnd() * cands.length)]
         : settings.level >= 3 ? cpuBest(cands) : cpuNormal(cands);
       if (isOnline() && isMe(current)) sendMsg({ t: 'play', cards: play });
       doPlay(current, play);
@@ -2224,7 +2233,7 @@
     const order = finishedOrder.filter(p => !disconnected[p])
       .concat(demotedOrder.filter(p => !disconnected[p]))
       .concat(foulOrder.filter(p => !disconnected[p]));
-    const titles = TITLES[Math.min(4, Math.max(2, order.length))] || TITLES[4];
+    const titles = TITLES[Math.min(6, Math.max(2, order.length))] || TITLES[4];
     const lines = order.map((p, k) =>
       (k === 0 ? '' : k === 1 ? '' : k === 2 ? '' : '　') +
       ' ' + (titles[k] || (k + 1) + '位') + '　' + names[p] +
@@ -2354,6 +2363,17 @@
     if (d.t === 'left' && typeof d.p === 'number') remoteQueue.push({ t: 'left', p: d.p });
   }
 
+  // だれかが抜けたとき。すぐに外すと、ほかの人の手と前後して、画面ごとに局面が食いちがう。
+  // 抜けたことだけ先に見せて、その人の番が来たときに、どの画面でも同じ局面で外す
+  let gone = new Set();
+  function guestLeft(p) {
+    if (gameOver) return;
+    remoteQueue.push({ t: 'left', p });
+    if (net.activeGuests().length) return;
+    for (const q of Object.values(playerOfGuest)) markLeft(q);   // 自分だけになったら、待たずに終わる
+    if (!gameOver) showDisconnected('ほかの人がみんな退出しました。');
+  }
+
   function markLeft(p) {
     if (p < 0 || p >= playerCount || disconnected[p]) return;
     disconnected[p] = true;
@@ -2374,7 +2394,7 @@
     if (current === p && !busy) { current = nextActive(p); startTurn(); }
   }
 
-  // ── ルーム部屋（2〜4人） ──
+  // ── ルーム部屋（2〜6人） ──
   function hostRoom() {
     if (net) net.close();
     onlineKind = 'room';
@@ -2386,7 +2406,7 @@
       onGuestLeave(gi) {
         if ($('game').classList.contains('hidden')) { renderLobby(net.code); return; }
         const p = playerOfGuest[gi];
-        if (p !== undefined) { net.broadcast({ t: 'left', p }); markLeft(p); }
+        if (p !== undefined) { net.broadcast({ t: 'left', p }); guestLeft(p); }
       },
       onGuestData(gi, d) {
         if (!d || typeof d !== 'object') return;
@@ -2521,7 +2541,7 @@
           return;
         }
         const p = playerOfGuest[gi];
-        if (p !== undefined) { net.broadcast({ t: 'left', p }); markLeft(p); }
+        if (p !== undefined) { net.broadcast({ t: 'left', p }); guestLeft(p); }
       },
       onGuestData(gi, d) {
         if (!d || typeof d !== 'object') return;
@@ -2545,9 +2565,10 @@
   setInterval(() => {
     if (!isOnline() || gameOver) return;
     if ($('game').classList.contains('hidden')) return;
+    if (!busy && gone.has(current)) { const p = current; gone.delete(p); markLeft(p); return; }
     if (!remoteQueue.length) return;
     const m = remoteQueue[0];
-    if (m.t === 'left') { remoteQueue.shift(); markLeft(m.p); return; }
+    if (m.t === 'left') { remoteQueue.shift(); gone.add(m.p); renderAll(); return; }
     if (busy) return;
     if (m.t === 'play' && current === m.p && !pending) { remoteQueue.shift(); doPlay(m.p, m.cards); return; }
     if (m.t === 'pass' && current === m.p && !pending) { remoteQueue.shift(); doPass(m.p); return; }
@@ -2646,7 +2667,7 @@
       finishedOrder = (s.finishedOrder || []).slice();
       foulOrder = (s.foulOrder || []).slice();
       demotedOrder = (s.demotedOrder || []).slice();
-      disconnected = new Array(playerCount).fill(false);
+      disconnected = new Array(playerCount).fill(false); gone = new Set();
       session = s.session || null;
       // 途中の受付（貢ぎ・4止めなど）は保存していないので、無い状態から始める
       pending = null;
