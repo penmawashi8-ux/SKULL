@@ -102,6 +102,7 @@
 
   /* ── ゲーム画面 ── */
   .hud { display: flex; gap: 6px; margin-bottom: 10px; }
+  .hud.many { display: grid; grid-template-columns: repeat(3, 1fr); }   /* 5人・6人は、3人ずつ2段 */
   .p-chip {
     flex: 1; min-width: 0; border-radius: 12px; padding: 7px 8px; border: 2px solid rgba(74, 53, 36, 0.24);
     background: rgba(74, 53, 36, 0.10); transition: all 0.25s; text-align: center;
@@ -225,15 +226,17 @@
   <p class="section-label" data-icon="gamepad">あそびかた</p>
   <div class="opt-row" id="mode-row">
     <button class="opt-btn sel" data-mode="cpu">CPUと対戦</button>
-    <button class="opt-btn" data-mode="online">オンライン対戦<br /><span style="font-size:10px;font-weight:400;">（最大4人）</span></button>
+    <button class="opt-btn" data-mode="online">オンライン対戦<br /><span style="font-size:10px;font-weight:400;">（最大6人）</span></button>
   </div>
 
   <div id="cpu-count-block">
     <p class="section-label" data-icon="cpu">CPUの人数</p>
     <div class="opt-row" id="cpu-count-row">
-      <button class="opt-btn" data-cpus="1">CPU 1人</button>
-      <button class="opt-btn" data-cpus="2">CPU 2人</button>
-      <button class="opt-btn sel" data-cpus="3">CPU 3人</button>
+      <button class="opt-btn" data-cpus="1">1人</button>
+      <button class="opt-btn" data-cpus="2">2人</button>
+      <button class="opt-btn sel" data-cpus="3">3人</button>
+      <button class="opt-btn" data-cpus="4">4人</button>
+      <button class="opt-btn" data-cpus="5">5人</button>
     </div>
   </div>
 
@@ -250,18 +253,18 @@
   <div id="online-block" class="hidden">
     <p class="section-label" data-icon="globe">オンライン対戦</p>
     <div class="online-box">
-      <button class="join-btn" id="quick-btn" style="width:100%;padding:14px;" data-icon="dice">野良マッチで対戦相手を探す（2〜4人）</button>
+      <button class="join-btn" id="quick-btn" style="width:100%;padding:14px;" data-icon="dice">野良マッチで対戦相手を探す（2〜6人）</button>
       <input class="code-input" id="quick-pass" maxlength="12" placeholder="あいことば（任意）" autocomplete="off" style="letter-spacing:normal;font-size:13px;" />
-      <p class="online-note" style="margin:0;">あいことば無しなら誰とでも、入れると同じあいことばの人とだけマッチします。最初に待ち始めた人が部屋の主になり、1人目が来てから20秒のあいだに集まったぶんで始まります（最大4人）。</p>
+      <p class="online-note" style="margin:0;">あいことば無しなら誰とでも、入れると同じあいことばの人とだけマッチします。最初に待ち始めた人が部屋の主になり、1人目が来てから20秒のあいだに集まったぶんで始まります（最大6人）。</p>
       <div style="height:1px;background:rgba(74, 53, 36, 0.24);margin:4px 0;"></div>
-      <button class="join-btn" id="host-btn" style="width:100%;padding:14px;" data-icon="key">部屋を作って友達を招待する（2〜4人）</button>
+      <button class="join-btn" id="host-btn" style="width:100%;padding:14px;" data-icon="key">部屋を作って友達を招待する（2〜6人）</button>
       <div class="join-row">
         <input class="code-input" id="join-code" maxlength="4" inputmode="numeric" pattern="[0-9]*" placeholder="数字4ケタ" autocomplete="off" />
         <button class="join-btn" id="join-btn">参加する</button>
       </div>
       <div class="online-status hidden" id="online-status"></div>
       <p class="online-note">
-        部屋を作ると数字4ケタの部屋コードが表示されます。友達が集まったら（最大4人）ホストが開始ボタンで対戦スタート。
+        部屋を作ると数字4ケタの部屋コードが表示されます。友達が集まったら（最大6人）ホストが開始ボタンで対戦スタート。
         ローカルルールの設定は部屋を作った側のものが全員に適用されます。
         ※P2P通信のため、一部のネットワーク環境では接続できないことがあります。
       </p>
@@ -352,7 +355,7 @@
   const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
   const R7 = 6;
   const MAX_PASS = 3;
-  const MAX_ONLINE = 4;
+  const MAX_ONLINE = 6;
 
   const $ = id => document.getElementById(id);
 
@@ -577,6 +580,7 @@
   function buildHud() {
     const hud = $('hud');
     hud.innerHTML = '';
+    hud.classList.toggle('many', playerCount > 4);
     for (let p = 0; p < playerCount; p++) {
       const chip = document.createElement('div');
       chip.className = 'p-chip';
@@ -844,12 +848,12 @@
   // パス上限を2〜5回に振っても、A-K連結やジョーカーを入れても変わらなかった。
   // 「3パスで失格」と「止め」の組み合わせ自体がそういう形をしている。
   const BotAI = (() => {
-    const N = 52, MAXP = 4;
+    const N = 52, MAXP = 6;
     // 読み用の盤面。使い回してゴミを作らない（1手ごとに何百回も読む）
     const pl = new Uint8Array(N), du = new Uint8Array(N), jc = new Uint8Array(N);
     const own = new Uint8Array(MAXP * N);   // own[p*N+i] = pがその札を持っている
     const ps = new Uint8Array(MAXP), bs = new Uint8Array(MAXP);
-    const hs = [[], [], [], []];
+    const hs = Array.from({ length: MAXP }, () => []);
     let fin = [], bst = [], np = 4, wrap = false, jok = false;
 
     // ---- 読み用のルール（本体の cellOpen / placeable と同じ判定） ----
