@@ -44,7 +44,7 @@ export const RESEARCH_LEVELS: { level: ResearchLevel; label: string; about: stri
 const a = (name: string) => `/blog/${name}.html`
 
 export const RESEARCH: Record<string, Research> = {
-  marubatsu: { level: 'all', finding: '起こりうる対局は255,168通りで、その51.41%が先手の勝ち。ただし、おたがいに間違えなければ引き分けです。', href: a('marubatsu-complete-analysis') },
+  marubatsu: { level: 'all', finding: '起こりうる対局は255,168通りで、その51.41%が先手の勝ち。ただし、おたがいに間違えなければ引き分けです。「消えるまるばつ」は、辺から始めた先手が13手目までに必ず勝ちます。', href: a('marubatsu-complete-analysis') },
   connect4: { level: 'all', finding: '7列×6段は先手の勝ち。ただし勝てるのは、最初にまん中へ落としたときだけです。', href: a('connect4-complete-analysis') },
   yacht: { level: 'all', finding: 'いちばんうまく打ったときの期待点は254.14点。上段ボーナスは68%の確率で取れます。', href: a('yacht-complete-analysis') },
   hitblow: { level: 'all', finding: '6通りの設定で答えを全部試し、どれも10回以内に当てられました。4桁・重複なしなら最悪でも7回です。', href: a('hitblow-complete-analysis') },
@@ -76,7 +76,7 @@ export const RESEARCH: Record<string, Research> = {
   sevens: { level: 'measured', finding: '止めは3回とも使ってよいと分かりました。「ふつう」3人が相手だと、止めない人の1位は22.5%、3回止める人は51.7%です。', href: a('sevens-complete-analysis') },
   daifugo: { level: 'measured', finding: '強いカードを最後まで残すと、「ふつう」3人が相手のときの1位は40.9%から35.5%に減りました。弱いペアを崩さないことのほうが大事です。', href: a('daifugo-complete-analysis') },
   'page-one': { level: 'measured', finding: '手札に多いマークから出すのが基本です。山札を引いた人のマークもねらうと、CPU「ふつう」2人を相手に勝つ割合が44.3%から47.9%に上がりました。', href: a('pageone-complete-analysis') },
-  backgammon: { level: 'measured', finding: '先に振った人の勝率は51.4%。1つだけの駒は、6マスはなれた所がいちばんあぶなく、36通りのうち17通りでたたかれます。', href: a('backgammon-complete-analysis') },
+  backgammon: { level: 'part', finding: '上がりの54,264通りを全部計算すると、98.8%の場面で「出せるだけ出す」が正解。1つだけの駒は、6マスはなれた所がいちばんあぶなく、36通りのうち17通りでたたかれます。', href: a('backgammon-complete-analysis') },
   kabe: { level: 'part', finding: '5×5の盤は、かべが1人4枚までなら後手の勝ち、5枚なら先手の勝ち。2,532,560通りのかべの形を全部調べた答えです。', href: a('kabe-complete-analysis') },
   kaisen: { level: 'measured', finding: '8×8の海なら、くじで撃つと平均60.0発。船が置ける場所の数をかぞえて撃つと、29.5発で全部見つかります。船がいる確率は、角が9.8%、まん中が23.6%です。', href: a('kaisen-complete-analysis') },
   shimabiraki: { level: 'measured', finding: 'サイコロの目は、相手の実りが少なくなるほうを配るのが得。くじで選ぶ人に69.5%勝ちました。はじめの小屋は木と麦に1つずつ置くと、勝率57.3%です。', href: a('shimabiraki-complete-analysis') },
@@ -143,7 +143,7 @@ export const RESEARCH: Record<string, Research> = {
   spades: { level: 'measured', finding: '宣言を1回多くすると44.2%、1回少なくすると39.7%しか勝てません。大きいスペードがあるときのニルは、3.4%しか成功しませんでした。', href: a('spades-complete-analysis') },
   checkers: { level: 'measured', finding: '引き分けは、1手先を読む2人で36.5%、7手先を読む2人で52.5%。先手と後手の差は見つかりませんでした。', href: a('checkers-complete-analysis') },
   hasami: { level: 'measured', finding: '先手と後手は、ほぼ五分でした。取った手の34.1%は、次の手ですぐ取り返されています。', href: a('hasami-complete-analysis') },
-  chess: { level: 'measured', finding: 'クイーンが無い側は、相手のポーンを8個全部はずしても12.5%しか取れません。先に指す白は52.3%で、ほんの少しだけ有利です。', href: a('chess-complete-analysis') },
+  chess: { level: 'part', finding: '王だけの相手は、クイーン1つなら10手、ルーク1つなら16手以内に必ず詰みます。始まりの形からの対局では、クイーンが無い側は、相手のポーンを8個全部はずしても12.5%しか取れません。先に指す白は52.3%で、ほんの少しだけ有利です。', href: a('chess-complete-analysis') },
   go9: { level: 'part', finding: '3×3の盤は最後まで解き、まん中なら黒の9目勝ち、かどなら白の9目勝ちでした。9路盤は、まだだれにも解けていません。', href: a('go9-complete-analysis') },
   shogi: { level: 'measured', finding: '同じ強さなら、二枚落ちの上手は20%、六枚落ちの上手は15%しか勝てません。ところが、2手深く読む上手は、六枚落ちでも80%勝ちました。', href: a('shogi-complete-analysis') },
   keiba: { level: 'measured', finding: '1番人気が勝つのは33.8%で、人気の順番は正しく当たっていました。見落とされているのは脚質です。「追い込み」は18.5%勝つのに、「差し」は8.3%でした。', href: a('virtual-keiba-complete-analysis') },
