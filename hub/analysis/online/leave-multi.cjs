@@ -4,6 +4,8 @@
 const {chromium}=require('playwright');const [,,g,N0,sec,port='8807']=process.argv,N=+N0;const Q='peerhost=127.0.0.1&peerport=9000&peerpath=/&peersecure=0';const w=m=>new Promise(r=>setTimeout(r,m));
 (async()=>{const b=await chromium.launch({args:['--disable-features=WebRtcHideLocalIpsWithMdns']});const T=Date.now();let ok=0,ng=[];
 while(Date.now()-T<sec*1000){const P=[],er=[];const mk=async q=>{const p=await(await b.newContext({viewport:{width:360,height:700}})).newPage();p.on('pageerror',e=>{er.push(e.message);console.log('ERR',e.message)});await p.route(/^https:/,x=>x.abort());await p.addInitScript(D=>{const R=setTimeout;window.setTimeout=(f,ms,...a)=>R(f,ms>=200&&ms<2500?ms/+D:ms,...a);
+ // すごろくは「みんなのルール」も入れる（部屋を作った人のものが全員にかかる）
+ if(/sugoroku/.test(location.pathname))localStorage.setItem('bgc:sugoroku-free',JSON.stringify({house:[{w:'even',t:'rand',e:'fwd',n:2},{w:'same',t:'top',e:'swap'},{w:'r6',t:'me',e:'again'},{w:'top',t:'rand',e:'back',n:3},{w:'r1',t:'next',e:'rest'}]}));if(/sugoroku/.test(location.pathname)&&Math.random()<.5)localStorage.setItem('bgc:sugoroku-fast','1');
  // 自動操作の無いゲームは、押せるものを押す
  if(/sugoroku/.test(location.pathname))setInterval(()=>{for(const e of document.querySelectorAll('#roll-btn:not(:disabled), #pick button, .pick button'))if(e.offsetWidth){e.click();break}},600/D)},process.env.FAST||4);
  await p.goto('http://127.0.0.1:'+port+'/play/'+g+'/?autoplay=1&'+Q+q);return p};

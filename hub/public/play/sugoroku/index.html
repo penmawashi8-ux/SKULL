@@ -100,14 +100,22 @@
   .hud { display: flex; gap: 6px; margin-bottom: 10px; }
   .hud.many { display: grid; grid-template-columns: repeat(3, 1fr); }   /* 5人・6人は、3人ずつ2段 */
   .p-chip {
-    flex: 1; min-width: 0; border-radius: 12px; padding: 6px 8px; border: 2px solid rgba(74, 53, 36, 0.24);
-    background: rgba(74, 53, 36, 0.10); transition: all 0.25s; text-align: center;
+    position: relative; flex: 1; min-width: 0; border-radius: 12px; padding: 4px 6px 7px; border: 2px solid rgba(74, 53, 36, 0.24);
+    background: rgba(74, 53, 36, 0.10); transition: transform 0.25s, background 0.25s;
+    display: flex; align-items: center; gap: 4px; overflow: hidden;
   }
-  .p-chip.active { border-color: #5c4733; background: rgba(89, 166, 121, 0.12); box-shadow: none; }
-  .p-chip .p-token { width: 14px; height: 14px; border-radius: 50%; display: inline-block; vertical-align: middle; border: 1.5px solid #a67f59; }
-  .p-chip .p-name { font-size: 9px; font-weight: 700; color: #5c4733; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .p-chip.active .p-name { color: #5c4733; }
-  .p-chip .p-pos { font-size: 11px; font-weight: 900; }
+  .p-chip.active { transform: translateY(-2px); }
+  .p-chip.off { opacity: 0.45; }
+  .p-chip .p-face { flex: 0 0 26px; width: 26px; height: 31px; }
+  .p-chip.active .p-face { animation: bob 0.7s ease-in-out infinite alternate; }
+  .p-chip .p-face svg { width: 100%; height: 100%; display: block; }
+  .p-chip .p-tx { min-width: 0; flex: 1; }
+  .p-chip .p-name { font-size: 9px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .p-chip .p-pos { font-size: 11px; font-weight: 900; white-space: nowrap; }
+  .p-chip .crown { position: absolute; right: 4px; top: 3px; width: 14px; display: none; }
+  .p-chip.lead .crown { display: block; }
+  .p-chip .p-bar { position: absolute; left: 0; bottom: 0; height: 4px; width: 0; transition: width 0.3s; }
+  @keyframes bob { from { transform: translateY(1px); } to { transform: translateY(-2px); } }
 
   .banner {
     min-height: 38px; display: flex; align-items: center; justify-content: center;
@@ -119,32 +127,158 @@
   .banner.dossun { color: #5c4733; background: #ca9d35; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.36); }
 
   .board {
-    display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
-    background: rgba(74, 53, 36, 0.19); border-radius: 14px; padding: 5px;
-    box-shadow: 0 8px 28px rgba(0,0,0,0.45);
+    position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+    border-radius: 14px; padding: 5px;
   }
   .sq {
-    aspect-ratio: 1.5; position: relative; border-radius: 8px;
-    background: #e2d5ba;
+    aspect-ratio: 1.45; position: relative; border-radius: 9px; min-width: 0;
+    background: #fffaf0; border: 2px solid #4a3524 !important;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
   }
-  .sq .num { font-size: 8px; color: #5c4733; position: absolute; top: 2px; left: 5px; font-weight: 700; }
-  .sq .ev { font-size: clamp(11px, 3.6vw, 16px); line-height: 1.1; }
-  .sq .ev small { font-size: 8px; color: #5c4733; display: block; text-align: center; font-weight: 700; }
-  .sq.start { background: #c8baa0; }
-  .sq.goal { background: #a68359; }
-  .tokens { position: absolute; inset: 0; pointer-events: none; }
-  .token {
-    position: absolute; width: 27%; aspect-ratio: 1; border-radius: 50%;
-    border: 1.5px solid #ac7b53; box-shadow: 0 2px 4px rgba(255, 243, 214, 0.5);
-    transition: all 0.12s ease;
+  .sq .num { font-size: 9px; color: #4a3524; position: absolute; top: 1px; left: 4px; font-weight: 900; z-index: 1; }
+  .sq .ev { display: flex; flex-direction: column; align-items: center; line-height: 1.1; max-width: 100%; }
+  .sq .ic { width: 20px; height: 20px; display: block; }
+  .sq .ic:empty { display: none; }
+  .sq .ic svg { width: 100%; height: 100%; display: block; }
+  .sq .ev small { font-size: 9px; color: #4a3524; display: block; text-align: center; font-weight: 900; }
+  .sq.k-fwd { background: #b9e59a; }
+  .sq.k-back { background: #ffb9ae; }
+  .sq.k-rest { background: #bfd8f7; }
+  .sq.k-again { background: #ffe07a; }
+  .sq.k-reset { background: #d9bff2; }
+  .sq.k-text { background: #ffcf9a; }
+  .sq.start.start { background: #fffaf0; }
+  .sq.goal.goal { background: #ffd23f; }
+  /* つぎのマスへの向き */
+  .sq::after {
+    content: ''; position: absolute; z-index: 2; width: 0; height: 0; border: 5px solid transparent;
   }
-  .token.t0 { left: 6%; top: 6%; }
-  .token.t1 { right: 6%; top: 6%; }
-  .token.t2 { left: 6%; bottom: 6%; }
-  .token.t3 { right: 6%; bottom: 6%; }
-  .token.t4 { left: 36.5%; top: 6%; }
-  .token.t5 { left: 36.5%; bottom: 6%; }
+  .sq.to-r::after { right: -8px; top: calc(50% - 5px); border-left-color: #4a3524; border-right-width: 0; }
+  .sq.to-l::after { left: -8px; top: calc(50% - 5px); border-right-color: #4a3524; border-left-width: 0; }
+  .sq.to-u::after { top: -8px; left: calc(50% - 5px); border-bottom-color: #4a3524; border-top-width: 0; }
+  #board .sq.here { animation: here 0.45s ease; }
+  @keyframes here { 40% { transform: scale(1.1); } }
+
+  /* ── コース（絵がらは4つ） ── */
+  .board-wrap { position: relative; --pc: 1; }
+  .board-wrap .board { background-repeat: repeat; }
+  [data-stage="field"] .board { background: #8ed16b url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='40'%3E%3Cpath d='M8 14l3-7 3 7M31 33l3-7 3 7' fill='none' stroke='%235da63e' stroke-width='3'/%3E%3Ccircle cx='34' cy='10' r='3' fill='%23fff3a6'/%3E%3C/svg%3E"); }
+  [data-stage="sea"] .board { background: #7fd0ea url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='30'%3E%3Cpath d='M0 10q6-7 12 0t12 0 12 0 12 0M0 25q6-7 12 0t12 0 12 0 12 0' fill='none' stroke='%23ffffff' stroke-width='2.5' opacity='.75'/%3E%3C/svg%3E"); }
+  [data-stage="night"] .board { background: #4b5791 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='54' height='50'%3E%3Cpath d='M12 6l2 5 5 2-5 2-2 5-2-5-5-2 5-2ZM40 30l1.500 4 4 1.500-4 1.500-1.500 4-1.500-4-4-1.500 4-1.500Z' fill='%23ffe07a'/%3E%3Ccircle cx='38' cy='10' r='1.800' fill='%23ffffff'/%3E%3C/svg%3E"); }
+  [data-stage="sweets"] .board { background: #ffc3d2 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Cpath d='M8 9l8 4M30 8l-3 8M12 32l3-8M30 30l8 3' stroke-width='4' stroke-linecap='round' stroke='%23ff7f9f'/%3E%3Cpath d='M22 20l4 5' stroke-width='4' stroke-linecap='round' stroke='%23fffaf0'/%3E%3C/svg%3E"); }
+
+  /* ── 駒 ── */
+  .tok-layer { position: absolute; inset: 5px; pointer-events: none; z-index: 3; }
+  .tok { position: absolute; transform: translate(-50%, -100%); transition: left calc(0.17s * var(--pc)) linear, top calc(0.17s * var(--pc)) linear, width 0.15s; }
+  .tok svg { width: 100%; display: block; }
+  .tok.now .tok-in { animation: bob 0.6s ease-in-out infinite alternate; }
+  .tok.hop .tok-in { animation: hop calc(0.17s * var(--pc)) ease-out; }
+  .tok.fly { transition-duration: calc(0.75s * var(--pc)); z-index: 200 !important; }
+  .tok.fly .tok-in { animation: fly calc(0.75s * var(--pc)) ease-in-out; }
+  @keyframes hop { 50% { transform: translateY(-38%) scale(1.06, 0.98); } }
+  @keyframes fly { 50% { transform: translateY(-120%) rotate(200deg) scale(1.5); } to { transform: rotate(360deg); } }
+  .burst { position: absolute; }
+  .burst i { position: absolute; width: 9px; height: 9px; margin: -4px; border: 1.5px solid #4a3524; border-radius: 3px; animation: burst calc(0.65s * var(--pc)) ease-out both; }
+  @keyframes burst { from { transform: rotate(var(--a)) translateY(-6px); } to { transform: rotate(var(--a)) translateY(-46px) scale(0.3); opacity: 0; } }
+
+  /* ── 演出の層 ── */
+  .fx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; border-radius: 14px; z-index: 6; }
+  .board-wrap.shake { animation: shake calc(0.5s * var(--pc)) linear; }
+  @keyframes shake { 15% { transform: translate(-7px, 3px); } 35% { transform: translate(6px, -4px); } 55% { transform: translate(-4px, -2px); } 75% { transform: translate(3px, 2px); } }
+  .dice { position: absolute; left: 0; right: 0; top: 40%; display: flex; justify-content: center; gap: 34px; }
+  .die { position: relative; width: 76px; height: 76px; perspective: 420px; animation: throw calc(0.76s * var(--pc)) cubic-bezier(0.3, 0.6, 0.5, 1); }
+  .dice.done .die { animation: pop 0.3s ease; }
+  @keyframes throw { 0% { transform: translateY(240px) scale(0.6); } 45% { transform: translateY(-90px) scale(1.15); } 70% { transform: translateY(0); } 85% { transform: translateY(-20px); } }
+  @keyframes pop { 50% { transform: scale(1.25); } }
+  .tilt { width: 100%; height: 100%; transform-style: preserve-3d; transform: rotateX(-14deg) rotateY(18deg); }
+  .cube { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; }
+  .df { position: absolute; inset: 0; background: #fffdf6; border: 3px solid #4a3524; border-radius: 13px; display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); padding: 9px; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  .df i { margin: auto; width: 13px; height: 13px; border-radius: 50%; }
+  .df i.on { background: #4a3524; }
+  .df i.one { background: #e0483b; width: 20px; height: 20px; }
+  .f1 { transform: translateZ(37px); }
+  .f6 { transform: rotateY(180deg) translateZ(37px); }
+  .f3 { transform: rotateY(90deg) translateZ(37px); }
+  .f4 { transform: rotateY(-90deg) translateZ(37px); }
+  .f2 { transform: rotateX(90deg) translateZ(37px); }
+  .f5 { transform: rotateX(-90deg) translateZ(37px); }
+  .dsh { position: absolute; left: 8%; right: 8%; bottom: -16px; height: 10px; border-radius: 50%; background: rgba(74, 53, 36, 0.3); }
+
+  .cut {
+    position: absolute; left: -2%; right: -2%; top: 34%; min-height: 84px; padding: 10px 18px;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    background: #ffd277; border: solid #4a3524; border-width: 4px 0; transform: rotate(-3deg);
+    animation: cutin var(--ms) both;
+  }
+  @keyframes cutin {
+    0% { transform: translateX(-110%) rotate(-3deg); } 16% { transform: translateX(3%) rotate(-3deg); } 22%, 84% { transform: rotate(-3deg); }
+    100% { transform: translateX(110%) rotate(-3deg); }
+  }
+  .cut-hero { flex: 0 0 58px; width: 58px; margin: -26px 0 -8px; animation: bob 0.25s ease-in-out infinite alternate; }
+  .cut-hero svg { width: 100%; display: block; }
+  .cut-tx { min-width: 0; text-align: center; color: #4a3524; font-family: 'Zen Maru Gothic', sans-serif; }
+  .cut-tx b { display: block; font-size: 26px; font-weight: 900; line-height: 1.25; }
+  .cut-tx span { display: block; font-size: 13px; font-weight: 900; line-height: 1.5; margin-top: 2px; }
+  .cut.big { top: 28%; min-height: 130px; }
+  .cut.big b { font-size: 36px; }
+  .cut.c-turn { top: 2%; min-height: 54px; padding: 4px 18px; background: #fffaf0; }
+  .cut.c-turn b { font-size: 19px; }
+  .cut.c-turn .cut-hero { flex-basis: 42px; width: 42px; margin: -10px 0 -4px; }
+  .cut.c-good { background: #b9e59a; }
+  .cut.c-bad { background: #ffb9ae; }
+  .cut.c-sleep { background: #bfd8f7; }
+  .cut.c-warp { background: #d9bff2; }
+  .cut.c-boom { background: #ff8f5a; }
+  .cut.c-odai { background: #ffcf9a; }
+  .cut.c-rule { background: #7fd6cf; }
+  .cut.c-goal { background: #ffd23f; }
+
+  .paper { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 3; }
+  .overlay > .paper { position: fixed; margin: 0 !important; }
+  .paper i { position: absolute; top: -16px; height: 12px; border-radius: 2px; animation: paper linear both; }
+  @keyframes paper { to { transform: translate(24px, 110vh) rotate(900deg); } }
+
+  .podium { display: flex; justify-content: center; align-items: flex-end; gap: 5px; margin: -6px 0 4px; line-height: 1.3; }
+  .pd { flex: 0 1 88px; min-width: 0; display: flex; flex-direction: column; align-items: center; }
+  .pd .crown { width: 30px; margin-bottom: -5px; z-index: 1; }
+  .pd-h { width: 52px; margin-bottom: -7px; z-index: 1; }
+  .p1 .pd-h { width: 66px; animation: bob 0.35s ease-in-out infinite alternate; }
+  .pd-h svg { width: 100%; display: block; }
+  .pd-b { width: 100%; border: 2.5px solid #4a3524; border-radius: 10px 10px 0 0; text-align: center; color: #4a3524; padding: 4px 3px; overflow: hidden; }
+  .pd-b b { display: block; font-size: 20px; }
+  .pd-b span { display: block; font-size: 9px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .p1 .pd-b { background: #ffd23f; height: 76px; }
+  .p2 .pd-b { background: #dfe3ea; height: 58px; }
+  .p3 .pd-b { background: #e8b483; height: 46px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tok-in, .p-face, .cut-hero, .pd-h, .board-wrap, .die, .paper i, .burst i { animation: none !important; }
+    .paper, .burst { display: none; }
+    .cut { animation: none; transform: rotate(-3deg); }
+  }
+
+  /* ── みんなのルール ── */
+  .hr-list { list-style: none; margin-top: 4px; }
+  .hr-list li { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-top: 1.5px dashed rgba(74, 53, 36, 0.35); font-size: 12.5px; font-weight: 700; line-height: 1.6; color: #4a3524; }
+  .hr-list li:first-child { border-top: none; }
+  .hr-list li span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .hr-del { flex: 0 0 auto; min-width: 52px; min-height: 40px; border-radius: 11px; border: 2px solid #4a3524; background: #fffaf0; color: #4a3524; font-size: 12px; font-weight: 700; font-family: inherit; cursor: pointer; }
+  .hr-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .hr-grid .opt-btn { min-height: 46px; padding: 6px 3px; font-size: 11.5px; line-height: 1.35; min-width: 0; }
+  .hr-grid .opt-btn:disabled { opacity: 0.3; cursor: default; }
+  .hr-nums { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-top: 8px; }
+  .hr-nums .opt-btn { min-height: 44px; padding: 0; }
+  .hr-say { margin-top: 14px; padding: 12px 14px; border: 2.5px solid #4a3524; border-radius: 14px; background: #ffd277; font-size: 14px; font-weight: 900; line-height: 1.7; color: #4a3524; overflow-wrap: anywhere; }
+  .hr-samples { display: flex; flex-direction: column; gap: 7px; }
+  .hr-samples .opt-btn { text-align: left; padding: 9px 12px; font-size: 12px; line-height: 1.5; min-height: 44px; flex: none; }
+  #hr-text { width: 100%; letter-spacing: normal; font-size: 16px; margin-top: 8px; }
+  .house-box { margin-top: 12px; padding: 9px 12px; border: 2px solid #4a3524; border-radius: 13px; background: #fffaf0; text-align: left; color: #4a3524; }
+  .house-box h3 { font-size: 12px; font-weight: 900; }
+  .house-box li { list-style: none; font-size: 11.5px; font-weight: 700; line-height: 1.6; padding: 2px 6px; border-radius: 7px; margin-top: 2px; overflow-wrap: anywhere; }
+  .house-box li.on { background: #7fd6cf; }
+  .hero-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+  .hero-row .opt-btn { padding: 5px 0 6px; font-size: 9px; min-width: 0; }
+  .hero-row svg { width: 74%; max-width: 40px; display: block; margin: 0 auto 2px; }
 
   .roll-row { margin-top: 12px; text-align: center; }
   .roll-btn {
@@ -168,6 +302,10 @@
     font-size: 11px; font-weight: 700; border-radius: 999px; padding: 8px 20px; cursor: pointer; font-family: inherit;
   }
 
+  .quit-row { flex-wrap: wrap; }
+  .quit-btn { white-space: nowrap; padding: 8px 14px; min-height: 40px; }
+  #game { scroll-margin-top: 64px; }
+
   /* ── じゆう設定・マス作り ── */
   .set-row { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
   .set-row > span { flex: 0 0 54px; font-size: 12px; font-weight: 800; color: #4a3524; line-height: 1.35; }
@@ -184,10 +322,13 @@
   .ed-msg { min-height: 20px; margin-top: 10px; font-size: 12px; font-weight: 800; line-height: 1.6; color: #a03a2a; }
   .board.six { grid-template-columns: repeat(6, 1fr); }
   .board.six .sq { aspect-ratio: 1.25; }
-  .board.six .sq .ev { margin-top: 10px; }
-  .board.six .sq .ev small { letter-spacing: -0.05em; padding: 0; max-height: 2.3em; }
-  .sq .ev small { word-break: break-all; overflow: hidden; max-height: 3.4em; padding: 0 2px; }
-  .sq.odai { background: #f6d9a8; }
+  .board.six .sq.k-text .ic { display: none; }
+  .board.six .sq.k-text .ev { margin-top: 8px; }
+  .board.six .sq.k-text .ev small { max-height: 3.4em; }
+  .board:not(.six) .sq { aspect-ratio: 1.65; }
+  .board.six .sq .ic { width: 15px; height: 15px; }
+  .board.six .sq .ev small { font-size: 8px; letter-spacing: -0.06em; padding: 0; max-height: 2.3em; }
+  .sq .ev small { word-break: break-all; overflow: hidden; max-height: 2.3em; padding: 0 2px; }
   .sq.dest { outline: 3px solid #c0392b; outline-offset: -3px; }
   .pick-row { display: flex; gap: 10px; }
   .pick-row.hidden { display: none; }
@@ -245,6 +386,11 @@
     </div>
   </div>
 
+  <div id="hero-block">
+    <p class="section-label" data-icon="users">あなたのコマ</p>
+    <div class="hero-row" id="hero-row"></div>
+  </div>
+
   <div id="pvp-count-block" class="hidden">
     <p class="section-label" data-icon="users">プレイ人数</p>
     <div class="opt-row" id="pvp-count-row">
@@ -271,7 +417,7 @@
       <div class="online-status hidden" id="online-status"></div>
       <p class="online-note">
         部屋を作ると数字4ケタの部屋コードが表示されます。友達が集まったら（最大6人）ホストが開始ボタンで対戦スタート。
-        じゆう設定とローカルルールは、部屋を作った人のものになります（作ったマスも、そのまま友達と遊べます）。
+        じゆう設定・ローカルルール・みんなのルールは、部屋を作った人のものになります（作ったマスも、そのまま友達と遊べます）。
         野良マッチは、じゆう設定なしの、ふつうのすごろくです。
         ※P2P通信のため、一部のネットワーク環境では接続できないことがあります。
       </p>
@@ -295,6 +441,9 @@
     <div class="set-row" id="density-row"><span>指示の数</span><div data-set="density">
       <button class="opt-btn" data-v="few">少ない</button><button class="opt-btn" data-v="mid">ふつう</button><button class="opt-btn" data-v="many">多い</button>
     </div></div>
+    <div class="set-row"><span>コース</span><div data-set="stage">
+      <button class="opt-btn" data-v="auto">おまかせ</button><button class="opt-btn" data-v="field">草原</button><button class="opt-btn" data-v="sea">海べ</button><button class="opt-btn" data-v="night">星空</button><button class="opt-btn" data-v="sweets">おかし</button>
+    </div></div>
     <button class="join-btn wide-btn hidden" id="edit-btn">マスを作る・直す</button>
     <p class="set-note" id="free-note"></p>
   </div>
@@ -315,6 +464,17 @@
     <div class="set-row" id="back-row"><span>とばす数</span><div data-set="back">
       <button class="opt-btn" data-v="3">3マス</button><button class="opt-btn" data-v="6">6マス</button><button class="opt-btn" data-v="99">ふりだし</button>
     </div></div>
+  </div>
+
+  <p class="section-label" data-icon="tools">みんなのルール</p>
+  <div class="rule-card" id="house-card">
+    <p class="rule-desc" style="margin-top:0;">
+      「6の目が出たら、もう1回振る」のように、自分たちのルールを5つまで足せます。
+      部屋を作って友達を呼ぶと、友達にも同じルールがかかります。
+    </p>
+    <ul class="hr-list" id="hr-list"></ul>
+    <button class="join-btn wide-btn" id="hr-open">ルールを足す</button>
+    <p class="set-note hidden" id="hr-note" role="status"></p>
   </div>
 
   <button class="start-btn" id="start-btn" data-icon="play:17"><span>ゲームスタート</span></button>
@@ -339,11 +499,31 @@
   <button class="start-btn" id="ed-done" style="margin-top:12px;">この盤にする</button>
 </div>
 
+<!-- ── ルールを作る画面 ── -->
+<div class="screen hidden" id="house">
+  <h2 style="font-size:18px;font-weight:900;color:#4a3524;">ルールを作る</h2>
+  <p class="set-note">3つえらぶと、ルールがひとつできます。</p>
+  <p class="section-label">1　きっかけ</p>
+  <div class="hr-grid" id="hr-when"></div>
+  <p class="section-label">2　だれが</p>
+  <div class="hr-grid" id="hr-who"></div>
+  <p class="section-label">3　どうなる</p>
+  <div class="hr-grid" id="hr-what"></div>
+  <div class="hr-nums" id="hr-nums"></div>
+  <input class="code-input hidden" id="hr-text" maxlength="16" placeholder="お題を書く（例：しりとりをする）" autocomplete="off" aria-label="お題" />
+  <p class="hr-say" id="hr-say"></p>
+  <p class="ed-msg" id="hr-msg" role="status"></p>
+  <button class="start-btn" id="hr-add" style="margin-top:6px;">このルールを足す</button>
+  <button class="join-btn wide-btn" id="hr-back">足さずにもどる</button>
+  <p class="section-label">すぐ足せる例</p>
+  <div class="hr-samples" id="hr-samples"></div>
+</div>
+
 <!-- ── ゲーム画面 ── -->
 <div class="screen hidden" id="game">
   <div class="hud" id="hud"></div>
   <div class="banner" id="banner"></div>
-  <div class="board" id="board"></div>
+  <div class="board-wrap" id="board-wrap"><div class="board" id="board"></div></div>
   <div class="roll-row">
     <button class="roll-btn" id="roll-btn" data-icon="dice">サイコロを振る</button>
     <div class="pick-row hidden" id="pick-row">
@@ -351,8 +531,10 @@
       <button class="roll-btn" id="pick-1"></button>
     </div>
     <p class="rule-line" id="rule-line"></p>
+    <div class="house-box hidden" id="house-box"><h3>みんなのルール</h3><ul id="house-lines"></ul></div>
   </div>
   <div class="quit-row">
+    <button class="quit-btn" id="fast-btn" aria-pressed="false">はやさ：ふつう</button>
     <button class="icon-btn" id="sfx-btn" title="音"></button>
     <button class="quit-btn" id="quit-btn" data-icon="back:15"><span>メニューにもどる</span></button>
   </div>
@@ -397,10 +579,19 @@
     <li><b>ぴったりだけ</b>サイコロの目がゴールを通りこすと、余った数だけ戻ります。マスの「すすむ」で通りこしたときは、ゴールになります。</li>
     <li><b>自分で作る</b>マスの指示を好きな場所に置けます。作った盤は、この端末に残ります。</li>
   </ul>
+  <h3>みんなのルール</h3>
+  <p>「きっかけ」「だれが」「どうなる」をえらんで、自分たちのルールを5つまで足せます。</p>
+  <ul>
+    <li><b>いつ起きる</b>番の人が動き終わったあとに、上のルールから順に起きます。</li>
+    <li><b>動いた先</b>ルールで動いた先のマスの指示は起きません。ゴールに着いたら、その人の勝ちです。</li>
+    <li><b>もう1回振る</b>ルールでの「もう1回」は、同じ番に3回までです。</li>
+    <li><b>時間ぎれ</b>ルールを足したときだけ、30周で終わります。いちばん前にいる人の勝ちです。</li>
+  </ul>
   <p class="note">「おまかせ」では、マスの配置は毎回変わります。「すすむ」「もどる」で動いた先にまた指示があれば、続けて起きます（4回まで）。</p>
   <h3>この画面のボタン</h3>
   <ul class="keys">
     <li><b>サイコロを振る</b>自分の番に押します。</li>
+    <li><b>はやさ</b>演出を短くします。自分の画面だけに効きます。</li>
     <li><b>◯で進む</b>「2個からえらぶ」のとき、進みたいほうを押します。</li>
   </ul>
 </template>
@@ -411,19 +602,24 @@
 <script src="/play/lib/p2p.js"></script>
 <script src="/play/lib/resume.js"></script>
 <script src="/play/lib/timers.js"></script>
+<script src="house.js"></script>
+<script src="show.js"></script>
 <script>
 (() => {
   'use strict';
 
   // 進行中の予約（CPUの手・演出の続き）は、メニューへ戻るとき全部捨てる
   const timers = BodogeTimers();
-  const setTimeout = timers.set, clearTimeout = timers.clear;
+  const H = SugoHouse, show = SugoShow;
+  // 「はやさ」で演出の待ち時間を縮める（自分の画面だけ。手のやりとりは順番に待つので、ずれない）
+  let pace = 1;
+  const setTimeout = (f, ms) => timers.set(f, ms * pace), clearTimeout = timers.clear;
 
   let GOAL = 31;                   // 0=スタート, 31=ゴール（長さは「じゆう設定」で変わる）
   let N = GOAL + 1;
   let COLS = 4;
   function setSize(len) { N = len; GOAL = len - 1; COLS = len === 48 ? 6 : 4; }
-  const TOKEN_COLORS = ['#ac5358', '#5982a6', '#c79b38', '#58a778', '#8d6bb5', '#4a3524'];
+  const TOKEN_COLORS = ['#f2695c', '#4f9fe0', '#ffc42e', '#54b85a', '#a77be0', '#ff8f3a'];
   const MAX_ONLINE = 6;
 
   const $ = id => document.getElementById(id);
@@ -444,7 +640,7 @@
   const settings = { mode: 'cpu', cpus: 1, pvpPlayers: 2, dossun: true };
 
   // じゆう設定。何も変えなければ、もとからある「ふつうのすごろく」と同じになる
-  const CHOICES = { len: [32, 20, 48], dice: ['one', 'pick', 'sum'], exact: [0, 1], density: ['mid', 'few', 'many'], custom: [0, 1], back: [3, 6, 99] };
+  const CHOICES = { len: [32, 20, 48], dice: ['one', 'pick', 'sum'], exact: [0, 1], density: ['mid', 'few', 'many'], custom: [0, 1], back: [3, 6, 99], stage: ['auto', 'field', 'sea', 'night', 'sweets'] };
   /** 知らない値は、ふつうの値に直す（保存したもの・相手から届いたもの用） */
   function cleanFree(o) {
     const out = {};
@@ -465,16 +661,20 @@
   }
   const SAVE_KEY = 'bgc:sugoroku-free';
   let free = cleanFree(null);
+  let house = [];                  // みんなのルール（house.js）
+  let hero = 0;                    // CPU戦で使う自分のコマ
   const boards = {};               // 長さごとの、作った盤
   try {
     const saved = JSON.parse(localStorage.getItem(SAVE_KEY));
     free = cleanFree(saved.free);
+    house = H.clean(saved.house);
+    if (Number.isInteger(saved.hero) && saved.hero >= 0 && saved.hero < 6) hero = saved.hero;
     for (const len of CHOICES.len) { const b = cleanBoard(saved.boards && saved.boards[len], len); if (b) boards[len] = b; }
   } catch (e) { /* まだ保存していない、または読めない */ }
-  function saveFree() { try { localStorage.setItem(SAVE_KEY, JSON.stringify({ free, boards })); } catch (e) { /* 残らないだけ */ } }
+  function saveFree() { try { localStorage.setItem(SAVE_KEY, JSON.stringify({ free, boards, house, hero })); } catch (e) { /* 残らないだけ */ } }
 
   // いま遊んでいる対局の決まり
-  let rules = Object.assign({ dossun: true }, cleanFree(null));
+  let rules = Object.assign({ dossun: true, house: [] }, cleanFree(null));
 
   /** ふつうと違う所だけを言葉にする */
   function ruleWords(f) {
@@ -523,6 +723,7 @@
       settings.mode = btn.dataset.mode;
       $('cpu-count-block').classList.toggle('hidden', settings.mode !== 'cpu');
       $('pvp-count-block').classList.toggle('hidden', settings.mode !== 'pvp');
+      $('hero-block').classList.toggle('hidden', settings.mode !== 'cpu');
       $('online-block').classList.toggle('hidden', settings.mode !== 'online');
       $('start-btn').classList.toggle('hidden', settings.mode === 'online');
     });
@@ -641,6 +842,122 @@
     return true;
   }
 
+  // ── あなたのコマ ──
+  function renderHeroes() {
+    const el = $('hero-row');
+    el.innerHTML = '';
+    show.NAMES.forEach((n, k) => {
+      const b = document.createElement('button');
+      b.className = 'opt-btn' + (k === hero ? ' sel' : '');
+      b.setAttribute('aria-pressed', k === hero ? 'true' : 'false');
+      b.innerHTML = show.hero(k, TOKEN_COLORS[0]) + n;
+      b.addEventListener('click', () => { hero = k; saveFree(); renderHeroes(); });
+      el.appendChild(b);
+    });
+  }
+
+  // ── みんなのルールを作る ──
+  const draft = { w: 'r6', t: 'me', e: 'fwd', n: 3, txt: '' };
+
+  function renderHouse() {
+    const ul = $('hr-list');
+    ul.innerHTML = '';
+    house.forEach((r, k) => {
+      const li = document.createElement('li'), t = document.createElement('span'), b = document.createElement('button');
+      t.textContent = H.say(r);
+      b.className = 'hr-del';
+      b.textContent = 'けす';
+      b.setAttribute('aria-label', H.say(r) + 'を消す');
+      b.addEventListener('click', () => { house.splice(k, 1); saveFree(); renderHouse(); });
+      li.append(t, b);
+      ul.appendChild(li);
+    });
+    $('hr-open').disabled = house.length >= H.MAX;
+    $('hr-open').textContent = house.length >= H.MAX ? 'ルールは5つまでです' : 'ルールを足す';
+    const note = house.length ? tryHouse() : '';
+    $('hr-note').textContent = note;
+    $('hr-note').classList.toggle('hidden', !note);
+  }
+
+  /** 足したルールで、ためしに遊ばせてみた結果の文 */
+  function tryHouse() {
+    if (free.custom && !boards[free.len]) return '';
+    setSize(free.len);
+    rules = Object.assign({ dossun: settings.dossun, house }, free);
+    rng = mulberry32(20261228);
+    if (free.custom) boardEvents = boards[free.len].slice(); else makeBoardEvents();
+    const r = H.simulate({ n: 4, events: boardEvents, rules, house, games: 200, rnd: mulberry32(1) });
+    return '4人で200回ためしました。' + (r.late > 0.2
+      ? 'ゴールまで行かず、30周の時間ぎれになることが' + Math.round(r.late * 100) + '%ありました。「もどる」や「ふりだしへ」を減らすと、ゴールしやすくなります。'
+      : 'だいたい' + Math.max(1, Math.round(r.rounds)) + '周で終わり、ルールは1試合に' + (r.fired < 10 ? Math.round(r.fired * 10) / 10 : Math.round(r.fired)) + '回起きました。');
+  }
+
+  function openHouse() {
+    $('menu').classList.add('hidden');
+    $('house').classList.remove('hidden');
+    $('hr-msg').textContent = '';
+    renderDraft();
+    window.scrollTo(0, 0);
+  }
+  function closeHouse() {
+    $('house').classList.add('hidden');
+    $('menu').classList.remove('hidden');
+    renderHouse();
+    $('house-card').scrollIntoView({ block: 'center' });
+  }
+  function chips(id, list, key, off) {
+    const el = $(id);
+    el.innerHTML = '';
+    for (const [v, t] of list) {
+      const b = document.createElement('button');
+      b.className = 'opt-btn' + (draft[key] === v ? ' sel' : '');
+      b.setAttribute('aria-pressed', draft[key] === v ? 'true' : 'false');
+      b.textContent = t;
+      b.disabled = !!(off && off(v));
+      b.addEventListener('click', () => {
+        draft[key] = v;
+        // 組み合わせられないものが残っていたら、えらび直す
+        if (key === 't' && !H.fits(v, draft.e)) draft.e = 'fwd';
+        $('hr-msg').textContent = '';
+        renderDraft();
+      });
+      el.appendChild(b);
+    }
+  }
+  function renderDraft() {
+    chips('hr-when', H.WHEN, 'w');
+    chips('hr-who', H.WHO, 't');
+    chips('hr-what', H.WHAT, 'e', v => !H.fits(draft.t, v));
+    chips('hr-nums', [1, 2, 3, 4, 5, 6].map(n => [n, String(n)]), 'n');
+    $('hr-nums').classList.toggle('hidden', draft.e !== 'fwd' && draft.e !== 'back');
+    $('hr-text').classList.toggle('hidden', draft.e !== 'text');
+    $('hr-say').textContent = H.say(Object.assign({}, draft, { txt: $('hr-text').value.trim() || '…' }));
+    const el = $('hr-samples');
+    el.innerHTML = '';
+    for (const r of H.SAMPLES) {
+      const b = document.createElement('button');
+      b.className = 'opt-btn';
+      b.textContent = H.say(r);
+      b.disabled = house.some(x => H.say(x) === H.say(r));
+      b.addEventListener('click', () => addRule(r));
+      el.appendChild(b);
+    }
+  }
+  function addRule(r) {
+    const c = H.clean([r])[0];
+    if (!c) { $('hr-msg').textContent = 'お題を書いてください。'; $('hr-text').focus(); return; }
+    if (house.some(x => H.say(x) === H.say(c))) { $('hr-msg').textContent = 'そのルールは、もう足してあります。'; return; }
+    if (house.length >= H.MAX) { $('hr-msg').textContent = 'ルールは5つまでです。'; return; }
+    house.push(c);
+    saveFree();
+    sfx('found');
+    closeHouse();
+  }
+  $('hr-open').addEventListener('click', openHouse);
+  $('hr-back').addEventListener('click', closeHouse);
+  $('hr-text').addEventListener('input', renderDraft);
+  $('hr-add').addEventListener('click', () => addRule(Object.assign({}, draft, { txt: $('hr-text').value })));
+
   // ── 乱数（共有シードで全員同じ目が出る） ──
   function mulberry32(seed) {
     let a = seed >>> 0;
@@ -671,6 +988,12 @@
   let busy = false;
   let gameOver = false;
   let squares = [];
+  let stage = 0;             // コースの絵がら
+  let roll = null;           // いまの番の出た目など（みんなのルール用）
+  let lastTotal = 0;         // 前の人の進む数
+  let againRun = 0;          // ルールの「もう1回」を、この番に何回使ったか
+  let firstSeat = 0, turnRound = 1;   // 何周目か
+  let timeUp = false;
 
   // ── オンライン状態 ──
   let net = null;
@@ -823,6 +1146,8 @@
     rules = isOnline()
       ? Object.assign({ dossun: !!opts.dossun }, cleanFree(opts.free))
       : Object.assign({ dossun: settings.dossun }, cleanFree(free));
+    rules.house = H.clean(isOnline() ? opts.house : house);
+    stage = rules.stage === 'auto' ? seed % show.STAGES.length : show.STAGES.findIndex(x => x.id === rules.stage);
     const made = rules.custom ? cleanBoard(isOnline() ? opts.board : boards[rules.len], rules.len) : null;
     if (!made) rules.custom = 0;
     setSize(rules.len);
@@ -853,6 +1178,11 @@
     disconnected = new Array(playerCount).fill(false); gone = new Set();
     // 先に振る人は少し有利。人数が多いと差がひらくので、5人からは始める人をくじで決める（全員が同じ乱数列なので同じ人になる）
     current = playerCount > 4 ? Math.floor(rng() * playerCount) : 0;
+    firstSeat = current;
+    turnRound = 1;
+    lastTotal = 0;
+    againRun = 0;
+    timeUp = false;
     extraPending = false;
     awaitingPick = null;
     odaiNote = '';
@@ -862,9 +1192,13 @@
 
     buildBoard();
     buildHud();
+    sfx('fanfare');
+    show.cut({ kind: 'goal', big: true, title: 'スタート！', sub: show.STAGES[stage].name + 'コース', ms: 1300 });
     $('menu').classList.add('hidden');
     $('game').classList.remove('hidden');
     $('overlay').classList.add('hidden');
+    // メニューの下のほうで押しても、盤の上から見えるように
+    $('game').scrollIntoView({ block: 'start' });
     startTurn(current, playerCount > 4 ? 'くじの結果、' : '');
   }
 
@@ -876,13 +1210,14 @@
     for (let i = 0; i < N; i++) {
       const ev = events[i];
       const sq = document.createElement(tag);
-      sq.className = 'sq' + (i === 0 ? ' start' : i === GOAL ? ' goal' : ev && ev.type === 'text' ? ' odai' : '');
+      sq.className = 'sq' + (i === 0 ? ' start' : i === GOAL ? ' goal' : ev ? ' k-' + ev.type : '');
       const row = Math.floor(i / COLS);
       const col = i % COLS;
       const dispCol = row % 2 === 0 ? col : COLS - 1 - col; // 蛇行レイアウト
       sq.style.gridRowStart = String(N / COLS - row); // スタートを下段に
       sq.style.gridColumnStart = String(dispCol + 1);
-      sq.innerHTML = '<span class="num">' + i + '</span><span class="ev"><small></small></span><span class="tokens"></span>';
+      if (i < GOAL) sq.classList.add((i + 1) % COLS === 0 ? 'to-u' : row % 2 === 0 ? 'to-r' : 'to-l');
+      sq.innerHTML = '<span class="num">' + i + '</span><span class="ev"><i class="ic">' + (i === 0 ? show.ICON.start : i === GOAL ? show.ICON.goal : ev ? show.ICON[ev.type] : '') + '</i><small></small></span>';
       sq.querySelector('small').textContent = i === 0 ? 'スタート' : i === GOAL ? 'ゴール' : evText(ev);
       if (onTap) sq.addEventListener('click', () => onTap(i));
       boardEl.appendChild(sq);
@@ -895,19 +1230,21 @@
     squares = drawBoard($('board'), boardEvents, 'div', null);
     const w = ruleWords(rules);
     $('rule-line').textContent = w.length ? 'じゆう設定：' + w.join('・') : '';
+    $('house-box').classList.toggle('hidden', !rules.house.length);
+    $('house-lines').innerHTML = '';
+    rules.house.forEach(r => { const li = document.createElement('li'); li.textContent = H.say(r); $('house-lines').appendChild(li); });
+    show.build({ wrap: $('board-wrap'), board: $('board'), cols: COLS, goal: GOAL, stage, colors: TOKEN_COLORS, heroes: heroOf() });
     renderTokens();
   }
 
-  function renderTokens() {
-    squares.forEach(sq => { sq.querySelector('.tokens').innerHTML = ''; });
-    for (let p = 0; p < playerCount; p++) {
-      if (disconnected[p]) continue;
-      const t = document.createElement('span');
-      t.className = 'token t' + p;
-      t.style.background = TOKEN_COLORS[p];
-      squares[positions[p]].querySelector('.tokens').appendChild(t);
-    }
+  /** 席ごとのコマ。CPU戦だけ、自分のコマを選べる（選んだコマの席と入れかえる） */
+  function heroOf() {
+    const h = Array.from({ length: 6 }, (_, i) => i);
+    if (settings.mode === 'cpu') { h[hero] = 0; h[0] = hero; }
+    return h.slice(0, playerCount);
   }
+
+  function renderTokens(how) { show.tokens(positions, disconnected, current, how || ''); }
 
   function buildHud() {
     const hud = $('hud');
@@ -918,9 +1255,10 @@
       chip.className = 'p-chip';
       chip.id = 'chip-' + p;
       chip.innerHTML =
-        '<span class="p-token" style="background:' + TOKEN_COLORS[p] + '"></span>' +
-        '<p class="p-name">' + names[p] + '</p>' +
-        '<p class="p-pos" id="pos-' + p + '"></p>';
+        '<span class="p-face">' + show.hero(heroOf()[p], TOKEN_COLORS[p]) + '</span>' +
+        '<div class="p-tx"><p class="p-name">' + names[p] + '</p>' +
+        '<p class="p-pos" id="pos-' + p + '"></p></div>' + show.CROWN +
+        '<span class="p-bar" id="bar-' + p + '" style="background:' + TOKEN_COLORS[p] + '"></span>';
       hud.appendChild(chip);
     }
     renderHud();
@@ -935,6 +1273,9 @@
         : rests[p] > 0 ? '' + positions[p] + 'マス'
         : positions[p] + 'マス';
       $('chip-' + p).classList.toggle('active', p === current && !gameOver);
+      $('chip-' + p).classList.toggle('off', !!disconnected[p]);
+      $('chip-' + p).classList.toggle('lead', !disconnected[p] && positions[p] > 0 && positions.every((q, i) => i === p || disconnected[i] || q < positions[p]));
+      $('bar-' + p).style.width = positions[p] / GOAL * 100 + '%';
     }
     $('roll-btn').disabled = !localCanRoll();
     // 2個からえらぶ
@@ -980,8 +1321,11 @@
     busy = false;
     setBanner((note ? note + '　' : '') + (odaiNote ? 'お題「' + odaiNote + '」のあとは、' : '') + turnPrompt(), '');
     renderHud();
+    renderTokens();
+    // 始めの合図が出ているあいだは、番の札を重ねない
+    if (turnRound > 1 || p !== firstSeat) show.cut({ kind: 'turn', who: p, title: settings.mode !== 'pvp' && localTurn() ? 'あなたの番！' : names[p] + 'の番', ms: 900 });
     if (settings.mode === 'cpu' && types[p] === 'cpu') {
-      setTimeout(() => { if (awaitingRoll && current === p && !gameOver) doRoll(); }, 950);
+      setTimeout(() => { if (awaitingRoll && current === p && !gameOver) doRoll(); }, turnRound === 1 && p === firstSeat ? 1500 : 950);
     }
   }
 
@@ -996,16 +1340,20 @@
     busy = true;
     renderHud();
     odaiNote = '';
-    sfx('special');          // サイコロを振る
+    sfx('roll');
+    roll = { before: positions.slice(), dice: [], total: 0 };
     const who = names[current];
     const a = nextDice();
     if (rules.dice === 'one') {
+      show.dice([a]);
       setBanner(who + 'は「' + a + '」が出た！', 'good');
       goBy(a);
       return;
     }
     const b = nextDice();
+    show.dice([a, b]);
     if (rules.dice === 'sum') {
+      roll.dice = [a, b];
       setBanner(who + 'は「' + a + '」と「' + b + '」で、' + (a + b) + '進む！', 'good');
       goBy(a + b);
       return;
@@ -1019,11 +1367,15 @@
     setBanner(who + 'は「' + a + '」と「' + b + '」。どちらで進む？', 'good');
     renderHud();
     if (settings.mode === 'cpu' && types[current] === 'cpu') {
-      setTimeout(() => { if (awaitingPick) choose(cpuChoice()); }, 1100);
+      setTimeout(() => { if (awaitingPick) choose(cpuChoice()); }, 1500);
     }
   }
 
-  const goBy = d => setTimeout(() => moveBy(d, () => resolveSquare(0), true), 650);
+  const goBy = d => {
+    roll.total = d;
+    if (!roll.dice.length) roll.dice = [d];
+    setTimeout(() => moveBy(d, () => resolveSquare(0), true), 1250);
+  };
 
   function choose(k) {
     if (!awaitingPick || gameOver) return;
@@ -1031,7 +1383,9 @@
     awaitingPick = null;
     renderHud();
     setBanner(names[current] + 'は「' + d + '」で進む！', 'good');
-    goBy(d);
+    roll.dice = [d];
+    roll.total = d;
+    setTimeout(() => moveBy(d, () => resolveSquare(0), true), 450);
   }
 
   function onPickTap(k) {
@@ -1062,13 +1416,13 @@
       if (steps === 0) { done(); return; }
       const next = positions[p] + dir;
       positions[p] = Math.max(0, Math.min(GOAL, next));
-      sfx('pick');           // 1マスずつ進む足音
-      renderTokens();
+      sfx('hop', positions[p]);   // 1マスずつ進む足音。ゴールに近いほど高くなる
+      renderTokens('hop');
       renderHud();
       steps--;
       if (positions[p] === GOAL && dice && rules.exact && steps > 0) dir = -1;
       else if (positions[p] === GOAL || (positions[p] === 0 && dir < 0)) steps = 0;
-      setTimeout(step, 150);
+      setTimeout(step, 180);
     })();
   }
 
@@ -1077,44 +1431,52 @@
     if (positions[p] >= GOAL) { finishGame(p); return; }
     const ev = boardEvents[positions[p]];
     if (!ev || chain >= 4) { afterLand(); return; }
+    const sq = squares[positions[p]];
+    if (sq) { sq.classList.remove('here'); void sq.offsetWidth; sq.classList.add('here'); }
     switch (ev.type) {
       case 'fwd':
         sfx('found');
         setBanner('' + ev.n + 'マスすすむ！', 'good');
-        setTimeout(() => moveBy(ev.n, () => resolveSquare(chain + 1)), 750);
+        show.cut({ kind: 'good', who: p, title: ev.n + 'マスすすむ！', ms: 950 });
+        setTimeout(() => moveBy(ev.n, () => resolveSquare(chain + 1)), 950);
         return;
       case 'back':
         sfx('bad');
         setBanner('' + ev.n + 'マスもどる…', '');
-        setTimeout(() => moveBy(-ev.n, () => resolveSquare(chain + 1)), 750);
+        show.cut({ kind: 'bad', who: p, title: ev.n + 'マスもどる…', ms: 950 });
+        setTimeout(() => moveBy(-ev.n, () => resolveSquare(chain + 1)), 950);
         return;
       case 'rest':
         rests[p] = 1;
         sfx('bad');
         setBanner('' + names[p] + 'は1回休み…', '');
-        setTimeout(afterLand, 900);
+        show.cut({ kind: 'sleep', who: p, title: '1回休み…', ms: 1100 });
+        setTimeout(afterLand, 1100);
         return;
       case 'again':
         extraPending = true;
         sfx('found');
         setBanner('もう1回振れる！', 'good');
-        setTimeout(afterLand, 900);
+        show.cut({ kind: 'info', who: p, title: 'もう1回！', ms: 1100 });
+        setTimeout(afterLand, 1100);
         return;
       case 'text':
         sfx('found');
         odaiNote = ev.txt;
         setBanner('お題！ ' + names[p] + 'は「' + ev.txt + '」', 'dossun');
+        show.cut({ kind: 'odai', big: true, who: p, title: ev.txt, sub: names[p] + 'へのお題', ms: 2600 });
         setTimeout(afterLand, 2600);
         return;
       case 'reset':
         sfx('undo');
         setBanner('ふりだしに戻る…！', '');
+        show.cut({ kind: 'warp', big: true, who: p, title: 'ふりだしへ…！', ms: 1300 });
         setTimeout(() => {
           positions[p] = 0;
-          renderTokens();
+          renderTokens('fly');
           renderHud();
-          setTimeout(afterLand, 500);
-        }, 900);
+          setTimeout(afterLand, 850);
+        }, 1300);
         return;
     }
   }
@@ -1122,23 +1484,64 @@
   function afterLand() {
     const p = current;
     const pos = positions[p];
-    // ドッスン: 相手のいるマスにぴったり止まったらふっとばす
-    if (rules.dossun && pos > 0 && pos < GOAL) {
-      const victims = [];
+    const victims = [];
+    if (pos > 0 && pos < GOAL) {
       for (let i = 0; i < playerCount; i++) {
         if (i !== p && !disconnected[i] && positions[i] === pos) victims.push(i);
       }
-      if (victims.length) {
-        victims.forEach(i => { positions[i] = Math.max(0, positions[i] - rules.back); });
-        sfx('special');
-        setBanner('ドッスン！ ' + victims.map(i => names[i]).join('と') + 'を' + (rules.back === 99 ? 'ふりだしまで' : rules.back + 'マス') + 'ふっとばした！', 'dossun');
-        renderTokens();
-        renderHud();
-        setTimeout(nextOrExtra, 1400);
-        return;
-      }
     }
-    nextOrExtra();
+    roll.landed = pos;
+    roll.met = victims.length > 0;
+    // ドッスン: 相手のいるマスにぴったり止まったらふっとばす
+    if (rules.dossun && victims.length) {
+      victims.forEach(i => { positions[i] = Math.max(0, positions[i] - rules.back); });
+      sfx('crash');
+      setBanner('ドッスン！ ' + victims.map(i => names[i]).join('と') + 'を' + (rules.back === 99 ? 'ふりだしまで' : rules.back + 'マス') + 'ふっとばした！', 'dossun');
+      show.shake();
+      show.burst(pos, '#ff8f5a');
+      show.cut({ kind: 'boom', big: true, who: p, title: 'ドッスン！', sub: victims.map(i => names[i]).join('と') + 'をふっとばした', ms: 1400 });
+      renderTokens('fly');
+      renderHud();
+      setTimeout(houseRules, 1400);
+      return;
+    }
+    houseRules();
+  }
+
+  // ── みんなのルール ──
+  // 番の人が動き終わったあとで、きっかけをまとめて調べ、上から順に起こす（決まりは house.js）
+  function houseRules() {
+    if (gameOver) return;
+    const s = { pos: positions, rests, out: disconnected, cur: current, goal: GOAL };
+    const info = { dice: roll.dice, total: roll.total, prev: lastTotal, before: roll.before, landed: roll.landed, met: roll.met, ev: boardEvents[roll.landed] };
+    const hits = rules.house.filter(r => H.fires(r, s, info));
+    lastTotal = roll.total;
+    (function next(k) {
+      if (gameOver) return;
+      if (k >= hits.length) { nextOrExtra(); return; }
+      const r = hits[k], res = H.apply(r, s, rng);
+      const who = res.who.map(p => names[p]).join('と');
+      const ms = r.e === 'text' ? 2600 : 1700;
+      let sub = r.t === 'all' ? '全員が' : r.t === 'others' ? 'ほかの全員が' : who + 'が', what = H.sayWhat(r);
+      if (res.again) {
+        if (againRun < H.AGAIN_MAX) { againRun++; extraPending = true; } else what = 'もう1回は、3回までです';
+      }
+      if (r.e === 'swap') sub = res.who.length ? names[current] + 'と' + who + 'が' : 'いま、相手がいない';
+      if (r.e === 'text') odaiNote = r.txt;
+      if (!res.who.length) what = 'なにも起きない';
+      sfx(r.e === 'back' || r.e === 'reset' || r.e === 'rest' ? 'bad' : 'collect');
+      if (r.e === 'text' && res.who.length) sub = sub.slice(0, -1) + 'へのお題';
+      setBanner('みんなのルール！', 'dossun');   // 長い文にすると行がふえて、盤がずれる
+      show.cut({ kind: 'rule', big: true, who: res.who.length ? res.who[0] : current, title: what, sub: H.sayWhen(r) + '　' + sub, ms });
+      const li = $('house-lines').children[rules.house.indexOf(r)];
+      if (li) li.classList.add('on');
+      if (res.moved) setTimeout(() => { renderTokens('fly'); renderHud(); }, 450);
+      setTimeout(() => {
+        if (li) li.classList.remove('on');
+        const w = H.goalOf(s);
+        if (w >= 0) finishGame(w); else next(k + 1);
+      }, ms);
+    })(0);
   }
 
   function nextOrExtra() {
@@ -1148,6 +1551,7 @@
       startTurn(current, '');
       return;
     }
+    againRun = 0;
     nextTurn();
   }
 
@@ -1156,11 +1560,18 @@
     const skipped = [];
     for (let guard = 0; guard < playerCount * 3; guard++) {
       i = (i + 1) % playerCount;
+      if (i === firstSeat) turnRound++;
       if (disconnected[i]) continue;
       if (rests[i] > 0) { rests[i]--; skipped.push(names[i]); continue; }
       break;
     }
-    startTurn(i, skipped.length ? '' + skipped.join('と') + 'は1回休み。' : '');
+    if (rules.house.length && turnRound > H.LIMIT) {
+      timeUp = true;
+      finishGame(H.leaderOf({ pos: positions, out: disconnected, cur: current }, firstSeat));
+      return;
+    }
+    const left = rules.house.length ? H.LIMIT - turnRound + 1 : 99;
+    startTurn(i, (left <= 3 ? 'あと' + left + '周で時間ぎれ。' : '') + (skipped.length ? '' + skipped.join('と') + 'は1回休み。' : ''));
   }
 
   function finishGame(winner) {
@@ -1169,8 +1580,10 @@
     sfx(winner === myIndex ? 'win' : 'collect');
     renderTokens();
     renderHud();
-    setBanner('' + names[winner] + 'がゴール！', 'good');
-    setTimeout(() => showResult(winner), 1100);
+    setBanner(timeUp ? '時間ぎれ！ いちばん前の' + names[winner] + 'の勝ち！' : names[winner] + 'がゴール！', 'good');
+    show.cut({ kind: 'goal', big: true, who: winner, title: timeUp ? '時間ぎれ！' : 'ゴール！', sub: names[winner] + 'の勝ち', ms: 2200 });
+    show.confetti(show.fxBox(), 50);
+    setTimeout(() => showResult(winner), 2200);
   }
 
   // ── 結果 ──
@@ -1179,17 +1592,18 @@
     for (let i = 0; i < playerCount; i++) if (!disconnected[i]) order.push(i);
     order.sort((a, b) => (a === winner ? -1 : b === winner ? 1 : positions[b] - positions[a]));
     const lines = order.map((p, k) =>
-      (k === 0 ? '' : k === 1 ? '' : k === 2 ? '' : '　') +
-      ' ' + (k + 1) + '位　' + names[p] + (p === winner ? '（ゴール！）' : '（' + positions[p] + 'マス）'));
+      (k + 1) + '位　' + names[p] + (p === winner && !timeUp ? '（ゴール！）' : '（' + positions[p] + 'マス）'));
 
     const meWon = (settings.mode === 'cpu' && winner === 0) || (isOnline() && winner === myIndex);
-    $('result-emoji').textContent = settings.mode === 'pvp' ? '' : meWon ? '' : '';
+    show.podium($('result-emoji'), order, names);
+    show.confetti($('overlay'), 60);
     $('result-title').textContent = settings.mode === 'cpu' || isOnline()
       ? (meWon ? 'あなたの勝ち！' : names[winner] + 'の勝ち！')
       : names[winner] + 'の勝ち！';
     $('result-detail').textContent = lines.join('\n') +
       (rules.dossun ? '\n（ドッスンあり' + (rules.back === 3 ? '' : rules.back === 99 ? '・ふりだしまで' : '・' + rules.back + 'マス') + '）' : '') +
       (ruleWords(rules).length ? '\n（' + ruleWords(rules).join('・') + '）' : '') +
+      (rules.house.length ? '\n（みんなのルール' + rules.house.length + 'つ' + (timeUp ? '・時間ぎれ' : '') + '）' : '') +
       (isOnline() && net && !net.isHost ? '\n※部屋を作った人が「もう一度」を押すと再戦できます' : '');
     $('retry-btn').classList.toggle('hidden', isOnline() && !(net && net.isHost));
     $('overlay').classList.remove('hidden');
@@ -1269,7 +1683,7 @@
 
   function onlineStartFromInit(d) {
     lastInit = d;
-    startGame({ seed: d.seed, count: d.count, you: d.you, dossun: d.dossun, free: d.free, board: d.board });
+    startGame({ seed: d.seed, count: d.count, you: d.you, dossun: d.dossun, free: d.free, board: d.board, house: d.house });
   }
 
   // だれかが抜けたとき。すぐに外すと、ほかの人の手と前後して、画面ごとに局面が食いちがう。
@@ -1357,14 +1771,15 @@
     // 野良マッチは、だれと当たっても同じ、ふつうのすごろくにする
     const f = onlineKind === 'room' ? cleanFree(free) : cleanFree(null);
     const board = f.custom ? boards[f.len] : null;
+    const hr = onlineKind === 'room' ? H.clean(house) : [];
     net.lock();
     const seed = Math.floor(Math.random() * 2 ** 31);
     playerOfGuest = {};
     gis.forEach((gi, k) => {
       playerOfGuest[gi] = k + 1;
-      net.sendToGuest(gi, { t: 'init', seed, dossun: settings.dossun, free: f, board, count: gis.length + 1, you: k + 1 });
+      net.sendToGuest(gi, { t: 'init', seed, dossun: settings.dossun, free: f, board, house: hr, count: gis.length + 1, you: k + 1 });
     });
-    startGame({ seed, count: gis.length + 1, you: 0, dossun: settings.dossun, free: f, board });
+    startGame({ seed, count: gis.length + 1, you: 0, dossun: settings.dossun, free: f, board, house: hr });
   }
 
   function joinRoom(code) {
@@ -1524,7 +1939,7 @@
       if (busy || types[current] !== 'human') return undefined;   // 考え中や演出の途中は、前の保存を残す
       return {
         mode: settings.mode, cpus: settings.cpus, pvpPlayers: settings.pvpPlayers,
-        dossun: rules.dossun, free: cleanFree(rules), playerCount: playerCount, names: names, types: types,
+        dossun: rules.dossun, free: cleanFree(rules), house: rules.house, stage, firstSeat, turnRound, lastTotal, againRun, playerCount: playerCount, names: names, types: types,
         boardEvents: boardEvents, positions: positions, rests: rests, current: current,
       };
     },
@@ -1539,6 +1954,13 @@
       $('dossun-toggle').classList.toggle('on', settings.dossun);
       rules = Object.assign({ dossun: settings.dossun }, cleanFree(s.free));
       rules.len = s.boardEvents.length;
+      rules.house = H.clean(s.house);
+      stage = show.STAGES[s.stage] ? s.stage : 0;
+      firstSeat = s.firstSeat || 0;
+      turnRound = s.turnRound || 1;
+      lastTotal = s.lastTotal || 0;
+      againRun = s.againRun || 0;
+      timeUp = false;
       setSize(rules.len);
       // 乱数はサイコロに使う。一人用なので続きでは新しい種で構わない
       rng = mulberry32(Math.floor(Math.random() * 2 ** 31));
@@ -1557,6 +1979,7 @@
       odaiNote = '';
       gameOver = false;
       busy = false;
+      current = s.current;
       remoteQueue = [];
       buildBoard();
       buildHud();
@@ -1590,7 +2013,23 @@
   $('menu-btn').addEventListener('click', backToMenu);
   $('quit-btn').addEventListener('click', backToMenu);
 
+  // ── はやさ ──
+  const FAST_KEY = 'bgc:sugoroku-fast';
+  function setFast(on) {
+    pace = on ? 0.45 : 1;
+    show.setPace(pace);
+    $('fast-btn').textContent = 'はやさ：' + (on ? 'はやい' : 'ふつう');
+    $('fast-btn').setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+  try { setFast(localStorage.getItem(FAST_KEY) === '1'); } catch (e) { setFast(false); }
+  $('fast-btn').addEventListener('click', () => {
+    setFast(pace === 1);
+    try { localStorage.setItem(FAST_KEY, pace === 1 ? '0' : '1'); } catch (e) { /* 残らないだけ */ }
+  });
+
   renderFree();
+  renderHeroes();
+  renderHouse();
   if (!roomParam) resume.restore();
 
   // ── 音 ──

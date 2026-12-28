@@ -1289,7 +1289,7 @@ export const games: Game[] = [
     name: 'すごろく',
     nameEn: 'SUGOROKU',
     symbol: 'SG',
-    description: 'サイコロを振ってゴールを目指す定番すごろく。長さ・サイコロ・ゴールの決まりを変えられて、マスやお題も自分で作れる。最大6人のオンライン対戦対応！',
+    description: 'サイコロを振ってゴールを目指す定番すごろく。どうぶつのコマが盤の上を跳ねて進む。マスやお題だけでなく、自分たちのルールも足せる。最大6人のオンライン対戦対応！',
     status: 'available',
     url: '/play/sugoroku/',
     accentColor: '#90d058',

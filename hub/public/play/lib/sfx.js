@@ -114,6 +114,24 @@
       tone({ from: 1047, dur: 1.1, type: 'sine', gain: 0.2, at: 0.62 })
       tone({ from: 1568, dur: 1.1, type: 'sine', gain: 0.12, at: 0.62 })
     },
+    /** サイコロが転がって止まる（すごろく） */
+    roll: function () {
+      for (var i = 0; i < 7; i++) noise({ dur: 0.05, freq: 1300 + (i % 3) * 500, q: 1.4, gain: 0.17 - i * 0.014, decay: 0.2, at: i * i * 0.014 + i * 0.03 })
+      tone({ from: 330, to: 700, dur: 0.12, type: 'triangle', gain: 0.12, at: 0.78 })
+    },
+    /** コマが1マス跳ねる。i が大きいほど高い */
+    hop: function (i) { var f = 420 * Math.pow(2, Math.min(24, (i || 0) / 2) / 24); tone({ from: f, to: f * 1.5, dur: 0.09, type: 'triangle', gain: 0.12 }) },
+    /** ぶつかってふっとばす */
+    crash: function () {
+      noise({ dur: 0.5, freq: 380, q: 0.4, gain: 0.34, decay: 0.3 })
+      tone({ from: 190, to: 48, dur: 0.4, type: 'square', gain: 0.12 })
+      tone({ from: 500, to: 1500, dur: 0.5, type: 'triangle', gain: 0.08, at: 0.12 })
+    },
+    /** はじまりの合図 */
+    fanfare: function () {
+      var n = [523, 523, 523, 698, 880], at = [0, 0.11, 0.22, 0.33, 0.55]
+      for (var i = 0; i < n.length; i++) { tone({ from: n[i], dur: i === 4 ? 0.6 : 0.16, type: 'square', gain: 0.06, at: at[i] }); tone({ from: n[i] / 2, dur: 0.2, type: 'triangle', gain: 0.1, at: at[i] }) }
+    },
     /** 勝利演出で札が跳ねる。高さを少しずつ上げて連打しても濁らないようにする。 */
     bounce: function (i) {
       var scale = [523, 587, 659, 784, 880]
