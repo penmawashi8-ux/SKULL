@@ -344,7 +344,7 @@ function SiteIntroSection() {
 
 function FaqSection() {
   return (
-    <section className="px-5 pb-12 max-w-3xl mx-auto">
+    <section id="faq" className="px-5 pb-12 max-w-3xl mx-auto">
       <div className="flex items-center gap-3 mb-5">
         <div style={{ flex: 1, height: '1px', background: 'rgba(74, 53, 36, 0.18)' }} />
         <span className="font-cinzel text-[9px] font-bold tracking-[0.28em] uppercase" style={{ color: '#5c4733' }}>
@@ -374,6 +374,9 @@ function FaqSection() {
     </section>
   )
 }
+
+// 引き出しに出すのは新しいものだけ。全部は /updates にある（全件をホームに入れると、ホームの半分がお知らせになる）
+const LATEST_NOTICES = 5
 
 function NoticeDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
   return (
@@ -415,7 +418,7 @@ function NoticeDrawer({ open, onClose }: { open: boolean; onClose: () => void })
         </div>
 
         <div className="flex-1 overflow-y-auto px-5 py-4 flex flex-col gap-4">
-          {NOTICES.map(n => (
+          {NOTICES.slice(0, LATEST_NOTICES).map(n => (
             <div
               key={n.id}
               className="rounded-2xl p-4"
@@ -430,6 +433,9 @@ function NoticeDrawer({ open, onClose }: { open: boolean; onClose: () => void })
               </p>
             </div>
           ))}
+          <a href="/updates" className="font-sans-jp text-[13px] font-bold text-center underline" style={{ color: '#4a3524', padding: '12px 0' }}>
+            これまでのお知らせを全部見る
+          </a>
         </div>
       </div>
     </>

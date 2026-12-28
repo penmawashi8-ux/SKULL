@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url'
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const dist = resolve(root, 'dist')
 const {
-  render, GAME_CONTENT, COMMON_FAQ, GAME_LISTS, gamesInList, games,
+  render, GAME_CONTENT, GAME_LISTS, gamesInList, games,
   gameTitle, gameDescription, ALL_LIST_TITLE, ALL_LIST_DESCRIPTION,
   RESEARCH_TITLE, RESEARCH_DESCRIPTION,
 } =
@@ -188,7 +188,7 @@ for (const [id, game] of Object.entries(GAME_CONTENT)) {
       },
       {
         '@type': 'FAQPage',
-        mainEntity: [...game.faq, ...COMMON_FAQ].map(item => ({
+        mainEntity: game.faq.map(item => ({
           '@type': 'Question',
           name: item.q,
           acceptedAnswer: { '@type': 'Answer', text: item.a },

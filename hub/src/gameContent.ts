@@ -88,22 +88,6 @@ export interface GameContent {
   seoDescription?: string
 }
 
-/** 全ゲーム共通で聞かれる質問。各ゲームの faq の末尾に自動で連結される。 */
-export const COMMON_FAQ: FaqItem[] = [
-  {
-    q: '料金はかかりますか？会員登録は必要ですか？',
-    a: '完全に無料で、会員登録もアプリのインストールも不要です。ページを開いた時点でそのまま遊び始められます。運営費は広告でまかなっており、ゲーム内課金や有料プランはありません。',
-  },
-  {
-    q: 'スマホでも遊べますか？',
-    a: 'iPhone・Android・PC・タブレットのモダンブラウザに対応しています。スマホの縦画面でも操作しやすいレイアウトで設計しているため、外出先や移動中でもそのまま遊べます。',
-  },
-  {
-    q: '1人でも遊べますか？対戦相手を待つ必要はありますか？',
-    a: '掲載中のゲームはすべて1人で遊べます。対戦型のゲームにはCPU対戦モードがあり、待ち時間なしですぐに始められます。友達とのルームでも、開始時に人数が足りなければCPUが自動で補充されるため、相手が揃うのを待つ必要はありません。',
-  },
-]
-
 const FREE = { label: '料金', value: '無料（登録不要）' }
 
 export const GAME_CONTENT: Record<string, GameContent> = {
@@ -1126,7 +1110,7 @@ export const GAME_CONTENT: Record<string, GameContent> = {
     ],
     similar: [
       { name: 'おばけ合戦', id: 'obake', reason: '相手のコマの正体を推理する、もう1つの2人用ゲーム' },
-      { name: 'マインスイーパ', id: 'minesweeper', reason: '数字の手がかりで、かくれたものを見つける1人用ゲーム' },
+      { name: 'マインスイーパ', id: 'mine', reason: '数字の手がかりで、かくれたものを見つける1人用ゲーム' },
     ],
     related: [
       { title: '海戦ゲームの必勝法｜何発で全部見つかるかを計算した', href: '/blog/kaisen-complete-analysis.html' },

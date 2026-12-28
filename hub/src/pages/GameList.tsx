@@ -6,13 +6,14 @@ import SiteFooter from '../components/SiteFooter'
 import { useCanonical } from '../useCanonical'
 import { games, type Game } from '../games'
 import { EaseDots } from '../components/Ease'
-import { EASE_LABEL, easeOf } from '../ruleEase'
+import { EASE_LABEL, RULES, easeOf } from '../ruleEase'
 import {
   ALL_LIST_DESCRIPTION,
   ALL_LIST_TITLE,
   GAME_LISTS,
   findList,
   gamesInList,
+  groupsInList,
 } from '../gameLists'
 
 // 収録数は games.ts から数える。手で書いた数字は、ゲームを足すたびに
@@ -22,23 +23,23 @@ const ALL_DESCRIPTION = ALL_LIST_DESCRIPTION
 // 全ゲーム一覧の解説。一覧ページを「リンクの置き場」にしないために置く。
 const ALL_NOTES: { title: string; body: string }[] = [
   {
-    title: 'このサイトのゲームに共通していること',
+    title: '迷ったら、この3つで決める',
     body:
-      'どれもアカウント登録もインストールも要りません。ページを開いた時点で遊べて、課金は一切ありません。対戦ゲームは人数が足りなければCPUが相手をしてくれるので、ひとりでもそのまま始められます。離れた相手と遊ぶときは部屋を作って招待URLを送るだけで、相手側の準備も不要です。',
+      '1つめは人数です。1人専用のゲームは15本、2人で向かい合うものがいちばん多く、3人以上で囲めるものが30本あまりあります。2つめは時間。スピードやスリーメンズモリスは2分ほどで終わり、将棋やスパイダーソリティアは30分をこえることもあります。3つめは、名前の下の丸の数です。丸が多いほど、始める前におぼえることが少なくなります。',
   },
   {
-    title: '大きく3つに分かれます',
+    title: '生まれた国と時代で選ぶ',
     body:
-      '1つめは、みんなで遊ぶ対戦ゲーム。大富豪・7並べ・ババ抜き・ページワン・ぶたのしっぽ・BOMB・謀略・すごろくなどで、CPUとも人とも遊べます。2つめは、2人で向かい合うボードゲーム。リバーシ・五目並べ・まるばつ・神経衰弱です。3つめは、完全に1人用のパズルとソリティア。ナンプレ・お絵かきロジック・ねこさがし・マインスイーパ・フリーセル・スパイダーなど、いちばん本数が多いのがここです。',
+      'いちばん古いのは、4500年ほど前の王の墓から見つかったウルのゲームです。ハワイのコナネ、マダガスカルのファノロナ、ネパールのバグチャル、ジャワ島のスラカルタ、西アフリカのオワリのように、その土地で生まれた遊びも入れました。将棋のなかまは、インドのチャトランガから、中国象棋・韓国のチャンギ・タイのマークルック・西洋のチェスへと広がっています。続けて遊ぶと、同じ駒が国ごとにどう変わったかが見えてきます。',
   },
   {
-    title: 'ルールの違いは遊ぶ前に決められます',
+    title: 'どのゲームにも、調べた記事がある',
     body:
-      '大富豪・7並べ・ページワンのように家庭ごとにルールが割れるゲームは、メニューで項目ごとに切り替えられるようにしてあります。「うちではこう遊んでいた」をそのまま再現できるので、始めてから食い違うことがありません。地域差が出やすい項目は、各ゲームのルール記事にもまとめています。',
+      'ここにあるゲームは、どれも計算で調べてあります。最後まで解けた小さなゲームもあれば、何千回も戦わせて作戦をくらべたものもあります。ゲームのページの「計算で分かったこと」に、いちばん大事な答えをまとめました。',
   },
 ]
 const ALL_LEAD =
-  'ボドゲ広場で遊べるゲームの全一覧です。どれもアカウント登録もアプリのインストールも要らず、ページを開いた時点ですぐ始められます。ひとりでCPUと遊ぶこともできますし、招待URLを送れば離れた友達とそのまま対戦できるゲームもあります。遊ぶ人数や気分から探したいときは、下の「別の探し方」から辿ってください。'
+  'ボドゲ広場で遊べるゲームを、1本ずつ短い紹介をつけて並べた一覧です。気になる名前があれば、そのまま開いて遊べます。人数や気分から選びたいときは、下の「別の探し方」に、目的ごとに分けた一覧があります。'
 
 function setTitle(title: string) {
   document.title = title
@@ -94,6 +95,24 @@ function GameRow({ game }: { game: Game }) {
       <p style={{ fontSize: '11px', color: '#5c4733', marginTop: '4px', display: 'flex', alignItems: 'center', gap: '6px' }}>
         ルール <EaseDots id={game.id} size={7} /> {EASE_LABEL[easeOf(game.id)]}
       </p>
+    </a>
+  )
+}
+
+/** 紹介文を出さない一覧の1行。rule のときだけ、はじめに知っておくことを添える */
+function SmallRow({ game, rule }: { game: Game; rule: boolean }) {
+  return (
+    <a
+      href={`/games/${game.id}`}
+      style={{
+        display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: '2px 10px',
+        minHeight: '44px', padding: '10px 14px', textDecoration: 'none',
+        borderBottom: '1px solid rgba(74, 53, 36, 0.18)',
+      }}
+    >
+      <span style={{ fontSize: '14px', fontWeight: 700, color: '#4a3524' }}>{game.name}</span>
+      <span style={{ fontSize: '11px', color: '#5c4733', marginLeft: 'auto', whiteSpace: 'nowrap' }}>{game.duration}</span>
+      {rule && <span style={{ flexBasis: '100%', fontSize: '12px', color: '#5c4733', lineHeight: 1.7 }}>{RULES[game.id][4]}</span>}
     </a>
   )
 }
@@ -206,11 +225,30 @@ export default function GameList({ slug }: { slug?: string }) {
           このページのゲーム：{shown.length}種
         </p>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-          {shown.map(g => (
-            <GameRow key={g.id} game={g} />
-          ))}
-        </div>
+        {!list && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            {shown.map(g => (
+              <GameRow key={g.id} game={g} />
+            ))}
+          </div>
+        )}
+        {list && groupsInList(list).map(({ group, games: rows }) => (
+          <section key={group.title} style={{ marginTop: '26px' }}>
+            <h2 style={{ fontSize: '17px', fontWeight: 700, marginBottom: '6px' }}>
+              {group.title}<span style={{ fontSize: '12px', fontWeight: 400, marginLeft: '8px', color: '#5c4733' }}>{rows.length}種</span>
+            </h2>
+            <p style={{ fontSize: '13px', lineHeight: 1.85, color: '#5c4733', marginBottom: '12px' }}>{group.note}</p>
+            {group.row === 'full' ? (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                {rows.map(g => <GameRow key={g.id} game={g} />)}
+              </div>
+            ) : (
+              <div style={{ background: '#fffaf0', border: '2px solid #4a3524', borderRadius: '14px', overflow: 'hidden' }}>
+                {rows.map(g => <SmallRow key={g.id} game={g} rule={group.row === 'rule'} />)}
+              </div>
+            )}
+          </section>
+        ))}
 
         <section style={{ marginTop: '40px', paddingTop: '26px', borderTop: '1px solid rgba(74, 53, 36, 0.18)' }}>
           <h2 style={{ fontSize: '16px', fontWeight: 700, marginBottom: '14px' }}>この一覧の選び方</h2>
@@ -227,7 +265,6 @@ export default function GameList({ slug }: { slug?: string }) {
         <section style={{ marginTop: '32px', paddingTop: '26px', borderTop: '1px solid rgba(74, 53, 36, 0.18)' }}>
           <h2 style={{ fontSize: '16px', fontWeight: 700, marginBottom: '12px' }}>別の探し方</h2>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
-            {!list && null}
             {[{ slug: '', label: '収録ゲーム一覧' }, ...GAME_LISTS]
               .filter(l => l.slug !== (list?.slug ?? ''))
               .map(l => (

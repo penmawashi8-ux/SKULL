@@ -106,6 +106,26 @@ if (problems.length) {
 
 console.log(`check-content: ゲームページ${gameFiles.length}枚に言い直しなし`)
 
+// 行き先の無いリンクと、一覧の組分けの書きまちがいを止める
+{
+  const { GAME_CONTENT, GAME_LISTS, groupsInList, gamesInList, games, GAME_EXAMPLES } = await import(new URL('../dist-ssr/entry-server.js', import.meta.url).href)
+  const live = new Set(games.map(g => g.id)), ng = []
+  for (const [id, g] of Object.entries(GAME_CONTENT)) for (const x of g.similar) if (!live.has(x.id)) ng.push(`${id} のおすすめ「${x.name}」の id「${x.id}」が無い`)
+  for (const id of Object.keys(GAME_EXAMPLES)) if (!live.has(id)) ng.push(`gameExamples.ts の「${id}」というゲームが無い`)
+  for (const l of GAME_LISTS) if (groupsInList(l).reduce((a, x) => a + x.games.length, 0) !== gamesInList(l).length) ng.push(`一覧 ${l.slug} で、どの組にも入らないゲームがある`)
+  const src = readFileSync(resolve(root, 'src/gameLists.ts'), 'utf8')
+  for (const m of src.matchAll(/oneOf\(('[^)]*)\)/g)) for (const [, id] of m[1].matchAll(/'([^']+)'/g)) if (!live.has(id)) ng.push(`gameLists.ts の「${id}」というゲームが無い`)
+  // どのゲームのページにも同じ文が出ていないか（決まった見出しや短い言葉は除く）
+  const seen = new Map()
+  for (const f of gameFiles) {
+    const main = readFileSync(resolve(gamesDir, f), 'utf8').match(/<p\b[^>]*>([\s\S]*?)<\/p>/g) || []
+    for (const t of new Set(main.map(x => toText(x).trim()).filter(x => x.length >= 25))) seen.set(t, (seen.get(t) || 0) + 1)
+  }
+  for (const [t, n] of seen) if (n > gameFiles.length / 2) ng.push(`${n}枚のゲームページに同じ文がある：${t.slice(0, 50)}`)
+  if (ng.length) { console.error('check-content: ' + ng.length + '件\n  ' + ng.join('\n  ')); process.exit(1) }
+  console.log('check-content: おすすめの行き先・一覧の組・共通の文に問題なし')
+}
+
 // 記事は参考値として出すだけ（止めない）
 const blogDir = resolve(root, 'public/blog')
 if (existsSync(blogDir)) {

@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import SiteFooter from '../components/SiteFooter'
 import { useCanonical } from '../useCanonical'
 import { recordRecentGame } from '../recentGames'
-import { COMMON_FAQ, GAME_CONTENT } from '../gameContent'
+import { GAME_CONTENT } from '../gameContent'
+import { GAME_EXAMPLES } from '../gameExamples'
 import { gameDescription, gameTitle } from '../gameSeo'
 import { RESEARCH } from '../research'
 import { externalOrigin, handoffUrl, keepAsking, listenForHandoff, type Handoff } from '../gameHandoff'
@@ -107,7 +108,7 @@ export default function GameEmbed({ gameId }: { gameId: string }) {
         },
         {
           '@type': 'FAQPage',
-          mainEntity: [...game.faq, ...COMMON_FAQ].map(item => ({
+          mainEntity: game.faq.map(item => ({
             '@type': 'Question',
             name: item.q,
             acceptedAnswer: { '@type': 'Answer', text: item.a },
@@ -130,6 +131,7 @@ export default function GameEmbed({ gameId }: { gameId: string }) {
   }
 
   const research = RESEARCH[gameId]
+  const example = GAME_EXAMPLES[gameId]
   const accent = game.accent
   // 文字に使う差し色と、差し色を地にしたときの文字色
   const accentText = readable(accent, CARD_BG)
@@ -344,6 +346,18 @@ export default function GameEmbed({ gameId }: { gameId: string }) {
           </section>
         )}
 
+        {/* ── 実際の1場面（文章の説明だけでは分かりにくいゲーム） ── */}
+        {example && (
+          <section style={{ marginTop: '36px' }}>
+            <h2 style={{ fontSize: '18px', fontWeight: 700, borderLeft: `3px solid ${accent}`, paddingLeft: '12px', marginBottom: '14px', lineHeight: 1.5 }}>
+              {example.title}
+            </h2>
+            {example.body.map((p, i) => (
+              <p key={i} style={{ fontSize: '14px', color: '#5c4733', lineHeight: 1.9, marginBottom: '12px' }}>{p}</p>
+            ))}
+          </section>
+        )}
+
         {/* ── Features ── */}
         <section style={{ marginTop: '36px' }}>
           <h2 style={{ fontSize: '18px', fontWeight: 700, borderLeft: `3px solid ${accent}`, paddingLeft: '12px', marginBottom: '16px' }}>
@@ -377,12 +391,9 @@ export default function GameEmbed({ gameId }: { gameId: string }) {
 
         {/* ── Tips ── */}
         <section style={{ marginTop: '36px' }}>
-          <h2 style={{ fontSize: '18px', fontWeight: 700, borderLeft: `3px solid ${accent}`, paddingLeft: '12px', marginBottom: '8px' }}>
+          <h2 style={{ fontSize: '18px', fontWeight: 700, borderLeft: `3px solid ${accent}`, paddingLeft: '12px', marginBottom: '16px' }}>
             {game.name}に勝つためのコツ
           </h2>
-          <p style={{ fontSize: '12px', color: '#5c4733', lineHeight: 1.8, marginBottom: '16px' }}>
-            ルールを覚えたら、次は勝ち方です。{game.name}で差がつくポイントをまとめました。
-          </p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
             {game.tips.map((tip, i) => (
               <div key={i} style={{ background: 'rgba(74, 53, 36, 0.09)', border: '1px solid rgba(74, 53, 36, 0.22)', borderRadius: '14px', padding: '16px 18px' }}>
@@ -398,12 +409,9 @@ export default function GameEmbed({ gameId }: { gameId: string }) {
 
         {/* ── Pitfalls ── */}
         <section style={{ marginTop: '36px' }}>
-          <h2 style={{ fontSize: '18px', fontWeight: 700, borderLeft: `3px solid ${accent}`, paddingLeft: '12px', marginBottom: '8px' }}>
+          <h2 style={{ fontSize: '18px', fontWeight: 700, borderLeft: `3px solid ${accent}`, paddingLeft: '12px', marginBottom: '16px' }}>
             初心者がつまずくポイント
           </h2>
-          <p style={{ fontSize: '12px', color: '#5c4733', lineHeight: 1.8, marginBottom: '16px' }}>
-            {game.name}で負けが込むときは、たいてい同じところでつまずいています。よくある間違いと直し方をまとめました。
-          </p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
             {game.pitfalls.map((p, i) => (
               <div key={i} style={{ background: 'rgba(193, 151, 62, 0.06)', border: '1px solid rgba(193, 151, 62, 0.2)', borderRadius: '14px', padding: '16px 18px' }}>
@@ -423,7 +431,7 @@ export default function GameEmbed({ gameId }: { gameId: string }) {
             {game.name}のよくある質問
           </h2>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-            {[...game.faq, ...COMMON_FAQ].map((item, i) => (
+            {game.faq.map((item, i) => (
               <div key={i} style={{ background: 'rgba(74, 53, 36, 0.09)', border: '1px solid rgba(74, 53, 36, 0.22)', borderRadius: '14px', padding: '16px 18px' }}>
                 <h3 style={{ fontSize: '13px', fontWeight: 700, color: '#4a3524', lineHeight: 1.65, marginBottom: '8px' }}>
                   <span style={{ color: accentText, marginRight: '6px' }}>Q.</span>
@@ -436,6 +444,9 @@ export default function GameEmbed({ gameId }: { gameId: string }) {
               </div>
             ))}
           </div>
+          <p style={{ fontSize: '12px', color: '#5c4733', marginTop: '12px' }}>
+            <a href="/#faq" style={{ color: '#5c4733' }}>料金・スマホ・オンラインについて</a>
+          </p>
         </section>
 
         {/* ── Similar games （無いゲームでは出さない） ── */}
