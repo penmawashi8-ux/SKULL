@@ -17,7 +17,7 @@ for (const [id, r] of Object.entries(RESEARCH)) {
   try {
     text = readFileSync(new URL(`../public${r.href}`, import.meta.url), 'utf8')
   } catch { ng.push(`${id}: 記事が無い ${r.href}`); continue }
-  text = text.replace(/<(script|style)[\s\S]*?<\/\1>/g, '').replace(/<[^>]+>/g, '')
+  text = text.replace(/<(script|style)[\s\S]*?<\/\1>/g, '').replace(/<\/(?:td|th|li|p|h\d)>/g, ' ').replace(/<[^>]+>/g, '')
   for (const n of r.finding.match(/\d[\d,.]*(?:[×/]\d+)?(?:万|%)?/g) ?? []) {
     nums++
     const re = new RegExp(`(?<![\\d.,])${n.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}(?![\\d]|[.,]\\d)`)

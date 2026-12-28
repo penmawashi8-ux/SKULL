@@ -24,7 +24,7 @@
   "description": "西アフリカのマンカラ「オワリ」。2手深く読むだけで勝率は82.7%になりました。先手と後手の差、取れる数、1局の長さを、2,500局の対戦で調べました。",
   "url": "https://boardgamecat.com/blog/owari-complete-analysis.html",
   "datePublished": "2026-12-27",
-  "dateModified": "2026-12-27",
+  "dateModified": "2026-12-28",
   "inLanguage": "ja",
   "author": {
     "@type": "Person",
@@ -163,12 +163,12 @@
     <div class="article-header">
       <span class="tag">データ解析</span>
       <h1>オワリは、読む深さで<br>どれだけ差がつくか</h1>
-      <p class="meta">2026.12.27 ｜ ボドゲ広場</p>
+      <p class="meta">2026.12.27（2026.12.28 更新） ｜ ボドゲ広場</p>
     </div>
     <div class="divider"></div>
 
     <div class="lead">選べる穴は、多くても6つ。オワリは、1手1手がとてもかんたんなゲームです。それなのに、強い人にはまったく勝てません。何手先まで読むかだけを変えて戦わせると、<strong>たった2手深く読む側が、82.7%勝ちました。</strong></div>
-<div class="toc"><p class="toc-title">この記事の内容</p><ol><li><a href="#kotae">先に答え</a></li><li><a href="#kaiseki">「解けた」といわれるオワリ</a></li><li><a href="#fukasa">2手深く読むと、どれだけ勝てるか</a></li><li><a href="#sente">先手は有利か</a></li><li><a href="#toru">1回で何個取れるか</a></li><li><a href="#ookii">大きな穴</a></li><li><a href="#kotsu">遊ぶときのヒント</a></li><li><a href="#data">計算の条件と、分からないこと</a></li></ol></div>
+<div class="toc"><p class="toc-title">この記事の内容</p><ol><li><a href="#kotae">先に答え</a></li><li><a href="#kaiseki">「解けた」といわれるオワリ</a></li><li><a href="#fukasa">2手深く読むと、どれだけ勝てるか</a></li><li><a href="#sente">先手は有利か</a></li><li><a href="#toru">1回で何個取れるか</a></li><li><a href="#ookii">大きな穴</a></li><li><a href="#kotsu">遊ぶときのヒント</a></li><li><a href="#shuban">残り8個からの打ち方</a></li><li><a href="#data">計算の条件と、分からないこと</a></li></ol></div>
 <h2 id="kotae">先に答え</h2>
 <div class="info-box"><p class="info-box-title">この記事で分かること</p><ul><li><strong>2手深く読むと、8割以上勝てる。</strong>読みの差が、そのまま勝ち負けになります。</li><li><strong>先手と後手の差は、見つからない。</strong>同じ強さどうしなら、先手が48.9%でした。</li><li><strong>取るのは、たいてい2個。</strong>取った手の60.6%が、2個だけの取りです。</li><li><strong>選べる穴は、平均3.4個。</strong>少ないからこそ、先まで読めます。</li></ul></div>
 
@@ -196,8 +196,9 @@
 <p>同じ強さどうしの対戦では、手番の22.1%で、盤のどこかに12個以上の穴がありました。強いCPUは、こわくて動かせない穴を育てることを、よくねらってきます。</p>
 
 <h2 id="kotsu">遊ぶときのヒント</h2>
-<ol><li><strong>打つ前に、相手の返しを1つ考える。</strong>1手先を読む人と2手先を読む人でも、大きな差がつきました。</li><li><strong>1個と2個の穴をならべない。</strong>続けて取られる形です。</li><li><strong>大きな穴は、急いで動かさない。</strong>とどく先に、相手の1個や2個がならぶのを待ちます。</li><li><strong>終わりが近づいたら、自分の側に種を残す。</strong>盤に残った種は、その側の人のものです。</li></ol>
-
+<ol><li><strong>打つ前に、相手の返しを1つ考える。</strong>1手先を読む人と2手先を読む人でも、大きな差がつきました。</li><li><strong>1個と2個の穴をならべない。</strong>続けて取られる形です。</li><li><strong>大きな穴は、急いで動かさない。</strong>とどく先に、相手の1個や2個がならぶのを待ちます。</li><li><strong>終わりが近づいたら、自分の側に種を残す。</strong>盤に残った種は、その側の人のものです。</li></ol><!-- sec:shuban --><h2 id="shuban">残り8個からの打ち方</h2>
+<p>盤の種が少なくなると、オワリは別のゲームになります。取ることより、<strong>だれの側に種が残るか</strong>が大事になるからです。残りが12個までの全部の形、約270万通りを計算しました。</p><p>ここでは、残り8個のとき（75,582通り）の答えを紹介します。おたがいに最善なら、番の人がここからあと何個多く取れるかの平均です。</p><div class="table-wrap"><table class="card-table" style="white-space:normal;min-width:0;width:100%"><thead><tr><th style="white-space:normal;padding-left:8px;padding-right:6px">自分の側にある数</th><th style="white-space:normal;padding-left:8px;padding-right:6px">平均の差</th></tr></thead><tbody><tr><td style="white-space:normal;padding-left:8px;padding-right:6px">2個</td><td style="white-space:normal;padding-left:8px;padding-right:6px" class="card-num">−2.0個</td></tr><tr><td style="white-space:normal;padding-left:8px;padding-right:6px">3個</td><td style="white-space:normal;padding-left:8px;padding-right:6px" class="card-num">+0.1個</td></tr><tr><td style="white-space:normal;padding-left:8px;padding-right:6px">4個</td><td style="white-space:normal;padding-left:8px;padding-right:6px" class="card-num">+1.2個</td></tr><tr><td style="white-space:normal;padding-left:8px;padding-right:6px">5個</td><td style="white-space:normal;padding-left:8px;padding-right:6px" class="card-num">+2.1個</td></tr><tr><td style="white-space:normal;padding-left:8px;padding-right:6px">6個</td><td style="white-space:normal;padding-left:8px;padding-right:6px" class="card-num">+3.3個</td></tr><tr><td style="white-space:normal;padding-left:8px;padding-right:6px">7個</td><td style="white-space:normal;padding-left:8px;padding-right:6px" class="card-num">+3.5個</td></tr><tr><td style="white-space:normal;padding-left:8px;padding-right:6px">8個（全部）</td><td style="white-space:normal;padding-left:8px;padding-right:6px" class="card-num">+2.3個</td></tr></tbody></table></div><p>自分の側に5個、相手の側に3個なら、もうこちらが有利です。盤に残った種は、終わったときにその側の人のものになるので、<strong>種を持っているほうが強い</strong>のです。全部持っていると少し下がるのは、相手の側が空のとき、種をとどける手しか打てないからです。</p><h3>残り8個の、手のえらび方</h3><p>選ぶ穴で差がつく場面だけを集めて、かんたんな決まりがどれくらい当たるかを調べました。</p><div class="table-wrap"><table class="card-table" style="white-space:normal;min-width:0;width:100%"><thead><tr><th style="white-space:normal;padding-left:8px;padding-right:6px">場面と決まり</th><th style="white-space:normal;padding-left:8px;padding-right:6px">最善だった</th><th style="white-space:normal;padding-left:8px;padding-right:6px">1回の損</th></tr></thead><tbody><tr><td style="white-space:normal;padding-left:8px;padding-right:6px">取れるとき：いちばん多く取る</td><td style="white-space:normal;padding-left:8px;padding-right:6px" class="card-num">92.6%</td><td style="white-space:normal;padding-left:8px;padding-right:6px" class="card-num">0.3個</td></tr><tr><td style="white-space:normal;padding-left:8px;padding-right:6px">取れないとき：いちばん左の穴</td><td style="white-space:normal;padding-left:8px;padding-right:6px" class="card-num">54.3%</td><td style="white-space:normal;padding-left:8px;padding-right:6px" class="card-num">2.7個</td></tr><tr><td style="white-space:normal;padding-left:8px;padding-right:6px">取れないとき：いちばん右の穴</td><td style="white-space:normal;padding-left:8px;padding-right:6px" class="card-num">38.5%</td><td style="white-space:normal;padding-left:8px;padding-right:6px" class="card-num">4.5個</td></tr><tr><td style="white-space:normal;padding-left:8px;padding-right:6px">取れないとき：でたらめ</td><td style="white-space:normal;padding-left:8px;padding-right:6px" class="card-num">—</td><td style="white-space:normal;padding-left:8px;padding-right:6px" class="card-num">3.6個</td></tr></tbody></table></div><p><strong>取れるなら、取る。</strong>これは9割以上で正解でした。取れないときに右はしの穴を動かすのは、でたらめより悪い手です。右の穴の種は、すぐに相手の側へ渡ってしまいます。迷ったら左から動かして、時間をかせぎましょう。ただし左が正解なのは半分ほど。取られそうな穴がないかを見るほうが先です。</p><p>残り12個になると、いちばん多く取る手が最善なのは84.3%に下がります。種が多いうちは、取る前に相手の返しも考えてください。</p><p class="knote">取らずに同じ形をくり返すときは、残りを半分ずつ分けるとして計算しました。当サイトでは、同じ形が3回出ると、その時の自分の側の種が自分のものになります。くり返しの決め方に左右されない形（残り8個で61.1%）だけで数えても、多く取る手は98.0%、左はしは67.3%、右はしは21.5%で、順番は変わりませんでした。計算は <code>hub/analysis/owari/endgame/</code> にあります。</p>
+<!-- /sec:shuban -->
 <h2 id="data">計算の条件と、分からないこと</h2>
 <p>1局の長さは、同じ強さどうしで平均131手でした。深く読むほど、はじめの4手以外は同じような進み方になるので、数字には表よりも大きなぶれがあるかもしれません。最初の1手のよしあしも調べましたが、はっきりした差とは言えないため、のせていません。</p>
 <h3>計算に使ったもの</h3><ul><li><code>hub/public/play/owari/engine.js</code> — ルールとCPU（ゲームと同じもの）</li><li><code>hub/analysis/owari/run.cjs</code> — 読む深さを変えた対戦</li></ul>
