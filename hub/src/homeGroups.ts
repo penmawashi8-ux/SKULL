@@ -18,13 +18,14 @@ export const GROUPS: { label: string; ids: string[] }[] = [
 // 競馬は「その他」の棚のままで、「つぎに遊ぶなら」には出さないが、来る人が多いのでここには入れる
 export const POPULAR = ['daifugo', 'sugoroku', 'keiba', 'babanuki', 'shogi', 'reversi', 'gomoku', 'solitaire']
 
-export type FilterId = 'all' | 'solo' | 'two' | 'many' | 'online'
+export type FilterId = 'all' | 'solo' | 'two' | 'many' | 'five' | 'online'
 
 export const FILTERS: { id: FilterId; label: string }[] = [
   { id: 'all', label: 'すべて' },
   { id: 'solo', label: '1人用' },
   { id: 'two', label: '2人で' },
   { id: 'many', label: '3人以上' },
+  { id: 'five', label: '5人以上' },
   { id: 'online', label: 'オンライン' },
 ]
 
@@ -34,6 +35,7 @@ export function matchFilter(game: Game, filter: FilterId): boolean {
   if (filter === 'solo') return game.tags.includes('1人用')
   if (filter === 'two') return maxPlayers(game) >= 2
   if (filter === 'many') return maxPlayers(game) >= 3
+  if (filter === 'five') return maxPlayers(game) >= 5
   return game.tags.includes('オンライン対戦')
 }
 

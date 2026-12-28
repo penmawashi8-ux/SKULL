@@ -121,7 +121,7 @@
       "destination": "/games/:id.html"
     },
     {
-      "source": "/list/:slug(hitori|minna|online|trump|party|kantan)",
+      "source": "/list/:slug(hitori|minna|gonin|online|trump|party|kantan)",
       "destination": "/list/:slug.html"
     },
     {
