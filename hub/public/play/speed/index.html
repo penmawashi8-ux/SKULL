@@ -9,9 +9,9 @@
 <title>スピード｜ボドゲ広場</title>
 <link rel="stylesheet" href="/play/lib/cardtable.css">
 <style>
-.sp { display: flex; align-items: center; justify-content: space-between; gap: 8px; } .r4 { display: flex; gap: 4px; } .r4 .ct { width: 46px; }
+.sp { display: flex; align-items: center; justify-content: space-between; gap: 8px; } .r4 { display: flex; gap: 4px; } .r4 .ct { width: min(46px, 13.5vw); }
 .mid { display: flex; justify-content: center; gap: 28px; margin: 18px 0; } .mid .ct { width: 84px; font-size: 34px; } .pil { font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
-.hand { grid-template-columns: repeat(4, 1fr); gap: 8px; } .hand .ct { max-width: 86px; font-size: 31px; }
+.hand { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; } .hand .ct { max-width: 86px; font-size: 31px; }
 .ct-act { display: none; }
 </style>
 </head>
