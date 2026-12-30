@@ -40,6 +40,7 @@ export default function RecentGames() {
           最近遊んだゲーム
         </span>
         <div style={{ flex: 1, height: '1px', background: 'rgba(74, 53, 36, 0.18)' }} />
+        <a href="/play/record/" className="font-sans-jp text-[12px] font-bold underline py-1.5" style={{ color: '#4a3524' }}>あなたの記録</a>
       </div>
       <div className="flex gap-2 overflow-x-auto pb-1" style={{ scrollbarWidth: 'none' }}>
         {recent.map(game => (

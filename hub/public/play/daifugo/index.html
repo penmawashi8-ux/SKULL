@@ -238,14 +238,14 @@
   .act-btn.pass { background: rgba(74, 53, 36, 0.19); color: #5c4733; border: 1.5px solid rgba(74, 53, 36, 0.43); }
 
   /* 「出す」の真下だと押し間違える。ひと呼吸ぶん離す */
-  .quit-row { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 34px; }
+  .quit-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; margin-top: 34px; }
   .icon-btn {
     width: 36px; height: 36px; border-radius: 50%; display: inline-flex; align-items: center;
     justify-content: center; cursor: pointer; font-family: inherit;
     background: rgba(74, 53, 36, 0.14); border: 1px solid rgba(74, 53, 36, 0.29); color: #5c4733;
   }
   .icon-btn.off { opacity: 0.55; }
-  .quit-btn {
+  .quit-btn { white-space: nowrap;
     background: rgba(74, 53, 36, 0.14); border: 1px solid rgba(74, 53, 36, 0.29); color: #5c4733;
     font-size: 11px; font-weight: 700; border-radius: 999px; padding: 8px 20px; cursor: pointer; font-family: inherit;
   }
@@ -389,6 +389,7 @@
   </div>
   <div class="quit-row">
     <button class="icon-btn" id="sfx-btn" title="音"></button>
+    <button class="quit-btn" id="party-btn"></button>
     <button class="quit-btn" id="quit-btn" data-icon="back:15"><span>メニューにもどる</span></button>
   </div>
 </div>
@@ -432,6 +433,8 @@
 
 <script src="/play/lib/icons.js"></script>
 <script src="/play/lib/sfx.js"></script>
+<script src="/play/sugoroku/show.js"></script>
+<script src="/play/lib/party.js"></script>
 <script src="/play/lib/peerjs.min.js"></script>
 <script src="/play/lib/p2p.js"></script>
 <script src="/play/lib/resume.js"></script>
@@ -855,6 +858,7 @@
   const isOnline = () => settings.mode === 'online';
   const isCpu = p => settings.mode === 'cpu' && p !== 0;
   const isMe = p => (isOnline() ? p === myIndex : p === 0 && settings.mode === 'cpu');
+  const party = BodogeParty;
   const AUTOPLAY = urlParams.get('autoplay') === '1';
   const D = ms => AUTOPLAY ? Math.max(15, Math.floor(ms / 12)) : ms;
   const isBot = p => isCpu(p) || (AUTOPLAY && isMe(p));
@@ -994,6 +998,7 @@
 
   // ── 開始 ──
   function startGame(opts) {
+    party.clear();
     timers.stop(); // 前の対局の「結果を出す」などの予約が、新しい盤に出てこないように
     const seed = opts && opts.seed !== undefined ? opts.seed
       : parseInt(urlParams.get('seed') || '', 10) || Math.floor(Math.random() * 2 ** 31);
@@ -1342,6 +1347,30 @@
     const b = $('banner');
     b.textContent = text;
     b.className = 'banner' + (tone ? ' ' + tone : '');
+    cheer(text);
+  }
+
+  // ── 合図の帯。上のお知らせと同じことを、大きく見せる（対局の進みは待たせない） ──
+  const CHEERS = [
+    [/革命！/, () => ({ kind: 'boom', title: '革命！', sub: revolution ? '強さが逆転した' : '強さがもとにもどった', ms: 1500, shake: $('field') })],
+    [/([^　]+)バック！/, m => ({ kind: 'boom', title: m[1] + 'バック！', sub: '場が流れるまで強さが逆転' })],
+    [/(4止め|砂嵐)！/, m => ({ kind: 'good', title: m[1] + '！', sub: '場流しを止めた' })],
+    [/(♠3返し|(?:10|[2-9AJQK])切り)！/, m => ({ title: m[1] + '！', sub: /止められる/.test(m.input) ? '止める人は、いる？' : '場が流れた' })],
+    [/([^　]+)飛び！(.+?)を飛ばした/, m => ({ kind: 'info', title: m[1] + '飛び！', sub: m[2] + 'を飛ばした' })],
+    [/([^　]+)リバース！/, m => ({ kind: 'info', title: m[1] + 'リバース！', sub: '回り順が逆になった' })],
+    [/([♠♥♦♣]*)しばり(発生)?！/, m => ({ kind: 'info', title: m[1] + 'しばり！' })],
+    [/([^　]+)が手札をそっくり交換/, m => ({ title: '手札を交換！', sub: m[1] })],
+    [/([^　]+)のクイーンボンバー！/, m => ({ kind: 'boom', title: 'ボンバー！', sub: m[1] + 'のクイーンボンバー' })],
+    [/([^　]+)は反則あがり/, m => ({ kind: 'bad', title: '反則あがり…', sub: m[1] + 'は最下位' })],
+    [/([^　]+)があがり！/, m => ({ kind: 'good', title: 'あがり！', sub: m[1] })],
+    [/都落ち！前回の大富豪 (.+?) が/, m => ({ kind: 'bad', title: '都落ち！', sub: m[1] + 'が大貧民に' })],
+  ];
+  function cheer(text) {
+    if (AUTOPLAY) return;
+    for (const [re, make] of CHEERS) {
+      const m = re.exec(text);
+      if (m) party.cut(Object.assign({ near: $('banner') }, make(m)));
+    }
   }
 
   function turnPrompt() {
@@ -2235,11 +2264,12 @@
       .concat(foulOrder.filter(p => !disconnected[p]));
     const titles = TITLES[Math.min(6, Math.max(2, order.length))] || TITLES[4];
     const lines = order.map((p, k) =>
-      (k === 0 ? '' : k === 1 ? '' : k === 2 ? '' : '　') +
-      ' ' + (titles[k] || (k + 1) + '位') + '　' + names[p] +
+      (titles[k] || (k + 1) + '位') + '　' + names[p] +
       (foulOrder.includes(p) ? '（反則あがり）' : demotedOrder.includes(p) ? '（都落ち）' : ''));
     const winner = order[0];
     const meWon = isMe(winner);
+    // 表彰台。連戦の最後は、通算の順位で並べる
+    const stand = list => { party.podium($('result-emoji'), list); if (!AUTOPLAY) party.confetti($('overlay'), isMe(list[0].seat) ? 60 : 24); };
     sfx(meWon ? 'win' : 'collect');
     const onRules = RULE_DEFS.filter(d => rules[d.key]).map(d => d.name.replace(/（.*）/, ''));
     const customTxt = customRules.map(c => RANKS[c.rank] + '＝' + c.effects.map(shortLabel).join('＋')
@@ -2261,13 +2291,13 @@
       if (isFinal) {
         session.done = true;
         const champ = rank[0].p;
-        $('result-emoji').textContent = isMe(champ) ? '' : '';
+        stand(rank.map((r, k) => ({ seat: r.p, name: names[r.p], label: (k + 1) + '位' })));
         $('result-title').textContent = (isMe(champ) ? 'あなた' : names[champ]) + 'が総合優勝！';
         $('result-detail').textContent = '── 総合成績（全' + session.total + '戦） ──\n' + standing +
           '\n\n最終戦の順位:\n' + lines.join('\n') +
           '\n採用ルール: ' + (ruleTxt || 'なし');
       } else {
-        $('result-emoji').textContent = meWon ? '' : '';
+        stand(order.map((p, k) => ({ seat: p, name: names[p], label: titles[k] || (k + 1) + '位' })));
         $('result-title').textContent = '第' + session.round + '戦 終了！' + (meWon ? ' あなたが大富豪！' : '');
         $('result-detail').textContent = lines.join('\n') +
           '\n\n── 通算成績（' + session.round + '／' + session.total + '戦） ──\n' + standing;
@@ -2278,7 +2308,7 @@
     }
 
     $('next-round-btn').classList.add('hidden');
-    $('result-emoji').textContent = meWon ? '' : '';
+    stand(order.map((p, k) => ({ seat: p, name: names[p], label: titles[k] || (k + 1) + '位' })));
     $('result-title').textContent = meWon ? 'あなたが大富豪！' : names[winner] + 'が大富豪！';
     $('result-detail').textContent = lines.join('\n') +
       '\n採用ルール: ' + (ruleTxt || 'なし') +
@@ -2299,6 +2329,7 @@
   }
 
   function backToMenu() {
+    party.clear();
     if (botTimer) { clearTimeout(botTimer); botTimer = null; }
     if (net) { net.close(); net = null; }
     onlineKind = null;
@@ -2719,6 +2750,7 @@
   });
   $('menu-btn').addEventListener('click', backToMenu);
   $('quit-btn').addEventListener('click', backToMenu);
+  party.button($('party-btn'));
   $('sfx-btn').addEventListener('click', () => { bgSfx.toggle(); renderSfxBtn(); });
   $('bomb-skip').addEventListener('click', () => {
     if (!pending || pending.kind !== 'bomb' || !isMe(current)) return;
@@ -2736,6 +2768,7 @@
 <style>:root{--g-strong:#a13692;--g-on:#ffffff;--g-pale:#f0dbed}</style>
 <link rel="stylesheet" href="/play/lib/theme-b.css">
 <script src="/play/lib/fit.js"></script>
+<script src="/play/lib/record.js" defer></script>
 <script src="/play/lib/next.js" defer></script>
 <script src="/play/lib/icons-auto.js"></script>
 <script src="/play/lib/rules.js"></script>

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<!-- 見る人ごとに中身がちがうページ。検索には出さない -->
+<meta name="robots" content="noindex" />
+<link rel="icon" href="/favicon.ico" />
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+<title>あなたの記録｜ボドゲ広場</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { font-family: 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif; min-height: 100dvh; color: #4a3524; }
+  .page { width: 100%; max-width: 560px; margin: 0 auto; padding: 20px 16px 40px; }
+  .menu-title { font-size: 26px; font-weight: 900; text-align: center; margin-bottom: 16px; }
+  h2 { font-family: 'Zen Maru Gothic', sans-serif; font-size: 16px; font-weight: 900; margin: 26px 0 10px; }
+  h2 small { font-size: 12px; font-weight: 700; margin-left: 6px; }
+  .sum { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .sum div { border: 2.5px solid #4a3524; border-radius: 14px; background: #fffaf0; text-align: center; padding: 10px 2px 8px; box-shadow: 2px 2px 0 #4a3524; }
+  .sum b { display: block; font-size: 24px; font-weight: 900; line-height: 1.2; font-family: 'Zen Maru Gothic', sans-serif; }
+  .sum span { font-size: 11px; font-weight: 700; }
+  .titles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; list-style: none; }
+  .titles li { border: 2px dashed #a48b6c; border-radius: 14px; padding: 9px 10px; background: rgba(255, 250, 240, 0.7); font-size: 11.5px; line-height: 1.5; color: #5c4733; }
+  .titles b { display: block; font-size: 13.5px; font-weight: 900; font-family: 'Zen Maru Gothic', sans-serif; }
+  .titles li.got { border: 2.5px solid #4a3524; background: #ffd23f; color: #4a3524; box-shadow: 2px 2px 0 #4a3524; }
+  .bar { height: 8px; margin-top: 5px; border: 1.5px solid #4a3524; border-radius: 9px; background: #fffaf0; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: #90d058; }
+  table { width: 100%; border-collapse: collapse; border: 2.5px solid #4a3524; background: #fffaf0; font-size: 13px; }
+  th, td { padding: 9px 8px; border-top: 1px solid rgba(74, 53, 36, 0.2); text-align: right; white-space: nowrap; }
+  th { font-size: 11px; background: #ffe9a8; border-top: 0; }
+  th:first-child, td:first-child { text-align: left; white-space: normal; font-weight: 700; }
+  a { color: #4a3524; }
+  .note { font-size: 12px; line-height: 1.8; margin-top: 18px; }
+  .btn { display: block; width: 100%; margin-top: 14px; min-height: 48px; border: 2.5px solid #4a3524; border-radius: 999px; background: #fffaf0; color: #4a3524; font: 700 14px/1.4 inherit; font-family: inherit; cursor: pointer; text-align: center; text-decoration: none; padding: 12px; }
+  .btn.main { background: #ffd23f; box-shadow: 3px 3px 0 #4a3524; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1 class="menu-title">あなたの記録</h1>
+  <div class="sum" id="sum"></div>
+  <a class="btn main hidden" id="first" href="/">まだ記録がありません。ゲームをえらぶ</a>
+  <h2>称号<small id="t-n"></small></h2>
+  <ul class="titles" id="titles"></ul>
+  <div id="games-box"><h2>ゲームごと</h2><table><thead><tr><th>ゲーム</th><th>遊んだ</th><th>勝ち・クリア</th></tr></thead><tbody id="games"></tbody></table></div>
+  <p class="note">最後まで遊んだ対局を数えます。1台で順番に遊んだときは、遊んだ回数だけを数えます。1人用のゲームは、クリアを「勝った」に入れます。「BOMB」「謀略」「ぶたのしっぽ」「ページワン」「ポコっとライト」「競馬」は、数に入りません。</p>
+  <p class="note">記録は、この端末のこのブラウザにだけ残ります。ブラウザの履歴やデータを消すと、いっしょに消えます。</p>
+  <button class="btn" id="wipe">記録をすべて消す</button>
+  <a class="btn" href="/">ボドゲ広場へもどる</a>
+</div>
+<script src="/play/lib/record.js"></script>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id), R = BodogeRecord;
+  const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+  function draw() {
+    const r = R.load(), s = R.sums(r), got = R.TITLES.filter(t => r.got[t[0]]).length;
+    $('sum').replaceChildren(...[[s.n, '遊んだ'], [s.w, '勝った'], [s.S, '最高連勝'], [s.kinds, 'ゲーム']].map(([n, t]) => { const d = el('div'); d.append(el('b', n), el('span', t)); return d; }));
+    $('t-n').textContent = R.TITLES.length + 'こ中 ' + got + 'こ';
+    $('titles').replaceChildren(...R.TITLES.map(([name, how, key, goal]) => {
+      const li = el('li', undefined, r.got[name] ? 'got' : ''), now = Math.min(goal, s[key]);
+      li.append(el('b', name), how);
+      if (r.got[name]) li.append(el('div', r.got[name]));
+      else if (goal > 1 && key !== 'best') { const b = el('div', undefined, 'bar'), i = el('i'); i.style.width = now / goal * 100 + '%'; b.append(i); li.append(b, 'あと' + (goal - now)); }
+      return li;
+    }));
+    const L = Object.entries(r.games).sort((a, b) => b[1].n - a[1].n);
+    $('games').replaceChildren(...L.map(([id, g]) => { const tr = el('tr'), td = el('td'), a = el('a', g.t); a.href = '/games/' + id; td.append(a); tr.append(td, el('td', g.n + '回'), el('td', g.w ? g.w + '回' : '—')); return tr; }));
+    $('games-box').classList.toggle('hidden', !L.length); $('first').classList.toggle('hidden', !!L.length); $('wipe').classList.toggle('hidden', !L.length);
+  }
+  let sure = false;
+  $('wipe').addEventListener('click', () => {
+    if (!sure) { sure = true; $('wipe').textContent = '本当に消しますか？　もう一度押すと消えます'; return; }
+    R.clear(); sure = false; $('wipe').textContent = '記録をすべて消す'; draw(); scrollTo(0, 0);
+  });
+  draw();
+})();
+</script>
+<link rel="stylesheet" href="/play/lib/theme-b.css">
+</body>
+</html>
