@@ -6,6 +6,7 @@ import GameEmbed from './pages/GameEmbed'
 import GameList from './pages/GameList'
 import NotFound from './pages/NotFound'
 import RecentGames from './components/RecentGames'
+import NewYear from './components/NewYear'
 import WaitingGames from './components/WaitingGames'
 import SiteFooter from './components/SiteFooter'
 import { useCanonical } from './useCanonical'
@@ -670,7 +671,7 @@ export default function App({ path: pathProp }: { path?: string } = {}) {
         <div hidden={query.trim() !== ''}><WaitingGames /></div>
         <FilterBar selected={filter} onChange={setFilter} />
         <EasyToggle on={easy} onChange={setEasy} />
-        {query.trim() ? <SearchResult query={query} filter={filter} easy={easy} onClear={() => { setFilter('all'); setEasy(false) }} /> : <>{filter === 'all' && !easy && <PopularGames />}<JumpBar filter={filter} easy={easy} /><GameGroups filter={filter} easy={easy} /></>}
+        {query.trim() ? <SearchResult query={query} filter={filter} easy={easy} onClear={() => { setFilter('all'); setEasy(false) }} /> : <>{filter === 'all' && !easy && <><NewYear grid={GRID} tile={game => <GameTile key={game.id} game={game} />} /><PopularGames /></>}<JumpBar filter={filter} easy={easy} /><GameGroups filter={filter} easy={easy} /></>}
 
         {/*
           上の絞り込みはReactのstateなのでURLが増えず、検索エンジンからは

@@ -18,6 +18,9 @@ export const GROUPS: { label: string; ids: string[] }[] = [
 // 競馬は「その他」の棚のままで、「つぎに遊ぶなら」には出さないが、来る人が多いのでここには入れる
 export const POPULAR = ['daifugo', 'sugoroku', 'keiba', 'babanuki', 'shogi', 'reversi', 'gomoku', 'solitaire']
 
+/** お正月の棚を出すあいだ（12月30日〜1月15日）。すごろくの show.js の inNewYear と同じにする */
+export const isNewYear = (d: Date) => (d.getMonth() === 11 && d.getDate() >= 30) || (d.getMonth() === 0 && d.getDate() <= 15)
+
 export type FilterId = 'all' | 'solo' | 'two' | 'many' | 'five' | 'online'
 
 export const FILTERS: { id: FilterId; label: string }[] = [

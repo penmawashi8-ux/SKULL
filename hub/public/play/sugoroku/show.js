@@ -26,7 +26,9 @@
     return '<svg viewBox="0 0 48 58" aria-hidden="true"><ellipse cx="24" cy="52" rx="17" ry="5" fill="' + color + '" ' + S + '/>' +
       '<path d="M12 50q-1-16 12-16t12 16q-12 5-24 0Z" fill="' + f.fur + '" ' + S + '/>' + f.ears +
       '<circle cx="24" cy="22" r="15" fill="' + f.fur + '" ' + S + '/>' + f.face +
-      '<path d="M12 35q12 6 24 0v5q-12 6-24 0Z" fill="' + color + '" ' + S + '/></svg>';
+      (kimono ? '<path d="M12 50q-2-14 5-15l7 6 7-6q7 1 5 15q-12 5-24 0Z" fill="' + color + '" ' + S + '/><path d="M16 35l8 7 8-7" fill="none" stroke="#fffaf0" stroke-width="3"/>' +
+        '<path d="M12 44h24v5q-12 4-24 0Z" fill="#ffd23f" ' + S + '/><circle cx="37" cy="11" r="3.6" fill="#f2695c" ' + S + '/><circle cx="37" cy="11" r="1.2" fill="#ffe07a"/>'
+        : '<path d="M12 35q12 6 24 0v5q-12 6-24 0Z" fill="' + color + '" ' + S + '/>') + '</svg>';
   }
 
   // ── マスの絵 ──
@@ -47,7 +49,15 @@
   const STAGES = [
     { id: 'field', name: 'そよかぜ草原' }, { id: 'sea', name: 'きらきら海べ' },
     { id: 'night', name: 'ほしぞら山' }, { id: 'sweets', name: 'おかしの町' },
+    { id: 'newyear', name: 'お正月' },
   ];
+  const NEWYEAR = 4;
+  /** お正月のあいだ（12月30日〜1月15日）は、「おまかせ」がお正月コースになる */
+  const inNewYear = (d = new Date()) => (d.getMonth() === 11 && d.getDate() >= 30) || (d.getMonth() === 0 && d.getDate() <= 15);
+  const autoStage = seed => inNewYear() ? NEWYEAR : Math.floor(seed) % NEWYEAR;
+  // お正月コースでは、コマが晴れ着になる
+  let kimono = false;
+  const dress = st => { kimono = st === NEWYEAR; };
 
   let wrap = null, layer = null, fx = null, toks = [], cols = 4, rows = 8, goal = 31, pace = 1, colors = [], heroes = [];
   const later = (f, ms) => global.setTimeout(f, ms * pace);
@@ -96,6 +106,12 @@
       '<path d="M-7-1h14l-3 9h-8Z" fill="#7fd6cf"/><path d="M-8-1q0-5 4-5 4-6 8 0 4 0 4 5Z" fill="#fffaf0"/><circle cy="-9" r="2" fill="#f2695c"/>',
       '<circle r="8" fill="#ffbd76"/><path d="M-4-3h0M3-4h0M4 3h0M-2 4h0" stroke-width="3"/>',
       '<path d="M-6-4L-11-7V6l5-3ZM6-4l5-3V6L6 3Z" fill="#fffaf0"/><circle r="6" fill="#b48ae0"/>'] },
+    // お正月：鏡もち・門松・だるま・富士山
+    { edge: '#8c2b22', road: '#ffe3a1', line: '#d9483b', deco: [
+      '<path d="M-9 8h18" stroke="#d9483b" stroke-width="3"/><ellipse cy="4" rx="8" ry="4" fill="#fffdf6"/><ellipse cy="-2" rx="5.500" ry="3.500" fill="#fffdf6"/><circle cy="-7" r="3" fill="#ff9f4a"/>',
+      '<path d="M-7 8V-3l4-4V8M-3 8V-9l5-3V8M2 8V-4l4-4V8" fill="#7cc46a"/><path d="M-9 3H8v6H-9Z" fill="#d9a55b"/><path d="M-9 6H8"/>',
+      '<path d="M0-10q10 0 10 10 0 9-10 9t-10-9q0-10 10-10Z" fill="#e8483b"/><ellipse cy="-2" rx="6.500" ry="4.500" fill="#fff3dc"/><path d="M-3-2h0M3-2h0" stroke-width="3"/><path d="M-3 5q3 2 6 0" stroke="#ffd23f"/>',
+      '<path d="M-12 8Q-5 2-3-7H3Q5 2 12 8Z" fill="#5f8fd0"/><path d="M-4-3L-3-7H3L4-3 2-1 0-4-2-1Z" fill="#fffdf6"/>'] },
   ];
   /** 盤の下に敷く道。コースごとに色と飾りがちがう */
   function road(st, cs, last) {
@@ -226,5 +242,5 @@
     box.appendChild(p);
   }
 
-  global.SugoShow = { NAMES, STAGES, ICON, CROWN, hero, road, sway, build, tokens, dice, cut, shake, burst, confetti, podium, setPace, fxBox: () => fx };
+  global.SugoShow = { NAMES, STAGES, ICON, CROWN, NEWYEAR, inNewYear, autoStage, dress, hero, road, sway, build, tokens, dice, cut, shake, burst, confetti, podium, setPace, fxBox: () => fx };
 })(window);
