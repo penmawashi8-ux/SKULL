@@ -7,7 +7,7 @@ const empty=v=>v===null||typeof v==='object'&&!Object.keys(v).length;
 const put=(p,d)=>{d=now(d);if(empty(d))d=null;const rec=(v,k)=>{if(!k.length)return d;const o=v&&typeof v==='object'?{...v}:{};const r=rec(o[k[0]],k.slice(1));if(r===null||r===undefined)delete o[k[0]];else o[k[0]]=r;return empty(o)?null:o};db=rec(db,parts(p))};
 const sha=s=>crypto.createHash('sha1').update(s,'utf8').digest('base64');const isI=k=>/^(0|-?[1-9]\d*)$/.test(k);const cmp=(a,b)=>isI(a)?isI(b)?a-b:-1:isI(b)?1:a<b?-1:1;
 const hash=v=>{if(v===null||v===undefined)return'';if(typeof v==='number'){const b=Buffer.alloc(8);b.writeDoubleBE(v);return sha('number:'+b.toString('hex'))}if(typeof v!=='object')return sha(typeof v+':'+v);const s=Object.keys(v).sort(cmp).map(k=>':'+k+':'+hash(v[k])).join('');return s===''?'':sha(s)};
-const view=l=>{const v=get(l.p);if(!l.q||!l.q.i)return v;const o={};for(const[k,x]of Object.entries(v||{}))if(x&&x[l.q.i]===l.q.sp)o[k]=x;return empty(o)?null:o};
+const view=l=>{const v=get(l.p);if(!l.q||!l.q.i)return v;if(l.q.i==='.key'){let e=Object.entries(v||{}).sort((a,b)=>a[0]<b[0]?-1:1);if(l.q.ep!==undefined)e=e.filter(x=>x[0]<=l.q.ep);if(l.q.l)e=l.q.vf==='r'?e.slice(-l.q.l):e.slice(0,l.q.l);return e.length?Object.fromEntries(e):null}const o={};for(const[k,x]of Object.entries(v||{}))if(x&&x[l.q.i]===l.q.sp)o[k]=x;return empty(o)?null:o};
 exports.dump=()=>db;exports.set=put;
 /** send(文字列) で相手に送る。返り値の {message, close} を呼ぶ */
 exports.connect=(send,lag=0)=>{const S=o=>setTimeout(()=>{if(c.on)send(JSON.stringify(o))},lag);const c={on:true,L:[],od:[],S,buf:'',need:0};cl.add(c);S({t:'c',d:{t:'h',d:{ts:Date.now(),v:'5',h:'test.firebaseio.com',s:'s'+Math.random()}}});

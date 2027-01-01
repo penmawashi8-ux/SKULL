@@ -41,3 +41,5 @@ node online-test.cjs koikoi        # 花札。2画面で3局を最後まで打�
 
 - `LIVE=1 X=20 node record-frames.cjs <bomb|coup|page-one|pig-tail|poko-light|keiba> <秒>` … 枠の中の6本を最後まで遊び、「あなたの記録」に1回だけ入るかを見る
 - `node party.cjs <ゲーム> <秒>` … 合図の帯・表彰台・紙吹雪が出るかを見て、写真を撮る（手元の 8807 で）
+- `LIVE=1 X=10 node record-tab.cjs <ゲーム> <秒>` … 別タブで開いた6本の結果が、記録に1回だけ入るかを見る
+- `node old-rooms.cjs <buta|pageone> <ポート>` … 1日以上前の部屋だけが消えるかを見る

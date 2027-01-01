@@ -1,7 +1,7 @@
 import { useCanonical } from '../useCanonical'
 import SiteFooter from '../components/SiteFooter'
 
-const LAST_UPDATED = '2026年5月22日'
+const LAST_UPDATED = '2027年1月2日'
 
 function PageHeader({ title }: { title: string }) {
   return (
@@ -60,6 +60,10 @@ export default function PrivacyPolicy() {
             <li>お問い合わせフォームに入力された情報（氏名、メールアドレス、メッセージ）</li>
             <li>オンラインゲームプレイ時のゲームセッション情報（プレイヤー名、ゲーム進行データ）</li>
           </ul>
+          <p className="mt-3">
+            オンライン対戦の部屋の情報（プレイヤー名、ゲーム進行データ）は、1日以上たったものから順に削除します。
+            競馬ゲームのプレイヤー名と所持金は、続きから遊べるように保存しています。
+          </p>
         </Section>
 
         <Section title="3. 情報の利用目的">

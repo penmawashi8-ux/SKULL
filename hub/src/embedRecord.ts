@@ -3,8 +3,8 @@
 // 数え方と称号は /play/lib/record.js に1つだけ置き、知らせが来たときに読み込む。
 
 type Done = { line: string; got: string }
-type RecordLib = { add: (id: string, name: string, r: string, mode: string, level: number) => Done | null }
-type Told = { type?: unknown; r?: unknown; mode?: unknown; level?: unknown }
+type RecordLib = { add: (id: string, name: string, r: string, mode: string, level: number, key: string) => Done | null }
+type Told = { type?: unknown; r?: unknown; mode?: unknown; level?: unknown; key?: unknown }
 
 const COUNTED = ['bomb', 'coup', 'page-one', 'pig-tail', 'poko-light', 'keiba']
 
@@ -40,7 +40,7 @@ export function listenForResult(
     const mode = d.mode === 'cpu' || d.mode === 'online' ? d.mode : ''
     const level = d.level === 1 || d.level === 2 || d.level === 3 ? d.level : 0
     void loadLib().then((lib) => {
-      const done = lib?.add(id, name, r, mode, level)
+      const done = lib?.add(id, name, r, mode, level, typeof d.key === 'string' ? d.key : '')
       if (done && alive) onDone(done)
     })
   }

@@ -39,8 +39,19 @@
   ];
   function day() { var d = new Date(); return d.getFullYear() + '.' + (d.getMonth() + 1) + '.' + d.getDate(); }
 
+  /** ページの枠と別タブの両方で開いているとき、同じ対局が2回届く。5分以内の同じ知らせは1回だけ数える */
+  function twice(k) {
+    try {
+      k = k.slice(0, 400);
+      var t = JSON.parse(localStorage.getItem('bgc:told') || 'null'), now = Date.now();
+      if (t && t.k === k && now - t.at >= 0 && now - t.at < 300000) return true;
+      localStorage.setItem('bgc:told', JSON.stringify({ k: k, at: now }));
+    } catch (e) { /* 使えないときは、そのまま数える */ }
+    return false;
+  }
   /** 1局ぶんを足して保存する。返り値 { g: そのゲームの記録, fresh: 新しい称号, solo } 、保存できなければ null */
-  function add(id, name, r, mode, level) {
+  function add(id, name, r, mode, level, key) {
+    if (key && twice(id + ':' + key)) return null;
     var rec = load(), g = rec.games[id] || (rec.games[id] = { t: '', n: 0, w: 0, b: 0 });
     g.t = name; g.n++;
     if (mode === 'online') rec.on++;

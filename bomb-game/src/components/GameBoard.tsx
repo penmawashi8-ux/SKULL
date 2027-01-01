@@ -197,8 +197,10 @@ export function GameBoard({ onGameEnd, onReturnToHub }: Props) {
     if ((modal.type !== 'win' && modal.type !== 'lose') || toldRef.current) return
     toldRef.current = true
     const level = { easy: 1, normal: 1, hard: 2 }[cpuDifficulty]
-    tellResult('', modal.type === 'win' ? 'w' : 'l', isCpuGame ? 'cpu' : 'online', level)
-  }, [modal.show, modal.type, players, isCpuGame, cpuDifficulty])
+    // 読み直すと結果の画面も戻ってくるので、最後の手番の時刻で同じ対局かを見分ける
+    const key = gameState ? `${gameState.room_id}:${gameState.turn_started_at}` : ''
+    tellResult(key, modal.type === 'win' ? 'w' : 'l', isCpuGame ? 'cpu' : 'online', level)
+  }, [modal.show, modal.type, players, isCpuGame, cpuDifficulty, gameState])
 
   // ── Turn timer ────────────────────────────────────────────────────────────
   useEffect(() => {
