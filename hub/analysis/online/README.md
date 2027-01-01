@@ -38,3 +38,6 @@ node online-test.cjs koikoi        # 花札。2画面で3局を最後まで打�
 
 ほかの道具：`solo-win.cjs`（1人用のクリア画面）、`cpu-finish.cjs`（CPU戦を最後まで）、
 `site-robot.cjs`（別の住所のゲームを押しまくる）、`bomb-online.cjs`（`LIVE=1` で公開中のBOMB）。
+
+- `LIVE=1 X=20 node record-frames.cjs <bomb|coup|page-one|pig-tail|poko-light|keiba> <秒>` … 枠の中の6本を最後まで遊び、「あなたの記録」に1回だけ入るかを見る
+- `node party.cjs <ゲーム> <秒>` … 合図の帯・表彰台・紙吹雪が出るかを見て、写真を撮る（手元の 8807 で）
