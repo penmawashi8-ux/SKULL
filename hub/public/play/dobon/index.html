@@ -51,6 +51,7 @@
 
 <script src="/play/lib/icons.js"></script>
 <script src="/play/lib/sfx.js"></script>
+<script src="/play/lib/party.js"></script>
 <script src="/play/lib/peerjs.min.js"></script>
 <script src="/play/lib/p2p.js"></script>
 <script src="/play/lib/resume.js"></script>
@@ -75,6 +76,15 @@
     acts(x) { const S = x.S; if (!x.can) return []; if (S.ph === 'don') return [{ k: 'D', t: 'ドボン！', go: true }, { k: 'no', t: '見のがす' }]; if (S.ph === 'ret') return [{ k: 'R', t: 'ドボン返し！', go: true }, { k: 'no', t: '返さない' }]; if (S.ph === 'suit') return SN.map((t, s) => ({ k: 'c' + s, t, go: true })); return S.drew < 0 ? [{ k: 'st', t: S.two ? S.two + '枚引く' : '1枚引く', go: !E.plays(S, x.me).length }] : [{ k: 'no', t: '出さない' }]; },
     press(x, k) { const S = x.S; if (/^\d+$/.test(k)) { if (S.ph !== 'play') return { bad: S.ph === 'suit' ? '次のマークを選んでください' : 'ドボンするかを、先に選んでください' }; return E.ok(S, x.me, 'p' + k) ? { move: 'p' + k } : { bad: S.two ? '2を出すか、' + S.two + '枚引いてください' : 'マークか数が同じ札を出してください' }; } return { move: k }; },
     say(x) { const S = x.S, a = S.act, n = x.names[S.turn]; if (S.ph === 'end') return kind(x); if (S.ph === 'don') return x.can ? 'ドボンできます！' : x.names[S.by] + 'が' + RK[E.rk(E.top(S))] + 'を出しました'; if (S.ph === 'ret') return x.can ? 'ドボンされました。でも、返せます！' : 'ドボン！ …まだ終わりません'; if (S.ph === 'suit') return x.can ? '次のマークを選んでください' : n + 'がマークを選びます'; const t = !a || a[0] === x.me ? '' : a[1] === 'st' ? x.names[a[0]] + 'は' + (a[2] || 0) + '枚引きました。' : a[1][0] === 'c' ? x.names[a[0]] + 'が' + SN[S.suit] + 'に変えました。' : ''; return x.can ? (S.two ? S.two + '枚引くか、2を出します' : S.drew >= 0 ? '引いた札で、出せるようになりました' : t + 'あなたの番です') : t + n + 'の番です'; },
+    cheer(x, was) {
+      const S = x.S, m = S.sum, nm = (q) => (q === x.me ? 'あなた' : x.names[q]);
+      if (S.ph === was.ph || (S.ph !== 'ret' && S.ph !== 'end')) return null;
+      if (S.ph === 'ret') return { kind: 'boom', title: 'ドボン！', sub: '…まだ終わりません' };
+      if (m.void) return null;
+      if (m.kind === 'ret') return { kind: 'boom', title: 'ドボン返し！', sub: nm(m.p) };
+      if (m.kind === 'don') return { kind: m.p === x.me ? 'bad' : m.who.includes(x.me) ? 'good' : 'boom', title: 'ドボン！', sub: m.who.map(nm).join('・') };
+      return { kind: 'good', title: 'あがり！', sub: nm(m.p) };
+    },
     hold: (S) => (S.ph === 'end' ? 2000 : S.ph === 'ret' ? 1300 : 0), sound: (a, S, p, m) => (p < 0 ? 'deal' : S.ph === 'end' ? 'collect' : m[0] === 'p' ? 'place' : 'pick'), wait: (l, S) => (S.ph === 'don' ? 900 : 760),
     summary: (x) => (x.S.ph === 'end' ? { title: kind(x), html: res(x) } : null), finalHtml: (r, x, table) => '<p>' + kind(x) + '</p>' + res(x) + table(r),
     note: (x) => x.S.deal + 1 + '/' + E.rounds(x.opt) + '回目。失点が少ない人の勝ちです。自分が出す数を、相手に作られないように。',

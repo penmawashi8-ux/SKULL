@@ -150,7 +150,7 @@
     -webkit-overflow-scrolling: touch;
   }
 
-  .quit-row { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 16px; }
+  .quit-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; margin-top: 16px; }
   .icon-btn {
     width: 36px; height: 36px; border-radius: 50%; display: inline-flex; align-items: center;
     justify-content: center; cursor: pointer; font-family: inherit;
@@ -158,6 +158,7 @@
   }
   .icon-btn.off { opacity: 0.55; }
   .quit-btn {
+    white-space: nowrap;
     background: rgba(74, 53, 36, 0.14); border: 1px solid rgba(74, 53, 36, 0.29); color: #5c4733;
     font-size: 11px; font-weight: 700; border-radius: 999px; padding: 8px 20px; cursor: pointer; font-family: inherit;
   }
@@ -268,6 +269,7 @@
   <div class="my-hand" id="my-hand"></div>
   <div class="quit-row">
     <button class="icon-btn" id="sfx-btn" title="音"></button>
+    <button class="quit-btn" id="party-btn"></button>
     <button class="quit-btn" id="quit-btn" data-icon="back:15"><span>メニューにもどる</span></button>
   </div>
 </div>
@@ -308,6 +310,8 @@
 
 <script src="/play/lib/icons.js"></script>
 <script src="/play/lib/sfx.js"></script>
+<script src="/play/sugoroku/show.js"></script>
+<script src="/play/lib/party.js"></script>
 <script src="/play/lib/peerjs.min.js"></script>
 <script src="/play/lib/p2p.js"></script>
 <script src="/play/lib/resume.js"></script>
@@ -458,6 +462,7 @@
 
   // ── 開始 ──
   function startGame(opts) {
+    party.clear();
     timers.stop(); // 前の対局の「結果を出す」などの予約が、新しい盤に出てこないように
     const seed = opts && opts.seed !== undefined ? opts.seed
       : parseInt(urlParams.get('seed') || '', 10) || Math.floor(Math.random() * 2 ** 31);
@@ -583,6 +588,23 @@
     const b = $('banner');
     b.textContent = text;
     b.className = 'banner' + (tone ? ' ' + tone : '');
+    cheer(text);
+  }
+
+  // ── 合図の帯。上のお知らせと同じことを、大きく見せる（対局の進みは待たせない） ──
+  const party = BodogeParty;
+  const CHEERS = [
+    [/^ジョーカーを引いてしまった/, () => ({ kind: 'bad', title: 'ジョーカー！', sub: '引いてしまった…', shake: $('my-hand') })],
+    [/([^　]+)があがり！/, m => ({ kind: 'good', title: 'あがり！', sub: m[1] })],
+    [/本物のジョーカーは (.+) が持っていた/, m => ({ kind: 'boom', title: '運命の瞬間！', sub: '本物のジョーカーは ' + m[1], ms: 1500 })],
+    [/^(.+)がジョーカーを持っていた/, m => ({ kind: 'boom', title: 'ババ！', sub: m[1] + 'がジョーカーを持っていた', ms: 1500 })],
+  ];
+  function cheer(text) {
+    if (AUTOPLAY) return;
+    for (const [re, make] of CHEERS) {
+      const m = re.exec(text);
+      if (m) party.cut(Object.assign({ near: $('banner') }, make(m)));
+    }
   }
 
   function turnPrompt() {
@@ -700,7 +722,8 @@
     if (loser >= 0) lines.push('まけ　' + names[loser] + (settings.fake ? '（本物のジョーカー）' : ''));
     const meLost = isMe(loser);
     sfx(meLost ? 'collect' : 'win');
-    $('result-emoji').textContent = meLost ? '' : '';
+    party.podium($('result-emoji'), finishedOrder.slice(0, 3).map((p, k) => ({ seat: p, name: names[p], label: (k + 1) + '位' })));
+    if (!AUTOPLAY && !meLost) party.confetti($('overlay'), isMe(finishedOrder[0]) ? 60 : 24);
     $('result-title').textContent = meLost ? 'あなたの負け…' : names[loser] + 'の負け！';
     $('result-detail').textContent = lines.join('\n') +
       (settings.fake ? '\n（にせジョーカーあり）' : '') +
@@ -719,6 +742,7 @@
   }
 
   function backToMenu() {
+    party.clear();
     if (net) { net.close(); net = null; }
     onlineKind = null;
     remoteQueue = [];
@@ -1045,6 +1069,7 @@
   if (!roomParam) resume.restore();
 
   // ── 音 ──
+  party.button($('party-btn'));
   $('sfx-btn').addEventListener('click', () => { bgSfx.toggle(); renderSfxBtn(); });
   renderSfxBtn();
   // 最初のタップで音の仕組みを起こす（勝手には鳴らせない決まりがある）

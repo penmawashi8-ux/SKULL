@@ -90,6 +90,8 @@
     g.options = g.options || []; page(g, MAX);
     const sfx = (n, a) => { try { bgSfx.play(n, a); } catch (e) { /* 音が出ないだけ */ } };
     let set = {}, opt = {}, log = [], S = null, me = 0, mode = 'cpu', level = 2, phase = 'menu', epoch = 0, net = null, over = null;
+    const party = global.BodogeParty;   // 読み込んであるゲームだけ、合図の帯と紙吹雪が出る
+    if (party) { const b = document.createElement('button'); b.className = 'quit-btn'; b.id = 'party-btn'; $('quit-btn').before(b); b.parentNode.style.flexWrap = 'wrap'; b.style.whiteSpace = $('quit-btn').style.whiteSpace = 'nowrap'; party.button(b); }
     let sel = [], queue = [], holding = false, holdT = 0, sent = false, cpuT = 0, autoT = 0, idleT = 0, summed = false, auth = null, liveAt = 0, winK = null, winAt = 0;   // auth: 部屋の主が決めた最新の局面（画面の S は、見せる間のぶん遅れる）
     let seats = [], seatOf = {}, names = [];                  // seats[p]: 'me' | 'cpu' | 'net'
     for (const o of g.options) set[o.key] = !!o.def;
@@ -125,6 +127,7 @@
         const [p, m] = queue.shift(), was = S; if (p >= 0 && !E.ok(S, p, m)) { if (online() && !boss()) broken('通信がずれました', 'おたがいの画面が食いちがったため、ここで終わりにします。'); continue; }
         log.push([p, m]); S = E.apply(S, p, m); if (p === me || !E.actors(S).includes(me)) sent = false; if (!g.keepSel) sel = []; else sel = g.keepSel(sel, S, me);
         const so = g.sound ? g.sound(was, S, p, m, me) : 'place'; if (so) sfx(so);
+        if (party && g.cheer) { const c = g.cheer(ctx(), was, p, m); if (c) party.cut(Object.assign({ near: $('board') }, c)); }
         const r = E.over(S), ms = r ? Math.max(900, g.hold(S, was) || 0) : g.hold(S, was) || 0;
         if (ms) { holding = true; const e = epoch; clearTimeout(holdT); draw(); holdT = setTimeout(() => { if (e === epoch) release(); }, ms); return; }
       }
@@ -156,11 +159,12 @@
       const mine = r.rank[me], tie = r.rank.filter((k) => k === 0).length === N;
       $('result-title').textContent = tie ? '引き分け' : g.title2 ? g.title2(r, me) : mine === 0 ? 'あなたの勝ち！' : N > 2 ? mine + 1 + '位でした' : 'あなたの負け…';
       $('result-detail').innerHTML = g.finalHtml ? g.finalHtml(r, ctx(), table) : table(r);
-      BGP2P.result(net, online()); $('overlay').classList.remove('hidden'); sfx(tie ? 'collect' : mine === 0 ? 'win' : 'bad'); if (later) setTimeout(() => { const d = later; later = null; if (d && phase === 'over') onData(d); }, 1500);
+      if (party && !tie) party.confetti($('overlay'), mine === 0 ? 60 : 24); BGP2P.result(net, online()); $('overlay').classList.remove('hidden'); sfx(tie ? 'collect' : mine === 0 ? 'win' : 'bad'); if (later) setTimeout(() => { const d = later; later = null; if (d && phase === 'over') onData(d); }, 1500);
     }
 
     /* ── 開始 ── */
     function begin(o, mySeat, kinds) {
+      if (party) party.clear();
       epoch++; for (const t of [cpuT, autoT, holdT, idleT]) clearTimeout(t); opt = o; N = count(o); me = mySeat; seats = kinds; let k = 0;
       names = kinds.map((x, p) => (p === mySeat ? 'あなた' : x === 'cpu' ? 'CPU' + (kinds.filter((y) => y === 'cpu').length > 1 ? ' ' + 'ABCDE'[k++] : '') : MAX > 2 ? 'プレイヤー' + (kinds.slice(0, p + 1).filter((y) => y !== 'cpu').length) : '相手'));
       log = []; queue = []; sel = []; holding = false; sent = false; summed = false; over = null; later = null; S = auth = E.start(opt); liveAt = 0; winK = null; phase = 'play';
@@ -169,6 +173,7 @@
     const newOpt = () => { const o = { seed: Math.floor(Math.random() * 2 ** 31) }; for (const x of g.options) o[x.key] = set[x.key]; if (g.seats) o.n = seatN; return o; };
     function localStart() { const o = newOpt(); begin(o, 0, Array.from({ length: count(o) }, (_, p) => (p ? 'cpu' : 'me'))); }
     function backToMenu() {
+      if (party) party.clear();
       epoch++; for (const t of [cpuT, autoT, holdT, idleT]) clearTimeout(t); clearQuick(); phase = 'menu'; queue = []; holding = false; later = null; if (net) { try { net.close(); } catch (e) { /* noop */ } net = null; }
       for (const i of ['overlay', 'sum-ov', 'game', 'online-status']) $(i).classList.add('hidden'); $('menu').classList.remove('hidden'); resume.clear();
     }

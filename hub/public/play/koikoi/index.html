@@ -120,7 +120,7 @@
   .banner.bad { color: #5c4733; }
   .banner.thief { color: #5c4733; background: #cd9d32; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.36); }
 
-  .quit-row { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 16px; }
+  .quit-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; margin-top: 16px; }
   .icon-btn {
     width: 36px; height: 36px; border-radius: 50%; display: inline-flex; align-items: center;
     justify-content: center; cursor: pointer; font-family: inherit;
@@ -128,6 +128,7 @@
   }
   .icon-btn.off { opacity: 0.55; }
   .quit-btn {
+    white-space: nowrap;
     background: rgba(74, 53, 36, 0.14); border: 1px solid rgba(74, 53, 36, 0.29); color: #5c4733;
     font-size: 11px; font-weight: 700; border-radius: 999px; padding: 8px 20px; cursor: pointer; font-family: inherit;
   }
@@ -289,6 +290,7 @@
   <div class="cap" id="cap-0" style="margin-top:5px"></div>
   <div class="quit-row">
     <button class="icon-btn" id="sfx-btn" title="音"></button>
+    <button class="quit-btn" id="party-btn"></button>
     <button class="quit-btn" id="quit-btn" data-icon="back:15"><span>メニューにもどる</span></button>
   </div>
 </div>
@@ -300,6 +302,7 @@
   <div class="result-btns"><button class="r-btn primary" id="next-btn">次の局へ</button></div></div></div>
 
 <div class="overlay hidden" id="overlay"><div class="result-box">
+  <div id="result-emoji"></div>
   <p class="result-title" id="result-title"></p><div class="result-detail" id="result-detail"></div>
   <div class="result-btns"><button class="r-btn primary" id="retry-btn">もう一度あそぶ</button><button class="r-btn ghost" id="menu-btn">メニューにもどる</button></div>
 </div></div>
@@ -336,6 +339,8 @@
 
 <script src="/play/lib/icons.js"></script>
 <script src="/play/lib/sfx.js"></script>
+<script src="/play/sugoroku/show.js"></script>
+<script src="/play/lib/party.js"></script>
 <script src="/play/lib/peerjs.min.js"></script>
 <script src="/play/lib/p2p.js"></script>
 <script src="/play/lib/resume.js"></script>
@@ -582,6 +587,7 @@
     }
   }
   function startMatch() {
+    party.clear();
     S = { score: [0, 0], round: 0, first: Math.floor(Math.random() * 2) };
     if (net) net.send({ t: 'cfg', len: cfg.len, sake: cfg.sake, seven2: cfg.seven2, koi2: cfg.koi2, peek: cfg.peek, first: S.first });
     nextRound();
@@ -672,9 +678,13 @@
       setTimeout(next, 380);
     }, 480);
   }
+  // 役ができた・こいこい・大きな上がりを、盤の上の帯でも見せる（進みは待たせない）
+  const party = BodogeParty;
+  const cut = (o) => party.cut(Object.assign({ near: $('field') }, o));
   function afterDraw() {
     const p = S.turn, m = capM(p), r = Eng.raw(m[0], m[1]);
     if (r <= S.base[p]) { pass(); return; }
+    { const y = yakuOf(p).slice().sort((a, b) => b[1] - a[1]), n = y[0][0].replace(/（.*/, ''); cut({ kind: p === me ? 'good' : 'bad', title: n + '！', sub: NAME(p) + 'に役ができた' }); }
     if (!S.hand[p].length) { win(p); return; }         // 最後の札なら続けられない
     if (p === me) { phase = 'koi'; keep(); sfx('special'); say('役ができました！', 'good'); render(); }
     else if (cfg.mode === 'cpu') setTimeout(() => {
@@ -687,6 +697,7 @@
     if (p === me && net) net.send({ t: 'koi', v: go ? 1 : 0 });
     if (!go) { win(p); return; }
     const m = capM(p); S.koi[p] = 1; S.base[p] = Eng.raw(m[0], m[1]);
+    cut({ kind: 'boom', title: 'こいこい！', sub: NAME(p) + 'は続ける' });
     sfx('special'); say(NAME(p) + '「こいこい！」' + (p === me ? '' : '（' + yakuOf(p).map((y) => y[0]).join('・') + '）'), 'good'); render();
     setTimeout(pass, 1100);
   }
@@ -701,7 +712,7 @@
     phase = 'round'; if (p >= 0) S.score[p] += pt;
     S.end = { p: p, pt: pt, y: y, why: why };
     if (S.round >= cfg.len) phase = 'over';
-    render(); showEnd(); keep(); if (net) pump();
+    render(); showEnd(); if (p === me && pt >= 7) party.confetti($(phase === 'over' ? 'overlay' : 'round-ov'), 40); keep(); if (net) pump();
     sfx(p === me ? 'win' : p < 0 ? 'undo' : 'bad');
   }
   function showEnd() {
@@ -718,6 +729,9 @@
       const d = S.score[me] - S.score[me ^ 1];
       $('result-title').textContent = d > 0 ? 'あなたの勝ち！' : d < 0 ? NAME(me ^ 1) + 'の勝ち…' : '引き分け！';
       $('result-detail').innerHTML = '<p>最後の局: ' + t + '</p>' + body + (host ? '' : '<p>部屋を作った人が「もう一度」を押すと、もう一回遊べます。</p>');
+      const first = d >= 0 ? me : me ^ 1;
+      party.podium($('result-emoji'), d ? [first, first ^ 1].map((p, k) => ({ seat: p, name: NAME(p), label: S.score[p] + '点' })) : []);
+      if (d > 0) party.confetti($('overlay'), 60);
       show('retry-btn', host); show('overlay', true);
     }
   }
@@ -841,6 +855,7 @@
   $('retry-btn').addEventListener('click', () => { if (phase === 'over') startMatch(); });
   function dropNet() { if (net) { const n = net; net = null; try { n.close(); } catch (e) { /* もう切れている */ } } show('online-status', false); }
   function backToMenu() {
+    party.clear();
     timers.stop(); resume.clear(); dropNet(); phase = 'menu'; S = null; stable = null; queue = []; onRemote = null; me = 0;
     for (const i of ['game', 'overlay', 'round-ov', 'yaku-ov', 'koi-box']) show(i, false);
     show('menu', true); syncMenu();
@@ -853,7 +868,7 @@
   function broken(title, detail) {
     if (phase === 'over' && !$('overlay').classList.contains('hidden')) { show('retry-btn', false); return; }
     timers.stop(); phase = 'over'; queue = []; onRemote = null; show('round-ov', false); show('koi-box', false);
-    $('result-title').textContent = title; $('result-detail').textContent = detail; show('retry-btn', false); show('overlay', true);
+    $('result-emoji').innerHTML = ''; $('result-title').textContent = title; $('result-detail').textContent = detail; show('retry-btn', false); show('overlay', true);
   }
   function desync() { broken('通信がずれました', 'おたがいの場が食いちがったため、ここで終わりにします。'); dropNet(); }
   const okDeck = (d) => Array.isArray(d) && d.length === 48 && new Set(d).size === 48 && d.every((c) => Number.isInteger(c) && c >= 0 && c < 48);
@@ -922,6 +937,7 @@
 
   /* ── 音 ── */
   function renderSfxBtn() { const off = bgSfx.muted(), b = $('sfx-btn'); bgSetIcon(b, off ? 'mute' : 'sound', 17); b.title = off ? '音を出す' : '音を消す'; b.classList.toggle('off', off); }
+  party.button($('party-btn'));
   $('sfx-btn').addEventListener('click', () => { bgSfx.toggle(); renderSfxBtn(); });
   renderSfxBtn();
   document.addEventListener('pointerdown', () => { try { bgSfx.arm(); } catch (e) { /* 音が出ないだけ */ } }, { once: true });

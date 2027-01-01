@@ -39,6 +39,7 @@
 
 <script src="/play/lib/icons.js"></script>
 <script src="/play/lib/sfx.js"></script>
+<script src="/play/lib/party.js"></script>
 <script src="/play/lib/peerjs.min.js"></script>
 <script src="/play/lib/p2p.js"></script>
 <script src="/play/lib/resume.js"></script>
@@ -69,6 +70,11 @@
     acts: (x) => (!x.can ? [] : [{ k: 'go', t: DIEN[f] + 'が' + q + '個以上ある', go: true, off: !E.ok(x.S, x.me, 'b' + q + '-' + f) }].concat(x.S.bid ? [{ k: 'L', t: 'うそだ！' }] : [])),
     press(x, k) { const S = x.S; if (k === 'L') return { move: 'L' }; if (k === 'go') return E.ok(S, x.me, 'b' + q + '-' + f) ? { move: 'b' + q + '-' + f } : { bad: '前の宣言より、個数か目を大きくしてください' }; if (k[0] === 'f') f = +k[1]; else q = Math.max(1, Math.min(E.total(S), q + (k === 'q+' ? 1 : -1))); return { sel: [k + q + f] }; },
     say(x) { const S = x.S, n = x.names[S.turn]; if (open(S)) return (S.sum.by === x.me ? 'あなた' : x.names[S.sum.by]) + 'が「うそだ！」'; return x.can ? (S.bid ? '上げるか、「うそだ！」と言うか選んでください' : 'あなたから宣言してください') : S.n[x.me] ? n + 'が考えています' : 'あなたはぬけました。' + n + 'の番です'; },
+    cheer(x, was, p, m) {
+      const s = x.S.sum, nm = (q) => (q === x.me ? 'あなた' : x.names[q]);
+      if (m !== 'L' || !s) return null;
+      return { kind: s.w === x.me ? 'bad' : s.by === x.me ? 'good' : 'boom', title: 'うそだ！', sub: (s.lie ? '当たり。' : '本当でした。') + nm(s.w) + 'が1個へる', ms: 1500 };
+    },
     hold: (S) => (S.ph === 'end' ? 3200 : 0), sound: (a, S, p, m) => (p < 0 ? 'deal' : m === 'L' ? 'collect' : 'place'), wait: (l, S) => (S.bid ? 1300 : 900),
     note: (x) => (x.opt.plain ? '' : '赤い1の目は、なんの目にでもなります。') + '宣言は、自分のさいころもふくめて全員の合計です。',
   });

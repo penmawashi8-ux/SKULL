@@ -7,6 +7,7 @@ import { GAME_EXAMPLES } from '../gameExamples'
 import { gameDescription, gameTitle } from '../gameSeo'
 import { RESEARCH } from '../research'
 import { externalOrigin, handoffUrl, keepAsking, listenForHandoff, type Handoff } from '../gameHandoff'
+import { listenForResult } from '../embedRecord'
 import { EaseDots } from '../components/Ease'
 import { EASE_ITEMS, EASE_LABEL, RULES, easeOf } from '../ruleEase'
 import { Icon } from '../components/Icon'
@@ -47,6 +48,15 @@ export default function GameEmbed({ gameId }: { gameId: string }) {
   const frameRef = useRef<HTMLIFrameElement>(null)
   const [handoff, setHandoff] = useState<Handoff | null>(null)
   const gameOrigin = game ? externalOrigin(game.url) : null
+
+  // 記録を自分で付けられないゲームのぶんは、終わった知らせを受けてここで付ける
+  const [recorded, setRecorded] = useState<{ line: string; got: string } | null>(null)
+  const gameName = game?.name
+  useEffect(() => {
+    if (!gameName) return
+    const stop = listenForResult(gameId, gameName, gameOrigin ?? window.location.origin, () => frameRef.current, setRecorded)
+    return () => { stop(); setRecorded(null) }
+  }, [gameId, gameName, gameOrigin])
 
   // 枠の高さを、中のゲームが必要とする高さに合わせる。
   //
@@ -227,6 +237,12 @@ export default function GameEmbed({ gameId }: { gameId: string }) {
             別タブで大きく開く ↗
           </a>
         </div>
+        {recorded && (
+          <p role="status" data-recorded style={{ margin: '8px 0 0', padding: '8px 12px', border: '1.5px solid #4a3524', borderRadius: '12px', background: recorded.got ? '#ffd23f' : '#fffaf0', color: '#4a3524', fontSize: '12px', fontWeight: 700, lineHeight: 1.7, textAlign: 'center' }}>
+            {recorded.got && <span style={{ display: 'block' }}>{recorded.got}</span>}
+            {recorded.line}<a href="/play/record/" style={{ color: '#4a3524', marginLeft: '12px' }}>記録を見る</a>
+          </p>
+        )}
       </div>
 
       <div style={{ maxWidth: '720px', margin: '0 auto', padding: '0 16px 64px' }}>

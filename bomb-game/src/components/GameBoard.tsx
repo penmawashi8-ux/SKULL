@@ -10,6 +10,7 @@ import { canFold, getTotalDiscsInPlay, getWinner } from '../lib/gameEngine'
 import { playFlowerFlip, playBombFlip, playCardPlace, playSuccess, playFailure, playBid, playFold } from '../lib/sounds'
 import type { LogEntry } from './ActionLog'
 import type { Player, PlacedDisc } from '../types/game'
+import { tellResult } from '../lib/tellResult'
 import { asset } from '../lib/asset'
 import { Icon } from './Icon'
 import { RulesSheet } from './RulesSheet'
@@ -186,6 +187,18 @@ export function GameBoard({ onGameEnd, onReturnToHub }: Props) {
       setModal({ show: true, type: 'lose', nonce: ++modalNonceRef.current, challenger: winner })
     }
   }, [players, modal.show])
+
+  // 「あなたの記録」に数えてもらう。1局に1回だけ
+  const toldRef = useRef(false)
+  const isCpuGame = useGameStore(s => s.isCpuGame)
+  const cpuDifficulty = useGameStore(s => s.cpuDifficulty)
+  useEffect(() => {
+    if (!modal.show) { if (!getWinner(players)) toldRef.current = false; return }
+    if ((modal.type !== 'win' && modal.type !== 'lose') || toldRef.current) return
+    toldRef.current = true
+    const level = { easy: 1, normal: 1, hard: 2 }[cpuDifficulty]
+    tellResult('', modal.type === 'win' ? 'w' : 'l', isCpuGame ? 'cpu' : 'online', level)
+  }, [modal.show, modal.type, players, isCpuGame, cpuDifficulty])
 
   // ── Turn timer ────────────────────────────────────────────────────────────
   useEffect(() => {

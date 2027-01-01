@@ -6,7 +6,7 @@
   'use strict';
   var KEY = 'bgc:record';
   var LEVEL = { 'よわい': 1, 'ふつう': 1, 'つよい': 2, '最強': 3 };
-  var SOLO = ['15puzzle', '2048', 'mine', 'sudoku', 'picross', 'hitblow', 'neko', 'solitaire', 'freecell', 'spider', 'pyramid', 'tripeaks', 'yacht', 'blackjack'];
+  var SOLO = ['15puzzle', '2048', 'mine', 'sudoku', 'picross', 'hitblow', 'neko', 'solitaire', 'freecell', 'spider', 'pyramid', 'tripeaks', 'yacht', 'blackjack', 'poko-light'];
   var CARDS = ['daifugo', 'babanuki', 'sevens', 'speed', 'shinkei', 'hearts', 'spades', 'napoleon', 'poker', 'daut'];
 
   function load() {
@@ -39,7 +39,23 @@
   ];
   function day() { var d = new Date(); return d.getFullYear() + '.' + (d.getMonth() + 1) + '.' + d.getDate(); }
 
-  global.BodogeRecord = { load: load, sums: sums, TITLES: TITLES, clear: function () { try { localStorage.removeItem(KEY); } catch (e) { /* 使えないだけ */ } } };
+  /** 1局ぶんを足して保存する。返り値 { g: そのゲームの記録, fresh: 新しい称号, solo } 、保存できなければ null */
+  function add(id, name, r, mode, level) {
+    var rec = load(), g = rec.games[id] || (rec.games[id] = { t: '', n: 0, w: 0, b: 0 });
+    g.t = name; g.n++;
+    if (mode === 'online') rec.on++;
+    if (r === 'w') {
+      g.w++; rec.s++; rec.S = Math.max(rec.S, rec.s);
+      if (mode === 'cpu') g.b = Math.max(g.b, level || 0);
+    } else if (r === 'l') rec.s = 0;
+    var s = sums(rec), fresh = TITLES.filter(function (t) { return !rec.got[t[0]] && s[t[2]] >= t[3]; });
+    fresh.forEach(function (t) { rec.got[t[0]] = day(); });
+    try { localStorage.setItem(KEY, JSON.stringify(rec)); } catch (e) { return null; }
+    return { g: g, fresh: fresh, line: 'このゲーム ' + g.n + '回' + (g.w ? '・' + (SOLO.indexOf(id) < 0 ? g.w + '勝' : 'クリア' + g.w + '回') : ''),
+      got: fresh.length ? '称号「' + fresh[fresh.length - 1][0] + '」' + (fresh.length > 1 ? 'ほか' + (fresh.length - 1) + 'つ' : '') + 'をゲット！' : '' };
+  }
+
+  global.BodogeRecord = { load: load, sums: sums, add: add, TITLES: TITLES, clear: function () { try { localStorage.removeItem(KEY); } catch (e) { /* 使えないだけ */ } } };
 
   var ov = document.getElementById('overlay'), title = document.getElementById('result-title');
   var id = location.pathname.split('/').filter(Boolean)[1];
@@ -77,30 +93,22 @@
     var r = judge(title.textContent.replace(/\s+/g, ' ').trim(), !!mode, mode === 'pvp');
     if (r === null) return;
     hold = ''; last = words();
-    var rec = load(), g = rec.games[id] || (rec.games[id] = { t: '', n: 0, w: 0, b: 0 });
-    g.t = document.title.split('｜')[0].trim(); g.n++;
-    if (mode === 'online') rec.on++;
-    if (r === 'w') {
-      g.w++; rec.s++; rec.S = Math.max(rec.S, rec.s);
-      var lv = sel('level');
-      if (mode === 'cpu' && lv) for (var k in LEVEL) if (lv.textContent.trim().indexOf(k) === 0) g.b = Math.max(g.b, LEVEL[k]);
-    } else if (r === 'l') rec.s = 0;
-    var s = sums(rec), fresh = TITLES.filter(function (t) { return !rec.got[t[0]] && s[t[2]] >= t[3]; });
-    fresh.forEach(function (t) { rec.got[t[0]] = day(); });
-    try { localStorage.setItem(KEY, JSON.stringify(rec)); } catch (e) { return; }
-    draw(g, fresh);
+    var lv = sel('level'), level = 0;
+    if (lv) for (var k in LEVEL) if (lv.textContent.trim().indexOf(k) === 0) level = LEVEL[k];
+    var done = add(id, document.title.split('｜')[0].trim(), r, mode, level);
+    if (done) draw(done);
   }
-  function draw(g, fresh) {
+  function draw(done) {
     var box = ov.firstElementChild;
     if (!box) return;
     if (!css.parentNode) document.head.appendChild(css);
     var el = document.createElement('a');
     el.className = 'rcd'; el.href = '/play/record/'; el.target = '_top';
     var line = document.createElement('span');
-    line.textContent = 'このゲーム ' + g.n + '回' + (g.w ? '・' + (SOLO.indexOf(id) < 0 ? g.w + '勝' : 'クリア' + g.w + '回') : '');
-    if (fresh.length) {
+    line.textContent = done.line;
+    if (done.got) {
       var b = document.createElement('b');
-      b.textContent = '称号「' + fresh[fresh.length - 1][0] + '」' + (fresh.length > 1 ? 'ほか' + (fresh.length - 1) + 'つ' : '') + 'をゲット！';
+      b.textContent = done.got;
       el.appendChild(b);
     }
     var go = document.createElement('u'); go.textContent = '記録を見る';

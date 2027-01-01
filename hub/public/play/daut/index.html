@@ -40,6 +40,7 @@
 
 <script src="/play/lib/icons.js"></script>
 <script src="/play/lib/sfx.js"></script>
+<script src="/play/lib/party.js"></script>
 <script src="/play/lib/peerjs.min.js"></script>
 <script src="/play/lib/p2p.js"></script>
 <script src="/play/lib/resume.js"></script>
@@ -70,6 +71,11 @@
       const S = x.S, m = S.sum, n = x.names[S.turn]; if (fresh(x)) return (m.who === x.me ? 'あなたの' : x.names[m.who] + 'の') + 'ダウト！ ' + (m.lie ? 'うそでした。' : '本当でした。') + (m.w === x.me ? 'あなた' : x.names[m.w]) + 'が' + m.n + '枚引き取ります';
       if (S.ph === 'call') return S.by === x.me ? '「' + said(S) + '」と言って出しました' : x.can ? x.names[S.by] + 'が「' + said(S) + '」。信じますか？' : x.names[S.by] + 'が「' + said(S) + '」と言って出しました';
       return x.can ? '「' + said(S) + '」の番です。' + (S.h[x.me].some((c) => E.rk(c) === S.num) ? '1枚出してください' : '持っていないので、うそをつきましょう') : n + 'の番です';
+    },
+    cheer(x, was, p, m) {
+      const s = x.S.sum, nm = (q) => (q === x.me ? 'あなた' : x.names[q]);
+      if (!s || m !== 'D' || (was.sum && was.sum.tn === s.tn)) return null;
+      return { kind: s.w === x.me ? 'bad' : s.who === x.me ? 'good' : 'boom', title: 'ダウト！', sub: (s.lie ? 'うそでした。' : '本当でした。') + nm(s.w) + 'が' + s.n + '枚', ms: 1500, near: document.querySelector('#board .fr') };
     },
     hold: (S, was) => (S.sum && (!was || !was.sum || was.sum.tn !== S.sum.tn) ? 2300 : 0), sound: (a, S, p, m, me) => (m === 'D' ? 'collect' : m[0] === 'p' ? 'place' : p === me ? 'pick' : ''), wait: (l, S) => (S.ph === 'call' ? 600 + Math.random() * 900 : 900),
     finalHtml: (r, x, table) => (x.S.tn >= E.LAPS * x.names.length ? '<p>30周したので、残った札の少ない順です。</p>' : '') + table(r),
