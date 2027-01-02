@@ -33,7 +33,15 @@
   .note { font-size: 12px; line-height: 1.8; margin-top: 18px; }
   .btn { display: block; width: 100%; margin-top: 14px; min-height: 48px; border: 2.5px solid #4a3524; border-radius: 999px; background: #fffaf0; color: #4a3524; font: 700 14px/1.4 inherit; font-family: inherit; cursor: pointer; text-align: center; text-decoration: none; padding: 12px; }
   .btn.main { background: #ffd23f; box-shadow: 3px 3px 0 #4a3524; }
-  .hidden { display: none; }
+  .hidden { display: none !important; }
+  .mem { margin-top: 18px; border: 2.5px solid #4a3524; border-radius: 16px; background: #fffaf0; padding: 14px; box-shadow: 3px 3px 0 #4a3524; }
+  .mem h2 { margin: 0 0 6px; }
+  .mem p { font-size: 13px; line-height: 1.75; }
+  .mem .row { display: flex; gap: 10px; }
+  .mem .btn { margin-top: 10px; }
+  .mem .btn:disabled { opacity: .55; cursor: default; }
+  #m-msg { font-weight: 700; margin-top: 8px; }
+  #m-msg:empty { display: none; }
 </style>
 </head>
 <body>
@@ -41,11 +49,19 @@
   <h1 class="menu-title">あなたの記録</h1>
   <div class="sum" id="sum"></div>
   <a class="btn main hidden" id="first" href="/">まだ記録がありません。ゲームをえらぶ</a>
+  <section class="mem hidden" id="mem">
+    <h2 id="m-title"></h2>
+    <p id="m-text"></p>
+    <p id="m-msg" role="status"></p>
+    <button class="btn main hidden" id="m-in">Googleでログイン</button>
+    <div class="row hidden" id="m-row"><button class="btn" id="m-out">ログアウト</button><button class="btn" id="m-leave">退会する</button></div>
+    <p class="hidden" id="m-more" style="font-size:12px;margin-top:8px">あずかる情報は<a href="/privacy-policy">プライバシーポリシー</a>に書いています。</p>
+  </section>
   <h2>称号<small id="t-n"></small></h2>
   <ul class="titles" id="titles"></ul>
   <div id="games-box"><h2>ゲームごと</h2><table><thead><tr><th>ゲーム</th><th>遊んだ</th><th>勝ち・クリア</th></tr></thead><tbody id="games"></tbody></table></div>
   <p class="note">最後まで遊んだ対局を数えます。1台で順番に遊んだときは、遊んだ回数だけを数えます。1人用のゲームは、クリアを「勝った」に入れます。競馬は、予想したレースの回数だけを数えます。</p>
-  <p class="note">記録は、この端末のこのブラウザにだけ残ります。ブラウザの履歴やデータを消すと、いっしょに消えます。</p>
+  <p class="note" id="where">記録は、この端末のこのブラウザにだけ残ります。ブラウザの履歴やデータを消すと、いっしょに消えます。</p>
   <button class="btn" id="wipe">記録をすべて消す</button>
   <a class="btn" href="/">ボドゲ広場へもどる</a>
 </div>
@@ -70,14 +86,56 @@
     $('games').replaceChildren(...L.map(([id, g]) => { const tr = el('tr'), td = el('td'), a = el('a', g.t); a.href = '/games/' + id; td.append(a); tr.append(td, el('td', g.n + '回'), el('td', g.w ? g.w + '回' : '—')); return tr; }));
     $('games-box').classList.toggle('hidden', !L.length); $('first').classList.toggle('hidden', !!L.length); $('wipe').classList.toggle('hidden', !L.length);
   }
+  // ---- 会員 ----
+  let M = null, busy = false;
+  // LINEなどのアプリの中の画面では、Googleがログインを断る
+  const inApp = /Line\/|Instagram|FBAN|FBAV|Twitter|MicroMessenger|; wv\)/.test(navigator.userAgent);
+  function panel() {
+    if (!M) return;
+    const on = M.on(), was = !on && !!M.state(), got = Object.keys(R.load().got).length;
+    $('mem').classList.remove('hidden');
+    $('m-title').textContent = on ? '会員です' : was ? 'ログインが切れています' : '会員になると、記録がずっと残ります';
+    $('m-text').textContent = on ? '記録と称号は、会員の記録として残しています。別のスマホやパソコンでも、ログインすると同じ記録が出ます。'
+      : was ? 'もう一度ログインすると、続きから残せます。'
+      : (got ? '称号が' + got + 'こあります。' : '') + '会員でないときの記録は、このブラウザの中だけです。しばらく来ないと、消えることがあります。会員は無料で、いまの記録もそのまま引き継ぎます。'
+        + (inApp ? 'この画面ではログインできません。SafariやChromeで開いてください。' : '');
+    $('m-in').classList.toggle('hidden', on || inApp); $('m-more').classList.toggle('hidden', on); $('m-row').classList.toggle('hidden', !on);
+    $('where').classList.toggle('hidden', on);
+    for (const b of $('mem').querySelectorAll('button')) b.disabled = busy;
+  }
+  const say = t => { $('m-msg').textContent = t; };
+  const why = e => {
+    const c = String(e && e.code || '');
+    if (/popup-closed|cancelled-popup|user-cancelled/.test(c)) return 'ログインをやめました。';
+    if (/popup-blocked/.test(c)) return 'ログインの窓が開けませんでした。もう一度押してください。';
+    if (/user-mismatch/.test(c)) return 'いまの会員とちがうGoogleアカウントです。同じアカウントを選んでください。';
+    return 'つながりませんでした。記録はこの端末に残っています。少し待って、もう一度ためしてください。';
+  };
+  async function run(f, good) {
+    if (busy) return;
+    busy = true; say('つないでいます…'); panel();
+    try { await f(); say(good); } catch (e) { say(why(e)); }
+    busy = false; leaveSure = false; $('m-leave').textContent = '退会する'; draw(); panel();
+  }
+  let leaveSure = false;
+  $('m-in').addEventListener('click', () => run(() => M.login(), 'ログインしました。記録を合わせました。'));
+  $('m-out').addEventListener('click', () => run(() => M.logout(), 'ログアウトしました。会員の記録は残っています。次にログインすると、また出ます。'));
+  $('m-leave').addEventListener('click', () => {
+    if (!leaveSure) { leaveSure = true; $('m-leave').textContent = '本当に退会する'; say('退会すると、記録と称号は全部消えて、元に戻せません。よければ、もう一度押してください。'); return; }
+    run(() => M.leave(), '退会しました。会員の記録は消しました。');
+  });
+  R.member(true).then(m => { M = m; panel(); if (m && m.on()) run(() => m.sync(), ''); });
+
   let sure = false;
   $('wipe').addEventListener('click', () => {
     if (!sure) { sure = true; $('wipe').textContent = '本当に消しますか？　もう一度押すと消えます'; return; }
-    R.clear(); sure = false; $('wipe').textContent = '記録をすべて消す'; draw(); scrollTo(0, 0);
+    const done = () => { sure = false; $('wipe').textContent = '記録をすべて消す'; draw(); scrollTo(0, 0); };
+    if (!M || !M.on()) { R.clear(); done(); return; }
+    run(() => M.wipe(), '会員の記録も、すべて消しました。').then(done);
   });
   draw();
   // 別タブで遊んで戻ってきたときに、増えた分を出す
-  const back = () => { if (document.visibilityState === 'visible') { R.take(); draw(); } };
+  const back = () => { if (document.visibilityState === 'visible') { R.take(); draw(); if (M && M.on()) run(() => M.sync(), ''); } };
   document.addEventListener('visibilitychange', back); addEventListener('pageshow', back);
 })();
 </script>

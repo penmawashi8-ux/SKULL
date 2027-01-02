@@ -1,4 +1,4 @@
-// 遊んだ回数・勝った回数・称号を、この端末のブラウザに残す。どこにも送らない。
+// 遊んだ回数・勝った回数・称号を、この端末のブラウザに残す。会員（member/）のときだけ、会員の記録へも送る。
 // どのゲームも結果は #overlay に出るので、それが開いたら1回と数える（next.js と同じ見方）。
 // 勝ったかどうかは、結果の見出し（#result-title）の言葉で決める。
 //   保存の形 bgc:record = { games: { id: { t:名前, n:回数, w:勝ち, b:勝ったいちばん強い相手(1〜3) } }, on:オンライン回数, s:いまの連勝, S:最高の連勝, got: { 称号: 日付 } }
@@ -51,6 +51,30 @@
     return false;
   }
   function hash(s) { for (var h = 5381, i = 0; i < s.length; i++) h = (Math.imul(h, 33) ^ s.charCodeAt(i)) >>> 0; return h.toString(36); }
+  /** 回数から決まる称号をつける。会員の記録を合わせたあとにも使う */
+  function award(rec) {
+    var s = sums(rec);
+    TITLES.forEach(function (t) { if (!rec.got[t[0]] && s[t[2]] >= t[3]) rec.got[t[0]] = day(); });
+    return rec;
+  }
+  function script(src) { return new Promise(function (ok, ng) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = ng; document.head.appendChild(s); }); }
+  var member = null;
+  /** 会員の部品を読む。まだ始めていないときは null */
+  function loadMember(page) {
+    return member || (member = script('/play/lib/member-config.js').then(function () {
+      if (!global.BodogeMemberConfig) return null;
+      global.BodogeMemberConfig.page = !!page;
+      return script('/play/lib/member.js').then(function () { return global.BodogeMember.ready(); }).then(function () { return global.BodogeMember; });
+    }).catch(function () { member = null; return null; }));
+  }
+  /** 会員なら、少し待ってから記録を送る。しくじっても端末に残り、次のときに送る */
+  var timer = 0;
+  function later() {
+    try { if (!localStorage.getItem('bgc:member')) return; } catch (e) { return; }
+    clearTimeout(timer);
+    timer = setTimeout(function () { loadMember(false).then(function (m) { if (m && m.on()) return m.sync(); }).catch(function () { /* 次のときに送る */ }); }, 800);
+  }
+
   /** 1局ぶんを足して保存する。返り値 { g: そのゲームの記録, fresh: 新しい称号, solo } 、保存できなければ null */
   function add(id, name, r, mode, level, key) {
     if (key && twice(id + ':' + hash(key), Date.now())) return null;
@@ -64,6 +88,7 @@
     var s = sums(rec), fresh = TITLES.filter(function (t) { return !rec.got[t[0]] && s[t[2]] >= t[3]; });
     fresh.forEach(function (t) { rec.got[t[0]] = day(); });
     try { localStorage.setItem(KEY, JSON.stringify(rec)); } catch (e) { return null; }
+    later();
     return { g: g, fresh: fresh, line: 'このゲーム ' + g.n + '回' + (g.w ? '・' + (SOLO.indexOf(id) < 0 ? g.w + '勝' : 'クリア' + g.w + '回') : ''),
       got: fresh.length ? '称号「' + fresh[fresh.length - 1][0] + '」' + (fresh.length > 1 ? 'ほか' + (fresh.length - 1) + 'つ' : '') + 'をゲット！' : '' };
   }
@@ -86,7 +111,7 @@
   }
   take();
 
-  global.BodogeRecord = { take: take, load: load, sums: sums, add: add, TITLES: TITLES, clear: function () { try { localStorage.removeItem(KEY); } catch (e) { /* 使えないだけ */ } } };
+  global.BodogeRecord = { take: take, load: load, sums: sums, add: add, TITLES: TITLES, award: award, member: loadMember, clear: function () { try { localStorage.removeItem(KEY); } catch (e) { /* 使えないだけ */ } } };
 
   var ov = document.getElementById('overlay'), title = document.getElementById('result-title');
   var id = location.pathname.split('/').filter(Boolean)[1];
