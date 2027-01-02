@@ -76,6 +76,9 @@
     R.clear(); sure = false; $('wipe').textContent = '記録をすべて消す'; draw(); scrollTo(0, 0);
   });
   draw();
+  // 別タブで遊んで戻ってきたときに、増えた分を出す
+  const back = () => { if (document.visibilityState === 'visible') { R.take(); draw(); } };
+  document.addEventListener('visibilitychange', back); addEventListener('pageshow', back);
 })();
 </script>
 <link rel="stylesheet" href="/play/lib/theme-b.css">

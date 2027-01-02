@@ -39,19 +39,21 @@
   ];
   function day() { var d = new Date(); return d.getFullYear() + '.' + (d.getMonth() + 1) + '.' + d.getDate(); }
 
-  /** ページの枠と別タブの両方で開いているとき、同じ対局が2回届く。5分以内の同じ知らせは1回だけ数える */
-  function twice(k) {
+  /** ページの枠と別タブの両方で開いていると、同じ対局が2回届く。5分以内の同じ知らせは1回だけ数える */
+  function twice(k, at) {
     try {
-      k = k.slice(0, 400);
-      var t = JSON.parse(localStorage.getItem('bgc:told') || 'null'), now = Date.now();
-      if (t && t.k === k && now - t.at >= 0 && now - t.at < 300000) return true;
-      localStorage.setItem('bgc:told', JSON.stringify({ k: k, at: now }));
+      var l = JSON.parse(localStorage.getItem('bgc:told') || '[]');
+      if (!Array.isArray(l)) l = [];
+      if (l.some(function (x) { return x && x.k === k && Math.abs(at - x.at) < 300000; })) return true;
+      l.push({ k: k, at: at });
+      localStorage.setItem('bgc:told', JSON.stringify(l.slice(-20)));
     } catch (e) { /* 使えないときは、そのまま数える */ }
     return false;
   }
+  function hash(s) { for (var h = 5381, i = 0; i < s.length; i++) h = (Math.imul(h, 33) ^ s.charCodeAt(i)) >>> 0; return h.toString(36); }
   /** 1局ぶんを足して保存する。返り値 { g: そのゲームの記録, fresh: 新しい称号, solo } 、保存できなければ null */
   function add(id, name, r, mode, level, key) {
-    if (key && twice(id + ':' + key)) return null;
+    if (key && twice(id + ':' + hash(key), Date.now())) return null;
     var rec = load(), g = rec.games[id] || (rec.games[id] = { t: '', n: 0, w: 0, b: 0 });
     g.t = name; g.n++;
     if (mode === 'online') rec.on++;
@@ -66,7 +68,25 @@
       got: fresh.length ? '称号「' + fresh[fresh.length - 1][0] + '」' + (fresh.length > 1 ? 'ほか' + (fresh.length - 1) + 'つ' : '') + 'をゲット！' : '' };
   }
 
-  global.BodogeRecord = { load: load, sums: sums, add: add, TITLES: TITLES, clear: function () { try { localStorage.removeItem(KEY); } catch (e) { /* 使えないだけ */ } } };
+  // 別タブで開いて遊んだ6本の結果は、広場と共通の Cookie に置かれている（tellResult.ts）。記録へ移して、Cookie は消す
+  var FROM = { bomb: ['bomb', 'BOMB'], buta: ['pig-tail', 'ぶたのしっぽ'], pageone: ['page-one', 'ページワン'], bouryaku: ['coup', '謀略'], poko: ['poko-light', 'ポコっとライト'], gamekeiba: ['keiba', 'バーチャル競馬'] };
+  function take() {
+    var n = 0;
+    try {
+      var m = /(?:^|; )bgc_wait=([^;]*)/.exec(document.cookie);
+      if (!m) return 0;
+      document.cookie = 'bgc_wait=; domain=boardgamecat.com; path=/; max-age=0; secure; samesite=lax';
+      m[1].split('~').slice(-60).forEach(function (x) {
+        var p = /^([a-z]+)\.([wl-])\.(cpu|online|pvp|-)\.([0-3])\.([0-9a-z]{1,10})\.([0-9a-z]{1,8}|-)$/.exec(x), g = p && FROM.hasOwnProperty(p[1]) && FROM[p[1]];
+        if (!g || (p[6] !== '-' && twice(g[0] + ':' + p[6], parseInt(p[5], 36)))) return;
+        if (add(g[0], g[1], p[2] === '-' ? '' : p[2], p[3] === 'cpu' || p[3] === 'online' ? p[3] : '', +p[4])) n++;
+      });
+    } catch (e) { /* 読めないときは何もしない */ }
+    return n;
+  }
+  take();
+
+  global.BodogeRecord = { take: take, load: load, sums: sums, add: add, TITLES: TITLES, clear: function () { try { localStorage.removeItem(KEY); } catch (e) { /* 使えないだけ */ } } };
 
   var ov = document.getElementById('overlay'), title = document.getElementById('result-title');
   var id = location.pathname.split('/').filter(Boolean)[1];

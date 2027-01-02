@@ -11,13 +11,13 @@ const P = { buta: 3101, pageone: 3102, bouryaku: 3103, poko: 3104, gamekeiba: 31
   const p = await c.newPage(), er = []; p.on('pageerror', e => er.push(e.message.slice(0, 120)));
   const U = LIVE ? 'https://boardgamecat.com' : 'http://127.0.0.1:8811';
   await p.goto('https://' + HOST + '.boardgamecat.com/' + (LIVE ? '?v=' + Math.random() : ''), { waitUntil: 'domcontentloaded' }); await p.waitForTimeout(3500);
-  const f = () => p.mainFrame(); const q2 = await c.newPage(); await q2.goto('https://boardgamecat.com/play/record/'); const rec = () => q2.evaluate(() => JSON.parse(localStorage.getItem('bgc:record') || 'null'));
+  const f = () => p.mainFrame(); const q2 = await c.newPage(); await q2.goto('https://boardgamecat.com/play/record/'); const rec = async () => { await q2.goto('https://boardgamecat.com/play/record/?' + Math.random()); await q2.waitForTimeout(700); return q2.evaluate(() => ({ games: JSON.parse(localStorage.getItem('bgc:record') || '{}').games, 画面: [...document.querySelectorAll('#sum b')].map(x => x.textContent).join('/'), 残りCookie: /bgc_wait=[^;]/.test(document.cookie) })); };
   if (!f()) { console.log(id, '枠なし', await p.locator('iframe').evaluateAll(l => l.map(e => e.src)), p.frames().map(x => x.url())); return b.close(); }
   const txt = () => f().evaluate(() => document.body.innerText.replace(/\s+/g, ' ')).catch(() => '');
   const bad = '退出|ホーム|トップ|メニュー|ロビー|もどる|戻る|遊び方|あそびかた|ルール|音|オンライン|もう一度|やめる|閉じる|とじる|コピー|名前|ローカル|ルーム|？|^\\?$|部屋|チュートリアル|人間';
   const T = Date.now(); let n = 0;
   while (Date.now() - T < sec * 1000) {
-    if ((await p.evaluate(() => __t.length).catch(() => 0))) break;
+    if (/bgc_wait=[^;]/.test(await p.evaluate(() => document.cookie).catch(() => ''))) break;
     const g = f(); if (!g) { await p.waitForTimeout(200); continue; }
     if (id === 'poko-light' && await g.locator('button[aria-label^="ライト"]').count() && !/クリア！/.test(await txt())) {
       const C = g.locator('button[aria-label^="ライト"]'), k = await C.count(), st = () => C.evaluateAll(e => e.map(x => +/ON/.test(x.getAttribute('aria-label')))), press = i => C.nth(i).evaluate(e => e.click());
@@ -33,8 +33,8 @@ const P = { buta: 3101, pageone: 3102, bouryaku: 3103, poko: 3104, gamekeiba: 31
       const e = l[Math.floor(Math.random() * l.length)]; if (!e) return 0; e.click(); return 1;
     }, [bad, id]).catch(() => 0); n += hit; await p.waitForTimeout(id === 'keiba' ? 250 : 60);
   }
-  const got = await p.evaluate(() => __t.join(' ')); const line = await p.locator('[data-recorded]').textContent({ timeout: 300 }).then(x => x, () => 'なし'); await p.screenshot({ path: (process.env.SHOT || '/tmp') + '/tab-' + id + '.png' }); await p.waitForTimeout(1500); const t1 = (await txt()).slice(0, 130), r1 = await rec(); 
+  const got = (await p.evaluate(() => document.cookie)).match(/bgc_wait=[^;]*/);  const line = await p.locator('[data-recorded]').textContent({ timeout: 300 }).then(x => x, () => 'なし'); await p.screenshot({ path: process.env.S + '/tab-' + id + '.png' }); await p.waitForTimeout(1500); const t1 = (await txt()).slice(0, 130), r1 = await rec(); 
   // 盤の読み直し（枠だけ）をしても増えないか
   await f().evaluate(() => location.reload()).catch(() => { }); await p.waitForTimeout(3000); const r2 = await rec();
-  console.log(id, Math.round((Date.now() - T) / 1000) + '秒', '押した', n, '知らせ', got, '\n 結果:', t1, '\n 記録:', JSON.stringify(r1 && r1.games), '→読み直し後', JSON.stringify(r2 && r2.games), '\n 表示:', line, '\n エラー', er.length, er.slice(0, 2)); await b.close();
+  console.log(id, Math.round((Date.now() - T) / 1000) + '秒', '押した', n, '知らせ', got, '\n 結果:', t1, '\n 記録:', JSON.stringify(r1), '→読み直し後', JSON.stringify(r2), '\n 表示:', line, '\n エラー', er.length, er.slice(0, 2)); await b.close();
 })().catch(e => console.log(id, '×', e.message.slice(0, 200)));

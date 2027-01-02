@@ -17,6 +17,12 @@ export interface Notice {
 
 export const NOTICES: Notice[] = [
   {
+    id: 150,
+    date: '2027.1.2',
+    title: '別タブで遊んだ記録が、iPhoneで残らないことがあったのを直しました',
+    body: 'BOMB・謀略・ぶたのしっぽ・ページワン・ポコっとライト・競馬を別タブで遊ぶと、iPhoneのSafariで「あなたの記録」が0のままになることがありました。これから遊ぶ分は、記録のページを開いたときに入ります。',
+  },
+  {
     id: 149,
     date: '2027.1.2',
     title: '「記録しました」の表示をなくしました',

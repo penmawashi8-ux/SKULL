@@ -30,6 +30,8 @@ export function listenForResult(
   id: string, name: string, origin: string, getFrame: () => HTMLIFrameElement | null, onDone: (d: Done) => void,
 ): () => void {
   if (!COUNTED.includes(id)) return () => {}
+  // 別タブで遊んだぶんが待っていたら、ここで記録へ移しておく（読み込むと移る）
+  if (document.cookie.includes('bgc_wait=')) void loadLib()
   let alive = true
   const onMessage = (e: MessageEvent) => {
     const d = e.data as Told | null
