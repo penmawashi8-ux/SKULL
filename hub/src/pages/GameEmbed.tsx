@@ -51,14 +51,6 @@ export default function GameEmbed({ gameId }: { gameId: string }) {
 
   // 記録を自分で付けられないゲームのぶんは、終わった知らせを受けてここで付ける
   const [recorded, setRecorded] = useState<{ line: string; got: string } | null>(null)
-  // 枠の下の行はスクロールしないと見えないので、数えたときは画面の上にも数秒だけ出す
-  const [flash, setFlash] = useState(false)
-  useEffect(() => {
-    if (!recorded) return
-    const on = setTimeout(() => setFlash(true), 0)
-    const off = setTimeout(() => setFlash(false), 7000)
-    return () => { clearTimeout(on); clearTimeout(off); setFlash(false) }
-  }, [recorded])
   const gameName = game?.name
   useEffect(() => {
     if (!gameName) return
@@ -245,12 +237,6 @@ export default function GameEmbed({ gameId }: { gameId: string }) {
             別タブで大きく開く ↗
           </a>
         </div>
-        {recorded && flash && (
-          <p aria-hidden="true" data-flash style={{ position: 'fixed', top: 'calc(8px + env(safe-area-inset-top))', left: '50%', transform: 'translateX(-50%)', zIndex: 60, width: 'max-content', maxWidth: 'calc(100vw - 24px)', margin: 0, padding: '8px 14px', border: '2px solid #4a3524', borderRadius: '12px', background: recorded.got ? '#ffd23f' : '#fffaf0', color: '#4a3524', fontSize: '13px', fontWeight: 700, lineHeight: 1.6, textAlign: 'center', pointerEvents: 'none' }}>
-            {recorded.got && <span style={{ display: 'block' }}>{recorded.got}</span>}
-            記録しました：{recorded.line}
-          </p>
-        )}
         {recorded && (
           <p role="status" data-recorded style={{ margin: '8px 0 0', padding: '8px 12px', border: '1.5px solid #4a3524', borderRadius: '12px', background: recorded.got ? '#ffd23f' : '#fffaf0', color: '#4a3524', fontSize: '12px', fontWeight: 700, lineHeight: 1.7, textAlign: 'center' }}>
             {recorded.got && <span style={{ display: 'block' }}>{recorded.got}</span>}
